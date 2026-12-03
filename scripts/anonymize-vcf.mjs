@@ -284,6 +284,8 @@ function fakeDate(v) {
 const usedTels = new Set();
 function fakeTel(v) {
 	const digits = v.replace(/\D/g, "");
+	// Nothing to replace, and no fake could ever differ from the empty one already used.
+	if (digits === "") return v;
 	for (let k = 0; ; k++) {
 		const r = rng(`tel|${v}|${k}`);
 		let fake;
@@ -313,6 +315,13 @@ function fakeTel(v) {
 	}
 }
 
+// Words left as they were on purpose: the leak scan cannot tell them from a leak.
+const kept = new Set();
+function keep(s) {
+	for (const t of s.match(/\p{L}+|\p{N}+/gu) ?? []) kept.add(fold(t));
+	return s;
+}
+
 const KEEP_DOMAINS = new Set(
 	`gmail.com hotmail.fr hotmail.com yahoo.fr yahoo.com outlook.fr outlook.com msn.com live.fr live.com gmx.fr
 	gmx.com icloud.com me.com protonmail.com proton.me aol.com example.com example.org example.net`
@@ -332,16 +341,16 @@ function fakeEmail(v) {
 	const fakeDomain = KEEP_DOMAINS.has(domain)
 		? domain
 		: pick(rng(`domain|${domain}`), ["example.com", "example.org", "example.net"]);
-	return `${fakeLocal}@${fakeDomain}`;
+	return `${fakeLocal}@${keep(fakeDomain)}`;
 }
 function fakeUrl(v) {
 	const m = /^([a-z]+:\/\/)([^/]+)(.*)$/i.exec(v);
 	if (!m) throw new Error(`bad url ${v}`);
 	const labels = m[2].split(".");
 	const host = labels
-		.map((l, i) => (i === labels.length - 1 || l === "www" ? l : asWords(l, "url")))
+		.map((l, i) => (i === labels.length - 1 || l === "www" ? keep(l) : asWords(l, "url")))
 		.join(".");
-	return `${m[1]}${host}${asWords(m[3], "url")}`;
+	return `${keep(m[1])}${host}${asWords(m[3], "url")}`;
 }
 
 // A 96x96 silhouette, baseline JPEG. A comment segment after its APP0 tags it and pads it
@@ -428,7 +437,7 @@ for (const it of items) {
 			out = comps.map((c) => asNames(c, name));
 			break;
 		case "ADR":
-			out = comps.map((c, i) => (i === 6 ? c : asWords(c, "adr")));
+			out = comps.map((c, i) => (i === 6 ? keep(c) : asWords(c, "adr")));
 			break;
 		case "ORG":
 		case "TITLE":
@@ -454,8 +463,9 @@ for (const it of items) {
 			const mime = comps[0];
 			const kind = mime.split("/")[1];
 			out = comps.map((c, i) => {
-				if (i === 0 || c === "") return c;
-				if (kind === "nickname") return i === 1 ? asNames(c, "nick") : c;
+				if (i === 0 || c === "") return keep(c);
+				if (kind === "nickname")
+					return i === 1 ? asNames(c, "nick") : i === 3 ? asWords(c, "nick") : c;
 				if (kind === "relation")
 					return i === 1 ? asNames(c, "rel") : i === 3 ? asWords(c, "rel") : c;
 				if (kind === "contact_event")
@@ -484,18 +494,14 @@ if (unfolded(outPhys) !== unfolded(phys)) throw new Error("physical line count c
 const reparsed = parse(outPhys);
 if (!serialize(reparsed).equals(result)) throw new Error("output does not round-trip");
 if (reparsed.length !== items.length) throw new Error("property count changed");
+// Names and standard parameters are never data: a note saying "tel" must not match a TEL line.
+const customLabels = (head) => head.split(";").filter((p, i) => i > 0 && /^X-/i.test(p));
 const decoded = fold(
-	reparsed
-		.map((it) => (it.kind === "b64" ? "" : `${it.head} ${compsOf(it).join(" ")}`))
-		.join("\n"),
+	reparsed.map((it) => [...customLabels(it.head), ...compsOf(it)].join(" ")).join("\n"),
 );
-const ALLOW = new Set(
-	"vnd android cursor item nickname relation contact event https www com org net fr".split(" "),
-);
-for (const d of KEEP_DOMAINS) for (const l of d.split(".")) ALLOW.add(l);
 const outTokens = new Set(decoded.match(/\p{L}+|\p{N}+/gu) ?? []);
 const leaks = [...sensitive].filter(
-	(s) => !ALLOW.has(s) && (outTokens.has(s) || (s.includes("@") && decoded.includes(s))),
+	(s) => !kept.has(s) && (outTokens.has(s) || (s.includes("@") && decoded.includes(s))),
 );
 console.log(`leak scan: ${sensitive.size} sensitive tokens checked, ${leaks.length} found`);
 if (leaks.length) throw new Error(`leak scan failed, nothing written: ${leaks.join(", ")}`);

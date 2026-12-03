@@ -302,7 +302,7 @@ about the whole input, which have no line, first.
    numbers. Enforce `maxLineLength` (default 1 MiB) and `maxInputBytes`
    (default 64 MiB) as `error` issues, not exceptions. Issues themselves are
    capped at 1000 per code (then one `issues-truncated` warning per code,
-   on the line of the first issue it replaces),
+   on the line and card of the first issue it replaces),
    since a file that warns on every line would otherwise cost gigabytes.
    `maxContentLines` (default 500 000 unfolded lines, BEGIN and END
    included) caps the model itself: a line costs about a kilobyte of it
@@ -1371,9 +1371,10 @@ Shared rules: emitters produce the canonical readable property order (see
 (decision of 2026-12-02): `localizations` and whatever else of a Card has
 no vCard property are a reported loss, and JSPROP, JSCOMPS, PROP-ID and
 ALTID are written from the `vCardProps` and `vCardParams` an import kept
-and from nowhere else. The JSON backup is the lossless format. Each profile returns the
-list of _losses_ as `info` issues so the export dialog can show "what this
-phone will not get back" before the file is written. A `vCardProps`
+and from nowhere else. The JSON backup is the lossless format. Each
+profile returns the list of _losses_ as `info` issues so the export
+dialog can show "what this phone will not get back" before the file is
+written. A `vCardProps`
 entry named BEGIN, END or VERSION, or any other entry no line can hold
 (the JSON is hostile input), needs no check here: the writer leaves the
 property out and reports it (`property-not-written`), so one entry never
@@ -1422,7 +1423,8 @@ App: `apps/web`
   base-uri 'none'`. Links from card data are rendered only for `http(s):`,
   `mailto:`, `tel:` with `rel="noopener noreferrer"`; everything else is text.
   Lit templates escape by default; `unsafeHTML`, `unsafeSVG`,
-  `unsafeMathML` and `lit/static-html.js` (`unsafeStatic`) are banned
+  `unsafeMathML` and `lit/static-html.js` (`unsafeStatic`) are banned,
+  and so is any import from `lit-html`, which would get round it
   (Biome rule).
 - The origin is shared. Browser storage belongs to `remileduc.github.io`,
   whatever the path, so the other Pages sites of the account can open the
@@ -1639,8 +1641,8 @@ test + build green, docs updated, then stop for review and commit.
 ### M4.5. `@vcards-io/jscontact`: match, diff, merge (medium)
 
 - `renameId`/`removeEntry`, `matchCardSets`, `diffCards`/`diffCardSets`,
-  `mergeCards`/`mergeCardSets`, tuned on the `*.jscontact.json` fixtures M4 produced
-  (two exports of the same phone are the reference case).
+  `mergeCards`/`mergeCardSets`, tuned on the `*.jscontact.json` fixtures
+  M4 produced.
 - The matching passes are tested on Cards the test edits itself (see
   "Match, diff, merge", Tests): no second export of the phone is needed.
 - Placed here, not in M8, because M5's round-trip tests read far better

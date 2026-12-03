@@ -1211,10 +1211,15 @@ them twice, and a manual run on `main` still publishes the badge. Only
 the `deploy` job holds `pages: write` and `id-token: write`. A run on
 `main` is no longer cancelled by the next push, since it may be in the
 middle of a deployment: it finishes, and the newest waiting run follows.
-A re-run keeps the commit of its first attempt, so the `deploy` job asks
-the API for the head of `main` and skips the deployment when it is no
-longer its own commit: re-running an old run cannot roll the site back.
-This costs the job `contents: read`.
+A re-run keeps the commit of its first attempt, so a re-run of the
+`deploy` job asks the API for the head of `main` and skips the
+deployment, with a notice, when it is no longer its own commit:
+re-running an old run cannot roll the site back. A first attempt does
+not ask: the runs on `main` are queued in push order, and asking would
+leave a commit that passed undeployed whenever the next push arrived
+during its checks. This costs the job `contents: read`. The job runs in
+`remileduc/vcards-io` only, so the CI of a fork does not fail on a Pages
+site it does not have.
 
 2026-11-24 The oracle is dropped
 --------------------------------
@@ -1258,6 +1263,9 @@ and `lit/static-html.js`, whose `unsafeStatic` splices a string into the
 template itself. Both are banned by the same rule. The whole static
 module is, `literal` included: nothing in the app needs a tag name chosen
 at run time, and a ban by module is one line where a ban by export is not.
+`lit-html` and everything under it are banned as well: `lit` only
+re-exports that package, so the same directives could be imported from
+there, past the rule.
 
 2026-11-24 Workspace packages are wired once, through tsconfig paths
 --------------------------------------------------------------------
@@ -1294,14 +1302,15 @@ Three things follow. `maxContentLines` moved from the line reader to
 `parseVCards`, which counts the lines as they pass; an input over the cap
 is still refused whole, but only once that many lines were read and the
 cards closed before the cap decoded (the one it cut is not), and of the
-issues raised until then only those about the input as a whole are kept. Issues no longer come stage after stage, so they are
-sorted by line, those without one first: an order that can be stated,
-where the order the stages happen to interleave in could not. The
-`issues-truncated` notice of a code takes the line of the first issue it
-replaces, so the sort leaves it after the last one kept. And the
-second lexing of each header, 15 % of the time, stays: sharing it would
-tie the line reader to the lexer's issues for half a millisecond on a
-real export.
+issues raised until then only those about the input as a whole are kept.
+Issues no longer come stage after stage, so they are sorted by line,
+those without one first: an order that can be stated, where the order
+the stages happen to interleave in could not. The `issues-truncated`
+notice of a code takes the line and the card of the first issue it
+replaces, so the sort leaves it after the last one kept. And the second
+lexing of each header, 15 % of the time, stays: sharing it would tie the
+line reader to the lexer's issues for half a millisecond on a real
+export.
 
 2026-12-02 Vendor rules stay in vcard; their tables are shared in M5
 --------------------------------------------------------------------

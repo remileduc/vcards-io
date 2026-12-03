@@ -56,7 +56,10 @@ jobs:
   deploy:
     name: Deploy to GitHub Pages
     needs: check
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    # A fork has no Pages site to deploy to: its CI must not fail for that.
+    if: >-
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+      && github.repository == 'remileduc/vcards-io'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -67,12 +70,17 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       # A re-run keeps its first SHA: an older commit must not replace a newer deployment.
+      # First attempts need no check, they are queued in push order.
       - id: tip
+        if: github.run_attempt > 1
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ "$sha" != "$GITHUB_SHA" ]; then
+            echo "::notice::main is now at $sha: this re-run does not deploy"
+          fi
       - id: deployment
-        if: steps.tip.outputs.sha == github.sha
+        if: github.run_attempt == 1 || steps.tip.outputs.sha == github.sha
         uses: actions/deploy-pages@v5

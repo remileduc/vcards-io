@@ -664,6 +664,15 @@ describe("hostile input", () => {
 		expect(issues[1000]).toMatchObject({ code: "issues-truncated", line: 1003, card: 0 });
 	});
 
+	test("the truncation notice keeps the card of the issue it replaces", () => {
+		// A nested BEGIN line is in two cards: by line range the notice would go to the one it closed.
+		const { issues } = parseVCards("BEGIN:VCARD\nFN:x\n".repeat(1003));
+		const notice = issues.find(
+			(i) => i.code === "issues-truncated" && i.message.includes("version-missing"),
+		);
+		expect(notice).toMatchObject({ line: 2001, card: 1000 });
+	});
+
 	test("BOM, UTF-16, missing END and nested BEGIN come through the public API", () => {
 		const bom = parseVCards(`\uFEFF${card("4.0", "FN:a")}`);
 		expect(bom.cards).toHaveLength(1);

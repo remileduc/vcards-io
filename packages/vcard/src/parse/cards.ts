@@ -36,13 +36,8 @@ interface OpenAgent {
 }
 
 /**
- * Groups logical lines into cards. BEGIN/END are matched case-insensitively; a missing END
- * closes the card at EOF, a 2.1 AGENT's nested vCard (after an empty `AGENT:` as in the
- * versit example, or right after the colon as in its grammar) becomes that AGENT's raw text
- * value, any other nested BEGIN closes the current card. VERSION may sit anywhere in the
- * card and is consumed here, never kept as a line; without one, 2.1 is assumed when 2.1
- * syntax was seen, 3.0 otherwise. Lines starting with "#" are comments to AOSP and skipped
- * here too. A card is given as soon as it closes, so its lines can go once it is decoded.
+ * Groups logical lines into cards, tolerantly (plan.md, "Card grouping"). A card is given
+ * as soon as it closes, so its lines can go once it is decoded.
  */
 export function* groupCards(lines: Iterable<LogicalLine>, issues: IssueSink): Generator<RawCard> {
 	let card: OpenCard | null = null;
