@@ -1,0 +1,42 @@
+import { type Card, validateCard } from "@vcards-io/jscontact";
+import type { VCard, VProperty } from "@vcards-io/vcard";
+import { ConvertContext } from "./context.js";
+import type { ConvertIssue } from "./issues.js";
+import { keepInVCardProps } from "./jcard.js";
+
+export interface ConvertResult {
+	card: Card;
+	issues: ConvertIssue[];
+}
+
+/**
+ * Converts one vCard of 4.0 semantics, so after `upgradeTo40`, to a JSContact Card.
+ * Throws a RangeError for another version, or a date out of range in a model built in code.
+ */
+export function vcardToJSContact(card: VCard): ConvertResult {
+	if (card.version !== "4.0") {
+		throw new RangeError(
+			`vcardToJSContact reads 4.0 cards only, got ${card.version}: call upgradeTo40 first`,
+		);
+	}
+	const ctx = new ConvertContext(card);
+	for (const p of card.properties) {
+		if (isEmptyDelimiter(p)) {
+			ctx.info("begin-end-dropped", `${p.name} is no property of a card: dropped`, p);
+			continue;
+		}
+		keepInVCardProps(p, ctx);
+	}
+	// It checks types only; a refusal is a fault of this converter, said rather than hidden.
+	for (const found of validateCard(ctx.card).issues) {
+		const message = `The converted Card is not valid (${found.code}): ${found.message}`;
+		ctx.report(found.severity, "card-invalid", message, found.path);
+	}
+	return { card: ctx.card, issues: ctx.issues };
+}
+
+/** A stray `BEGIN:` or `END:` the reader kept as a property: it holds no data of the contact. */
+function isEmptyDelimiter(p: VProperty): boolean {
+	const isDelimiter = p.name === "BEGIN" || p.name === "END";
+	return isDelimiter && p.value.kind === "unknown" && p.value.raw === "";
+}

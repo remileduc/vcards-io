@@ -1,0 +1,37 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "n",
+        {},
+        "text",
+        [
+          "Firefox",
+          "Barbara",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "fn",
+        {},
+        "text",
+        "Barbara Firefox"
+      ],
+      [
+        "tel",
+        {
+          "type": "cell"
+        },
+        "text",
+        "+966238347324"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

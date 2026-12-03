@@ -1,0 +1,23 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "fn",
+        {},
+        "text",
+        "Pittsburgh Pirates"
+      ],
+      [
+        "geo",
+        {
+          "x-address": "Pittsburgh Pirates\n115 Federal St\nPittsburgh, PA 15212"
+        },
+        "uri",
+        "geo:40.446816,-80.00566"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

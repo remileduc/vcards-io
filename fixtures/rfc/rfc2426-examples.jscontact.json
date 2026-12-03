@@ -1,0 +1,174 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "fn",
+        {},
+        "text",
+        "Frank Dawson"
+      ],
+      [
+        "org",
+        {},
+        "text",
+        [
+          "Lotus Development Corporation"
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": [
+            "work",
+            "postal",
+            "parcel"
+          ]
+        },
+        "text",
+        [
+          "",
+          "",
+          "6544 Battleford Drive",
+          "Raleigh",
+          "NC",
+          "27613-3502",
+          "U.S.A.",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "voice",
+            "msg",
+            "work"
+          ]
+        },
+        "text",
+        "+1-919-676-9515"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "fax",
+            "work"
+          ]
+        },
+        "text",
+        "+1-919-676-9564"
+      ],
+      [
+        "email",
+        {
+          "pref": "1"
+        },
+        "text",
+        "Frank_Dawson@Lotus.com"
+      ],
+      [
+        "email",
+        {},
+        "text",
+        "fdawson@earthlink.net"
+      ],
+      [
+        "url",
+        {},
+        "uri",
+        "http://home.earthlink.net/~fdawson"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  },
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "fn",
+        {},
+        "text",
+        "Tim Howes"
+      ],
+      [
+        "org",
+        {},
+        "text",
+        [
+          "Netscape Communications Corp."
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": "work"
+        },
+        "text",
+        [
+          "",
+          "",
+          "501 E. Middlefield Rd.",
+          "Mountain View",
+          "CA",
+          " 94043",
+          "U.S.A.",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "voice",
+            "msg",
+            "work"
+          ]
+        },
+        "text",
+        "+1-415-937-3419"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "fax",
+            "work"
+          ]
+        },
+        "text",
+        "+1-415-528-4164"
+      ],
+      [
+        "email",
+        {},
+        "text",
+        "howes@netscape.com"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

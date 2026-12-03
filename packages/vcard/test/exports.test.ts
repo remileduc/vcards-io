@@ -19,6 +19,7 @@ const FOR_SIBLINGS = names(`
 	MEDIA_TYPE_NAMES mediaTypeFromName mediaTypeName declaredMediaType
 	RELATION_MAPPINGS relationMappingForAndroid relationMappingForLabel
 	URI_SCHEME
+	IssueCollector excerpt groupIndex
 `);
 
 test("the package exports the pinned names, and nothing else", () => {

@@ -1,0 +1,176 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "n",
+        {},
+        "text",
+        [
+          "Test",
+          "Cozy",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "fn",
+        {},
+        "text",
+        "Cozy Test"
+      ],
+      [
+        "note",
+        {},
+        "text",
+        "Something"
+      ],
+      [
+        "nickname",
+        {},
+        "text",
+        "Cozypseudo"
+      ],
+      [
+        "tel",
+        {
+          "type": "cell"
+        },
+        "text",
+        "060-000-0000"
+      ],
+      [
+        "email",
+        {
+          "type": "work"
+        },
+        "text",
+        "cozytest@cozycloud.cc"
+      ],
+      [
+        "email",
+        {
+          "type": "home"
+        },
+        "text",
+        "cozytest2@cozycloud.cc"
+      ],
+      [
+        "adr",
+        {
+          "type": "home"
+        },
+        "text",
+        [
+          "",
+          "",
+          "1 Sample Adress 75001 Paris",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": "home2"
+        },
+        "text",
+        [
+          "",
+          "",
+          "2 Sample Adress 75001 Paris",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "org",
+        {},
+        "text",
+        [
+          "Cozycloud"
+        ]
+      ],
+      [
+        "title",
+        {},
+        "text",
+        "Testeur Fou"
+      ],
+      [
+        "x-android-custom",
+        {},
+        "text",
+        [
+          "vnd.android.cursor.item/contact_event",
+          "2013-01-01",
+          "0",
+          "Date Perso",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "anniversary",
+        {},
+        "date-and-or-time",
+        "2013-01-01"
+      ],
+      [
+        "bday",
+        {},
+        "date-and-or-time",
+        "1989-02-02"
+      ],
+      [
+        "related",
+        {
+          "type": "friend"
+        },
+        "text",
+        "Cozypouet"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

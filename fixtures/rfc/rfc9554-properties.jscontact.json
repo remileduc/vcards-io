@@ -1,0 +1,293 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "fn",
+        {},
+        "text",
+        "John Quinlan Public"
+      ],
+      [
+        "adr",
+        {
+          "geo": "geo:12.3457,78.910"
+        },
+        "text",
+        [
+          "",
+          "",
+          "123 Main Street",
+          "Any Town",
+          "CA",
+          "91921-1234",
+          "U.S.A",
+          "",
+          "",
+          "",
+          "123",
+          "Main Street",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "n",
+        {},
+        "text",
+        [
+          "Public",
+          "John",
+          "Quinlan",
+          "Mr.",
+          "Esq.",
+          "",
+          ""
+        ]
+      ],
+      [
+        "n",
+        {},
+        "text",
+        [
+          "Stevenson",
+          "John",
+          [
+            "Philip",
+            "Paul"
+          ],
+          "Dr.",
+          [
+            "Jr.",
+            "M.D.",
+            "A.C.P."
+          ],
+          "",
+          "Jr."
+        ]
+      ],
+      [
+        "created",
+        {},
+        "timestamp",
+        "2022-07-05T09:34:12Z"
+      ],
+      [
+        "created",
+        {},
+        "timestamp",
+        "2021-10-22T14:00:00-05:00"
+      ],
+      [
+        "gramgender",
+        {
+          "language": "de"
+        },
+        "text",
+        "feminine"
+      ],
+      [
+        "language",
+        {},
+        "language-tag",
+        "de-AT"
+      ],
+      [
+        "pronouns",
+        {
+          "language": "en",
+          "pref": "1"
+        },
+        "text",
+        "xe/xir"
+      ],
+      [
+        "pronouns",
+        {
+          "language": "en",
+          "pref": "2"
+        },
+        "text",
+        "they/them"
+      ],
+      [
+        "socialprofile",
+        {
+          "service-type": "Mastodon"
+        },
+        "uri",
+        "https://example.com/@foo"
+      ],
+      [
+        "socialprofile",
+        {},
+        "uri",
+        "https://example.com/ietf"
+      ],
+      [
+        "socialprofile",
+        {
+          "service-type": "SomeSite"
+        },
+        "text",
+        "peter94"
+      ],
+      [
+        "socialprofile",
+        {
+          "username": "The Foo"
+        },
+        "uri",
+        "https://example.com/@foo"
+      ],
+      [
+        "note",
+        {
+          "author": "mailto:john@example.com"
+        },
+        "text",
+        "This is some note."
+      ],
+      [
+        "note",
+        {
+          "author-name": "_:l33tHckr:_"
+        },
+        "text",
+        "A note by an unusual author name."
+      ],
+      [
+        "note",
+        {
+          "created": "20221122T151823Z"
+        },
+        "text",
+        "This is some note."
+      ],
+      [
+        "n",
+        {},
+        "text",
+        [
+          "",
+          "John",
+          "Quinlan",
+          "Mr.",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "fn",
+        {
+          "derived": "TRUE"
+        },
+        "text",
+        "Mr. John Quinlan"
+      ],
+      [
+        "n",
+        {
+          "altid": "1",
+          "language": "zh-Hant"
+        },
+        "text",
+        [
+          "孫",
+          "中山",
+          [
+            "文",
+            "逸仙"
+          ],
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "n",
+        {
+          "altid": "1",
+          "phonetic": "jyut",
+          "script": "Latn",
+          "language": "yue"
+        },
+        "text",
+        [
+          "syun1",
+          "zung1saan1",
+          [
+            "man4",
+            "jat6sin1"
+          ],
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": "billing"
+        },
+        "text",
+        [
+          "",
+          "",
+          "123 Main Street",
+          "Any Town",
+          "CA",
+          "91921-1234",
+          "U.S.A.",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": "delivery"
+        },
+        "text",
+        [
+          "",
+          "",
+          "123 Main Street",
+          "Any Town",
+          "CA",
+          "91921-1234",
+          "U.S.A.",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

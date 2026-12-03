@@ -1,0 +1,555 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "fn",
+        {},
+        "text",
+        "Mr AAAgoogleFirst Middleone Middletwo von AAALast Jr"
+      ],
+      [
+        "n",
+        {},
+        "text",
+        [
+          "von AAALast",
+          "AAAgoogleFirst",
+          "Middleone Middletwo",
+          "Mr",
+          "Jr",
+          "",
+          ""
+        ]
+      ],
+      [
+        "email",
+        {
+          "type": "home"
+        },
+        "text",
+        "homeEmail@example.com"
+      ],
+      [
+        "email",
+        {
+          "type": "work"
+        },
+        "text",
+        "workEmail@example.com"
+      ],
+      [
+        "email",
+        {
+          "group": "item1"
+        },
+        "text",
+        "customEmail@example.com"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item1"
+        },
+        "text",
+        "Arbitrary String"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "AIM"
+        },
+        "uri",
+        "aim:AIM"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "GoogleTalk"
+        },
+        "uri",
+        "xmpp:gTalk"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "Yahoo"
+        },
+        "uri",
+        "ymsgr:Yahoo"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "Jabber"
+        },
+        "uri",
+        "xmpp:Jabber"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "MSN"
+        },
+        "uri",
+        "msnim:MSN"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "Skype"
+        },
+        "uri",
+        "skype:Skype"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "QQ"
+        },
+        "uri",
+        "qq:QQ"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "ICQ"
+        },
+        "uri",
+        "icq:ICQ"
+      ],
+      [
+        "tel",
+        {
+          "type": "home"
+        },
+        "text",
+        "+1 860 355 3887"
+      ],
+      [
+        "tel",
+        {
+          "type": "work"
+        },
+        "text",
+        "+1 860 350 0301"
+      ],
+      [
+        "tel",
+        {
+          "type": "cell"
+        },
+        "text",
+        "+1 203 207 1047"
+      ],
+      [
+        "tel",
+        {
+          "type": "main"
+        },
+        "text",
+        "+1 212 555 1234"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "work",
+            "fax"
+          ]
+        },
+        "text",
+        "+1 212 555 2345"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "home",
+            "fax"
+          ]
+        },
+        "text",
+        "+1 212 555 3456"
+      ],
+      [
+        "tel",
+        {
+          "group": "item2"
+        },
+        "text",
+        "+1 212 555 4567"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item2"
+        },
+        "text",
+        "GRAND_CENTRAL"
+      ],
+      [
+        "tel",
+        {
+          "type": "pager"
+        },
+        "text",
+        "+1 212 555 0000"
+      ],
+      [
+        "adr",
+        {
+          "type": "home"
+        },
+        "text",
+        [
+          "",
+          "",
+          "678 Plain Home Address\nAll one field 354\nBridgeport CT 06834",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": "work"
+        },
+        "text",
+        [
+          "POB 999",
+          "Northville",
+          "80 Maple Road",
+          "Danbury",
+          "CT",
+          "06810",
+          "USA",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "adr",
+        {
+          "group": "item3"
+        },
+        "text",
+        [
+          "",
+          "",
+          "678 Elm Street\nApt 354\n",
+          "Bridgeport",
+          "CT",
+          "06834",
+          "USA",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item3"
+        },
+        "text",
+        "Weekends"
+      ],
+      [
+        "bday",
+        {},
+        "date-and-or-time",
+        "1961-04-05"
+      ],
+      [
+        "org",
+        {},
+        "text",
+        [
+          "SuperCorp"
+        ]
+      ],
+      [
+        "title",
+        {},
+        "text",
+        "Chairman"
+      ],
+      [
+        "url",
+        {
+          "group": "item4"
+        },
+        "uri",
+        "http://profile.example.com/"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item4"
+        },
+        "text",
+        "PROFILE"
+      ],
+      [
+        "url",
+        {
+          "group": "item5"
+        },
+        "uri",
+        "http://blog.example.com/"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item5"
+        },
+        "text",
+        "BLOG"
+      ],
+      [
+        "url",
+        {
+          "group": "item6"
+        },
+        "uri",
+        "http://home.example.com/"
+      ],
+      [
+        "url",
+        {
+          "type": "work"
+        },
+        "uri",
+        "http://work.example.com/"
+      ],
+      [
+        "url",
+        {
+          "group": "item7"
+        },
+        "uri",
+        "http://custom.example.com/"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item7"
+        },
+        "text",
+        "arbitraryString"
+      ],
+      [
+        "x-abdate",
+        {
+          "group": "item8"
+        },
+        "date-and-or-time",
+        "2014-12-31"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item8"
+        },
+        "text",
+        "Died"
+      ],
+      [
+        "anniversary",
+        {
+          "group": "item9"
+        },
+        "date-and-or-time",
+        "2001-01-01"
+      ],
+      [
+        "related",
+        {
+          "type": "spouse",
+          "group": "item10"
+        },
+        "text",
+        "Spouse"
+      ],
+      [
+        "related",
+        {
+          "type": "child",
+          "group": "item11"
+        },
+        "text",
+        "Child One"
+      ],
+      [
+        "related",
+        {
+          "type": "x-mother",
+          "group": "item12"
+        },
+        "text",
+        "Mom"
+      ],
+      [
+        "related",
+        {
+          "type": "x-father",
+          "group": "item13"
+        },
+        "text",
+        "Dad"
+      ],
+      [
+        "related",
+        {
+          "type": "parent",
+          "group": "item14"
+        },
+        "text",
+        "Step-parent"
+      ],
+      [
+        "related",
+        {
+          "type": "x-brother",
+          "group": "item15"
+        },
+        "text",
+        "Big Bro"
+      ],
+      [
+        "related",
+        {
+          "type": "x-sister",
+          "group": "item16"
+        },
+        "text",
+        "Lil Sis"
+      ],
+      [
+        "related",
+        {
+          "type": "friend",
+          "group": "item17"
+        },
+        "text",
+        "Good Friend"
+      ],
+      [
+        "related",
+        {
+          "type": "kin",
+          "group": "item18"
+        },
+        "text",
+        "Some Relative"
+      ],
+      [
+        "related",
+        {
+          "type": "x-manager",
+          "group": "item19"
+        },
+        "text",
+        "Big Boss"
+      ],
+      [
+        "related",
+        {
+          "type": "x-assistant",
+          "group": "item20"
+        },
+        "text",
+        "Personal Assistant"
+      ],
+      [
+        "related",
+        {
+          "type": "x-referred-by",
+          "group": "item21"
+        },
+        "text",
+        "Referred By"
+      ],
+      [
+        "related",
+        {
+          "type": "x-partner",
+          "group": "item22"
+        },
+        "text",
+        "Partner"
+      ],
+      [
+        "related",
+        {
+          "type": "x-domestic-partner",
+          "group": "item23"
+        },
+        "text",
+        "Domestic Partner"
+      ],
+      [
+        "related",
+        {
+          "type": "x-custom",
+          "group": "item24"
+        },
+        "text",
+        "Custom"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item24"
+        },
+        "text",
+        "Arbitrary-string"
+      ],
+      [
+        "note",
+        {},
+        "text",
+        "Blah, blah\n\nblah blah blah.\n\nblahblah\nCustom: Custom field data"
+      ],
+      [
+        "\\narbitrary_string",
+        {},
+        "unknown",
+        " Another custom field"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

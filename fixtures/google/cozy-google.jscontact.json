@@ -1,0 +1,196 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "n",
+        {},
+        "text",
+        [
+          "Test",
+          "Cozy",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "fn",
+        {},
+        "text",
+        "Cozy Test"
+      ],
+      [
+        "email",
+        {
+          "type": "work"
+        },
+        "text",
+        "cozytest@cozycloud.cc"
+      ],
+      [
+        "email",
+        {
+          "type": "home"
+        },
+        "text",
+        "cozytest2@cozycloud.cc"
+      ],
+      [
+        "tel",
+        {
+          "type": "cell"
+        },
+        "text",
+        "0600000000"
+      ],
+      [
+        "tel",
+        {
+          "type": "work"
+        },
+        "text",
+        "0610000000"
+      ],
+      [
+        "adr",
+        {
+          "type": "home"
+        },
+        "text",
+        [
+          "",
+          "",
+          "1 Sample Adress",
+          "PARIS",
+          "",
+          "75001",
+          "FRANCE",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": "work"
+        },
+        "text",
+        [
+          "",
+          "",
+          "2 Sample Address",
+          "PARIS",
+          "",
+          "75002",
+          "FRANCE",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "org",
+        {},
+        "text",
+        [
+          "Cozycloud"
+        ]
+      ],
+      [
+        "title",
+        {},
+        "text",
+        "Testeur Fou"
+      ],
+      [
+        "bday",
+        {},
+        "date-and-or-time",
+        "1989-02-02"
+      ],
+      [
+        "url",
+        {
+          "group": "item1"
+        },
+        "uri",
+        "http://test.example.com"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item1"
+        },
+        "text",
+        "PROFILE"
+      ],
+      [
+        "email",
+        {
+          "group": "item2"
+        },
+        "text",
+        "test3@example.com"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item2"
+        },
+        "text",
+        "truc"
+      ],
+      [
+        "anniversary",
+        {
+          "group": "item3"
+        },
+        "date-and-or-time",
+        "2013-01-01"
+      ],
+      [
+        "related",
+        {
+          "type": "friend",
+          "group": "item4"
+        },
+        "text",
+        "Cozypouet"
+      ],
+      [
+        "note",
+        {},
+        "text",
+        "Something"
+      ],
+      [
+        "title",
+        {},
+        "text",
+        "CEO"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

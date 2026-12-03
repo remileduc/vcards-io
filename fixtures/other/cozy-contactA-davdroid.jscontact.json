@@ -1,0 +1,148 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "uid",
+        {},
+        "text",
+        "2b838d8f3980384187b8f6ee7f00b372"
+      ],
+      [
+        "fn",
+        {},
+        "text",
+        "Testé de Cozy"
+      ],
+      [
+        "n",
+        {},
+        "text",
+        [
+          "de Cozy",
+          "Testé",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "tel",
+        {
+          "type": "work"
+        },
+        "text",
+        "0123456789"
+      ],
+      [
+        "tel",
+        {
+          "type": "cell"
+        },
+        "text",
+        "+33612345678"
+      ],
+      [
+        "email",
+        {
+          "type": "work"
+        },
+        "text",
+        "test.decozy@cozycloud.cc"
+      ],
+      [
+        "email",
+        {
+          "type": "home"
+        },
+        "text",
+        "testcozy@cozycloud.cc"
+      ],
+      [
+        "note",
+        {},
+        "text",
+        "46b12,\n3ème étage droite."
+      ],
+      [
+        "adr",
+        {
+          "type": "work",
+          "label": "4, rue Léon Jouhaux\n75010 Paris  \n "
+        },
+        "text",
+        [
+          "",
+          "",
+          "4, rue Léon Jouhaux\n75010 Paris",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": "home",
+          "label": "12, rue René Boulanger\n75010 Paris  \n "
+        },
+        "text",
+        [
+          "",
+          "",
+          "12, rue René Boulanger\n75010 Paris",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "categories",
+        {},
+        "text",
+        "groupe1",
+        "groupe2"
+      ],
+      [
+        "prodid",
+        {},
+        "text",
+        "DAVdroid/0.6.8 (ez-vcard/0.9.6)"
+      ],
+      [
+        "rev",
+        {},
+        "timestamp",
+        "2015-02-06T07:33:47Z"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

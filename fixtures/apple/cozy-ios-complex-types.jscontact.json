@@ -1,0 +1,167 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "prodid",
+        {},
+        "text",
+        "-//Apple Inc.//iOS 8.1.2//EN"
+      ],
+      [
+        "n",
+        {},
+        "text",
+        [
+          "de Cozy",
+          "Testé",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "fn",
+        {},
+        "text",
+        "Testé de Cozy"
+      ],
+      [
+        "org",
+        {},
+        "text",
+        [
+          "Société Cozycloud",
+          ""
+        ]
+      ],
+      [
+        "email",
+        {
+          "type": "home",
+          "pref": "1"
+        },
+        "text",
+        "testcozy@cozycloud.cc"
+      ],
+      [
+        "email",
+        {
+          "type": "work"
+        },
+        "text",
+        "test.decozy@cozycloud.cc"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "cell",
+            "voice"
+          ],
+          "pref": "1"
+        },
+        "text",
+        "+33 6 12 34 56 78"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "work",
+            "voice"
+          ]
+        },
+        "text",
+        "01 23 45 67 89"
+      ],
+      [
+        "adr",
+        {
+          "type": "home",
+          "pref": "1",
+          "cc": "FR",
+          "group": "item1"
+        },
+        "text",
+        [
+          "",
+          "",
+          "12, rue René Boulanger",
+          "Paris",
+          "",
+          "75010",
+          "France",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": "work",
+          "cc": "FR",
+          "group": "item2"
+        },
+        "text",
+        [
+          "",
+          "",
+          "4, rue Léon Jouhaux",
+          "Paris",
+          "",
+          "75010",
+          "France",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "note",
+        {},
+        "text",
+        "46b12,\n3ème étage droite."
+      ],
+      [
+        "bday",
+        {},
+        "date-and-or-time",
+        "--02-02"
+      ],
+      [
+        "rev",
+        {},
+        "timestamp",
+        "2015-01-19T09:25:56Z"
+      ],
+      [
+        "uid",
+        {},
+        "text",
+        "8925F4AF-9773-4030-ACDE-F12D78627DBD"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

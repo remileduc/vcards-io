@@ -199,6 +199,9 @@ change in any release; pin an exact version if you depend on them.
 | Relations            | `RELATION_MAPPINGS`, `RelationMapping`,                    |
 |                      | `relationMappingForAndroid`, `relationMappingForLabel`     |
 | Grammar              | `URI_SCHEME`                                               |
+| Issues               | `IssueCollector` (the cap per code, generic on the code),  |
+|                      | `excerpt` (a value quoted for a message)                   |
+| Groups               | `groupIndex`, `Group`, `GroupIndex`                        |
 
 There is no public unfolder and no quoted-printable encoder: unfolding is
 the parser's job (a plain RFC 6350 unfolder would disagree with it on 2.1

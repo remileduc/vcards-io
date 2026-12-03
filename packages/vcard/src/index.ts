@@ -50,6 +50,7 @@ export { serializeVCards } from "./write/engine.js";
 // For the sibling @vcards-io packages: these tables follow the registry and the importers,
 // and may change in any release.
 
+export { excerpt, IssueCollector } from "./issues.js";
 export {
 	type Cardinality,
 	COMMON_PARAMS,
@@ -61,6 +62,7 @@ export {
 	TEXT_FAMILY,
 	VALUE_TOKENS,
 } from "./registry.js";
+export { type Group, type GroupIndex, groupIndex } from "./upgrade/context.js";
 export {
 	RELATION_MAPPINGS,
 	type RelationMapping,

@@ -1,0 +1,60 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "kind",
+        {},
+        "text",
+        "individual"
+      ],
+      [
+        "fn",
+        {},
+        "text",
+        "Jane Doe"
+      ],
+      [
+        "org",
+        {},
+        "text",
+        [
+          "ABC, Inc.",
+          "North American Division",
+          "Marketing"
+        ]
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  },
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "kind",
+        {},
+        "text",
+        "org"
+      ],
+      [
+        "fn",
+        {},
+        "text",
+        "ABC Marketing"
+      ],
+      [
+        "org",
+        {},
+        "text",
+        [
+          "ABC, Inc.",
+          "North American Division",
+          "Marketing"
+        ]
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

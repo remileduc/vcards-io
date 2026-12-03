@@ -1,0 +1,537 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "n",
+        {},
+        "text",
+        [
+          "Smith",
+          "Jhon",
+          "Middle",
+          "Dr.",
+          "Suffix",
+          "",
+          ""
+        ]
+      ],
+      [
+        "fn",
+        {},
+        "text",
+        "Dr. Jhon middle 2, Suffix"
+      ],
+      [
+        "x-phonetic-first-name",
+        {},
+        "text",
+        "Jon"
+      ],
+      [
+        "x-phonetic-middle-name",
+        {},
+        "text",
+        "Middle"
+      ],
+      [
+        "x-phonetic-last-name",
+        {},
+        "text",
+        "Smiss"
+      ],
+      [
+        "nickname",
+        {},
+        "text",
+        "Pseudo"
+      ],
+      [
+        "bday",
+        {},
+        "date-and-or-time",
+        "2015-03-03"
+      ],
+      [
+        "org",
+        {},
+        "text",
+        [
+          "SuperCorp"
+        ]
+      ],
+      [
+        "title",
+        {},
+        "text",
+        "Chairman"
+      ],
+      [
+        "url",
+        {},
+        "uri",
+        "http://cozy.io"
+      ],
+      [
+        "note",
+        {},
+        "text",
+        "Notes"
+      ],
+      [
+        "email",
+        {
+          "type": "home"
+        },
+        "text",
+        "mail@supercorp.com"
+      ],
+      [
+        "email",
+        {
+          "type": "work"
+        },
+        "text",
+        "mail2@supercorp.com"
+      ],
+      [
+        "email",
+        {},
+        "text",
+        "mail3@supercorp.cpm"
+      ],
+      [
+        "email",
+        {},
+        "text",
+        "mail4@supercorp.com"
+      ],
+      [
+        "adr",
+        {
+          "type": "home"
+        },
+        "text",
+        [
+          "",
+          "",
+          "678 Plain Home Address\\nAll one field 354\\nBridgeport CT 06",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "tel",
+        {
+          "type": "cell"
+        },
+        "text",
+        "060-000-0001"
+      ],
+      [
+        "tel",
+        {
+          "type": "home"
+        },
+        "text",
+        "060-000-0002"
+      ],
+      [
+        "tel",
+        {
+          "type": "work"
+        },
+        "text",
+        "060-000-0003"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "work",
+            "fax"
+          ]
+        },
+        "text",
+        "060-000-0004"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "home",
+            "fax"
+          ]
+        },
+        "text",
+        "060-000-0005"
+      ],
+      [
+        "tel",
+        {
+          "type": "pager"
+        },
+        "text",
+        "06 00 00 00 06"
+      ],
+      [
+        "tel",
+        {},
+        "text",
+        "060-000-0007"
+      ],
+      [
+        "tel",
+        {},
+        "text",
+        "060-000-0008"
+      ],
+      [
+        "tel",
+        {
+          "type": "car"
+        },
+        "text",
+        "060-000-0009"
+      ],
+      [
+        "tel",
+        {
+          "type": "work",
+          "pref": "1"
+        },
+        "text",
+        "060-000-0010"
+      ],
+      [
+        "tel",
+        {
+          "type": "isdn"
+        },
+        "text",
+        "060-000-0011"
+      ],
+      [
+        "tel",
+        {
+          "pref": "1"
+        },
+        "text",
+        "060-000-0012"
+      ],
+      [
+        "tel",
+        {
+          "type": "fax"
+        },
+        "text",
+        "060-000-0013"
+      ],
+      [
+        "tel",
+        {},
+        "text",
+        "060-000-0014"
+      ],
+      [
+        "tel",
+        {
+          "type": "tlx"
+        },
+        "text",
+        "060-000-0015"
+      ],
+      [
+        "tel",
+        {},
+        "text",
+        "060-000-0016"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "work",
+            "cell"
+          ]
+        },
+        "text",
+        "060-000-0017"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "work",
+            "pager"
+          ]
+        },
+        "text",
+        "060-000-0018"
+      ],
+      [
+        "tel",
+        {},
+        "text",
+        "060-000-0019"
+      ],
+      [
+        "tel",
+        {
+          "type": "msg"
+        },
+        "text",
+        "060-000-0020"
+      ],
+      [
+        "anniversary",
+        {},
+        "date-and-or-time",
+        "2015-03-04"
+      ],
+      [
+        "x-android-custom",
+        {},
+        "text",
+        [
+          "vnd.android.cursor.item/contact_event",
+          "2015-03-05",
+          "2",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "x-android-custom",
+        {},
+        "text",
+        [
+          "vnd.android.cursor.item/contact_event",
+          "2015-03-06",
+          "0",
+          "Date Personnalisé",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "impp",
+        {
+          "service-type": "Skype"
+        },
+        "uri",
+        "skype:skypeaccount"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "AIM"
+        },
+        "uri",
+        "aim:aimaccount"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "MSN"
+        },
+        "uri",
+        "msnim:winaccount"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "Yahoo"
+        },
+        "uri",
+        "ymsgr:yahooaccount"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "QQ"
+        },
+        "uri",
+        "qq:qqaccount"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "GoogleTalk"
+        },
+        "uri",
+        "xmpp:account"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "ICQ"
+        },
+        "uri",
+        "icq:account"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "Jabber"
+        },
+        "uri",
+        "xmpp:account"
+      ],
+      [
+        "impp",
+        {},
+        "uri",
+        "sip:appel-internet"
+      ],
+      [
+        "related",
+        {
+          "type": "x-assistant"
+        },
+        "text",
+        "Assistant"
+      ],
+      [
+        "related",
+        {
+          "type": "x-brother"
+        },
+        "text",
+        "Brother"
+      ],
+      [
+        "related",
+        {
+          "type": "child"
+        },
+        "text",
+        "Child"
+      ],
+      [
+        "related",
+        {
+          "type": "x-domestic-partner"
+        },
+        "text",
+        "Domestic Partner"
+      ],
+      [
+        "related",
+        {
+          "type": "x-father"
+        },
+        "text",
+        "Father"
+      ],
+      [
+        "related",
+        {
+          "type": "friend"
+        },
+        "text",
+        "Friend"
+      ],
+      [
+        "related",
+        {
+          "type": "x-manager"
+        },
+        "text",
+        "Manager"
+      ],
+      [
+        "related",
+        {
+          "type": "x-mother"
+        },
+        "text",
+        "Mother"
+      ],
+      [
+        "related",
+        {
+          "type": "parent"
+        },
+        "text",
+        "Parent"
+      ],
+      [
+        "related",
+        {
+          "type": "x-partner"
+        },
+        "text",
+        "Partner"
+      ],
+      [
+        "related",
+        {
+          "type": "x-referred-by"
+        },
+        "text",
+        "Referred by"
+      ],
+      [
+        "related",
+        {
+          "type": "kin"
+        },
+        "text",
+        "Relative"
+      ],
+      [
+        "related",
+        {
+          "type": "x-sister"
+        },
+        "text",
+        "Sister"
+      ],
+      [
+        "related",
+        {
+          "type": "spouse"
+        },
+        "text",
+        "Spouse"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

@@ -1,0 +1,141 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "fn",
+        {},
+        "text",
+        "Testé de Cozy"
+      ],
+      [
+        "n",
+        {},
+        "text",
+        [
+          "de Cozy",
+          "Testé",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "email",
+        {
+          "type": "work"
+        },
+        "text",
+        "test.decozy@cozycloud.cc"
+      ],
+      [
+        "email",
+        {
+          "type": "home"
+        },
+        "text",
+        "testcozy@cozycloud.cc"
+      ],
+      [
+        "tel",
+        {
+          "type": "cell"
+        },
+        "text",
+        "+33 6 12 34 56 78"
+      ],
+      [
+        "tel",
+        {
+          "type": "work"
+        },
+        "text",
+        "0123456789"
+      ],
+      [
+        "adr",
+        {
+          "type": "home"
+        },
+        "text",
+        [
+          "",
+          "",
+          "12, rue René Boulanger\n75010 Paris",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": "work"
+        },
+        "text",
+        [
+          "",
+          "",
+          "4, rue Léon Jouhaux\n75010 Paris",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "org",
+        {},
+        "text",
+        [
+          "Société Cozycloud"
+        ]
+      ],
+      [
+        "title",
+        {},
+        "text",
+        "Tésteur Fou"
+      ],
+      [
+        "bday",
+        {},
+        "date-and-or-time",
+        "1989-02-02"
+      ],
+      [
+        "note",
+        {},
+        "text",
+        "46b12,\n3ème étage droite."
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

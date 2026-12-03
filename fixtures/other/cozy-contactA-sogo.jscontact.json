@@ -1,0 +1,161 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "prodid",
+        {},
+        "text",
+        "-//Inverse inc.//SOGo Connector 1.0//EN"
+      ],
+      [
+        "uid",
+        {},
+        "text",
+        "C67C51E2-8A60-0001-38DA-18D01DBF80D0"
+      ],
+      [
+        "n",
+        {},
+        "text",
+        [
+          "de Cozy",
+          "Testé",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "fn",
+        {},
+        "text",
+        "Testé de Cozy"
+      ],
+      [
+        "org",
+        {},
+        "text",
+        [
+          "CozyCloud",
+          ""
+        ]
+      ],
+      [
+        "categories",
+        {},
+        "text",
+        "groupe1",
+        "groupe2"
+      ],
+      [
+        "adr",
+        {
+          "type": "work"
+        },
+        "text",
+        [
+          "",
+          "",
+          "4, rue Léon Jouhaux",
+          "Paris",
+          "",
+          "75010",
+          "France",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": "home"
+        },
+        "text",
+        [
+          "",
+          "",
+          "12, rue René Boulanger",
+          "Paris",
+          "",
+          "75010",
+          "France",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "tel",
+        {
+          "type": "work"
+        },
+        "text",
+        "01 23 45 67 89"
+      ],
+      [
+        "tel",
+        {
+          "type": "cell"
+        },
+        "text",
+        "+33612345678"
+      ],
+      [
+        "x-mozilla-html",
+        {},
+        "unknown",
+        "FALSE"
+      ],
+      [
+        "email",
+        {
+          "type": "work"
+        },
+        "text",
+        "test.decozy@cozycloud.cc"
+      ],
+      [
+        "email",
+        {
+          "type": "home"
+        },
+        "text",
+        "testcozy@cozycloud.cc"
+      ],
+      [
+        "bday",
+        {},
+        "date-and-or-time",
+        "1989-02-02"
+      ],
+      [
+        "note",
+        {},
+        "text",
+        "46b12,\n3ème étage droite."
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

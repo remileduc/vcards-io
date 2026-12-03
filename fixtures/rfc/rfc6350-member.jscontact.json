@@ -1,0 +1,114 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "kind",
+        {},
+        "text",
+        "group"
+      ],
+      [
+        "fn",
+        {},
+        "text",
+        "The Doe family"
+      ],
+      [
+        "member",
+        {},
+        "uri",
+        "urn:uuid:03a0e51f-d1aa-4385-8a53-e29025acd8af"
+      ],
+      [
+        "member",
+        {},
+        "uri",
+        "urn:uuid:b8767877-b4a1-4c70-9acc-505d3819e519"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  },
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "fn",
+        {},
+        "text",
+        "John Doe"
+      ],
+      [
+        "uid",
+        {},
+        "uri",
+        "urn:uuid:03a0e51f-d1aa-4385-8a53-e29025acd8af"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  },
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "fn",
+        {},
+        "text",
+        "Jane Doe"
+      ],
+      [
+        "uid",
+        {},
+        "uri",
+        "urn:uuid:b8767877-b4a1-4c70-9acc-505d3819e519"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  },
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "kind",
+        {},
+        "text",
+        "group"
+      ],
+      [
+        "fn",
+        {},
+        "text",
+        "Funky distribution list"
+      ],
+      [
+        "member",
+        {},
+        "uri",
+        "mailto:subscriber1@example.com"
+      ],
+      [
+        "member",
+        {},
+        "uri",
+        "xmpp:subscriber2@example.com"
+      ],
+      [
+        "member",
+        {},
+        "uri",
+        "sip:subscriber3@example.com"
+      ],
+      [
+        "member",
+        {},
+        "uri",
+        "tel:+1-418-555-5555"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

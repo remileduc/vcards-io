@@ -1,0 +1,428 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "tel",
+        {
+          "type": "home"
+        },
+        "text",
+        "+1-919-555-1234"
+      ],
+      [
+        "note",
+        {},
+        "text",
+        "Don't remember to order Girl  Scout cookies from Stacey today!"
+      ],
+      [
+        "note",
+        {},
+        "text",
+        "Don't remember to order Girl  Scout cookies from Stacey today!"
+      ],
+      [
+        "note",
+        {},
+        "text",
+        "This is a very long description that exists on a long line."
+      ],
+      [
+        "note",
+        {},
+        "text",
+        "This is a very long description  that exists on a long line."
+      ],
+      [
+        "adr",
+        {
+          "label": "123 Winding Way\r\n  Any Town, CA 12345\r\n  USA"
+        },
+        "text",
+        [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "tel",
+        {
+          "type": "home",
+          "group": "a"
+        },
+        "text",
+        "+1-213-555-1234"
+      ],
+      [
+        "note",
+        {
+          "group": "a"
+        },
+        "text",
+        "This is my vacation home."
+      ],
+      [
+        "photo",
+        {
+          "mediatype": "image/gif"
+        },
+        "uri",
+        "http://www.abc.com/dir_photos/my_photo.gif"
+      ],
+      [
+        "sound",
+        {},
+        "uri",
+        "<jsmith.part3.960817T083000.xyzMail@host1.com"
+      ],
+      [
+        "fn",
+        {},
+        "text",
+        "Mr. John Q. Public, Esq."
+      ],
+      [
+        "n",
+        {},
+        "text",
+        [
+          "Public",
+          "John",
+          "Quinlan",
+          "Mr.",
+          "Esq.",
+          "",
+          ""
+        ]
+      ],
+      [
+        "n",
+        {},
+        "text",
+        [
+          "Veni, Vidi, Vici",
+          "The Restaurant.",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "photo",
+        {},
+        "uri",
+        "file:///jqpublic.gif"
+      ],
+      [
+        "photo",
+        {},
+        "uri",
+        "data:image/gif;base64,R0lGODdhfgA4AOYAAAAAAK+vr62trVIxa6WlpZ+fnzEpCEpzlAha/0Kc74+PjyGMSuecKRhrtX9/fzExORBSjCEYCGtra2NjYyF7nDGE50JrhAg51qWtOTl7vee1MWu150o5e3PO/3sxcwAx/4R7GBgQOcDAwFoAQt61hJyMGHuUSpRKIf8A/wAY54yMjHtz"
+      ],
+      [
+        "bday",
+        {},
+        "date-and-or-time",
+        "1995-04-15"
+      ],
+      [
+        "bday",
+        {},
+        "date-and-or-time",
+        "1995-04-15"
+      ],
+      [
+        "adr",
+        {
+          "type": [
+            "dom",
+            "home"
+          ],
+          "label": "Suite 101\r\n123 Main Street\r\nAny Town, CA 91921-1234"
+        },
+        "text",
+        [
+          "P.O. Box 101",
+          "Suite 101",
+          "123 Main Street",
+          "Any Town",
+          "CA",
+          "91921-1234",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": [
+            "dom",
+            "work",
+            "home",
+            "postal"
+          ]
+        },
+        "text",
+        [
+          "P.O. Box 101",
+          "",
+          "",
+          "Any Town",
+          "CA",
+          "91921-1234",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": [
+            "dom",
+            "postal"
+          ],
+          "label": "P. O. Box 456\r\n123 Main Street\r\nAny Town, CA 91921-1234"
+        },
+        "text",
+        [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": [
+            "intl",
+            "parcel"
+          ],
+          "label": "Suite 101\r\n123 Main Street\r\nAny Town, CA 91921-1234\r\nU.S.A."
+        },
+        "text",
+        [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "work",
+            "msg",
+            "fax"
+          ],
+          "pref": "1"
+        },
+        "text",
+        "+1-800-555-1234"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "work",
+            "home",
+            "voice",
+            "fax"
+          ]
+        },
+        "text",
+        "+1-800-555-1234"
+      ],
+      [
+        "email",
+        {},
+        "text",
+        "john.public@abc.com"
+      ],
+      [
+        "mailer",
+        {},
+        "text",
+        "ccMail 2.2"
+      ],
+      [
+        "tz",
+        {},
+        "utc-offset",
+        "-05:00"
+      ],
+      [
+        "tz",
+        {},
+        "utc-offset",
+        "-08:00"
+      ],
+      [
+        "geo",
+        {},
+        "uri",
+        "geo:37.24,-17.87"
+      ],
+      [
+        "title",
+        {},
+        "text",
+        "V.P., Research and Development"
+      ],
+      [
+        "role",
+        {},
+        "text",
+        "Executive"
+      ],
+      [
+        "logo",
+        {},
+        "uri",
+        "data:image/gif;base64,R0lGODdhfgA4AOYAAAAAAK+vr62trVIxa6WlpZ+fnzEpCEpzlAha/0Kc74+PjyGMSuecKRhrtX9/fzExORBSjCEYCGtra2NjYyF7nDGE50JrhAg51qWtOTl7vee1MWu150o5e3PO/3sxcwAx/4R7GBgQOcDAwFoAQt61hJyMGHuUSpRKIf8A/wAY54yMjHtz"
+      ],
+      [
+        "agent",
+        {},
+        "text",
+        "BEGIN:VCARD\nVERSION:2.1\nN:Friday;Fred\nTEL;WORK;VOICE:+1-213-555-1234\nTEL;WORK;FAX:+1-213-555-5678\nEND:VCARD"
+      ],
+      [
+        "org",
+        {},
+        "text",
+        [
+          "ABC, Inc.",
+          "North American Division",
+          "Marketing"
+        ]
+      ],
+      [
+        "note",
+        {},
+        "text",
+        "This facsimile machine if operational 0830 to 1715 hours\r\nMonday through Friday. Call +1-213-555-1234 if you have problems\r\nwith access to the machine."
+      ],
+      [
+        "rev",
+        {},
+        "timestamp",
+        "1995-10-31T22:27:10"
+      ],
+      [
+        "rev",
+        {},
+        "timestamp",
+        "1995-10-31T22:27:10Z"
+      ],
+      [
+        "sound",
+        {},
+        "text",
+        "JON Q PUBLIK"
+      ],
+      [
+        "sound",
+        {},
+        "uri",
+        "file///multimed/audio/jqpublic.wav"
+      ],
+      [
+        "sound",
+        {},
+        "uri",
+        "data:audio/wav;base64,UklGRhAsAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YesrAACAg4eCeXR4e3uAhoiIiYmKjIiDfnx5eX6CgoKEhYWDenV5fH6BhISGiIiDfHZ2eXt/hIiKjY2IhH12d3Vyc3uDiIiFf3l7fn18eXl+houFf319fnyAgHl5eoCIiISChIeAfnt2"
+      ],
+      [
+        "url",
+        {},
+        "uri",
+        "http://abc.com/pub/directory/northam/jpublic.ecd"
+      ],
+      [
+        "uid",
+        {},
+        "text",
+        "19950401-080045-40000F192713-0052"
+      ],
+      [
+        "x-abc-video",
+        {
+          "type": "mpeg2"
+        },
+        "unknown",
+        "http://lonestar.bubbas.org/billibob.mpg"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

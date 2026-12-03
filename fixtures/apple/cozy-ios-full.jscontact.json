@@ -1,0 +1,806 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "prodid",
+        {},
+        "text",
+        "-//Apple Inc.//iOS 8.1.1//EN"
+      ],
+      [
+        "n",
+        {},
+        "text",
+        [
+          "Contact",
+          "Full",
+          "Middle",
+          "Dr.",
+          "Suffix",
+          "",
+          ""
+        ]
+      ],
+      [
+        "fn",
+        {},
+        "text",
+        "Dr. Full Middle Contact Suffix"
+      ],
+      [
+        "nickname",
+        {},
+        "text",
+        "Pseudo"
+      ],
+      [
+        "note",
+        {},
+        "text",
+        "My note"
+      ],
+      [
+        "x-phonetic-first-name",
+        {},
+        "text",
+        "Phonetic First Name"
+      ],
+      [
+        "x-phonetic-middle-name",
+        {},
+        "text",
+        "Phonetic Middle Name"
+      ],
+      [
+        "x-phonetic-last-name",
+        {},
+        "text",
+        "Phonetic Last Name"
+      ],
+      [
+        "org",
+        {},
+        "text",
+        [
+          "SuperCorp",
+          "Department"
+        ]
+      ],
+      [
+        "title",
+        {},
+        "text",
+        "Chairman"
+      ],
+      [
+        "email",
+        {
+          "type": "home",
+          "pref": "1"
+        },
+        "text",
+        "test@cozy.io"
+      ],
+      [
+        "email",
+        {
+          "type": "work"
+        },
+        "text",
+        "test2@cozy.io"
+      ],
+      [
+        "email",
+        {
+          "group": "item1"
+        },
+        "text",
+        "test3@cozy.io"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item1"
+        },
+        "text",
+        "iCloud"
+      ],
+      [
+        "email",
+        {
+          "type": "other",
+          "group": "item2"
+        },
+        "text",
+        "test4@cozy.io"
+      ],
+      [
+        "email",
+        {
+          "group": "item3"
+        },
+        "text",
+        "test5@cozy.io"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item3"
+        },
+        "text",
+        "Customemail"
+      ],
+      [
+        "email",
+        {
+          "type": "home"
+        },
+        "text",
+        "gelnior@free.fr"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "home",
+            "voice"
+          ],
+          "pref": "1"
+        },
+        "text",
+        "0102030400"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "work",
+            "voice"
+          ]
+        },
+        "text",
+        "0102030401"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "iphone",
+            "cell",
+            "voice"
+          ]
+        },
+        "text",
+        "0102030402"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "cell",
+            "voice"
+          ]
+        },
+        "text",
+        "0102030403"
+      ],
+      [
+        "tel",
+        {
+          "type": "main"
+        },
+        "text",
+        "010203040Nickname4"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "home",
+            "fax"
+          ]
+        },
+        "text",
+        "0102030405"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "work",
+            "fax"
+          ]
+        },
+        "text",
+        "0102030406"
+      ],
+      [
+        "tel",
+        {
+          "type": "pager"
+        },
+        "text",
+        "0102030407"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "other",
+            "voice"
+          ]
+        },
+        "text",
+        "0102030408"
+      ],
+      [
+        "tel",
+        {
+          "group": "item4"
+        },
+        "text",
+        "0102030409"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item4"
+        },
+        "text",
+        "Customphone"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "home",
+            "voice"
+          ]
+        },
+        "text",
+        "0867 45346"
+      ],
+      [
+        "adr",
+        {
+          "type": "home",
+          "pref": "1",
+          "cc": "FR",
+          "group": "item5"
+        },
+        "text",
+        [
+          "",
+          "",
+          "52\nRue Bonsergent",
+          "Paris",
+          "Ile De France",
+          "75010",
+          "France",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": "work",
+          "cc": "FR",
+          "group": "item6"
+        },
+        "text",
+        [
+          "",
+          "",
+          "53\nRue Bonsergent",
+          "Paris",
+          "Ile De France",
+          "75010",
+          "France",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": "other",
+          "cc": "FR",
+          "group": "item7"
+        },
+        "text",
+        [
+          "",
+          "",
+          "54\nRue Bonsergent",
+          "Paris",
+          "Ile De France",
+          "75010",
+          "France",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": "home",
+          "cc": "FR",
+          "group": "item8"
+        },
+        "text",
+        [
+          "",
+          "",
+          "55\nRue Bonsergent",
+          "75010",
+          "Ile De France",
+          "Paris",
+          "France",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item8"
+        },
+        "text",
+        "Customaddress"
+      ],
+      [
+        "url",
+        {
+          "pref": "1",
+          "group": "item9"
+        },
+        "uri",
+        "http://homepage.fr"
+      ],
+      [
+        "url",
+        {
+          "type": "home"
+        },
+        "uri",
+        "http://home.fr"
+      ],
+      [
+        "url",
+        {
+          "type": "work"
+        },
+        "uri",
+        "http://work.fr"
+      ],
+      [
+        "url",
+        {
+          "type": "other",
+          "group": "item10"
+        },
+        "uri",
+        "http://other.fr"
+      ],
+      [
+        "url",
+        {
+          "group": "item11"
+        },
+        "uri",
+        "http://custom.fr"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item11"
+        },
+        "text",
+        "Custom"
+      ],
+      [
+        "bday",
+        {},
+        "date-and-or-time",
+        "2015-03-03"
+      ],
+      [
+        "impp",
+        {
+          "pref": "1",
+          "service-type": "Skype",
+          "group": "item17"
+        },
+        "uri",
+        "skype:skype"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "MSN",
+          "group": "item18"
+        },
+        "uri",
+        "msnim:msn"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "GoogleTalk",
+          "group": "item19"
+        },
+        "uri",
+        "xmpp:gtalk"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "Facebook",
+          "group": "item20"
+        },
+        "uri",
+        "xmpp:facebook"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "AIM",
+          "group": "item21"
+        },
+        "uri",
+        "aim:aim"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "Yahoo",
+          "group": "item22"
+        },
+        "uri",
+        "ymsgr:yahoo"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "ICQ",
+          "group": "item23"
+        },
+        "uri",
+        "aim:icq"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "Jabber",
+          "group": "item24"
+        },
+        "uri",
+        "xmpp:jabber"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "QQ",
+          "group": "item25"
+        },
+        "uri",
+        "x-apple:qq"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "GaduGadu",
+          "group": "item26"
+        },
+        "uri",
+        "x-apple:gad"
+      ],
+      [
+        "impp",
+        {
+          "service-type": "Customim",
+          "group": "item27"
+        },
+        "uri",
+        "x-apple:custom%20im"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item27"
+        },
+        "text",
+        "Skype"
+      ],
+      [
+        "socialprofile",
+        {
+          "service-type": "Twitter",
+          "username": "twitteruser"
+        },
+        "uri",
+        "http://twitter.com/twitteruser"
+      ],
+      [
+        "socialprofile",
+        {
+          "service-type": "Facebook",
+          "username": "facebookuser"
+        },
+        "uri",
+        "http://www.facebook.com/facebookuser"
+      ],
+      [
+        "socialprofile",
+        {
+          "service-type": "Flickr",
+          "username": "flickruser"
+        },
+        "uri",
+        "http://www.flickr.com/photos/flickruser"
+      ],
+      [
+        "socialprofile",
+        {
+          "service-type": "LinkedIn",
+          "username": "linkedinuser"
+        },
+        "uri",
+        "http://www.linkedin.com/in/linkedinuser"
+      ],
+      [
+        "socialprofile",
+        {
+          "service-type": "Myspace",
+          "username": "myspaceuser"
+        },
+        "uri",
+        "http://www.myspace.com/myspaceuser"
+      ],
+      [
+        "socialprofile",
+        {
+          "service-type": "Sina Weibo",
+          "username": "sinauser"
+        },
+        "uri",
+        "http://weibo.com/n/sinauser"
+      ],
+      [
+        "socialprofile",
+        {
+          "service-type": "Customsocial",
+          "username": "custom socialuser"
+        },
+        "uri",
+        "x-apple:custom%20socialuser"
+      ],
+      [
+        "anniversary",
+        {
+          "pref": "1",
+          "group": "item28"
+        },
+        "date-and-or-time",
+        "2013-03-12"
+      ],
+      [
+        "x-abdate",
+        {
+          "group": "item29"
+        },
+        "date-and-or-time",
+        "2012-03-12"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item29"
+        },
+        "text",
+        "_$!<Other>!$_"
+      ],
+      [
+        "x-abdate",
+        {
+          "group": "item30"
+        },
+        "date-and-or-time",
+        "2006-03-12"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item30"
+        },
+        "text",
+        "Customdate"
+      ],
+      [
+        "related",
+        {
+          "pref": "1",
+          "type": "x-mother",
+          "group": "item31"
+        },
+        "text",
+        "Mother"
+      ],
+      [
+        "related",
+        {
+          "type": "x-father",
+          "group": "item32"
+        },
+        "text",
+        "Father"
+      ],
+      [
+        "related",
+        {
+          "type": "parent",
+          "group": "item33"
+        },
+        "text",
+        "Parent"
+      ],
+      [
+        "related",
+        {
+          "type": "x-brother",
+          "group": "item34"
+        },
+        "text",
+        "Brother"
+      ],
+      [
+        "related",
+        {
+          "type": "x-sister",
+          "group": "item35"
+        },
+        "text",
+        "Sister"
+      ],
+      [
+        "related",
+        {
+          "type": "child",
+          "group": "item36"
+        },
+        "text",
+        "Child"
+      ],
+      [
+        "related",
+        {
+          "type": "friend",
+          "group": "item37"
+        },
+        "text",
+        "Friend"
+      ],
+      [
+        "related",
+        {
+          "type": "spouse",
+          "group": "item38"
+        },
+        "text",
+        "Spouse"
+      ],
+      [
+        "related",
+        {
+          "type": "x-partner",
+          "group": "item39"
+        },
+        "text",
+        "Partner"
+      ],
+      [
+        "related",
+        {
+          "type": "x-assistant",
+          "group": "item40"
+        },
+        "text",
+        "Assistant"
+      ],
+      [
+        "related",
+        {
+          "type": "x-manager",
+          "group": "item41"
+        },
+        "text",
+        "Manager"
+      ],
+      [
+        "related",
+        {
+          "group": "item42"
+        },
+        "text",
+        "Other"
+      ],
+      [
+        "related",
+        {
+          "type": "x-custom",
+          "group": "item43"
+        },
+        "text",
+        "Custom Relation"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item43"
+        },
+        "text",
+        "Customrelation"
+      ],
+      [
+        "x-activity-alert",
+        {},
+        "text",
+        "type=call,snd=system:Bulletin,vib=Alert"
+      ],
+      [
+        "x-activity-alert",
+        {},
+        "text",
+        "type=text,snd=<none>"
+      ],
+      [
+        "x-altbday",
+        {
+          "calscale": "chinese"
+        },
+        "unknown",
+        "007800301201"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

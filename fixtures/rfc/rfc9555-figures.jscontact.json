@@ -1,0 +1,253 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "tel",
+        {
+          "group": "item1"
+        },
+        "uri",
+        "tel:+1-555-555-5555"
+      ],
+      [
+        "x-foo",
+        {
+          "group": "item2"
+        },
+        "unknown",
+        "bar"
+      ],
+      [
+        "fn",
+        {
+          "language": "EN"
+        },
+        "text",
+        "John Doe"
+      ],
+      [
+        "title",
+        {
+          "altid": "1",
+          "language": "EN"
+        },
+        "text",
+        "Boss"
+      ],
+      [
+        "title",
+        {
+          "altid": "1",
+          "language": "fr"
+        },
+        "text",
+        "Patron"
+      ],
+      [
+        "n",
+        {
+          "altid": "1",
+          "language": "zh-Hant"
+        },
+        "text",
+        [
+          "孫",
+          "中山",
+          [
+            "文",
+            "逸仙"
+          ],
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "n",
+        {
+          "altid": "1",
+          "phonetic": "jyut",
+          "script": "Latn",
+          "language": "yue"
+        },
+        "text",
+        [
+          "syun1",
+          "zung1saan1",
+          [
+            "man4",
+            "jat6sin1"
+          ],
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "tel",
+        {
+          "prop-id": "PHONE-A",
+          "pref": "1",
+          "type": [
+            "voice",
+            "home"
+          ]
+        },
+        "uri",
+        "tel:+1-555-555-5555;ext=5555"
+      ],
+      [
+        "tel",
+        {
+          "prop-id": "PHONE-B",
+          "type": "home"
+        },
+        "uri",
+        "tel:+33-01-23-45-67"
+      ],
+      [
+        "note",
+        {
+          "created": "20221123T150132Z",
+          "author-name": "John"
+        },
+        "text",
+        "Office hours are from 0800 to 1715 EST, Mon-Fri."
+      ],
+      [
+        "x-foo",
+        {
+          "x-bar": "Hello",
+          "group": "item1"
+        },
+        "unknown",
+        "World!"
+      ],
+      [
+        "email",
+        {
+          "x-foo": "Bar"
+        },
+        "text",
+        "jane_doe@example.com"
+      ],
+      [
+        "jsprop",
+        {
+          "jsptr": "someUnknownProperty"
+        },
+        "text",
+        "true"
+      ],
+      [
+        "jsprop",
+        {
+          "jsptr": "example.com:foo"
+        },
+        "text",
+        "{\"bar\":1234}"
+      ],
+      [
+        "tel",
+        {},
+        "text",
+        "tel:+33-01-23-45-67"
+      ],
+      [
+        "jsprop",
+        {
+          "jsptr": "phones/phone1/example.com:foo~1bar"
+        },
+        "text",
+        "\"tux hux\""
+      ],
+      [
+        "n",
+        {
+          "jscomps": ";1;0"
+        },
+        "text",
+        [
+          "Doe",
+          "Jane",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "fn",
+        {
+          "derived": "TRUE"
+        },
+        "text",
+        "Jane Doe"
+      ],
+      [
+        "n",
+        {
+          "jscomps": ";1;2;2,1;0;6;4,1"
+        },
+        "text",
+        [
+          "Stevenson",
+          "John",
+          [
+            "Philip",
+            "Paul"
+          ],
+          "",
+          [
+            "Jr.",
+            "M.D."
+          ],
+          "",
+          "Jr."
+        ]
+      ],
+      [
+        "adr",
+        {
+          "jscomps": "s,\\, ;11;s, ;10;3"
+        },
+        "text",
+        [
+          "",
+          "",
+          "54321 Oak St",
+          "Reston",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "Oak St",
+          "54321",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "jsprop",
+        {
+          "jsptr": "example.com:foo"
+        },
+        "text",
+        "\"bar\""
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

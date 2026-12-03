@@ -1,0 +1,172 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "prodid",
+        {},
+        "text",
+        "-//Apple Inc.//iOS 8.4//EN"
+      ],
+      [
+        "n",
+        {},
+        "text",
+        [
+          "Zohar",
+          "Dana",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "fn",
+        {},
+        "text",
+        "Dana Zohar"
+      ],
+      [
+        "tel",
+        {
+          "type": [
+            "cell",
+            "voice"
+          ],
+          "pref": "1"
+        },
+        "text",
+        "0544333834"
+      ],
+      [
+        "adr",
+        {
+          "type": "home",
+          "pref": "1",
+          "group": "item1"
+        },
+        "text",
+        [
+          "",
+          "",
+          "",
+          "Tel Aviv",
+          "Tel Aviv",
+          "",
+          "Israel",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "bday",
+        {},
+        "date-and-or-time",
+        "--07-30"
+      ],
+      [
+        "socialprofile",
+        {
+          "x-userid": "1349217247",
+          "x-displayname": "Dana Zohar",
+          "service-type": "Facebook",
+          "username": "dana.zohar.14"
+        },
+        "uri",
+        "http://www.facebook.com/dana.zohar.14"
+      ],
+      [
+        "uid",
+        {},
+        "text",
+        "599"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  },
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "prodid",
+        {},
+        "text",
+        "-//Apple Inc.//iOS 8.4//EN"
+      ],
+      [
+        "n",
+        {},
+        "text",
+        [
+          "",
+          "Daniel",
+          "Ben Moshe",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "fn",
+        {},
+        "text",
+        "Daniel"
+      ],
+      [
+        "email",
+        {
+          "pref": "1",
+          "group": "item1"
+        },
+        "text",
+        "daniel14bm@gmail.com"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item1"
+        },
+        "text",
+        "בית"
+      ],
+      [
+        "tel",
+        {
+          "pref": "1",
+          "group": "item2"
+        },
+        "text",
+        "0524657162"
+      ],
+      [
+        "x-ablabel",
+        {
+          "group": "item2"
+        },
+        "text",
+        "בית"
+      ],
+      [
+        "uid",
+        {},
+        "text",
+        "2733"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

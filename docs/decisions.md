@@ -1507,3 +1507,59 @@ examples. The `android` profile of M5 follows: it was to report a second
 birthday as lost, and writes it as the type 3 row AOSP exports itself,
 as it writes back the "other" and custom events the import now reads.
 What `apple` and `rfc` do with a second birthday is left to M5.
+
+2026-12-03 The skeleton of the converter: what checkpoint 1 settled
+-------------------------------------------------------------------
+
+Checkpoint 1 of M4 is built: every fixture converts to a Card the
+validator accepts, all of it in `vCardProps`. Eight points were settled
+on the way. The group index is not written a second time: the
+normaliser's (`groupIndex`) is exported in the second tier with the
+collector and `excerpt`, and the context holds it. `issue()` of
+vcard became generic on its code so that the collector, now generic,
+still files its truncation notice through it. The Id prefixes are short
+words, one per collection (`tel1`, `email1`, `org1`, the table is in
+plan.md): a reference then reads without its collection, where `p1` and
+`o1` would not. The jCard of `vCardProps` is typed from the model, dates
+in extended form as RFC 7095 writes them, and not the text of the line:
+the writer formats from the typed value too, so the export of M5 loses
+nothing by it. A parameter named `GROUP` is dropped with a warning like
+`__proto__`: jCard keeps the group of the property under that name, and
+kept it would come back as one. The handlers table is not there yet: an
+empty table and a branch nothing takes would be dead code until
+checkpoint 2 writes the first handler. `importVCards` caps the issues
+per code over the whole file, as the reader does, since each stage only
+caps the one card it is given. And a Card the validator refuses is
+returned with its `card-invalid` error, not dropped: the one refusal an
+input can cause today is the validator's size cap, at some 20 000 lines
+in one card, and losing the contact with it would be worse than keeping
+it; the cap per card of checkpoint 4 decides what becomes of it. The
+harness: a `.jscontact.json` beside each fixture is the JSON backup of
+its import, the format M4.5 will read, without the issues. The 53
+figures of RFC 9555 are a fixture cut from the RFC text by a script and
+kept as the RFC prints them, six misprints corrected; what is ours is in
+the test, the Ids renumbered there and a typed Card replacing the RFC's
+where a decision departs from it. A list names the figures still
+pending, and a pending figure that converts fails the test, so the list
+shrinks with each checkpoint and cannot lie. Figure 53 is corrected as
+erratum 8786 of RFC 9555 has it, the one verified erratum (2026-12-03):
+the other five misprints are in no erratum. The cold review
+found one hole, closed: a parameter name of a thousand characters passed
+the key guard and made the validator refuse the whole Card on its path
+cap, so the backup of that import did not read back. A key from the
+input is now at most 255 characters, and the message quotes the name cut
+short. Three things it found are left as they are. A stated
+`VALUE=date` becomes `date-and-or-time`, as in the model. A truncated
+time (`T-2050`) keeps the form the vcard formatter gives it, which is
+the one the reader takes back. And a card over the cap followed by
+another raising the same code gets two truncation notices, one from the
+card's collector and one from the file's. The review of the staged
+change found three more, fixed. A truncated time with a numeric zone was
+formatted `T-2050+05:30` in the extended form (`-2050+05:30` by the 3.0
+writer), which the reader refuses: `formatDateAndOrTime` now writes the
+zone of a truncated time in the basic form, the only one such a time
+has. A raw value whose line states `VALUE=text` (invalid base64 under
+`ENCODING=b`) was typed `text` in jCard with its escapes kept: it is
+`unknown` now, so no string under the type text is ever raw. And only an
+empty `BEGIN` or `END` is dropped: one with a value (`BEGIN:VCALENDAR`)
+is kept in `vCardProps` like any other property.

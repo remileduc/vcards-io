@@ -1,0 +1,215 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "fn",
+        {},
+        "text",
+        "Jane Doe"
+      ],
+      [
+        "birthplace",
+        {},
+        "text",
+        "Babies'R'Us Hospital"
+      ],
+      [
+        "birthplace",
+        {},
+        "uri",
+        "http://example.com/hospitals/babiesrus.vcf"
+      ],
+      [
+        "birthplace",
+        {},
+        "uri",
+        "geo:46.769307,-71.283079"
+      ],
+      [
+        "deathplace",
+        {},
+        "text",
+        "Aboard the Titanic, near Newfoundland"
+      ],
+      [
+        "deathplace",
+        {},
+        "uri",
+        "http://example.com/ships/titanic.vcf"
+      ],
+      [
+        "deathplace",
+        {},
+        "uri",
+        "geo:41.731944,-49.945833"
+      ],
+      [
+        "deathdate",
+        {},
+        "date-and-or-time",
+        "1996-04-15"
+      ],
+      [
+        "deathdate",
+        {},
+        "date-and-or-time",
+        "--04-15"
+      ],
+      [
+        "deathdate",
+        {},
+        "date-and-or-time",
+        "1953-10-15T23:10:00Z"
+      ],
+      [
+        "deathdate",
+        {},
+        "text",
+        "circa 1800"
+      ],
+      [
+        "expertise",
+        {
+          "level": "beginner",
+          "index": "2"
+        },
+        "text",
+        "chinese literature"
+      ],
+      [
+        "expertise",
+        {
+          "index": "1",
+          "level": "expert"
+        },
+        "text",
+        "chemistry"
+      ],
+      [
+        "hobby",
+        {
+          "index": "1",
+          "level": "high"
+        },
+        "text",
+        "reading"
+      ],
+      [
+        "hobby",
+        {
+          "index": "2",
+          "level": "high"
+        },
+        "text",
+        "sewing"
+      ],
+      [
+        "interest",
+        {
+          "index": "1",
+          "level": "medium"
+        },
+        "text",
+        "r&b music"
+      ],
+      [
+        "interest",
+        {
+          "index": "2",
+          "level": "high"
+        },
+        "text",
+        "rock 'n' roll music"
+      ],
+      [
+        "org-directory",
+        {
+          "index": "1"
+        },
+        "uri",
+        "http://directory.mycompany.example.com"
+      ],
+      [
+        "org-directory",
+        {
+          "pref": "1"
+        },
+        "uri",
+        "ldap://ldap.tech.example/"
+      ],
+      [
+        "contact-uri",
+        {},
+        "uri",
+        "https://contact.example.com"
+      ],
+      [
+        "contact-uri",
+        {
+          "pref": "1"
+        },
+        "uri",
+        "mailto:contact@example.com"
+      ],
+      [
+        "adr",
+        {
+          "type": "work",
+          "cc": "US"
+        },
+        "text",
+        [
+          "",
+          "",
+          "54321 Oak St",
+          "Reston",
+          "VA",
+          "20190",
+          "USA",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": "home",
+          "cc": "US"
+        },
+        "text",
+        [
+          "",
+          "",
+          "12345 Elm St",
+          "Reston",
+          "VA",
+          "20190",
+          "USA",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

@@ -162,6 +162,16 @@ describe("formatDateAndOrTime", () => {
 		).toBe("1985-04-12T10:22:00+01:00");
 	});
 
+	test.each(["T-2050+0530", "T-22+05", "T--00-0530"])(
+		"extended form keeps the basic zone of the truncated time %s",
+		(text) => {
+			const parsed = parseDateAndOrTime(text);
+			const formatted = formatDateAndOrTime(parsed ?? {}, { extended: true });
+			expect(parseDateAndOrTime(formatted)).toEqual(parsed);
+			expect(formatted).not.toContain(":");
+		},
+	);
+
 	test("rejects shapes the grammar cannot express", () => {
 		expect(() => formatDateAndOrTime({})).toThrow(RangeError);
 		expect(() => formatDateAndOrTime({ year: 1985, day: 12 })).toThrow(RangeError);

@@ -1,0 +1,150 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "vCardProps": [
+      [
+        "rev",
+        {},
+        "timestamp",
+        "2015-01-19T09:33:57Z"
+      ],
+      [
+        "n",
+        {},
+        "text",
+        [
+          "de Cozy",
+          "Testé",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "fn",
+        {},
+        "text",
+        "Testé de Cozy"
+      ],
+      [
+        "uid",
+        {},
+        "text",
+        "c01b4a11-b7ab-4223-bd72-cbef2849258d"
+      ],
+      [
+        "email",
+        {},
+        "text",
+        "testcozy@cozycloud.cc"
+      ],
+      [
+        "adr",
+        {
+          "type": "home"
+        },
+        "text",
+        [
+          "",
+          "",
+          "12, rue René Boulanger",
+          "Paris",
+          "",
+          "75010",
+          "France",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "adr",
+        {
+          "type": "work"
+        },
+        "text",
+        [
+          "",
+          "",
+          "4, rue Léon Jouhaux",
+          "Paris",
+          "",
+          "75010",
+          "France",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "tel",
+        {
+          "type": "work"
+        },
+        "text",
+        "0123456789"
+      ],
+      [
+        "tel",
+        {
+          "type": "cell"
+        },
+        "text",
+        "+33612345678"
+      ],
+      [
+        "org",
+        {},
+        "text",
+        [
+          "Société Cozycloud",
+          ""
+        ]
+      ],
+      [
+        "bday",
+        {},
+        "date-and-or-time",
+        "1989-02-02"
+      ],
+      [
+        "note",
+        {},
+        "text",
+        "46b12,\n3ème étage droite."
+      ],
+      [
+        "x-mozilla-property",
+        {},
+        "unknown",
+        "PopularityIndex;0"
+      ],
+      [
+        "x-mozilla-property",
+        {},
+        "unknown",
+        "PreferMailFormat;0"
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

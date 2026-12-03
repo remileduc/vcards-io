@@ -270,8 +270,12 @@ are only in `PropertySpec.params`, the two never overlap), `isMediaProperty`,
 `VALUE` token of each kind), `URI_SCHEME`,
 `MEDIA_TYPE_NAMES` / `mediaTypeFromName` / `mediaTypeName` (legacy
 `TYPE=JPEG` words, both ways),
-`declaredMediaType` (a `MEDIATYPE` value with its parameters), and the
-relation table `RELATION_MAPPINGS` with its two lookups. Parsers return
+`declaredMediaType` (a `MEDIATYPE` value with its parameters), the
+relation table `RELATION_MAPPINGS` with its two lookups, and what
+`convert` would otherwise copy (2026-12-03): `IssueCollector`, the cap
+per code, generic on the code as `Issue` is, `excerpt`, and the group
+index of the normaliser (`groupIndex`, `Group`, `GroupIndex`). Parsers
+return
 `null` on bad input, including mixed basic/extended forms such as
 `1985-0412`; formatters throw `RangeError` for a field out of range or a
 shape the grammar cannot express, so hostile JSContact never reaches the
@@ -1228,7 +1232,7 @@ packages above.
 vcardToJSContact(card: VCard /* 4.0 */): { card: Card; issues: ConvertIssue[] }   // no options: nothing needs one yet
 jscontactToVCard(card: Card, opts: { profile: 'android' | 'apple' | 'rfc'; prodId?: string }): { card: VCard; issues: ConvertIssue[] }
 // Convenience chain used by the app:
-importVCards(input: string | Uint8Array, opts?: ParseOptions): { cards: Card[]; issues: ConvertIssue[] }   // parse → upgradeTo40 → convert
+importVCards(input: string | Uint8Array | ArrayBuffer, opts?: ParseOptions): { cards: Card[]; issues: ConvertIssue[] }   // parse → upgradeTo40 → convert
 exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertIssue[] }    // convert(profile) → serialize(version)
 // ConvertIssue = Issue<IssueCode | ConvertIssueCode> & { path?: string }, Issue being the one of
 // @vcards-io/vcard: the package exports its own CONVERT_ISSUE_CODES list (profile losses, mapping
@@ -1238,6 +1242,8 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
 // importVCards / exportVCards set `card` on every issue of a card, upgrade and convert ones
 // included (those stages take one card and set none); it is the index in the returned `cards`
 // on import and in the `cards` argument on export.
+// importVCards lists the reader's issues first, then those of each card in turn, and caps them
+// per code over the whole file as the reader does: a stage only caps the card it is given.
 ```
 
 ### vCard → JSContact algorithm
@@ -1248,7 +1254,12 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
 3. **Ids**: an allocator per collection, numbering the properties in
    order from a counter that only moves forward: linear, where calling
    `nextId` per property rescans from 1 and is quadratic on a card of a
-   million `TEL` lines. One prefix per collection. A `PROP-ID` is not
+   million `TEL` lines. One prefix per collection, a short word that
+   reads in a path (`titles/title1/organizationId` is `org1`): `adr`,
+   `date` (anniversaries), `cal`, `key`, `dir`, `email`, `link`,
+   `media`, `nick`, `note`, `os`, `org`, `info` (personalInfo), `tel`,
+   `lang`, `pron`, `sched`, `title`. A test holds the table to the Id
+   maps of the registry fixture. A `PROP-ID` is not
    read as an Id (decision of 2026-12-02): it stays in `vCardParams` like
    any parameter without a handler, so a generated Id never meets a
    stated one and the pass that reserved them is gone. The parser caps the
@@ -1338,7 +1349,11 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
      an own one. A property with such a value goes to `vCardProps`,
      where it is a value and no key; such a parameter is dropped with a
      warning. The reader keeps `TEL;__PROTO__=1:3` without an issue, so
-     this is input the converter does get.
+     this is input the converter does get. A key longer than 255
+     characters is refused the same way (review of checkpoint 1): the
+     reader takes a parameter name as long as a line, and the validator
+     refuses a Card whose path to a member is over 1024 characters, which
+     255 stay under even when every character is escaped.
 6. **Fallback**: anything unmapped (XML, CLIENTPIDMAP, GENDER, JSPROP,
    the members of an ALTID set that are not its base, X-ANDROID-CUSTOM
    leftovers, X-PHONETIC-_, X-MS-_, X-*, cardinality overflow such as a
@@ -1348,11 +1363,35 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
    (decision of 2026-12-02). A property whose name the parser flagged
    invalid is kept here like any other: the validator accepts the entry,
    and on export the writer leaves it out and says so. A stray `BEGIN`
-   or `END` kept as a property is no data: it is dropped with an `info`
-   (decision of 2026-12-03).
+   or `END` kept as a property with an empty value is no data: it is
+   dropped with an `info` (decision of 2026-12-03). One with a value
+   (`BEGIN:VCALENDAR`) is kept like any other.
+   The jCard of a property (RFC 7095): name and parameter names in
+   lowercase; a parameter with one value is a string, with several a
+   list; `VALUE` is no parameter, the type says it; the group is the
+   last parameter, `group`. The type is the kind of the value in the
+   model: text is unescaped, a list is several values, a structured
+   value one array with `""` for an empty component and a list for a
+   component of several; numbers and booleans are JSON ones; dates,
+   timestamps and offsets are written in extended form
+   (`1996-04-15`, `T10:22:00Z`, `-05:00`), from the typed value as the
+   writer does; a truncated time has the basic form only, its zone
+   included (`T-2050+0530`). So a stated `VALUE=date` is `date-and-or-time` here, as
+   it is in the model and in what the writer gives back. A value the
+   reader could not type is `unknown`, or the type its `VALUE` states
+   (`unknown` again when it states `text`), with its text as written,
+   escapes kept: M5 reads a string under a type that is not text as
+   that raw text. Parameter names that cannot
+   be kept are dropped with a warning (`parameter-dropped`): the keys
+   of step 5 (`__proto__`, over 255 characters) and `GROUP`, which
+   would be read back as the group.
 7. `validateCard` on the result; a failure is a converter bug surfaced as
-   an `error` issue of the converter's own code, with the validator's
-   `path` and its code in the message. It checks types only: formats,
+   an `error` issue of the converter's own code (`card-invalid`), with
+   the validator's `path` and its code in the message; the Card is
+   returned all the same, so the contact is not lost with it. One
+   failure is no bug: a card of some 20 000 lines, or one line of as
+   many values, is over the validator's 100 000 values, which the cap
+   of step 3 is to settle in checkpoint 4. It checks types only: formats,
    ranges and the rules between properties (the `no` rows of
    `docs/jscontact-constraints.md`) are the converter's own to get
    right, held by its tests.
@@ -1441,9 +1480,21 @@ one conflict is yearless birthdays, where the profiles must differ.
   (Fig. 9 `day`, Fig. 53 indexes, Table 2 country). A figure about
   JSPROP, JSCOMPS, PROP-ID or an ALTID set is golden for what this
   converter makes of it (`vCardProps`, `vCardParams`), not for the RFC's
-  Card. The 53 pairs are cut from the RFC text in checkpoint 1 of M4;
+  Card. The 53 pairs are `fixtures/jscontact/rfc9555-figures.json`, cut
+  from the RFC text in checkpoint 1 of M4: the lines and the Card each
+  figure prints, misprints corrected (fixtures/README.md).
   `fixtures/rfc/rfc9555-figures.vcf` is one card made of some of their
-  vCard lines, for the parser.
+  vCard lines, for the parser. The fixture stays the RFC's and the test
+  (`figures.test.ts`) holds what is ours: the Ids of the RFC's Card are
+  renumbered as the converter numbers them, a Card typed in the test
+  (`OWN`) replaces the RFC's where a decision departs from it, and a
+  list (`PENDING`) names the figures no handler converts yet. A pending
+  figure must differ from its expected Card, so the list cannot lag
+  behind the code.
+- Every `.vcf` fixture has a `.jscontact.json` beside it: the JSON
+  backup (`serializeCards`) of what `importVCards` makes of the file,
+  so M4.5 reads it with `parseCards`. The issues are not in it: the
+  test lists what the converter itself may say of each fixture.
 - Round trips: `vcard → jscontact → vcard(rfc) → jscontact` deep-equal
   for every vCard fixture: a Card the converter made has generated Ids
   and nothing `rfc` cannot write, so a difference is a bug or a loss the
@@ -1710,7 +1761,12 @@ converter on npm was read again and not taken (same decision).
    (moved here from M5: the golden tests and M4.5 need the chain), and
    the test harness: a `*.jscontact.json` beside every fixture, and the
    53 figure pairs of RFC 9555. Exit: every fixture converts to a Card
-   the validator accepts, all of it in `vCardProps`.
+   the validator accepts, all of it in `vCardProps`. Done 2026-12-03
+   (decisions.md). The group index is the normaliser's, exported, not a
+   second one. Left to checkpoint 2, with the first handler that needs
+   them: the handlers table and its dispatch, and what a handler writes
+   down for a group link (the Id a TITLE's ORG was given). Figures 2,
+   45, 48 and 49 are green, being `vCardProps` only.
 2. **Simple handlers.** The parameters every handler shares (`PREF`,
    contexts from `TYPE`, `MEDIATYPE`, the rest to `vCardParams`), then
    the properties that map one to one, in the order of RFC 9555 section
