@@ -1406,3 +1406,13 @@ it was copied from or with none), so a fixture kept out of the
 repository is covered locally without being named. What is lost is what
 only a phone can say, the same number written the same way in two
 exports; a real pair can confirm it later and M4.5 does not wait for it.
+
+2026-12-03 `upgradeTo40` takes no option: the vendor rules always run
+---------------------------------------------------------------------
+
+`upgradeTo40(card, { vendor: false })` skipped the Android, Apple and
+Google rules. One test used it and nothing else did: `convert` and the
+app need those rules, the phones being the target. The option and the
+`UpgradeOptions` type are removed while the package is unpublished, when
+that breaks nobody. Adding an optional argument back later would break
+nobody either, removing one after a release would.

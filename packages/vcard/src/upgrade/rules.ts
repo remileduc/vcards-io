@@ -80,21 +80,21 @@ const binaryToDataUri: Rule = (card, ctx) => {
 const mediaTypeParam: Rule = (card, ctx) => {
 	for (const p of card.properties) {
 		if (!isMediaProperty(p.name)) continue;
-		const removed = removeTypes(p, (t) => mediaTypeFromName(t) !== undefined);
-		if (removed.length === 0) continue;
-		const mediaType = mediaTypeFromName(removed[0] ?? "");
+		const [name] = removeTypes(p, (t) => mediaTypeFromName(t) !== undefined);
+		if (name === undefined) continue;
+		const mediaType = mediaTypeFromName(name);
 		const inDataUri = p.value.kind === "uri" && /^data:/i.test(p.value.value);
 		if (mediaType !== undefined && !inDataUri && !p.params.has("MEDIATYPE")) {
 			p.params.set("MEDIATYPE", [mediaType]);
 			ctx.info(
 				"media-type-param",
-				`TYPE=${excerpt(removed[0] ?? "")} rewritten as MEDIATYPE=${mediaType}`,
+				`TYPE=${excerpt(name)} rewritten as MEDIATYPE=${mediaType}`,
 				p,
 			);
 		} else {
 			ctx.info(
 				"media-type-param",
-				`TYPE=${excerpt(removed[0] ?? "")} dropped, the value carries its media type`,
+				`TYPE=${excerpt(name)} dropped, the value carries its media type`,
 				p,
 			);
 		}
@@ -291,7 +291,7 @@ const canonicalValueParam: Rule = (card, ctx) => {
 		const declared = firstParam(p, "VALUE");
 		const expected = nearestValueKind(p.name, "4.0");
 		const kind = p.value.kind;
-		if (expected === undefined || kind === "unknown" || kind === "binary") {
+		if (expected === undefined || kind === "unknown") {
 			if (declared === undefined) continue;
 			const normalised = normaliseValueToken(declared);
 			if (normalised !== declared) {

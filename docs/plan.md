@@ -195,7 +195,7 @@ parseVCards(input: string | Uint8Array | ArrayBuffer, opts?: ParseOptions): Pars
 // ParseOptions = { defaultCharset?: string /* 'utf-8' */, maxLineLength?: number, maxInputBytes?: number,
 //                  maxContentLines?: number }
 
-upgradeTo40(card: VCard, opts?: { vendor?: boolean }): { card: VCard; issues: Issue[] }
+upgradeTo40(card: VCard): { card: VCard; issues: Issue[] }
 serializeVCards(cards: VCard[], opts: SerializeOptions): SerializeResult
 // SerializeOptions = { version: '3.0' | '4.0', foldAt?: number | 'none' /* 75 octets */,
 //                      blankLinesBetweenCards?: number /* 0..9, default 0 */ }   // CRLF always
@@ -437,8 +437,8 @@ about the whole input, which have no line, first.
 
 `upgradeTo40` is a pure function on the model (`upgrade/upgrade.ts`): the
 input card is cloned, the standard rules run (`upgrade/rules.ts`), then the
-vendor rules (`upgrade/vendor.ts`, on by default), then two finishing rules
-(canonical `VALUE` parameter, N/ADR padding), and the version becomes 4.0.
+vendor rules (`upgrade/vendor.ts`), then two finishing rules (canonical
+`VALUE` parameter, N/ADR padding), and the version becomes 4.0.
 Rules fire on the shape of a property, not on the card's version (the two
 exceptions are the 2.1 text unescape and Google's 8th ADR component, which
 in a 4.0 card is RFC 9554's room), so a 4.0 input with legacy shapes is

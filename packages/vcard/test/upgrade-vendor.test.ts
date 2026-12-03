@@ -712,3 +712,43 @@ describe("review regressions", () => {
 		expect(codes(issues)).toEqual(["omit-year-invalid"]);
 	});
 });
+
+// A file can declare any VALUE on any property, so the parser hands the rules values with no text.
+describe("values the rules cannot read as text", () => {
+	test.each([
+		"X-AIM",
+		"X-TWITTER",
+		"X-SKYPE-PSTNNUMBER",
+		"X-ABRELATEDNAMES",
+		"X-SOCIALPROFILE",
+		"X-ABSHOWAS",
+		"X-ADDRESSBOOKSERVER-KIND",
+		"X-ADDRESSBOOKSERVER-MEMBER",
+		"X-GENDER",
+		"X-ABLABEL",
+	])("%s declared as an integer is kept as written", (name) => {
+		const card = source("3.0", "FN:A", `${name};VALUE=integer:5`);
+		const result = upgradeTo40(card);
+		expect(result.card.properties).toEqual(card.properties);
+		expect(result.issues).toEqual([]);
+	});
+
+	test.each(["X-ABRELATEDNAMES", "X-ADDRESSBOOKSERVER-MEMBER"])(
+		"%s that failed to parse is kept as written, its raw text is not a name",
+		(name) => {
+			const kept = only("3.0", `${name};VALUE=integer:abc`);
+			expect(kept.name).toBe(name);
+			expect(kept.value).toEqual({ kind: "unknown", raw: "abc" });
+		},
+	);
+
+	test("X-ABADR declared as an integer is no country code", () => {
+		const { props, issues } = upgrade(
+			"3.0",
+			"item1.ADR:;;s;;;;",
+			"item1.X-ABADR;VALUE=integer:5",
+		);
+		expect(names(props)).toEqual(["item1.ADR", "item1.X-ABADR"]);
+		expect(codes(issues)).toEqual(["abadr-invalid"]);
+	});
+});

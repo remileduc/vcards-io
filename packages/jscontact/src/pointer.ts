@@ -1,7 +1,7 @@
 // JSON Pointer (RFC 6901) over JSON values, exported as `jsonPointer`. A token names an own
 // property or an existing array element, so no pointer reaches a prototype.
 
-import { arrayIndex, isContainer, isRecord, member, setMember } from "./json.js";
+import { arrayIndex, type Container, isContainer, member, setMember } from "./json.js";
 
 const INVALID_ESCAPE = /~(?![01])/;
 
@@ -46,11 +46,11 @@ export function remove(root: unknown, pointer: string): boolean {
 		if (index !== undefined) parent.splice(index, 1);
 		return index !== undefined;
 	}
-	return isRecord(parent) && Object.hasOwn(parent, token) && delete parent[token];
+	return Object.hasOwn(parent, token) && delete parent[token];
 }
 
 /** The container the last token of `pointer` is looked up in; undefined when there is none. */
-function locate(root: unknown, pointer: string): { parent: unknown; token: string } | undefined {
+function locate(root: unknown, pointer: string): { parent: Container; token: string } | undefined {
 	const tokens = parse(pointer);
 	const token = tokens?.pop();
 	if (tokens === undefined || token === undefined) return undefined;
