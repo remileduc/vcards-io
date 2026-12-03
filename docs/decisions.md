@@ -1425,3 +1425,85 @@ app need those rules, the phones being the target. The option and the
 `UpgradeOptions` type are removed while the package is unpublished, when
 that breaks nobody. Adding an optional argument back later would break
 nobody either, removing one after a release would.
+
+2026-12-03 M4 in four checkpoints, and no converter from npm
+------------------------------------------------------------
+
+The registry was searched again before M4. One package converts per RFC
+9555: `@sdxc/jscontact`, the oracle dropped on 2026-11-24, read this time
+as a possible runtime dependency of `convert` (2026.11.10; read, not
+run). Not taken. It works on a vCard model of its own, so ours would be
+adapted both ways. It returns a Card and no issue, where every rewrite
+here reports one. It does what the entry of 2026-12-02 left out
+(localizations, JSPROP, JSCOMPS, PROP-ID), with no way to ask it not to,
+and knows nothing of the vendor words the normaliser writes. And it
+brings three packages of its author and an exact peer version of `remix`
+into a library that has no dependency, from one maintainer, first
+published on 2026-10-25 and versioned by date. Its `fromVCard` is 35 kB
+of JavaScript for the whole RFC, which sizes ours. Nothing smaller is
+worth a package either: time zones, language tags, dates and URIs are
+`Intl`, `Date.UTC` and `URL`. M4 is built in four checkpoints (plan.md,
+M4) with the method of the two libraries, one session at a time. Every
+handler writes one Card through one context (Ids, group index, issues,
+fallback), so handlers written in parallel would each settle those
+conventions their own way. One job goes to a side agent, cutting the 53
+figure pairs out of the RFC text: it depends on nothing. All at once was
+the other idea and loses on review: the `.jscontact.json` snapshots, one
+per fixture, are read by hand, and four diffs are read where one would
+not be.
+
+2026-12-03 What the converter's spec owed to the code as built
+--------------------------------------------------------------
+
+The plan of the converter was read against the two libraries as they
+are, and seven points were settled before its first line. The issue
+collector and `excerpt` are private to vcard and typed on its codes:
+the collector becomes generic and both are exported in the second tier,
+a third copy being the alternative. An issue of vcard has no `path` and
+the validator's issues have nothing else, so `ConvertIssue` adds an
+optional one, which the loss report of M5 needs as well. `__proto__`
+reaches the converter as a parameter name (`TEL;__PROTO__=1:3` is kept
+by the reader without an issue) and can as a category, a relation or a
+member: assigned as a key it is lost in silence, and written as an own
+key the validator refuses the Card, so a property with such a value goes
+to `vCardProps` and such a parameter is dropped with a warning. A
+hand-off of M2 is closed: convert was to drop a property with an invalid
+name and a stray `END:`, but the writer leaves both out by itself since
+2026-11-23 and the validator accepts both in `vCardProps`; the first is
+data and is kept there, the second is none and is dropped with an
+`info`, so it is not listed as unmapped data. Android's `TYPE=X-<label>`
+had an import rule for ADR only: on any property the first `x-` word
+that is no word of the normaliser's tables is the label. The exit
+criterion of M4, every phone-visible field in a real property, was
+contradicted by three leftovers the plan kept in `vCardProps`. Android
+"other" and custom events and Apple's `X-ABDATE` are in the cozy
+fixtures and become an Anniversary of a vendor kind with the vendor
+label, the normaliser lifting the Android row to the Apple shape as it
+does for relations. `X-PHONETIC-*` is not mapped: a real Android export
+has none, and the criterion now says so. Last, four small ones: a
+date-only `REV` is midnight UTC with a warning; `vcardToJSContact` takes
+no options, for the reason `upgradeTo40` lost its own on this date;
+`importVCards` moves from M5 to M4, whose golden tests need the chain;
+and the RFC 9555 pairs those tests compare are still to be cut from the
+RFC, the fixture of that name being one card for the parser.
+
+2026-12-03 Every birthday and wedding date of a card is an anniversary
+----------------------------------------------------------------------
+
+vCard allows one `BDAY` and one `ANNIVERSARY` per card; the
+`anniversaries` map of JSContact holds any number. So every `BDAY` is an
+entry of kind `birth` and every `ANNIVERSARY` one of kind `wedding`, in
+file order, the first staying the one a phone profile writes as `BDAY`.
+Sending the later ones to `vCardProps` was the alternative: kept, but
+shown as unmapped data where the phone showed a date. Android is where
+it counts. It never writes `ANNIVERSARY`: a wedding date is a
+`contact_event` row of type 1, and a birthday after the first a row of
+type 3. The normaliser rewrote only the first of each and kept the
+others raw, as it did for a second `X-ABDATE` labelled Anniversary; that
+condition goes with the event work of checkpoint 4 of M4, so each row
+becomes a property and each property an entry. No phone fixture has two
+of either yet: the three cards with several `BDAY` are lists of RFC
+examples. The `android` profile of M5 follows: it was to report a second
+birthday as lost, and writes it as the type 3 row AOSP exports itself,
+as it writes back the "other" and custom events the import now reads.
+What `apple` and `rfc` do with a second birthday is left to M5.
