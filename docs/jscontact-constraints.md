@@ -287,7 +287,7 @@ each one lands.
 |            |                                                                  | kind and label, nothing of any other    |
 | 1.8.1      | The vendor prefix MUST be a domain under the vendor's control    | `VENDOR_PREFIX`                         |
 | 1.8.1      | The prefix ietf.org and its subdomains are reserved for the IETF | never set; not checked on input         |
-| 2.2.1.1    | Components in name order MUST set isOrdered to true; the same    | converter (`JSCOMPS`), editor           |
+| 2.2.1.1    | Components in name order MUST set isOrdered to true; the same    | editor; the converter leaves it false   |
 | 2.5.1.1    | for an Address                                                   |                                         |
 | 2.3.2      | Service names MUST be compared case-insensitively                | converter, card matching                |
 | 2.7.1      | Localizing: copy without localizations, then apply the patches   | `localize`                              |

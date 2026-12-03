@@ -25,7 +25,7 @@ export { escapeText, splitEscaped, unescapeText } from "./text/escape.js";
 export { type FoldOptions, foldLine } from "./text/fold.js";
 export { decodeQuotedPrintable } from "./text/quoted-printable.js";
 export type * from "./types.js";
-export { type UpgradeOptions, type UpgradeResult, upgradeTo40 } from "./upgrade/upgrade.js";
+export { type UpgradeResult, upgradeTo40 } from "./upgrade/upgrade.js";
 export {
 	type DateFormatOptions,
 	formatDateAndOrTime,

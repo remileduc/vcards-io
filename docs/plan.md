@@ -57,8 +57,9 @@ export samples, RFCs and npm):
 
 Consequence for the original brief: **vCard 3.0 is the primary export**
 (the only version both phone importers accept), produced through
-device-specific _profiles_; vCard 4.0 export stays as the standards profile
-and as the lossless interchange format. Reading covers 2.1/3.0/4.0.
+device-specific _profiles_; vCard 4.0 export stays as the standards
+profile. The lossless format is the JSON backup, not a vCard (decision of
+2026-12-02). Reading covers 2.1/3.0/4.0.
 
 Decisions already taken (with you)
 ----------------------------------
@@ -100,8 +101,10 @@ Decisions I am proposing (say so if you disagree)
 | Unmapped TYPE values  | Kept in `vCardParams.type` (e.g. `msg`, `internet`, `pref` from 3.0)             |
 | Text KEY / bad TZ     | Go to `vCardProps` (lossless), not shown as fields                               |
 | Base language         | Properties without LANGUAGE = base. If an ALTID set is all-LANGUAGE: pick the    |
-|                       | card LANGUAGE, else first; set `language` if the card had none                   |
-| JSPROP                | Emit `VALUE=TEXT` (ABNF says required); accept both on read                      |
+|                       | card LANGUAGE, else first; set `language` if the card had none. The other        |
+|                       | members go to `vCardProps`, not to `localizations` (2026-12-02)                  |
+| JSPROP, JSCOMPS,      | Not converted (2026-12-02): no phone reads them and the JSON backup is the       |
+| PROP-ID               | lossless format. Kept as read, in `vCardProps` and `vCardParams`                 |
 | Diff and merge        | Own structured diff and two-way merge, map entries matched by content before     |
 |                       | their Id; not JSON Patch libs (milestone 4.5)                                    |
 | Ids                   | Deterministic: `nextId(map, prefix)` gives `p1`, `p2`...; never random, so the   |
@@ -133,7 +136,7 @@ Target standards
 | RFC 9554             | CREATED, GRAMGENDER, LANGUAGE, PRONOUNS, SOCIALPROFILE,      |
 |                      | N 7 comps, ADR 18 comps, PHONETIC/SCRIPT/PROP-ID/DERIVED...  |
 | RFC 9553 + 9982      | JSContact 2.0 data model                                     |
-| RFC 9555 (+errata)   | vCard ↔ JSContact mapping, JSPROP/JSPTR/JSCOMPS              |
+| RFC 9555 (+errata)   | vCard ↔ JSContact mapping, less JSPROP/JSPTR/JSCOMPS         |
 | AOSP vcard lib       | de-facto spec for `android` profile (import + export quirks) |
 | Apple 3.0 dialect    | de-facto spec for `apple` profile                            |
 
@@ -142,12 +145,12 @@ Repository layout
 
 ```
 vcards-io/
-  package.json              private root; "engines": { "node": ">=24.3" }, "packageManager": "pnpm@12.x"
+  package.json              private root; "engines": { "node": ">=24" }, "packageManager": "pnpm@12.x"
   pnpm-workspace.yaml       packages/*, apps/*
   biome.json
   tsconfig.base.json        strict, ES2025 target, verbatimModuleSyntax, exactOptionalPropertyTypes
   platform-globals.d.ts     TextEncoder/TextDecoder, structuredClone, crypto: in the `include` of every library
-  .github/workflows/        ci.yml, pages.yml, (later) release.yml
+  .github/workflows/        ci.yml (checks, then deploys main), (later) release.yml
   fixtures/
     rfc/                    examples lifted from the RFCs (.vcf + expected .json)
     android/                AOSP-style 2.1 samples (cozy-vcard android-full.vcf, MIT) + yours
@@ -187,11 +190,12 @@ only has to know 4.0; a writer engine with syntax tables for 3.0 and 4.0.
 
 ```ts
 parseVCards(input: string | Uint8Array | ArrayBuffer, opts?: ParseOptions): ParseResult
-// ParseResult = { cards: VCard[]; issues: Issue[] }   // `card` index set on every issue inside a card
+// ParseResult = { cards: VCard[]; issues: Issue[] }   // `card` index set on every issue inside a card;
+//                                                     // issues in source order, those without a line first
 // ParseOptions = { defaultCharset?: string /* 'utf-8' */, maxLineLength?: number, maxInputBytes?: number,
 //                  maxContentLines?: number }
 
-upgradeTo40(card: VCard, opts?: { vendor?: boolean }): { card: VCard; issues: Issue[] }
+upgradeTo40(card: VCard): { card: VCard; issues: Issue[] }
 serializeVCards(cards: VCard[], opts: SerializeOptions): SerializeResult
 // SerializeOptions = { version: '3.0' | '4.0', foldAt?: number | 'none' /* 75 octets */,
 //                      blankLinesBetweenCards?: number /* 0..9, default 0 */ }   // CRLF always
@@ -275,6 +279,14 @@ writer as unparseable text.
 
 ### Internal pipeline
 
+Steps 2 to 6 run card by card, not stage by stage: the line reader and the
+card grouper are generators, and a card is decoded as soon as it closes.
+Its unfolded lines and lexed headers are garbage from then on, so the
+peak is the input plus the model (4 to 20 times the input, the most for
+text with no photo) and not twice that. The issues are sorted by line
+once the last card is read: source order whichever stage spoke, those
+about the whole input, which have no line, first.
+
 1. **Bytes in.** A `string` input is encoded to UTF-8 bytes so there is one
    code path. BOM sniffing: `EF BB BF` → UTF-8 (strip; we never write one);
    `FF FE`/`FE FF` → transcode UTF-16 to UTF-8 bytes; BOM-less UTF-16
@@ -289,12 +301,16 @@ writer as unparseable text.
 2. **Physical lines.** Split on CRLF, LF or CR at byte level. Track line
    numbers. Enforce `maxLineLength` (default 1 MiB) and `maxInputBytes`
    (default 64 MiB) as `error` issues, not exceptions. Issues themselves are
-   capped at 1000 per code (then one `issues-truncated` warning per code),
+   capped at 1000 per code (then one `issues-truncated` warning per code,
+   on the line and card of the first issue it replaces),
    since a file that warns on every line would otherwise cost gigabytes.
    `maxContentLines` (default 500 000 unfolded lines, BEGIN and END
    included) caps the model itself: a line costs about a kilobyte of it
    whatever its length, so 4 MiB of `A:` lines took a gigabyte. Past it
    nothing is parsed (`too-many-lines`, an `error`), as for `maxInputBytes`.
+   Reading stops one line past the cap; the cards read until then are
+   dropped, and with them every issue but those about the input as a whole.
+   The card the cap cut is not decoded.
 3. **Logical lines (unfold), version-agnostic.** Join a line starting with SP
    or HTAB to the previous one, dropping exactly one whitespace byte. Two
    extra rules, safe for every version:
@@ -421,8 +437,8 @@ writer as unparseable text.
 
 `upgradeTo40` is a pure function on the model (`upgrade/upgrade.ts`): the
 input card is cloned, the standard rules run (`upgrade/rules.ts`), then the
-vendor rules (`upgrade/vendor.ts`, on by default), then two finishing rules
-(canonical `VALUE` parameter, N/ADR padding), and the version becomes 4.0.
+vendor rules (`upgrade/vendor.ts`), then two finishing rules (canonical
+`VALUE` parameter, N/ADR padding), and the version becomes 4.0.
 Rules fire on the shape of a property, not on the card's version (the two
 exceptions are the 2.1 text unescape and Google's 8th ADR component, which
 in a 4.0 card is RFC 9554's room), so a 4.0 input with legacy shapes is
@@ -806,7 +822,7 @@ code, the `issues-truncated` warning joins them). It reports:
   `types.ts` declares without `?`;
 - an Id outside its alphabet or its length (`id-invalid`), as a key of
   an Id map and in `Title.organizationId`: Ids are written as they are
-  into `PROP-ID` and into patch paths. Whether `organizationId` names an
+  into patch paths. Whether `organizationId` names an
   organization of the Card is not looked at;
 - the shape of `vCardProps`: an array, each entry a jCard property or
   else `jcard-prop-invalid`, once per entry (a name, parameters as
@@ -902,8 +918,7 @@ since it cannot import them:
   digit-only keys in numeric order before the others, so `1`, `2`, `10`
   would not stay in the order the phone gave. `isId(value)` says whether
   a string is an Id (1 to 255 of `A-Za-z0-9`, `-`, `_`): the validator
-  asks it of every key of an Id map, and the converter of a `PROP-ID`
-  before it makes one a key.
+  asks it of every key of an Id map.
 - `isListed(list, value)`: type guard, true when `value` is one of an
   `as const` list. The one way to read an enumerated property, see "A
   value outside its list is normal" above.
@@ -1076,14 +1091,11 @@ since it cannot import them:
   with one member replaced by anything, at any depth, is either refused
   at a path that exists or read by `cardDisplayName`, written by
   `serializeCards` and read back equal.
-- Differential tests against `@sdxc/jscontact` (MIT, the only other
-  JSContact implementation on npm): a dev dependency of this package
-  only, pinned to an exact release (pnpm installs its `remix` peer by
-  itself), never imported from `src`. On our fixtures, on targeted
-  patches and on `fast-check` cases, both must agree on the result of a
-  patch or a localization; every intended divergence is listed in the
-  test beside its reason. The validator is not compared: it no longer
-  aims at what the RFC calls valid, which is what the oracle answers.
+- No second implementation is compared any more. Until 2026-11-24 patches
+  and localizations were checked against `@sdxc/jscontact`, a pinned dev
+  dependency of this package; it was removed with its test once M3 was
+  done (decision of that date). What the comparison found, the agreed
+  cases and each divergence, is asserted by `patch.test.ts` on its own.
 
 ### Exports
 
@@ -1104,7 +1116,8 @@ outside the package reads them yet.
 ### Match, diff, merge (milestone 4.5)
 
 ```ts
-matchCardSets(a: Card[], b: Card[]): { pairs: [Card, Card][]; onlyA: Card[]; onlyB: Card[]; ambiguous: { card: Card; candidates: Card[] }[] }
+matchCardSets(a: Card[], b: Card[]): { pairs: CardPair[]; onlyA: Card[]; onlyB: Card[]; ambiguous: { card: Card; candidates: Card[] }[] }
+// CardPair = { a: Card; b: Card; by: 'uid' | 'exact' | 'name+id' | 'name' | 'id' }
 diffCards(a: Card, b: Card, opts?: { ignore?: string[] /* pointers, default ['updated'] */ }): Change[]
 // Change = { path: string, op: 'add' | 'remove' | 'replace', before?: unknown, after?: unknown }
 diffCardSets(a: Card[], b: Card[]): { added: Card[]; removed: Card[]; unchanged: Card[]; changed: { before: Card; after: Card; changes: Change[] }[] }
@@ -1119,10 +1132,45 @@ The conflicts are returned either way, so the caller sees what was
 chosen; for two Android backups the date that means something is the
 file's, which only the app knows and passes as `'a'` or `'b'`.
 
-- **Matching cards**: by `uid`, then by fingerprint (`cardDisplayName`
-  lowercased + sorted emails + sorted phone digits), which is the normal
-  case for Android backups (no UID). A card with several candidates is
-  `ambiguous` and is never paired or merged automatically.
+- **Matching cards**: in ordered passes, strongest evidence first, each
+  over the cards no earlier pass paired (decision of 2026-12-02). One
+  fingerprint compared whole was the first design: it loses a contact as
+  soon as it gains a phone, and an Android backup, which has no UID, is
+  matched by nothing else. A card has three keys. Its name:
+  `cardDisplayName` in NFC, lowercased, white space collapsed, and none
+  when that line is a phone number, an email address or "(no name)". Its
+  phones: digits only (AOSP exports digits and `+`, so separators are the
+  only noise). Its emails: trimmed and lowercased.
+
+  | Pass | `by`      | Evidence                                 | Covers                       |
+  | ---- | --------- | ---------------------------------------- | ---------------------------- |
+  | 1    | `uid`     | same `uid`                               | the store against its backup |
+  | 2    | `exact`   | same name or none, same phones and       | a contact left as it was     |
+  |      |           | emails                                   |                              |
+  | 3    | `name+id` | same name, a phone or an email in common | a number added or removed    |
+  | 4    | `name`    | same name, nothing in common             | the only number replaced     |
+  | 5    | `id`      | a phone or an email in common            | a contact renamed            |
+
+  A pass pairs two cards only when each is the other's one candidate in
+  it; the others wait for a later pass, and a card left with candidates
+  after the last is `ambiguous`, never paired or merged automatically.
+  One exception, in pass 2: several cards of a side with the same name,
+  phones and emails are one contact imported twice (Android does not
+  de-duplicate) and are paired in input order, as many as both sides
+  have. The rule is what makes names usable at all: in a real Android
+  export 32 of 106 names are on two cards.
+- **Strong and weak pairs.** `uid`, `exact` and `name+id` are strong.
+  `name` and `id` are weak: two relatives sharing a landline, one deleted
+  and one added between two backups, are a pair by `id`. Every pair says
+  what made it (`by`), and a weak one is never replaced or merged without
+  the caller's say: `mergeCardSets` leaves it to its caller as it does an
+  ambiguous card, and the import dialog asks.
+- **Linear on any input.** A pass is one `Map` from key to cards. A key
+  several cards of one side hold makes no pair, so it is counted and not
+  enumerated, and the candidates an ambiguous card lists are capped.
+- **Not in v1**: a number written `06…` in one backup and `+336…` in the
+  other is two numbers. Telling them from one takes the country; comparing
+  trailing digits is the refinement if a real pair of backups asks for it.
 - **Matching map entries**: two backups carry independent Ids, so entries
   of an Id-keyed map are paired by equal value first, then by the
   collection's identity (phone digits, lowercased email address, URI),
@@ -1141,6 +1189,29 @@ file's, which only the app knows and passes as `'a'` or `'b'`.
   follow their entry instead of landing on A's.
 - A `Change` can be applied as well as shown, so a merge the user edits
   in the UI is a list of changes.
+
+Tests of the matching (decision of 2026-12-03). The second set is made
+in the test: a copy of the first with one edit, so the pair each card
+must end in, and the pass that makes it, are known. A second export of a
+phone says neither, and a `.vcf` edited by hand breaks on its CRLF and
+quoted-printable names. The exact cases run on small hand-written Cards:
+
+| Edit                                       | Expected                               |
+| ------------------------------------------ | -------------------------------------- |
+| none: a set against itself                 | all `exact`, same-name cards in order  |
+| a nickname, a note or a photo added        | `exact`; the diff shows the change     |
+| a phone and an email added                 | `name+id`                              |
+| the only number replaced                   | `name`                                 |
+| renamed, numbers kept                      | `id`                                   |
+| renamed and the number replaced            | no pair: `onlyA` and `onlyB`           |
+| one of two cards of the same name edited   | the other `exact`, this one `name+id`  |
+| one card deleted, one added                | `onlyA`, `onlyB`                       |
+
+One invariant runs on every `*.jscontact.json` found under `fixtures/`,
+with `fast-check` choosing the card and the edit: a card is paired with
+the one it was copied from or with none, never with another. What only a
+phone can say is left for later and blocks nothing: that two exports
+write a number the same way and list the cards in the same order.
 
 Own implementation; `rfc6902`, `jsondiffpatch` and `microdiff` compare by
 key or position and would need a wrapper of the same size, and the
@@ -1170,31 +1241,33 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: Issue[] 
 1. Guard: `card.version === '4.0'` else throw (callers must `upgradeTo40`).
 2. Start `{ "@type": "Card", "version": "2.0" }`. `UID` → `uid` verbatim;
    never generate one (RFC 9982 §5).
-3. **Ids**: an allocator per collection, in two passes. First every
-   valid `PROP-ID` of the collection is reserved, the first property
-   carrying it keeping it; a generated Id can then never take the Id a
-   later property states, which a JSPROP or a localization may address.
-   Then the others are numbered in property order from a counter that
-   only moves forward, skipping reserved Ids: linear, where calling
+3. **Ids**: an allocator per collection, numbering the properties in
+   order from a counter that only moves forward: linear, where calling
    `nextId` per property rescans from 1 and is quadratic on a card of a
-   million `TEL` lines. One prefix per collection. The parser caps the
+   million `TEL` lines. One prefix per collection. A `PROP-ID` is not
+   read as an Id (decision of 2026-12-02): it stays in `vCardParams` like
+   any parameter without a handler, so a generated Id never meets a
+   stated one and the pass that reserved them is gone. The parser caps the
    content lines of a whole input (`maxContentLines`); whether a card
    needs a cap of its own, reported as an issue, is decided with the
    hostile-input tests of M4.
 4. **ALTID sets**: group by `name + ALTID`; pick the base (no LANGUAGE;
    else LANGUAGE == card `LANGUAGE`; else first). `PHONETIC` members merge
-   into the base object's `phonetic*` fields. Other members become
-   `localizations[lang]` patches at the object's path. LANGUAGE without
-   ALTID → localization of the single same-name base if there is exactly
-   one, else standalone object with `vCardParams.language`.
+   into the base object's `phonetic*` fields. The other members are not
+   made `localizations` patches (decision of 2026-12-02): each falls to
+   `vCardProps` (step 6) with its `ALTID` and `LANGUAGE`, so a second
+   language is neither lost nor read as a second organization. The base
+   keeps its own `ALTID` in `vCardParams`, so `rfc` writes the set back
+   as it came. LANGUAGE without ALTID → a standalone object with
+   `vCardParams.language`.
 5. **Handlers**: one function per property name in a `Map`, each taking
    `(prop, ctx)` and writing into the card and `ctx.byGroup`. The
    non-obvious ones:
    - N → `name.components` (7 comps, kinds `surname, given, given2, title,
      credential, surname2, generation`); drop family values duplicated in
      surname2 and suffix values duplicated in generation; `SORT-AS` →
-     `sortAs[kind]`; valid `JSCOMPS` → `isOrdered: true` with separators,
-     else `isOrdered: false`.
+     `sortAs[kind]`; `isOrdered: false` always. `JSCOMPS` is not read
+     (decision of 2026-12-02) and stays in `vCardParams`, on N and ADR.
    - ADR → 18 components; if any of comps 7..17 is non-empty ignore ext (1)
      and street (2); `LABEL`→`full`, `GEO`→`coordinates`, `TZ`→`timeZone`,
      `CC`→`countryCode`; TYPE `home|work|billing|delivery` → contexts.
@@ -1233,11 +1306,13 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: Issue[] 
      `DERIVED=true` → skipped with an info issue; `VALUE` never copied;
      unknown params → `vCardParams`.
    - Several FN without LANGUAGE: keep the one with the fewest params.
-6. **Fallback**: anything unmapped (XML, CLIENTPIDMAP, GENDER,
-   X-ANDROID-CUSTOM leftovers, X-PHONETIC-_, X-MS-_, X-*, cardinality
-   overflow) → `vCardProps` as jCard with group kept in the `group` param.
-7. **JSPROP**: collect, build one PatchObject, validate, apply last.
-8. `validateCard` on the result; a failure is a converter bug surfaced as
+6. **Fallback**: anything unmapped (XML, CLIENTPIDMAP, GENDER, JSPROP,
+   the members of an ALTID set that are not its base, X-ANDROID-CUSTOM
+   leftovers, X-PHONETIC-_, X-MS-_, X-*, cardinality overflow) →
+   `vCardProps` as jCard with group kept in the `group` param. A JSPROP
+   is a patch another converter wrote for itself: it is kept, not applied
+   (decision of 2026-12-02).
+7. `validateCard` on the result; a failure is a converter bug surfaced as
    an `error` issue. It checks types only: formats, ranges and the rules
    between properties (the `no` rows of `docs/jscontact-constraints.md`)
    are the converter's own to get right, held by its tests.
@@ -1246,13 +1321,15 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: Issue[] 
 
 Each profile is a table of _property emitters_ over the Card (shared code,
 profile-specific choices). The `rfc` profile is RFC 9555 Appendix A in
-reverse. The phone profiles emit what the device importer actually reads.
+reverse, less what the import leaves out: no JSPROP, JSCOMPS, PROP-ID or
+ALTID sets (decision of 2026-12-02). The phone profiles emit what the
+device importer actually reads.
 
 | Card data                | `android` (3.0)                                    | `apple` (3.0)                                      | `rfc` (4.0)                     |
 | ------------------------ | -------------------------------------------------- | -------------------------------------------------- | ------------------------------- |
-| name                     | `N` 5 comps + `FN` (always both; AOSP builds the   | same                                               | `N` 7 comps, `JSCOMPS`, `FN`    |
+| name                     | `N` 5 comps + `FN` (always both; AOSP builds the   | same                                               | `N` 7 comps, `FN`               |
 |                          | display name from FN)                              |                                                    |                                 |
-| nicknames                | `NICKNAME` one per line (AOSP does not split       | `NICKNAME`                                         | `NICKNAME` list, `PROP-ID`      |
+| nicknames                | `NICKNAME` one per line (AOSP does not split       | `NICKNAME`                                         | `NICKNAME` list                 |
 |                          | lists) + for non-default vendor kinds              |                                                    |                                 |
 |                          | `X-ANDROID-CUSTOM:.../nickname;n;<type>;<label>`   |                                                    |                                 |
 | phones                   | `TEL;TYPE=CELL                                     | HOME                                               | WORK                            | FAX                                                | PAGER                           | PREF`; custom | `TEL;type=CELL;type=VOICE;type=pref`, `IPHONE`, | `TEL;VALUE=uri:tel:` + `PREF=n` |
@@ -1262,7 +1339,7 @@ reverse. The phone profiles emit what the device importer actually reads.
 | emails                   | `EMAIL;TYPE=HOME                                   | WORK                                               | PREF`; never `INTERNET`         | `EMAIL;type=INTERNET;type=HOME;type=pref`          | `EMAIL;PREF=n;TYPE=`            |
 |                          | (becomes custom label "INTERNET" on Android)       |                                                    |                                 |
 | addresses                | `ADR;TYPE=HOME                                     | WORK                                               | X-<label>` 7 comps; street =    | `itemN.ADR;type=HOME` 7 comps + `itemN.X-ABADR:cc` | `ADR` 18 comps + `LABEL`, `CC`, |
-|                          | number+name…; `full` dropped (AOSP rebuilds it)    | + optional `X-ABLabel`                             | `GEO`, `TZ`, `JSCOMPS`          |
+|                          | number+name…; `full` dropped (AOSP rebuilds it)    | + optional `X-ABLabel`                             | `GEO`, `TZ`                     |
 | organizations / titles   | `ORG:company;dept` + `TITLE`                       | same                                               | `ORG`, `TITLE`, `ROLE`, groups  |
 | anniversaries            | one `BDAY` (yearless as `--MM-DD`), wedding →      | `BDAY` (yearless as `1604-MM-DD;X-APPLE-OMIT-YEAR` | `BDAY`, `ANNIVERSARY`,          |
 |                          | `X-ANDROID-CUSTOM:.../contact_event;d;1;;…`        | `=1604`), wedding → `itemN.X-ABDATE` +             | `DEATHDATE` + places            |
@@ -1279,18 +1356,25 @@ reverse. The phone profiles emit what the device importer actually reads.
 | kind group + members     | card skipped + warning (would import as a contact) | `X-ADDRESSBOOKSERVER-KIND:group` + `-MEMBER`       | `KIND:group` + `MEMBER`         |
 | uid, updated, created    | `UID`, `REV` (ignored by AOSP, harmless)           | `UID`, `REV`                                       | `UID`, `REV`, `CREATED`         |
 | speakToAs, personalInfo, | dropped + info issue                               | dropped + info issue                               | full RFC 9554 output            |
-| localizations, phonetics |                                                    |                                                    |                                 |
+| phonetics                |                                                    |                                                    |                                 |
+| localizations            | dropped + info issue                               | dropped + info issue                               | dropped + info issue            |
 | vCardProps               | re-emitted verbatim when the property is legal in  | same                                               | verbatim                        |
-|                          | 3.0 syntax; else dropped + info                    |                                                    |                                 |
-| unknown vendor JSContact | dropped + info                                     | dropped + info                                     | `JSPROP;JSPTR=…;VALUE=TEXT`     |
+|                          | 3.0 syntax and has no `ALTID` (3.0 has none, so    |                                                    |                                 |
+|                          | the phone would show the other language as one     |                                                    |                                 |
+|                          | more value); else dropped + info                   |                                                    |                                 |
+| unknown vendor JSContact | dropped + info                                     | dropped + info                                     | dropped + info                  |
 
 Shared rules: emitters produce the canonical readable property order (see
-"Human-readable output rules"), never QP or CHARSET; `PROP-ID` only in
-`rfc`; FN derivation (`name.full`, else
-ordered join, else `cardDisplayName`, with `DERIVED=TRUE` in `rfc`);
-`localizations` → ALTID + LANGUAGE in `rfc` only. Each profile returns the
-list of _losses_ as `info` issues so the export dialog can show "what this
-phone will not get back" before the file is written. A `vCardProps`
+"Human-readable output rules"), never QP or CHARSET; FN derivation
+(`name.full`, else ordered join, else `cardDisplayName`, with
+`DERIVED=TRUE` in `rfc`). No profile is lossless, `rfc` included
+(decision of 2026-12-02): `localizations` and whatever else of a Card has
+no vCard property are a reported loss, and JSPROP, JSCOMPS, PROP-ID and
+ALTID are written from the `vCardProps` and `vCardParams` an import kept
+and from nowhere else. The JSON backup is the lossless format. Each
+profile returns the list of _losses_ as `info` issues so the export
+dialog can show "what this phone will not get back" before the file is
+written. A `vCardProps`
 entry named BEGIN, END or VERSION, or any other entry no line can hold
 (the JSON is hostile input), needs no check here: the writer leaves the
 property out and reports it (`property-not-written`), so one entry never
@@ -1304,9 +1388,17 @@ one conflict is yearless birthdays, where the profiles must differ.
 ### Tests
 
 - RFC 9555 figures as golden pairs with the known example bugs corrected
-  (Fig. 9 `day`, Fig. 53 indexes, Table 2 country).
-- Round trips: `jscontact → vcard(rfc) → jscontact` deep-equal for every
-  valid Card fixture; `vcard → jscontact → vcard(rfc) → jscontact` equal.
+  (Fig. 9 `day`, Fig. 53 indexes, Table 2 country). A figure about
+  JSPROP, JSCOMPS, PROP-ID or an ALTID set is golden for what this
+  converter makes of it (`vCardProps`, `vCardParams`), not for the RFC's
+  Card.
+- Round trips: `vcard → jscontact → vcard(rfc) → jscontact` deep-equal
+  for every vCard fixture: a Card the converter made has generated Ids
+  and nothing `rfc` cannot write, so a difference is a bug or a loss the
+  profile must report. `jscontact → vcard(rfc) → jscontact` for the
+  hand-written Card fixtures: equal once what the profile reported as
+  lost is removed, entries compared by content (`diffCards`), since Ids
+  are not written.
 - Phone round trips: `android fixture → jscontact → vcard(android)` must
   carry every field AOSP can store (checked field by field against a
   reviewed snapshot), same for `apple`.
@@ -1330,7 +1422,14 @@ App: `apps/web`
   blob:; media-src data: blob:; connect-src 'none'; object-src 'none';
   base-uri 'none'`. Links from card data are rendered only for `http(s):`,
   `mailto:`, `tel:` with `rel="noopener noreferrer"`; everything else is text.
-  Lit templates escape by default; `unsafeHTML` is banned (Biome rule).
+  Lit templates escape by default; `unsafeHTML`, `unsafeSVG`,
+  `unsafeMathML` and `lit/static-html.js` (`unsafeStatic`) are banned,
+  and so is any import from `lit-html`, which would get round it
+  (Biome rule).
+- The origin is shared. Browser storage belongs to `remileduc.github.io`,
+  whatever the path, so the other Pages sites of the account can open the
+  contacts database. Accepted (decision of 2026-11-24): those sites are
+  the owner's, and nothing untrusted is published there.
 - Photos are rendered through `URL.createObjectURL(new Blob([...], {type}))`
   only when the media type is `image/*`.
 - Input caps: file size (64 MiB), number of cards per import (warn > 5000).
@@ -1350,7 +1449,7 @@ apps/web/src/
   fields/registry.ts      field descriptors: collection, labels, widget per field, enum source (incl. vendor), validation
   components/
     vc-app                shell: toolbar + list + detail, keyboard shortcuts
-    vc-toolbar            import, export, new, duplicate, copy, delete, search
+    vc-toolbar            import, export, new, duplicate, copy, delete, undo, search
     vc-contact-list       windowed list, sorted via Intl.Collator, filter
     vc-card-view          read-only rendering of a Card
     vc-card-editor        edit a structuredClone; Save runs the registry's field checks, then validateCard; Cancel discards
@@ -1371,10 +1470,13 @@ apps/web/src/
 
 ### Behaviours
 
-- **Import**: multiple files; each parsed independently; cards with an
-  existing uid or an identical fingerprint prompt "replace / keep both /
-  skip / merge" (`matchCardSets` and `mergeCards`, milestone 4.5); issues
-  panel lists line-level warnings and vendor rewrites.
+- **Import**: multiple files; each parsed independently; a card
+  `matchCardSets` pairs with a stored one prompts "replace / keep both /
+  skip / merge" (`mergeCards`, milestone 4.5). The dialog says what each
+  pair was matched on: one policy for the strong pairs, `exact` ones
+  skipped by default, and a weak pair (`name`, `id`) or an ambiguous
+  card answered one by one, "keep both" by default. Issues panel lists
+  line-level warnings and vendor rewrites.
 - **Edit**: dirty tracking; Save sets `updated`; Esc cancels with a confirm
   dialog when dirty; `beforeunload` guard.
 - **Dropdowns**: a current value that is in no list (vendor, or unknown
@@ -1385,13 +1487,28 @@ apps/web/src/
 - **Copy** = vCard text (current profile) and JSON to clipboard.
   **Duplicate** = clone with new uid and fresh `created`/`updated`.
   **Delete** = `<dialog>` confirm, batch allowed.
+- **Undo**: one level (decision of 2026-12-02). The write transaction of
+  a user action (delete, import, merge, save) also writes to the `undo`
+  store the Cards it replaced or deleted and the uids it added, in place
+  of the previous action's; Undo puts them back in one transaction and
+  empties the store. It survives a reload. It is no history: the backup
+  file is.
 - **Export**: dialog with profile, filename `contacts-YYYYMMDD.vcf`, loss
   preview from the profile's `info` issues, and a one-line reminder that
   Android does not de-duplicate on import. JSON export is pretty-printed
   with stable key order; vcf exports follow the human-readable rules.
 - **Persistence**: store `cards` keyed by `uid`; `meta` store for prefs
-  (last profile). `navigator.storage.persist()` requested once; quota shown.
-- **Keyboard**: `/` search, `n` new, `Delete`, `Ctrl+S` save.
+  (last profile) and the format of the store; `undo` store.
+  `navigator.storage.persist()` requested once; quota shown.
+- **Format of the store** (decision of 2026-12-02): `meta.formatVersion`
+  is the `FORMAT_VERSION` its Cards were written at. One number for the
+  store, where a backup stamps each Card: one build writes all of it, and
+  a stored Card stays free of the stamp. On open, a lower number runs the
+  migrations of the jscontact package over every Card and raises it, in
+  one transaction; a higher one (an older build still cached, M9) opens
+  the store read-only and asks for a reload.
+- **Keyboard**: `/` search, `n` new, `Delete`, `Ctrl+S` save, `Ctrl+Z`
+  undo outside a text field.
 
 Milestones
 ----------
@@ -1409,9 +1526,10 @@ pnpm test && pnpm build` clean, docs updated.
 - Three empty packages + app with `exports`, `publint` and `attw` passing.
 - CI (`ci.yml`): `setup-node` with `node-version: latest` so new Node releases break CI first, pnpm cache, `lint`,
   `typecheck`, `test --coverage` (80 % gate), `build`, `publint`.
-  `pages.yml`: build app with `base: '/vcards-io/'`, `deploy-pages`; also
-  publishes `coverage.json`, the endpoint behind the README coverage badge.
-  `permissions: {}` at top. Dependabot monthly.
+  On `main`, a `deploy` job that `needs` these checks publishes the app
+  they built (`base: '/vcards-io/'`, `deploy-pages`) with `coverage.json`,
+  the endpoint behind the README coverage badge; there is no separate
+  Pages workflow. `permissions: {}` at top. Dependabot monthly.
 - `fixtures/` seeded with RFC examples and the MIT cozy-vcard samples
   (android-full, ios-full, ios-complex-types, google-full); you add yours.
 - `docs/plan.md`, `docs/decisions.md`, `docs/interop.md` (research tables).
@@ -1447,6 +1565,15 @@ pnpm test && pnpm build` clean, docs updated.
   leaves in 4.0 shape:
   `GEO` as a `geo:` URI (3.0 wants `lat;lon`), `TZ` text, `UID` URIs,
   yearless and truncated dates.
+  One more for M5 (decision of 2026-12-02): the tables of
+  `upgrade/vendor.ts` a profile reads backwards are private (nickname
+  kinds, event types, legacy IM names, social service spellings, the
+  1604 year, the Android MIME prefix). Each becomes rows naming both
+  sides, as `RELATION_MAPPINGS` does, in the change whose emitter first
+  needs it, exported in the second tier; a profile never keeps a copy.
+  Legacy IM is no plain inverse: the reader takes 13 names, several per
+  service, and a profile writes the one its importer reads. The rules
+  themselves stay in this package.
 
 ### M3. `@vcards-io/jscontact`: types, vendor, validator, utils (medium)
 
@@ -1474,7 +1601,8 @@ test + build green, docs updated, then stop for review and commit.
 2. **Pointer, patch, utilities.** JSON Pointer, `applyPatchObject`,
    `localize`, `jsonEqual`, `nextId`/`newUid`, `isListed`,
    `cardDisplayName`, `normalizeCard`; differential tests of patch and
-   localize against `@sdxc/jscontact`. Done 2026-11-22, with the issue
+   localize against `@sdxc/jscontact` (removed on 2026-11-24, with the
+   dependency). Done 2026-11-22, with the issue
    types, the patch codes and the property table (`schema.ts`) the
    validator builds on. Left to checkpoint 3: refining the `value` shape
    of the property table into the types the validator checks; making a
@@ -1499,8 +1627,12 @@ test + build green, docs updated, then stop for review and commit.
 
 ### M4. `@vcards-io/convert`: vCard → JSContact (large)
 
-- Context, Ids, ALTID/LANGUAGE sets, group index, handlers table, GEO/TZ
-  merge, relation table, vendor nickname kinds, vCardProps fallback, JSPROP.
+- Context, Ids in one pass, ALTID sets (base and PHONETIC only), group
+  index, handlers table, GEO/TZ merge, relation table, vendor nickname
+  kinds, vCardProps fallback.
+- Trimmed on 2026-12-02 (decisions.md): no JSPROP, no `localizations`, no
+  JSCOMPS, no PROP-ID. What a file holds of them is kept in `vCardProps`
+  and `vCardParams`.
 - Golden tests from RFC 9555 figures and all fixtures (`*.jscontact.json`
   snapshots reviewed by hand the first time; Android and Apple fixtures must
   land every phone-visible field in a real JSContact property, not in
@@ -1509,17 +1641,21 @@ test + build green, docs updated, then stop for review and commit.
 ### M4.5. `@vcards-io/jscontact`: match, diff, merge (medium)
 
 - `renameId`/`removeEntry`, `matchCardSets`, `diffCards`/`diffCardSets`,
-  `mergeCards`/`mergeCardSets`, tuned on the `*.jscontact.json` fixtures M4 produced
-  (two exports of the same phone are the reference case).
+  `mergeCards`/`mergeCardSets`, tuned on the `*.jscontact.json` fixtures
+  M4 produced.
+- The matching passes are tested on Cards the test edits itself (see
+  "Match, diff, merge", Tests): no second export of the phone is needed.
 - Placed here, not in M8, because M5's round-trip tests read far better
   as a structured diff than as a deep-equal failure, and M6's import
   dialog needs card matching and offers merge as a duplicate policy.
 
 ### M5. `@vcards-io/convert`: profiles + round trips + device test (large)
 
-- Shared emitters, `rfc` profile (FN derivation, JSCOMPS, localizations →
-  ALTID, labels → groups, JSPROP, vCardProps writer), then `android`, then
-  `apple` profile tables with loss reporting.
+- Shared emitters, `rfc` profile (FN derivation, labels → groups,
+  vCardProps writer), then `android`, then `apple` profile tables, all
+  three with loss reporting. Trimmed on 2026-12-02 as M4 was.
+- The vendor tables a profile reads backwards leave `upgrade/vendor.ts`
+  as shared rows, one with the emitter that first needs it (M2 hand-offs).
 - Round-trip suites; phone round-trip snapshots.
 - `importVCards`/`exportVCards` convenience functions.
 - **Device checklist run #1** (you): export an `android` file from a real
@@ -1532,12 +1668,18 @@ test + build green, docs updated, then stop for review and commit.
 - Import dialog with issues panel and duplicate policy, contact list,
   read-only card view with "unmapped data", export dialog with profiles and
   loss preview, delete, duplicate, copy. Deployed to Pages at the end of M6.
+- Store: `meta.formatVersion` checked on open, one level of undo.
+- To measure here, with an Apple export that holds full-size photos:
+  memory and quota, since the store mirrors every Card in memory. Photos
+  stay inline as `data:` URIs unless the numbers say otherwise.
 
 ### M7. App v2: editor (large)
 
 - Field registry, generic entry list, name/address/date/photo editors,
   dropdowns (incl. vendor values) and flag pickers, validation display,
   dirty tracking, shortcuts, new card.
+- The name and address editors remove `vCardParams.jscomps` from an
+  object whose components they change: it indexes them as imported.
 - Playwright e2e: import fixture → edit phone → export(android) → parse and
   assert; photo upload → export contains `PHOTO;ENCODING=b`.
 - **Device checklist run #2** (you) with an edited backup.
@@ -1549,6 +1691,8 @@ test + build green, docs updated, then stop for review and commit.
   added/removed/changed/unchanged with counts, click → field-level changes
   with labels from the field registry, raw before/after for `vCardProps`.
   Optional word-level diff of long text with `diff` (jsdiff) if needed.
+- The second file of the end-to-end test is written by a script from a
+  committed fixture, never edited by hand: fixtures are byte-exact.
 
 ### M9. Polish and release (small/medium)
 
@@ -1579,19 +1723,18 @@ Implementation hints (the non-obvious parts)
 - **Phone numbers on Android**: AOSP keeps only digits, `+` at index 0, `*`,
   `#`, and converts `p`/`w`; everything else is stripped on import. The
   export dialog should warn per number, not silently rewrite.
-- **Ids first, paths second** in the converter: localization patches and
-  group links need `phones/<id>/number` while the property is processed.
-- **JSCOMPS**: parse into `{ defaultSeparator?, entries }`, validate indexes
-  against the component matrix and the de-duplicated value count, then set
-  `isOrdered: true`.
+- **Ids first** in the converter: a group link (a TITLE and its ORG, an
+  X-ABLabel and its object) needs the Id while the property is processed.
 - **PatchObject application** is all-or-nothing: validate every key (no
   `-`, no prefix keys, parents exist, `null` only on optional properties)
   before touching the card.
-- **Stable Ids make everything else cheap**: diffs, localizations, keyed
-  rendering (`repeat()` by Id), PROP-ID round trips.
+- **Stable Ids make everything else cheap**: diffs, keyed rendering
+  (`repeat()` by Id).
 - **IndexedDB**: one `open()` with `onupgradeneeded` creating `cards`
-  (keyPath `uid`) and `meta`; wrap requests in Promises; one write
-  transaction per user action; `getAll()` on startup into the in-memory map.
+  (keyPath `uid`), `meta` and `undo`; wrap requests in Promises; one write
+  transaction per user action, which is what makes undo cheap: the same
+  transaction holds the Cards it overwrites; `getAll()` on startup into
+  the in-memory map.
 - **Photo pipeline**: `createImageBitmap(file, { imageOrientation:
   'from-image', resizeWidth, resizeHeight, resizeQuality: 'high' })` →
   `OffscreenCanvas` → `convertToBlob({ type: 'image/jpeg', quality: 0.85 })`

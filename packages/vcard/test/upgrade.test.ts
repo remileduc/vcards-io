@@ -112,13 +112,6 @@ describe("upgradeTo40", () => {
 		expect(second.card).toEqual(first.card);
 		expect(second.issues).toEqual([]);
 	});
-
-	test("vendor: false leaves vendor properties alone", () => {
-		const line = "X-ANDROID-CUSTOM:vnd.android.cursor.item/nickname;Bob;1;;;;;;;;;;;;;";
-		const result = upgradeTo40(source("2.1", "FN:A", line), { vendor: false });
-		expect(result.card.properties.map((p) => p.name)).toEqual(["FN", "X-ANDROID-CUSTOM"]);
-		expect(result.issues).toEqual([]);
-	});
 });
 
 describe("standard rules", () => {
@@ -468,5 +461,31 @@ describe("review regressions", () => {
 		expect(labelled.map((p) => p.params.get("LABEL")?.[0])).toEqual(
 			Array.from({ length: 20_000 }, (_, i) => String(i)),
 		);
+	});
+});
+
+// A file can declare any VALUE on any property, so the parser hands the rules values with no text.
+describe("values the rules cannot read as text", () => {
+	test.each(["LABEL", "SORT-STRING", "AGENT"])(
+		"%s declared as an integer is kept as written",
+		(name) => {
+			const card = source("3.0", "N:A;;;;", "ADR:;;s;;;;", `${name};VALUE=integer:5`);
+			const result = upgradeTo40(card);
+			expect(result.card.properties.at(-1)).toEqual(card.properties.at(-1));
+			expect(result.issues).toEqual([]);
+		},
+	);
+
+	test("a value that failed to parse is read as its raw text", () => {
+		const { props, issues } = upgrade("3.0", "ADR:;;s;;;;", "LABEL;VALUE=integer:abc");
+		expect(props.map((p) => p.name)).toEqual(["ADR"]);
+		expect(params(props[0])).toEqual({ LABEL: ["abc"] });
+		expect(codes(issues)).toEqual(["label-merged"]);
+	});
+
+	test("but never as a reference, however much it looks like one", () => {
+		const agent = only("3.0", "AGENT;VALUE=integer:http://example.com/a.vcf");
+		expect(agent.name).toBe("AGENT");
+		expect(agent.value).toEqual({ kind: "unknown", raw: "http://example.com/a.vcf" });
 	});
 });

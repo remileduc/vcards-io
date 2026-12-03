@@ -1194,3 +1194,234 @@ throws on a property, and a value whose kind gives no text (`uri` or
 `property-not-written` instead of the text `undefined`. A card that is
 no object with a `properties` array still throws: no tool writes one,
 and reporting it would take an issue code that nothing else needs.
+
+2026-11-24 The deploy is a job of the CI workflow
+-------------------------------------------------
+
+`pages.yml` ran on `workflow_run`, after CI. That event checks out the
+head of the default branch, not the commit CI had just validated, so a
+second push could be published on the strength of the first one's checks;
+and its `branches: [main]` filter is matched by the name of the head
+branch, which a fork can also call `main`. The workflow is gone. `ci.yml`
+has a `deploy` job that `needs: check` and runs only for a push or a
+manual run on `refs/heads/main`, never for a pull request: it publishes
+the artifact the `check` job built, from the checkout that was linted and
+tested. The tests therefore run once, where the entry of 2026-11-18 ran
+them twice, and a manual run on `main` still publishes the badge. Only
+the `deploy` job holds `pages: write` and `id-token: write`. A run on
+`main` is no longer cancelled by the next push, since it may be in the
+middle of a deployment: it finishes, and the newest waiting run follows.
+A re-run keeps the commit of its first attempt, so a re-run of the
+`deploy` job asks the API for the head of `main` and skips the
+deployment, with a notice, when it is no longer its own commit:
+re-running an old run cannot roll the site back. A first attempt does
+not ask: the runs on `main` are queued in push order, and asking would
+leave a commit that passed undeployed whenever the next push arrived
+during its checks. This costs the job `contents: read`. The job runs in
+`remileduc/vcards-io` only, so the CI of a fork does not fail on a Pages
+site it does not have.
+
+2026-11-24 The oracle is dropped
+--------------------------------
+
+`@sdxc/jscontact` and its test are removed, as the entries of 2026-11-18
+and 2026-11-20 allowed once milestone 3 was done. With the deploy inside
+CI, the job that builds the published site is the job that installs and
+runs every dev dependency, and the oracle brought about 90 packages
+there for one differential test. That test had done its work: each case
+both implementations agreed on and each divergence it listed is asserted
+by `patch.test.ts` with no second implementation. What is lost is the
+check of accept or refuse on generated patches, which those fixed cases
+now hold alone since `patch-fuzz.test.ts` only follows the patches that
+apply, and the warning a later release of the oracle could have given;
+it was pinned and bumped by hand, so it gave none unasked. Gone with it:
+the Dependabot exception and the Node 24.3 minimum of the root, back to
+24.
+
+2026-11-24 The app stays on the origin it shares with the account's sites
+-------------------------------------------------------------------------
+
+Browser storage (IndexedDB, and what a service worker caches) belongs to
+an origin, the scheme and host; the path is no boundary. The project site
+`remileduc.github.io/vcards-io/` shares its origin with every other Pages
+site of the account, so a script on any of them could open the contacts
+database, and the CSP of this app says nothing about those pages. A
+review asked for a dedicated origin before M6 adds the store. GitHub
+Pages has no setting for one: it takes a custom domain on the repository
+or a move to an organisation that publishes nothing else. The owner has
+no domain and will not move the repository, so the app stays where it
+is and the risk is accepted. What bounds it: every site on that origin
+is the owner's, so it only holds as long as none of them publishes
+content or scripts that are not trusted.
+
+2026-11-24 The Lit ban covers unsafeMathML and static templates
+---------------------------------------------------------------
+
+The Biome rule banned `unsafe-html.js` and `unsafe-svg.js`. Lit 3 has two
+more ways to turn a string into markup: `lit/directives/unsafe-mathml.js`
+and `lit/static-html.js`, whose `unsafeStatic` splices a string into the
+template itself. Both are banned by the same rule. The whole static
+module is, `literal` included: nothing in the app needs a tag name chosen
+at run time, and a ban by module is one line where a ban by export is not.
+`lit-html` and everything under it are banned as well: `lit` only
+re-exports that package, so the same directives could be imported from
+there, past the rule.
+
+2026-11-24 Workspace packages are wired once, through tsconfig paths
+--------------------------------------------------------------------
+
+Typecheck read `paths` in `tsconfig.base.json` and Vite and Vitest read a
+copy of it, the alias of `workspace-alias.ts`; the two had to be kept in
+sync by hand. Vite 8 reads `paths` itself with `resolve.tsconfigPaths`, so
+both configs set it and the alias file is gone. One trap stays and is now
+tested: with no wiring at all a sibling still resolves, to its `dist`
+through the workspace link, and every test passes against whatever was
+built last. A test of `convert` and one of the app, which has its own
+Vite config, fail when a sibling is not read from `src`.
+
+2026-11-24 The registry holds no component count
+------------------------------------------------
+
+`PropertySpec.components` said "the count the current RFC defines" and
+held 5 for `N` and 7 for `ADR`, the RFC 6350 counts; RFC 9554 made them 7
+and 18. Nothing read the field. The two counts that are used are two
+facts with one reader each, and stay with it: the 4.0 counts with the
+normaliser that pads to them, the 3.0 counts with the writer that cuts
+to them.
+
+2026-11-24 The reader decodes card by card
+------------------------------------------
+
+`parseVCards` ran stage by stage: every line unfolded, then every header
+lexed, then every value decoded, each stage holding its whole output.
+Measured live, the peak was 10 times the input for a phone export with
+photos and 48 times for text alone, when the model returned is 4 and 20
+times. The line reader and the card grouper are now generators and a card
+is decoded when it closes, so the peak is the input plus the model: half.
+Three things follow. `maxContentLines` moved from the line reader to
+`parseVCards`, which counts the lines as they pass; an input over the cap
+is still refused whole, but only once that many lines were read and the
+cards closed before the cap decoded (the one it cut is not), and of the
+issues raised until then only those about the input as a whole are kept.
+Issues no longer come stage after stage, so they are sorted by line,
+those without one first: an order that can be stated, where the order
+the stages happen to interleave in could not. The `issues-truncated`
+notice of a code takes the line and the card of the first issue it
+replaces, so the sort leaves it after the last one kept. And the second
+lexing of each header, 15 % of the time, stays: sharing it would tie the
+line reader to the lexer's issues for half a millisecond on a real
+export.
+
+2026-12-02 Vendor rules stay in vcard; their tables are shared in M5
+--------------------------------------------------------------------
+
+A review asked for the tables of `upgrade/vendor.ts` to be exported both
+ways now, and for the file perhaps to move to `convert`, holding the
+vcard release until then. Neither. The rules rewrite a `VProperty` into
+a `VProperty` and are why the converter only has to understand 4.0: they
+are the vcard layer's work and stay there. The largest table is shared
+already, as rows naming the three worlds (`RELATION_MAPPINGS`). What is
+private and will be read backwards is small: nickname kinds, event
+types, legacy IM names, social service spellings, two constants. Each
+becomes such rows in the M5 change whose emitter first needs it, in the
+export tier that promises no stability, so adding it after 0.1.0 breaks
+nothing and the release waits for nothing. Not now, because the shape an
+emitter wants is not known before it is written: legacy IM is no plain
+inverse, the reader taking 13 names where a profile writes the one its
+importer reads.
+
+2026-12-02 The converter leaves out JSPROP, localizations, JSCOMPS and PROP-ID
+------------------------------------------------------------------------------
+
+Four parts of RFC 9555 were the hardest of M4 and M5 and reach no phone:
+both phone profiles are 3.0 and already dropped them. They served one
+thing, a vCard 4.0 that gives back the exact Card, and the JSON backup
+does that. So the converter does not do them, either way. On import
+nothing is lost: a JSPROP goes to `vCardProps` and is not applied; the
+members of an ALTID set are still grouped, the base chosen as before and
+PHONETIC merged, and the others go to `vCardProps` instead of becoming
+`localizations` patches, since reading them as plain properties would
+show a second organization; JSCOMPS and PROP-ID stay in `vCardParams`,
+`isOrdered` is false and Ids are numbered in one pass, the forward-only
+counter kept for hostile input. This replaces the two passes of
+2026-11-20: with no stated Id read, none can collide. On export `rfc`
+reports as a loss, like the phones, `localizations` and what has no
+vCard property, and writes those four only from what an import kept.
+Three consequences. The `rfc` profile is the standards output and no
+longer the lossless one, against the entry of 2026-11-02. The round-trip
+test from a Card is equality once the reported losses are removed,
+entries compared by content. And a phone profile must not write a
+`vCardProps` entry that has an ALTID: 3.0 has none and the phone would
+show the other language as one more value. One wart: a JSCOMPS kept in
+`vCardParams` indexes the components as imported, so the editor removes
+it when it changes them. The jscontact package is untouched: it still
+validates and applies the `localizations` of a Card another tool wrote.
+
+2026-12-02 Cards are matched in ordered passes, not by one fingerprint
+----------------------------------------------------------------------
+
+The plan matched two cards by `uid`, then by one fingerprint: name, all
+emails, all phones. Android exports no UID, so between two backups of a
+phone the fingerprint was the only match, and a contact that gained a
+number became one removed and one added: a duplicate on import. Matching
+now runs in passes, each over what the earlier ones left: same `uid`;
+same name with the same phones and emails; same name with one phone or
+email in common; same name alone; one phone or email in common under
+another name. A pass pairs two cards only when each is the other's one
+candidate, and what is left with candidates is ambiguous. Each pair says
+which pass made it, and the last two are weak: the caller asks before it
+replaces or merges one. A weighted score was the other idea and was
+dropped: its threshold cannot be explained to the user, a pass can
+("same name, one number in common"). What decided the uniqueness rule is
+a real Android export, measured locally: 32 of its 106 names are on two
+cards, so a name alone settles nothing, while the passes pair the twin
+left alone exactly and the edited one after it.
+Phones are compared by their digits; national against international
+form is left out of v1, 160 of the 161 numbers of that export starting
+with `+`.
+
+2026-12-02 The store has one format number and one level of undo; photos stay inline
+------------------------------------------------------------------------------------
+
+Three points M6 had left open or not seen. How the store migrates its
+Cards, left open on 2026-11-22: one `formatVersion` in `meta` for the
+whole store, not a stamp per Card, since one build writes all of it; the
+migrations of the jscontact package run on open when it is lower, and a
+store written by a later build is opened read-only. Undo: a delete, an
+import that replaces and a merge could not be taken back, and the tool
+exists to keep contacts safe. The write transaction of an action also
+stores the Cards it overwrote, so the last action can be undone, once,
+after a reload too. A history was not wanted: the backup file is one.
+Photos: an imported photo stays a `data:` URI in its Card, as the plan
+has had it from the start. Android exports thumbnails, so the first
+target is not concerned; an Apple export with full-size photos is to be
+measured in M6, the store mirroring every Card in memory, before
+anything changes.
+
+2026-12-03 The matching is tested on Cards edited in the test, not on a second export
+-------------------------------------------------------------------------------------
+
+The passes were to be tuned on two exports of one phone, the second
+taken after a few edits. Two things were wrong with it. The anonymiser
+draws its salt per run, so the same contact gets another name in each
+file and nothing matches. And a real pair does not say which card should
+end with which, which is the whole expected result. The second set is
+now a copy of the first, edited by the test: one edit, one known pair,
+one known pass. A `.vcf` copy edited by hand was the idea in between and
+was dropped for its bytes: CRLF and quoted-printable names do not
+survive an editor. The exact cases run on hand-written Cards and one
+invariant on every fixture found on disk (a card is paired with the one
+it was copied from or with none), so a fixture kept out of the
+repository is covered locally without being named. What is lost is what
+only a phone can say, the same number written the same way in two
+exports; a real pair can confirm it later and M4.5 does not wait for it.
+
+2026-12-03 `upgradeTo40` takes no option: the vendor rules always run
+---------------------------------------------------------------------
+
+`upgradeTo40(card, { vendor: false })` skipped the Android, Apple and
+Google rules. One test used it and nothing else did: `convert` and the
+app need those rules, the phones being the target. The option and the
+`UpgradeOptions` type are removed while the package is unpublished, when
+that breaks nobody. Adding an optional argument back later would break
+nobody either, removing one after a release would.

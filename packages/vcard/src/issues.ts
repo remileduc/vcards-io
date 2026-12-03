@@ -35,9 +35,8 @@ export function excerpt(value: string | Uint8Array): string {
 }
 
 /**
- * Collects issues with a cap per code: a hostile file can trigger one warning per line, and
- * millions of messages would exhaust memory long before the 64 MiB input cap does. The first
- * occurrence past the cap is replaced by one `issues-truncated` warning for that code.
+ * Caps issues per code: a hostile file can raise one per line and exhaust memory with messages.
+ * The first one past the cap becomes an `issues-truncated` warning, at the same place.
  */
 export class IssueCollector implements IssueSink {
 	readonly issues: Issue[] = [];
@@ -56,7 +55,9 @@ export class IssueCollector implements IssueSink {
 			this.issues.push(pushed);
 		} else if (count === this.maxPerCode + 1) {
 			const message = `More than ${this.maxPerCode} "${pushed.code}" issues, further ones not recorded`;
-			this.issues.push(issue("warning", "issues-truncated", message));
+			const notice = issue("warning", "issues-truncated", message, pushed.line);
+			if (pushed.card !== undefined) notice.card = pushed.card;
+			this.issues.push(notice);
 		}
 	}
 }
