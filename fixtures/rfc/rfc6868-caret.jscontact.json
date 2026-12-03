@@ -2,13 +2,10 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "name": {
+      "full": "Pittsburgh Pirates"
+    },
     "vCardProps": [
-      [
-        "fn",
-        {},
-        "text",
-        "Pittsburgh Pirates"
-      ],
       [
         "geo",
         {

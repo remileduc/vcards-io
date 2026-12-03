@@ -2,13 +2,71 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "name": {
+      "full": "Jane Doe"
+    },
+    "directories": {
+      "dir1": {
+        "kind": "directory",
+        "uri": "http://directory.mycompany.example.com",
+        "listAs": 1
+      },
+      "dir2": {
+        "kind": "directory",
+        "uri": "ldap://ldap.tech.example/",
+        "pref": 1
+      }
+    },
+    "links": {
+      "link1": {
+        "kind": "contact",
+        "uri": "https://contact.example.com"
+      },
+      "link2": {
+        "kind": "contact",
+        "uri": "mailto:contact@example.com",
+        "pref": 1
+      }
+    },
+    "personalInfo": {
+      "info1": {
+        "kind": "expertise",
+        "value": "chinese literature",
+        "level": "low",
+        "listAs": 2
+      },
+      "info2": {
+        "kind": "expertise",
+        "value": "chemistry",
+        "level": "high",
+        "listAs": 1
+      },
+      "info3": {
+        "kind": "hobby",
+        "value": "reading",
+        "level": "high",
+        "listAs": 1
+      },
+      "info4": {
+        "kind": "hobby",
+        "value": "sewing",
+        "level": "high",
+        "listAs": 2
+      },
+      "info5": {
+        "kind": "interest",
+        "value": "r&b music",
+        "level": "medium",
+        "listAs": 1
+      },
+      "info6": {
+        "kind": "interest",
+        "value": "rock 'n' roll music",
+        "level": "high",
+        "listAs": 2
+      }
+    },
     "vCardProps": [
-      [
-        "fn",
-        {},
-        "text",
-        "Jane Doe"
-      ],
       [
         "birthplace",
         {},
@@ -68,90 +126,6 @@
         {},
         "text",
         "circa 1800"
-      ],
-      [
-        "expertise",
-        {
-          "level": "beginner",
-          "index": "2"
-        },
-        "text",
-        "chinese literature"
-      ],
-      [
-        "expertise",
-        {
-          "index": "1",
-          "level": "expert"
-        },
-        "text",
-        "chemistry"
-      ],
-      [
-        "hobby",
-        {
-          "index": "1",
-          "level": "high"
-        },
-        "text",
-        "reading"
-      ],
-      [
-        "hobby",
-        {
-          "index": "2",
-          "level": "high"
-        },
-        "text",
-        "sewing"
-      ],
-      [
-        "interest",
-        {
-          "index": "1",
-          "level": "medium"
-        },
-        "text",
-        "r&b music"
-      ],
-      [
-        "interest",
-        {
-          "index": "2",
-          "level": "high"
-        },
-        "text",
-        "rock 'n' roll music"
-      ],
-      [
-        "org-directory",
-        {
-          "index": "1"
-        },
-        "uri",
-        "http://directory.mycompany.example.com"
-      ],
-      [
-        "org-directory",
-        {
-          "pref": "1"
-        },
-        "uri",
-        "ldap://ldap.tech.example/"
-      ],
-      [
-        "contact-uri",
-        {},
-        "uri",
-        "https://contact.example.com"
-      ],
-      [
-        "contact-uri",
-        {
-          "pref": "1"
-        },
-        "uri",
-        "mailto:contact@example.com"
       ],
       [
         "adr",

@@ -2,13 +2,69 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "created": "2022-07-05T09:34:12Z",
+    "language": "de-AT",
+    "name": {
+      "full": "John Quinlan Public"
+    },
+    "speakToAs": {
+      "grammaticalGender": "feminine",
+      "pronouns": {
+        "pron1": {
+          "pronouns": "xe/xir",
+          "pref": 1,
+          "vCardParams": {
+            "language": "en"
+          }
+        },
+        "pron2": {
+          "pronouns": "they/them",
+          "pref": 2,
+          "vCardParams": {
+            "language": "en"
+          }
+        }
+      },
+      "vCardParams": {
+        "language": "de"
+      }
+    },
+    "onlineServices": {
+      "os1": {
+        "service": "Mastodon",
+        "uri": "https://example.com/@foo"
+      },
+      "os2": {
+        "uri": "https://example.com/ietf"
+      },
+      "os3": {
+        "service": "SomeSite",
+        "user": "peter94"
+      },
+      "os4": {
+        "uri": "https://example.com/@foo",
+        "user": "The Foo"
+      }
+    },
+    "notes": {
+      "note1": {
+        "note": "This is some note.",
+        "author": {
+          "uri": "mailto:john@example.com"
+        }
+      },
+      "note2": {
+        "note": "A note by an unusual author name.",
+        "author": {
+          "name": "_:l33tHckr:_"
+        }
+      },
+      "note3": {
+        "note": "This is some note.",
+        "created": "2022-11-22T15:18:23Z"
+      }
+    },
     "vCardProps": [
-      [
-        "fn",
-        {},
-        "text",
-        "John Quinlan Public"
-      ],
       [
         "adr",
         {
@@ -75,99 +131,7 @@
         "created",
         {},
         "timestamp",
-        "2022-07-05T09:34:12Z"
-      ],
-      [
-        "created",
-        {},
-        "timestamp",
         "2021-10-22T14:00:00-05:00"
-      ],
-      [
-        "gramgender",
-        {
-          "language": "de"
-        },
-        "text",
-        "feminine"
-      ],
-      [
-        "language",
-        {},
-        "language-tag",
-        "de-AT"
-      ],
-      [
-        "pronouns",
-        {
-          "language": "en",
-          "pref": "1"
-        },
-        "text",
-        "xe/xir"
-      ],
-      [
-        "pronouns",
-        {
-          "language": "en",
-          "pref": "2"
-        },
-        "text",
-        "they/them"
-      ],
-      [
-        "socialprofile",
-        {
-          "service-type": "Mastodon"
-        },
-        "uri",
-        "https://example.com/@foo"
-      ],
-      [
-        "socialprofile",
-        {},
-        "uri",
-        "https://example.com/ietf"
-      ],
-      [
-        "socialprofile",
-        {
-          "service-type": "SomeSite"
-        },
-        "text",
-        "peter94"
-      ],
-      [
-        "socialprofile",
-        {
-          "username": "The Foo"
-        },
-        "uri",
-        "https://example.com/@foo"
-      ],
-      [
-        "note",
-        {
-          "author": "mailto:john@example.com"
-        },
-        "text",
-        "This is some note."
-      ],
-      [
-        "note",
-        {
-          "author-name": "_:l33tHckr:_"
-        },
-        "text",
-        "A note by an unusual author name."
-      ],
-      [
-        "note",
-        {
-          "created": "20221122T151823Z"
-        },
-        "text",
-        "This is some note."
       ],
       [
         "n",
@@ -182,14 +146,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "fn",
-        {
-          "derived": "TRUE"
-        },
-        "text",
-        "Mr. John Quinlan"
       ],
       [
         "n",

@@ -2,13 +2,36 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "prodId": "-//Apple Inc.//iOS 8.1.2//EN",
+    "uid": "8925F4AF-9773-4030-ACDE-F12D78627DBD",
+    "name": {
+      "full": "Testé de Cozy"
+    },
+    "organizations": {
+      "org1": {
+        "name": "Société Cozycloud"
+      }
+    },
+    "onlineServices": {
+      "os1": {
+        "service": "Facebook",
+        "uri": "http://www.facebook.com/mizrachiran",
+        "user": "mizrachiran",
+        "vCardParams": {
+          "x-userid": "807274769",
+          "x-displayname": "Ran Mizrachi"
+        }
+      },
+      "os2": {
+        "service": "Facebook",
+        "user": "mizrachiran"
+      },
+      "os3": {
+        "service": "Facebook",
+        "user": "mizrachiran"
+      }
+    },
     "vCardProps": [
-      [
-        "prodid",
-        {},
-        "text",
-        "-//Apple Inc.//iOS 8.1.2//EN"
-      ],
       [
         "n",
         {},
@@ -22,54 +45,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "fn",
-        {},
-        "text",
-        "Testé de Cozy"
-      ],
-      [
-        "org",
-        {},
-        "text",
-        [
-          "Société Cozycloud",
-          ""
-        ]
-      ],
-      [
-        "uid",
-        {},
-        "text",
-        "8925F4AF-9773-4030-ACDE-F12D78627DBD"
-      ],
-      [
-        "socialprofile",
-        {
-          "x-userid": "807274769",
-          "x-displayname": "Ran Mizrachi",
-          "service-type": "Facebook",
-          "username": "mizrachiran"
-        },
-        "uri",
-        "http://www.facebook.com/mizrachiran"
-      ],
-      [
-        "socialprofile",
-        {
-          "service-type": "Facebook"
-        },
-        "text",
-        "mizrachiran"
-      ],
-      [
-        "socialprofile",
-        {
-          "service-type": "Facebook"
-        },
-        "text",
-        "mizrachiran"
       ]
     ],
     "remileduc.github.io:formatVersion": 1

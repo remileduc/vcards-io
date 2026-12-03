@@ -1563,3 +1563,116 @@ has. A raw value whose line states `VALUE=text` (invalid base64 under
 `unknown` now, so no string under the type text is ever raw. And only an
 empty `BEGIN` or `END` is dropped: one with a value (`BEGIN:VCALENDAR`)
 is kept in `vCardProps` like any other property.
+
+2026-12-03 The simple handlers: what checkpoint 2 settled
+---------------------------------------------------------
+
+Checkpoint 2 of M4 is built: 36 properties have a handler, and 43 of the
+53 figures of RFC 9555 are green. A handler answers whether it converted
+its property, and one it cannot read is kept whole in `vCardProps`: a
+value of another type, an empty value (`EMAIL:` makes no entry with an
+empty address), a second `KIND`, a key no Card can hold. Nothing new is
+said of it: it is kept, not rewritten. Five points were settled on the
+way. The group of a property is kept, as `vCardParams.group`, only where
+it still ties two properties together. RFC 9555 leaves the choice open
+and its figure 1 keeps the group of a lone `TEL`; the fixtures say why
+not: once the normaliser has read the labels, an Apple or Google export
+leaves some fifty groups of one property, and `item3` on each would be
+noise in the backup and a difference between two exports of the same
+phone, which number their groups as they come. A group that holds only
+titles and their organization is said by `organizationId` and not kept
+either. The link itself is made in a closing pass, since the ORG of a
+TITLE may follow it in the file, as it does in figure 27. A property
+whose value the Card holds bare (`UID`, `FN`, `KIND`, a keyword, a
+member) has no object to keep its parameters in: the value converts and
+each parameter is reported lost with an `info`. Keeping the whole
+property in `vCardProps` instead was the alternative, and would have
+cost the card its name for an `FN;PID=1.1`. GRAMGENDER is the exception:
+SpeakToAs is its object and keeps its parameters. `DERIVED=true` skips
+the property whatever it is, with an `info`, as RFC 9555 allows. A
+MEMBER is a member only in a Card of kind `group`, as RFC 9553 has it,
+so the handler looks ahead for the `KIND`; in another Card it stays in
+`vCardProps`. And a value is kept as written: Android writes
+`URL:www.example.com`, and refusing it for want of a scheme would send a
+field the phone shows to the unmapped data. Four figures depart from
+the RFC's Card besides the two JSPROP ones: figure 1 for the group,
+figure 6 for the PROP-ID kept as a parameter, figure 24, whose Card has
+a `uid` its lines do not give, and figure 26, whose relation of no kind
+has no `relation` here. Figure 50 is a JSPROP one more. The plan had
+every figure green at the end of checkpoint 3; figure 40 is the
+X-ABLabel one, which is of checkpoint 4. The cold review fuzzed 90 000
+cards and timed 200 000 lines without a wrong Card, and found two
+holes a hostile file opens, both closed. One NICKNAME line of n values
+and n parameters gave each Nickname its copy of the parameters: 12 000
+of each, a line of 150 KB, ran the process out of memory. Past 10 000
+copies the line is now kept whole in `vCardProps`, and a parameter that
+cannot be kept is reported once for the line, not once per value. And
+two keys of the input can share one path, a RELATED value and a
+parameter name under it: each within 255 characters, they made a path
+the validator refuses once `~` and `/` are escaped, and the backup of
+that import lost the contact. The 255 are now counted as the path
+writes the key. Three more things came of it. A second RELATED to the
+same value was kept in `vCardProps`, which is where Android's "Alex,
+spouse" and "Alex, partner" would have left a relation the phone shows:
+it now adds its kinds to the first Relation when it says nothing else.
+A relation of no kind has no `relation`, the empty one being the
+default and what the backup leaves out, so that an import is the Cards
+its backup reads back; a test now holds every fixture to that. And a
+date field out of its range in a model built in code throws, as the
+doc comment said, where a Date would have rolled it over. Left to
+checkpoint 4, in plan.md: whether the group index of checkpoint 1 is
+read or goes. The other question the review raised, where the FN that
+is the base of an ALTID set keeps its `ALTID`, has the entry below.
+
+2026-12-03 The base FN of an ALTID set loses its ALTID
+------------------------------------------------------
+
+The base of an ALTID set keeps its `ALTID` in `vCardParams`, so that
+`rfc` writes the set back. FN cannot: its base is `name.full`, a value
+of the Card, and `name.vCardParams` holds the parameters of N. So the
+base FN loses its `ALTID` and its `LANGUAGE`, each reported with an
+`info` as for any value of the Card, and the other members stay in
+`vCardProps` with theirs. Of `FN;ALTID=1;LANGUAGE=ja` and
+`FN;ALTID=1;LANGUAGE=en`, `rfc` gives back an FN and, beside it, the
+English FN with `ALTID=1`: a valid card that says two names where the
+file said one name in two languages. It is accepted because no phone is
+concerned: Android and Apple write no ALTID, and the phone profiles
+leave out a `vCardProps` entry that has one. Three ways to keep the set
+were not taken. Sharing `name.vCardParams` between FN and N makes the
+meaning of a parameter depend on what else the card holds. A vendor
+property on Name for the parameters of FN is lossless, and is one more
+extension for the types, the validator and the editor to carry for data
+no phone produces. Keeping the whole set in `vCardProps` with
+`name.full` as a copy does not survive an edit of the name. A fourth
+stays possible and is not planned, M5 included: `rfc` can read an `fn`
+entry of `vCardProps` that has an `altid` as the sign that `name.full`
+is the base of its set, and write the set back; the Card is the same
+either way, so nothing done now closes it.
+
+2026-12-03 Checkpoint 2, second review: groups and copies
+---------------------------------------------------------
+
+A second review of checkpoint 2 found four things worth a change. The
+cap on the copies of a NICKNAME line counted parameter names, so one
+`TYPE` of 60 000 values with 10 000 names passed it and ran the import
+out of memory: it counts parameter values now. One long value did the
+same, `structuredClone` copying the string for each Nickname: the
+copies of `vCardParams` now share their strings, which nothing can
+change. A second RELATED to a value is merged into the first Relation
+only when its group does not tie it to another property: an iPhone
+gives each relation a group, alone in it once a built-in label is read
+and with its X-ABLabel when the label is custom. "Alex" as "Wife" and
+as "Kid" made one Relation that kept the second group and left the
+first label tied to nothing; the second line now stays in `vCardProps`
+with its label, and two relations of built-in labels still merge. The
+test is `ctx.isTied`, read off the normaliser's group index, which
+settles the question left to checkpoint 4: the index stays. The same
+test tells when the group of a value of the Card (`item1.CATEGORIES`
+beside an `item1.X-ABLabel`) is a loss, now reported with an `info`
+like a parameter. Two findings were left as they are. The `info` of a
+value of the Card and the warning of a parameter that cannot be kept
+share the code `parameter-dropped`, hence its cap of 1000 a card: it
+takes a thousand such lines in one card to hide a warning, and
+`issues-truncated` says so. And `DERIVED=true` still skips any
+property: only a converter from JSContact writes it, on a value it
+derived.

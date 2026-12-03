@@ -2,6 +2,59 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "relatedTo": {
+      "Cozypouet": {
+        "vCardParams": {
+          "type": "x-assistant"
+        }
+      }
+    },
+    "name": {
+      "full": "Testé de Cozy"
+    },
+    "nicknames": {
+      "nick1": {
+        "name": "Cozypseudo"
+      }
+    },
+    "organizations": {
+      "org1": {
+        "name": "Société Cozycloud"
+      }
+    },
+    "titles": {
+      "title1": {
+        "name": "Tésteur Fou",
+        "kind": "title"
+      }
+    },
+    "emails": {
+      "email1": {
+        "address": "cozytest@cozycloud.cc",
+        "contexts": {
+          "work": true
+        }
+      },
+      "email2": {
+        "address": "cozytest2@cozycloud.cc",
+        "contexts": {
+          "private": true
+        }
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "060-000-0000",
+        "features": {
+          "mobile": true
+        }
+      }
+    },
+    "notes": {
+      "note1": {
+        "note": "Something"
+      }
+    },
     "vCardProps": [
       [
         "n",
@@ -16,48 +69,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "fn",
-        {},
-        "text",
-        "Testé de Cozy"
-      ],
-      [
-        "note",
-        {},
-        "text",
-        "Something"
-      ],
-      [
-        "nickname",
-        {},
-        "text",
-        "Cozypseudo"
-      ],
-      [
-        "tel",
-        {
-          "type": "cell"
-        },
-        "text",
-        "060-000-0000"
-      ],
-      [
-        "email",
-        {
-          "type": "work"
-        },
-        "text",
-        "cozytest@cozycloud.cc"
-      ],
-      [
-        "email",
-        {
-          "type": "home"
-        },
-        "text",
-        "cozytest2@cozycloud.cc"
       ],
       [
         "adr",
@@ -114,20 +125,6 @@
         ]
       ],
       [
-        "org",
-        {},
-        "text",
-        [
-          "Société Cozycloud"
-        ]
-      ],
-      [
-        "title",
-        {},
-        "text",
-        "Tésteur Fou"
-      ],
-      [
         "x-android-custom",
         {},
         "text",
@@ -155,14 +152,6 @@
         {},
         "date-and-or-time",
         "1989-02-02"
-      ],
-      [
-        "related",
-        {
-          "type": "x-assistant"
-        },
-        "text",
-        "Cozypouet"
       ]
     ],
     "remileduc.github.io:formatVersion": 1

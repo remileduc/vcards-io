@@ -2,13 +2,54 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "name": {
+      "full": "Testé de Cozy"
+    },
+    "organizations": {
+      "org1": {
+        "name": "Société Cozycloud"
+      }
+    },
+    "titles": {
+      "title1": {
+        "name": "Tésteur Fou",
+        "kind": "title"
+      }
+    },
+    "emails": {
+      "email1": {
+        "address": "test.decozy@cozycloud.cc",
+        "contexts": {
+          "work": true
+        }
+      },
+      "email2": {
+        "address": "testcozy@cozycloud.cc",
+        "contexts": {
+          "private": true
+        }
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "+33 6 12 34 56 78",
+        "features": {
+          "mobile": true
+        }
+      },
+      "tel2": {
+        "number": "0123456789",
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "notes": {
+      "note1": {
+        "note": "46b12,\n3ème étage droite."
+      }
+    },
     "vCardProps": [
-      [
-        "fn",
-        {},
-        "text",
-        "Testé de Cozy"
-      ],
       [
         "n",
         {},
@@ -22,38 +63,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "email",
-        {
-          "type": "work"
-        },
-        "text",
-        "test.decozy@cozycloud.cc"
-      ],
-      [
-        "email",
-        {
-          "type": "home"
-        },
-        "text",
-        "testcozy@cozycloud.cc"
-      ],
-      [
-        "tel",
-        {
-          "type": "cell"
-        },
-        "text",
-        "+33 6 12 34 56 78"
-      ],
-      [
-        "tel",
-        {
-          "type": "work"
-        },
-        "text",
-        "0123456789"
       ],
       [
         "adr",
@@ -110,30 +119,10 @@
         ]
       ],
       [
-        "org",
-        {},
-        "text",
-        [
-          "Société Cozycloud"
-        ]
-      ],
-      [
-        "title",
-        {},
-        "text",
-        "Tésteur Fou"
-      ],
-      [
         "bday",
         {},
         "date-and-or-time",
         "1989-02-02"
-      ],
-      [
-        "note",
-        {},
-        "text",
-        "46b12,\n3ème étage droite."
       ]
     ],
     "remileduc.github.io:formatVersion": 1

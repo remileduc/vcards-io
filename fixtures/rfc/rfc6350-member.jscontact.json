@@ -2,113 +2,47 @@
   {
     "@type": "Card",
     "version": "2.0",
-    "vCardProps": [
-      [
-        "kind",
-        {},
-        "text",
-        "group"
-      ],
-      [
-        "fn",
-        {},
-        "text",
-        "The Doe family"
-      ],
-      [
-        "member",
-        {},
-        "uri",
-        "urn:uuid:03a0e51f-d1aa-4385-8a53-e29025acd8af"
-      ],
-      [
-        "member",
-        {},
-        "uri",
-        "urn:uuid:b8767877-b4a1-4c70-9acc-505d3819e519"
-      ]
-    ],
+    "kind": "group",
+    "members": {
+      "urn:uuid:03a0e51f-d1aa-4385-8a53-e29025acd8af": true,
+      "urn:uuid:b8767877-b4a1-4c70-9acc-505d3819e519": true
+    },
+    "name": {
+      "full": "The Doe family"
+    },
     "remileduc.github.io:formatVersion": 1
   },
   {
     "@type": "Card",
     "version": "2.0",
-    "vCardProps": [
-      [
-        "fn",
-        {},
-        "text",
-        "John Doe"
-      ],
-      [
-        "uid",
-        {},
-        "uri",
-        "urn:uuid:03a0e51f-d1aa-4385-8a53-e29025acd8af"
-      ]
-    ],
+    "uid": "urn:uuid:03a0e51f-d1aa-4385-8a53-e29025acd8af",
+    "name": {
+      "full": "John Doe"
+    },
     "remileduc.github.io:formatVersion": 1
   },
   {
     "@type": "Card",
     "version": "2.0",
-    "vCardProps": [
-      [
-        "fn",
-        {},
-        "text",
-        "Jane Doe"
-      ],
-      [
-        "uid",
-        {},
-        "uri",
-        "urn:uuid:b8767877-b4a1-4c70-9acc-505d3819e519"
-      ]
-    ],
+    "uid": "urn:uuid:b8767877-b4a1-4c70-9acc-505d3819e519",
+    "name": {
+      "full": "Jane Doe"
+    },
     "remileduc.github.io:formatVersion": 1
   },
   {
     "@type": "Card",
     "version": "2.0",
-    "vCardProps": [
-      [
-        "kind",
-        {},
-        "text",
-        "group"
-      ],
-      [
-        "fn",
-        {},
-        "text",
-        "Funky distribution list"
-      ],
-      [
-        "member",
-        {},
-        "uri",
-        "mailto:subscriber1@example.com"
-      ],
-      [
-        "member",
-        {},
-        "uri",
-        "xmpp:subscriber2@example.com"
-      ],
-      [
-        "member",
-        {},
-        "uri",
-        "sip:subscriber3@example.com"
-      ],
-      [
-        "member",
-        {},
-        "uri",
-        "tel:+1-418-555-5555"
-      ]
-    ],
+    "kind": "group",
+    "members": {
+      "mailto:subscriber1@example.com": true,
+      "xmpp:subscriber2@example.com": true,
+      "sip:subscriber3@example.com": true,
+      "tel:+1-418-555-5555": true
+    },
+    "name": {
+      "full": "Funky distribution list"
+    },
     "remileduc.github.io:formatVersion": 1
   }
 ]

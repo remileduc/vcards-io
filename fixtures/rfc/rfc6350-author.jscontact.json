@@ -2,13 +2,76 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "name": {
+      "full": "Simon Perreault"
+    },
+    "organizations": {
+      "org1": {
+        "name": "Viagenie",
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "emails": {
+      "email1": {
+        "address": "simon.perreault@viagenie.ca",
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "tel:+1-418-656-9254;ext=102",
+        "features": {
+          "voice": true
+        },
+        "contexts": {
+          "work": true
+        },
+        "pref": 1
+      },
+      "tel2": {
+        "number": "tel:+1-418-262-6501",
+        "features": {
+          "mobile": true,
+          "voice": true,
+          "video": true,
+          "text": true
+        },
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "preferredLanguages": {
+      "lang1": {
+        "language": "fr",
+        "pref": 1
+      },
+      "lang2": {
+        "language": "en",
+        "pref": 2
+      }
+    },
+    "cryptoKeys": {
+      "key1": {
+        "uri": "http://www.viagenie.ca/simon.perreault/simon.asc",
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "links": {
+      "link1": {
+        "uri": "http://nomis80.org",
+        "contexts": {
+          "private": true
+        }
+      }
+    },
     "vCardProps": [
-      [
-        "fn",
-        {},
-        "text",
-        "Simon Perreault"
-      ],
       [
         "n",
         {},
@@ -47,32 +110,6 @@
         ]
       ],
       [
-        "lang",
-        {
-          "pref": "1"
-        },
-        "language-tag",
-        "fr"
-      ],
-      [
-        "lang",
-        {
-          "pref": "2"
-        },
-        "language-tag",
-        "en"
-      ],
-      [
-        "org",
-        {
-          "type": "work"
-        },
-        "text",
-        [
-          "Viagenie"
-        ]
-      ],
-      [
         "adr",
         {
           "type": "work"
@@ -100,40 +137,6 @@
         ]
       ],
       [
-        "tel",
-        {
-          "type": [
-            "work",
-            "voice"
-          ],
-          "pref": "1"
-        },
-        "uri",
-        "tel:+1-418-656-9254;ext=102"
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "work",
-            "cell",
-            "voice",
-            "video",
-            "text"
-          ]
-        },
-        "uri",
-        "tel:+1-418-262-6501"
-      ],
-      [
-        "email",
-        {
-          "type": "work"
-        },
-        "text",
-        "simon.perreault@viagenie.ca"
-      ],
-      [
         "geo",
         {
           "type": "work"
@@ -142,26 +145,10 @@
         "geo:46.772673,-71.282945"
       ],
       [
-        "key",
-        {
-          "type": "work"
-        },
-        "uri",
-        "http://www.viagenie.ca/simon.perreault/simon.asc"
-      ],
-      [
         "tz",
         {},
         "text",
         "-0500"
-      ],
-      [
-        "url",
-        {
-          "type": "home"
-        },
-        "uri",
-        "http://nomis80.org"
       ]
     ],
     "remileduc.github.io:formatVersion": 1

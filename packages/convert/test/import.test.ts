@@ -20,14 +20,12 @@ describe("importVCards", () => {
 	test("gives one Card per vCard, in the order of the file, whatever its version", () => {
 		const { cards } = importVCards(TWO_CARDS);
 		expect(cards).toEqual([
-			{ "@type": "Card", version: "2.0", vCardProps: [["fn", {}, "text", "First"]] },
+			{ "@type": "Card", version: "2.0", name: { full: "First" } },
 			{
 				"@type": "Card",
 				version: "2.0",
-				vCardProps: [
-					["n", {}, "text", ["Second", "", "", "", "", "", ""]],
-					["tel", { pref: "1" }, "text", "1"],
-				],
+				phones: { tel1: { number: "1", pref: 1 } },
+				vCardProps: [["n", {}, "text", ["Second", "", "", "", "", "", ""]]],
 			},
 		]);
 	});
@@ -60,7 +58,7 @@ describe("importVCards", () => {
 	});
 
 	test("keeps the path of an issue that is about the Card", () => {
-		const big = `BEGIN:VCARD\r\nVERSION:4.0\r\n${"TEL:3\r\n".repeat(20_000)}END:VCARD\r\n`;
+		const big = `BEGIN:VCARD\r\nVERSION:4.0\r\n${"X-A:3\r\n".repeat(20_000)}END:VCARD\r\n`;
 		const { issues } = importVCards(`${TWO_CARDS}${big}`);
 		expect(issues.at(-1)).toMatchObject({ code: "card-invalid", card: 2, path: "" });
 	});

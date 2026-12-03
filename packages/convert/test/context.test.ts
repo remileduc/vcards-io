@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { isId, nextId } from "@vcards-io/jscontact";
 import { parseVCards } from "@vcards-io/vcard";
 import { describe, expect, test } from "vitest";
-import { ConvertContext, ID_PREFIXES, type IdCollection, isUnsafeKey } from "../src/context.js";
+import { ConvertContext, ID_PREFIXES, type IdCollection } from "../src/context.js";
+import { isUnsafeKey } from "../src/keys.js";
 import { fixtureRoot, vcard } from "./helpers/fixtures.js";
 
 const collections = Object.keys(ID_PREFIXES) as IdCollection[];
@@ -75,5 +76,12 @@ describe("keys that come from the input", () => {
 		for (const key of ["constructor", "toString", "__PROTO__", "", "proto", "a".repeat(255)]) {
 			expect(isUnsafeKey(key), key).toBe(false);
 		}
+	});
+
+	test("the length is the one a path gives the key: ~ and / count twice", () => {
+		expect(isUnsafeKey("~".repeat(127))).toBe(false);
+		expect(isUnsafeKey(`${"/".repeat(127)}a`)).toBe(false);
+		expect(isUnsafeKey("~".repeat(128))).toBe(true);
+		expect(isUnsafeKey(`${"a".repeat(254)}/`)).toBe(true);
 	});
 });

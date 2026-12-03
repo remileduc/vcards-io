@@ -1,8 +1,10 @@
 import { type Card, validateCard } from "@vcards-io/jscontact";
 import type { VCard, VProperty } from "@vcards-io/vcard";
 import { ConvertContext } from "./context.js";
+import { HANDLERS } from "./handlers.js";
 import type { ConvertIssue } from "./issues.js";
 import { keepInVCardProps } from "./jcard.js";
+import { isDerived } from "./params.js";
 
 export interface ConvertResult {
 	card: Card;
@@ -25,8 +27,18 @@ export function vcardToJSContact(card: VCard): ConvertResult {
 			ctx.info("begin-end-dropped", `${p.name} is no property of a card: dropped`, p);
 			continue;
 		}
-		keepInVCardProps(p, ctx);
+		if (isDerived(p)) {
+			ctx.info(
+				"derived-skipped",
+				`${p.name} says it is derived from the rest: not converted`,
+				p,
+			);
+			continue;
+		}
+		const isConverted = HANDLERS.get(p.name)?.(p, ctx) ?? false;
+		if (!isConverted) keepInVCardProps(p, ctx);
 	}
+	ctx.closeGroups();
 	// It checks types only; a refusal is a fault of this converter, said rather than hidden.
 	for (const found of validateCard(ctx.card).issues) {
 		const message = `The converted Card is not valid (${found.code}): ${found.message}`;

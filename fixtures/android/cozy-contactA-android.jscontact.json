@@ -2,6 +2,53 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "name": {
+      "full": "Testé de Cozy"
+    },
+    "organizations": {
+      "org1": {
+        "name": "Société Cozycloud"
+      }
+    },
+    "titles": {
+      "title1": {
+        "name": "Tésteur Fou",
+        "kind": "title"
+      }
+    },
+    "emails": {
+      "email1": {
+        "address": "test.decozy@cozycloud.cc",
+        "contexts": {
+          "work": true
+        }
+      },
+      "email2": {
+        "address": "testcozy@cozycloud.cc",
+        "contexts": {
+          "private": true
+        }
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "+33612345678",
+        "features": {
+          "mobile": true
+        }
+      },
+      "tel2": {
+        "number": "012-345-6789",
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "notes": {
+      "note1": {
+        "note": "46b12,\n3ème étage droite."
+      }
+    },
     "vCardProps": [
       [
         "n",
@@ -16,44 +63,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "fn",
-        {},
-        "text",
-        "Testé de Cozy"
-      ],
-      [
-        "tel",
-        {
-          "type": "cell"
-        },
-        "text",
-        "+33612345678"
-      ],
-      [
-        "tel",
-        {
-          "type": "work"
-        },
-        "text",
-        "012-345-6789"
-      ],
-      [
-        "email",
-        {
-          "type": "work"
-        },
-        "text",
-        "test.decozy@cozycloud.cc"
-      ],
-      [
-        "email",
-        {
-          "type": "home"
-        },
-        "text",
-        "testcozy@cozycloud.cc"
       ],
       [
         "adr",
@@ -108,26 +117,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "org",
-        {},
-        "text",
-        [
-          "Société Cozycloud"
-        ]
-      ],
-      [
-        "title",
-        {},
-        "text",
-        "Tésteur Fou"
-      ],
-      [
-        "note",
-        {},
-        "text",
-        "46b12,\n3ème étage droite."
       ],
       [
         "bday",

@@ -2,6 +2,78 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "relatedTo": {
+      "Cozypouet": {
+        "relation": {
+          "friend": true
+        }
+      }
+    },
+    "name": {
+      "full": "Cozy Test"
+    },
+    "organizations": {
+      "org1": {
+        "name": "Cozycloud"
+      }
+    },
+    "titles": {
+      "title1": {
+        "name": "Testeur Fou",
+        "kind": "title"
+      },
+      "title2": {
+        "name": "CEO",
+        "kind": "title"
+      }
+    },
+    "emails": {
+      "email1": {
+        "address": "cozytest@cozycloud.cc",
+        "contexts": {
+          "work": true
+        }
+      },
+      "email2": {
+        "address": "cozytest2@cozycloud.cc",
+        "contexts": {
+          "private": true
+        }
+      },
+      "email3": {
+        "address": "test3@example.com",
+        "vCardParams": {
+          "group": "item2"
+        }
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "0600000000",
+        "features": {
+          "mobile": true
+        }
+      },
+      "tel2": {
+        "number": "0610000000",
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "links": {
+      "link1": {
+        "uri": "http://test.example.com",
+        "vCardParams": {
+          "group": "item1"
+        }
+      }
+    },
+    "notes": {
+      "note1": {
+        "note": "Something"
+      }
+    },
     "vCardProps": [
       [
         "n",
@@ -16,44 +88,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "fn",
-        {},
-        "text",
-        "Cozy Test"
-      ],
-      [
-        "email",
-        {
-          "type": "work"
-        },
-        "text",
-        "cozytest@cozycloud.cc"
-      ],
-      [
-        "email",
-        {
-          "type": "home"
-        },
-        "text",
-        "cozytest2@cozycloud.cc"
-      ],
-      [
-        "tel",
-        {
-          "type": "cell"
-        },
-        "text",
-        "0600000000"
-      ],
-      [
-        "tel",
-        {
-          "type": "work"
-        },
-        "text",
-        "0610000000"
       ],
       [
         "adr",
@@ -110,32 +144,10 @@
         ]
       ],
       [
-        "org",
-        {},
-        "text",
-        [
-          "Cozycloud"
-        ]
-      ],
-      [
-        "title",
-        {},
-        "text",
-        "Testeur Fou"
-      ],
-      [
         "bday",
         {},
         "date-and-or-time",
         "1989-02-02"
-      ],
-      [
-        "url",
-        {
-          "group": "item1"
-        },
-        "uri",
-        "http://test.example.com"
       ],
       [
         "x-ablabel",
@@ -144,14 +156,6 @@
         },
         "text",
         "PROFILE"
-      ],
-      [
-        "email",
-        {
-          "group": "item2"
-        },
-        "text",
-        "test3@example.com"
       ],
       [
         "x-ablabel",
@@ -168,27 +172,6 @@
         },
         "date-and-or-time",
         "2013-01-01"
-      ],
-      [
-        "related",
-        {
-          "type": "friend",
-          "group": "item4"
-        },
-        "text",
-        "Cozypouet"
-      ],
-      [
-        "note",
-        {},
-        "text",
-        "Something"
-      ],
-      [
-        "title",
-        {},
-        "text",
-        "CEO"
       ]
     ],
     "remileduc.github.io:formatVersion": 1

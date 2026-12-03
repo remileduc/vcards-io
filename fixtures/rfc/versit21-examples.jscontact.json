@@ -2,6 +2,29 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "phones": {
+      "tel1": {
+        "number": "+1 (919) 555-1234",
+        "features": {
+          "voice": true
+        },
+        "contexts": {
+          "work": true
+        },
+        "vCardParams": {
+          "type": "msg"
+        }
+      },
+      "tel2": {
+        "number": "+1 (919) 555-9876",
+        "features": {
+          "fax": true
+        },
+        "contexts": {
+          "work": true
+        }
+      }
+    },
     "vCardProps": [
       [
         "n",
@@ -16,29 +39,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "work",
-            "voice",
-            "msg"
-          ]
-        },
-        "text",
-        "+1 (919) 555-1234"
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "work",
-            "fax"
-          ]
-        },
-        "text",
-        "+1 (919) 555-9876"
       ],
       [
         "adr",
@@ -78,6 +78,26 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "phones": {
+      "tel1": {
+        "number": "+1 (210) 555-1357",
+        "features": {
+          "voice": true
+        },
+        "contexts": {
+          "private": true
+        }
+      },
+      "tel2": {
+        "number": "+1 (210) 555-0864",
+        "features": {
+          "fax": true
+        },
+        "contexts": {
+          "private": true
+        }
+      }
+    },
     "vCardProps": [
       [
         "n",
@@ -92,28 +112,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "home",
-            "voice"
-          ]
-        },
-        "text",
-        "+1 (210) 555-1357"
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "home",
-            "fax"
-          ]
-        },
-        "text",
-        "+1 (210) 555-0864"
       ],
       [
         "adr",
@@ -153,6 +151,35 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "phones": {
+      "tel1": {
+        "number": "+1 (919) 555-1234",
+        "features": {
+          "voice": true
+        },
+        "contexts": {
+          "work": true
+        },
+        "vCardParams": {
+          "type": "msg"
+        }
+      },
+      "tel2": {
+        "number": "+1 (919) 554-6758",
+        "features": {
+          "mobile": true
+        }
+      },
+      "tel3": {
+        "number": "+1 (919) 555-9876",
+        "features": {
+          "fax": true
+        },
+        "contexts": {
+          "work": true
+        }
+      }
+    },
     "vCardProps": [
       [
         "n",
@@ -167,37 +194,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "work",
-            "voice",
-            "msg"
-          ]
-        },
-        "text",
-        "+1 (919) 555-1234"
-      ],
-      [
-        "tel",
-        {
-          "type": "cell"
-        },
-        "text",
-        "+1 (919) 554-6758"
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "work",
-            "fax"
-          ]
-        },
-        "text",
-        "+1 (919) 555-9876"
       ],
       [
         "photo",

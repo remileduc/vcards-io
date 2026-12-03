@@ -1273,11 +1273,66 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
    `vCardProps` (step 6) with its `ALTID` and `LANGUAGE`, so a second
    language is neither lost nor read as a second organization. The base
    keeps its own `ALTID` in `vCardParams`, so `rfc` writes the set back
-   as it came. LANGUAGE without ALTID → a standalone object with
+   as it came. FN is the exception (decision of 2026-12-03): its base
+   is `name.full`, a value of the Card with no `vCardParams` of its own
+   (`name.vCardParams` is N's), so its `ALTID` and `LANGUAGE` are
+   reported lost like any parameter of such a value (step 5), and the
+   other members keep theirs in `vCardProps`. `rfc` then writes an FN
+   and, beside it, the FN of the other language with its `ALTID`: a
+   valid card, the set no longer one. No phone writes an ALTID and the
+   phone profiles leave out a `vCardProps` entry that has one, so only
+   the round trip of a 4.0 file through `rfc` shows it. A possible
+   improvement, not planned: `rfc` could take an `fn` entry of
+   `vCardProps` that has an `altid` as the sign that `name.full` is the
+   base of its set, and write the set back, the Card unchanged.
+   LANGUAGE without ALTID → a standalone object with
    `vCardParams.language`.
-5. **Handlers**: one function per property name in a `Map`, each taking
-   `(prop, ctx)` and writing into the card and `ctx.byGroup`. The
-   non-obvious ones:
+5. **Handlers**: one function per property name in a `Map`
+   (`handlers.ts`), each taking `(prop, ctx)`, writing into the card and
+   answering whether it converted the property: one it cannot read (a
+   value of another type, an empty value, a second `KIND`, a key no Card
+   can hold) is kept whole in `vCardProps` (step 6), where it stood in
+   the file. A handler reads the parameters through a `ParamReader`:
+   what it takes is gone, and what is left when it is done goes to
+   `vCardParams` as jCard writes parameters. Two files hold the simple
+   ones (checkpoint 2 of M4): `card-values.ts` for a property whose
+   value the Card holds bare or as the key of a set, `entries.ts` for
+   one that becomes an object of a map. The rules they share:
+   - An entry of an Id map is filed by the context (`ctx.file`), which
+     numbers it, gives it its `vCardParams` and notes its group.
+   - A value of the Card (`uid`, `kind`, `prodId`, `language`,
+     `created`, `updated`, `name.full`, a keyword, a member) has no
+     object to keep parameters in: the value converts and each parameter
+     is reported lost, an `info` of code `parameter-dropped` (decision
+     of 2026-12-03). `VALUE` is no loss. GRAMGENDER is no such value:
+     SpeakToAs is its object, each PRONOUNS having its own.
+   - The first property that gives such a value wins and a later one is
+     kept in `vCardProps`. Two handlers must know of a property after
+     their own, which the context picks once (`ctx.pick`): FN, for the
+     one with the fewest parameters, and MEMBER, which is a member only
+     in a Card whose `KIND` is `group` (RFC 9553 2.1.6), a `KIND` that
+     may follow it.
+   - Groups (decision of 2026-12-03). A closing pass
+     (`ctx.closeGroups`) reads what the properties of each group
+     became. A TITLE or ROLE takes the `organizationId` of the one ORG
+     of its group, wherever the ORG stands in the file. The group name
+     is kept, as `vCardParams.group` on each object made in the group,
+     only where it still ties two properties together: not for a
+     property alone in its group, which is what an Apple or Google
+     export leaves once the normaliser has read the label, and not when
+     the titles and their organization are all the group holds. A
+     property kept in `vCardProps` always has its `group`. The group of
+     a value of the Card is not kept: when it holds another property
+     (`ctx.isTied`, read off the group index), the loss is reported
+     like that of a parameter.
+   - `DERIVED=true` on any property: the property is not converted and
+     not kept, with an `info` (`derived-skipped`).
+   - A value is kept as written: a URI is not checked for a scheme
+     (Android writes `URL:www.example.com`), nor a language tag or an
+     address for its syntax. A resource (PHOTO, URL, KEY and the like)
+     is a value of type URI; one given as text is kept in `vCardProps`.
+
+   The non-obvious ones:
    - N → `name.components` (7 comps, kinds `surname, given, given2, title,
      credential, surname2, generation`); drop family values duplicated in
      surname2 and suffix values duplicated in generation; `SORT-AS` →
@@ -1337,10 +1392,44 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
      CREATED/REV → `created`/`updated`; PRODID, KIND, LANGUAGE, GRAMGENDER,
      PRONOUNS, NOTE (+AUTHOR, AUTHOR-NAME, CREATED params), KEY, SOURCE,
      ORG-DIRECTORY, CALURI, FBURL, CALADRURI, CONTACT-URI, URL.
-   - `PREF` → `pref`; `MEDIATYPE` → `mediaType`; `PID` → `vCardParams.pid`;
-     `DERIVED=true` → skipped with an info issue; `VALUE` never copied;
-     unknown params → `vCardParams`.
-   - Several FN without LANGUAGE: keep the one with the fewest params.
+   - `PREF` → `pref` when it is 1 to 100 and the object has one (not a
+     Title, a Note, a PersonalInfo, an Organization or a Relation), else
+     `vCardParams.pref`; `TYPE` `home|work` → `contexts` where the
+     object has them, its other words → `vCardParams.type`;
+     `MEDIATYPE` → `mediaType`; `PID` → `vCardParams.pid`; `VALUE` never
+     copied; unknown params → `vCardParams`.
+   - Several FN: keep the one with the fewest params, the first of
+     those; the others go to `vCardProps`. Its `LANGUAGE` is a parameter
+     like another until checkpoint 3 reads the ALTID sets.
+   - ORG `SORT-AS`: one list whatever its quoting (`"ABC,NAD"` and
+     `ABC,NAD`), an item per component; taken only when each item has
+     its component, else the parameter stays whole in `vCardParams`. An
+     empty unit is left out.
+   - RELATED: the value is the key, so a second one with the same
+     value adds its kinds to the Relation of the first (Android holds
+     one row per kind: "Alex" as spouse and as child), when that is all
+     it says; with a parameter left it is kept in `vCardProps`, a
+     Relation holding the parameters of one line, and so is one whose
+     group holds another property (`ctx.isTied`: a custom X-ABLabel),
+     a Relation holding the group of one line. A relation of no kind
+     has no `relation`: the empty one is the default, and the backup
+     writes no empty map. A TYPE word that is no relation of RFC 9553
+     stays in `vCardParams.type` (the `x-` words until checkpoint 4).
+   - NICKNAME: each Nickname of a list has its own copy of the
+     parameters of the line. Past 10 000 copies (names times
+     parameter values left) the line is kept whole in `vCardProps`: a
+     line of 150 KB would otherwise cost the memory of a gigabyte. The
+     copies share their strings, so a long value weighs once.
+   - IMPP sets `vCardName: "impp"`, SOCIALPROFILE sets none; a
+     SOCIALPROFILE given as text is the `user`, and its `USERNAME` then
+     stays a parameter. `INDEX` → `listAs` on a PersonalInfo and on a
+     Directory (ORG-DIRECTORY, and SOURCE should one carry it), from 1;
+     `LEVEL` → `level` when it is one of the three levels,
+     `beginner|average|expert` being those of EXPERTISE.
+   - NOTE: `AUTHOR` → `author.uri`, `AUTHOR-NAME` → `author.name`,
+     `CREATED` → `created` when it is a timestamp, one without a zone
+     read as UTC with the warning of the property; a date alone stays a
+     parameter.
    - Keys that come from the input (decision of 2026-12-03): a
      parameter name in `vCardParams` and in the parameters of a
      `vCardProps` entry, a CATEGORIES value in `keywords`, a RELATED
@@ -1352,8 +1441,10 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
      this is input the converter does get. A key longer than 255
      characters is refused the same way (review of checkpoint 1): the
      reader takes a parameter name as long as a line, and the validator
-     refuses a Card whose path to a member is over 1024 characters, which
-     255 stay under even when every character is escaped.
+     refuses a Card whose path to a member is over 1024 characters. The
+     length is the one a path gives the key, `~` and `/` counting twice
+     (review of checkpoint 2): one path can hold two such keys, a
+     RELATED value and a parameter name under it, and two of 255 fit.
 6. **Fallback**: anything unmapped (XML, CLIENTPIDMAP, GENDER, JSPROP,
    the members of an ALTID set that are not its base, X-ANDROID-CUSTOM
    leftovers, X-PHONETIC-_, X-MS-_, X-*, cardinality overflow such as a
@@ -1494,7 +1585,9 @@ one conflict is yearless birthdays, where the profiles must differ.
 - Every `.vcf` fixture has a `.jscontact.json` beside it: the JSON
   backup (`serializeCards`) of what `importVCards` makes of the file,
   so M4.5 reads it with `parseCards`. The issues are not in it: the
-  test lists what the converter itself may say of each fixture.
+  test lists what the converter itself may say of each fixture. In an
+  export (every folder but `rfc/`, whose files are lists of examples)
+  no property that has a handler is left in `vCardProps`.
 - Round trips: `vcard → jscontact → vcard(rfc) → jscontact` deep-equal
   for every vCard fixture: a Card the converter made has generated Ids
   and nothing `rfc` cannot write, so a difference is a bug or a loss the
@@ -1774,9 +1867,23 @@ converter on npm was read again and not taken (same decision).
    TITLE/ROLE, EMAIL, TEL, IMPP/SOCIALPROFILE, LANG, the resources (URL,
    PHOTO, KEY and the like), NOTE, CATEGORIES, MEMBER, RELATED, personal
    information, GRAMGENDER/PRONOUNS. Exit: their figure pairs green.
+   Done 2026-12-03 (decisions.md): 36 properties have a handler, 34
+   more figures are green as the RFC prints them and 5 (1, 6, 24, 26,
+   50) for the Card a decision makes of them, 43 of the 53 in all.
+   Pending: 3, 4, 5, 9, 12, 15, 51, 52 and 53 for checkpoint 3, and 40
+   for checkpoint 4. No export fixture leaves a property that has a
+   handler in `vCardProps`, and the import of each fixture is the Cards
+   its backup reads back (a test holds both). Left as it is until its
+   checkpoint: `ALTID` and `LANGUAGE` are parameters like another (3);
+   `X-KIND`, an `x-` word of TYPE and a group with its X-ABLabel stay
+   in `vCardParams` and `vCardProps` (4). Two questions came of the
+   review. Where the FN that is the base of an ALTID set keeps its
+   `ALTID`: nowhere, settled the same day (step 4). And whether the
+   normaliser's group index the context holds (`ctx.groups`,
+   checkpoint 1) is read or goes: it is read, by `ctx.isTied`.
 3. **Hard handlers.** N, ADR with the GEO/TZ merge, the anniversaries
    and their places, ALTID sets and PHONETIC. Exit: every figure pair
-   green.
+   green but figure 40, whose X-ABLabel is of checkpoint 4.
 4. **Phones and freeze.** X-ABLabel and custom TYPE labels, vendor
    nickname kinds and relation keys. The events: the normaliser lifts an
    Android "other" or custom event to the shape Apple's X-ABDATE has (a

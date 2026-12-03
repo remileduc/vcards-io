@@ -2,19 +2,50 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "prodId": "DAVdroid/0.6.8 (ez-vcard/0.9.6)",
+    "uid": "2b838d8f3980384187b8f6ee7f00b372",
+    "updated": "2015-02-06T07:33:47Z",
+    "name": {
+      "full": "Testé de Cozy"
+    },
+    "emails": {
+      "email1": {
+        "address": "test.decozy@cozycloud.cc",
+        "contexts": {
+          "work": true
+        }
+      },
+      "email2": {
+        "address": "testcozy@cozycloud.cc",
+        "contexts": {
+          "private": true
+        }
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "0123456789",
+        "contexts": {
+          "work": true
+        }
+      },
+      "tel2": {
+        "number": "+33612345678",
+        "features": {
+          "mobile": true
+        }
+      }
+    },
+    "keywords": {
+      "groupe1": true,
+      "groupe2": true
+    },
+    "notes": {
+      "note1": {
+        "note": "46b12,\n3ème étage droite."
+      }
+    },
     "vCardProps": [
-      [
-        "uid",
-        {},
-        "text",
-        "2b838d8f3980384187b8f6ee7f00b372"
-      ],
-      [
-        "fn",
-        {},
-        "text",
-        "Testé de Cozy"
-      ],
       [
         "n",
         {},
@@ -28,44 +59,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "tel",
-        {
-          "type": "work"
-        },
-        "text",
-        "0123456789"
-      ],
-      [
-        "tel",
-        {
-          "type": "cell"
-        },
-        "text",
-        "+33612345678"
-      ],
-      [
-        "email",
-        {
-          "type": "work"
-        },
-        "text",
-        "test.decozy@cozycloud.cc"
-      ],
-      [
-        "email",
-        {
-          "type": "home"
-        },
-        "text",
-        "testcozy@cozycloud.cc"
-      ],
-      [
-        "note",
-        {},
-        "text",
-        "46b12,\n3ème étage droite."
       ],
       [
         "adr",
@@ -122,25 +115,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "categories",
-        {},
-        "text",
-        "groupe1",
-        "groupe2"
-      ],
-      [
-        "prodid",
-        {},
-        "text",
-        "DAVdroid/0.6.8 (ez-vcard/0.9.6)"
-      ],
-      [
-        "rev",
-        {},
-        "timestamp",
-        "2015-02-06T07:33:47Z"
       ]
     ],
     "remileduc.github.io:formatVersion": 1

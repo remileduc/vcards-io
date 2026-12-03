@@ -2,6 +2,291 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "relatedTo": {
+      "Assistant": {
+        "vCardParams": {
+          "type": "x-assistant"
+        }
+      },
+      "Brother": {
+        "vCardParams": {
+          "type": "x-brother"
+        }
+      },
+      "Child": {
+        "relation": {
+          "child": true
+        }
+      },
+      "Domestic Partner": {
+        "vCardParams": {
+          "type": "x-domestic-partner"
+        }
+      },
+      "Father": {
+        "vCardParams": {
+          "type": "x-father"
+        }
+      },
+      "Friend": {
+        "relation": {
+          "friend": true
+        }
+      },
+      "Manager": {
+        "vCardParams": {
+          "type": "x-manager"
+        }
+      },
+      "Mother": {
+        "vCardParams": {
+          "type": "x-mother"
+        }
+      },
+      "Parent": {
+        "relation": {
+          "parent": true
+        }
+      },
+      "Partner": {
+        "vCardParams": {
+          "type": "x-partner"
+        }
+      },
+      "Referred by": {
+        "vCardParams": {
+          "type": "x-referred-by"
+        }
+      },
+      "Relative": {
+        "relation": {
+          "kin": true
+        }
+      },
+      "Sister": {
+        "vCardParams": {
+          "type": "x-sister"
+        }
+      },
+      "Spouse": {
+        "relation": {
+          "spouse": true
+        }
+      }
+    },
+    "name": {
+      "full": "Dr. Jhon middle 2, Suffix"
+    },
+    "nicknames": {
+      "nick1": {
+        "name": "Pseudo"
+      }
+    },
+    "organizations": {
+      "org1": {
+        "name": "SuperCorp"
+      }
+    },
+    "titles": {
+      "title1": {
+        "name": "Chairman",
+        "kind": "title"
+      }
+    },
+    "emails": {
+      "email1": {
+        "address": "mail@supercorp.com",
+        "contexts": {
+          "private": true
+        }
+      },
+      "email2": {
+        "address": "mail2@supercorp.com",
+        "contexts": {
+          "work": true
+        }
+      },
+      "email3": {
+        "address": "mail3@supercorp.cpm"
+      },
+      "email4": {
+        "address": "mail4@supercorp.com"
+      }
+    },
+    "onlineServices": {
+      "os1": {
+        "service": "Skype",
+        "uri": "skype:skypeaccount",
+        "vCardName": "impp"
+      },
+      "os2": {
+        "service": "AIM",
+        "uri": "aim:aimaccount",
+        "vCardName": "impp"
+      },
+      "os3": {
+        "service": "MSN",
+        "uri": "msnim:winaccount",
+        "vCardName": "impp"
+      },
+      "os4": {
+        "service": "Yahoo",
+        "uri": "ymsgr:yahooaccount",
+        "vCardName": "impp"
+      },
+      "os5": {
+        "service": "QQ",
+        "uri": "qq:qqaccount",
+        "vCardName": "impp"
+      },
+      "os6": {
+        "service": "GoogleTalk",
+        "uri": "xmpp:account",
+        "vCardName": "impp"
+      },
+      "os7": {
+        "service": "ICQ",
+        "uri": "icq:account",
+        "vCardName": "impp"
+      },
+      "os8": {
+        "service": "Jabber",
+        "uri": "xmpp:account",
+        "vCardName": "impp"
+      },
+      "os9": {
+        "uri": "sip:appel-internet",
+        "vCardName": "impp"
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "060-000-0001",
+        "features": {
+          "mobile": true
+        }
+      },
+      "tel2": {
+        "number": "060-000-0002",
+        "contexts": {
+          "private": true
+        }
+      },
+      "tel3": {
+        "number": "060-000-0003",
+        "contexts": {
+          "work": true
+        }
+      },
+      "tel4": {
+        "number": "060-000-0004",
+        "features": {
+          "fax": true
+        },
+        "contexts": {
+          "work": true
+        }
+      },
+      "tel5": {
+        "number": "060-000-0005",
+        "features": {
+          "fax": true
+        },
+        "contexts": {
+          "private": true
+        }
+      },
+      "tel6": {
+        "number": "06 00 00 00 06",
+        "features": {
+          "pager": true
+        }
+      },
+      "tel7": {
+        "number": "060-000-0007"
+      },
+      "tel8": {
+        "number": "060-000-0008"
+      },
+      "tel9": {
+        "number": "060-000-0009",
+        "vCardParams": {
+          "type": "car"
+        }
+      },
+      "tel10": {
+        "number": "060-000-0010",
+        "contexts": {
+          "work": true
+        },
+        "pref": 1
+      },
+      "tel11": {
+        "number": "060-000-0011",
+        "vCardParams": {
+          "type": "isdn"
+        }
+      },
+      "tel12": {
+        "number": "060-000-0012",
+        "pref": 1
+      },
+      "tel13": {
+        "number": "060-000-0013",
+        "features": {
+          "fax": true
+        }
+      },
+      "tel14": {
+        "number": "060-000-0014"
+      },
+      "tel15": {
+        "number": "060-000-0015",
+        "vCardParams": {
+          "type": "tlx"
+        }
+      },
+      "tel16": {
+        "number": "060-000-0016"
+      },
+      "tel17": {
+        "number": "060-000-0017",
+        "features": {
+          "mobile": true
+        },
+        "contexts": {
+          "work": true
+        }
+      },
+      "tel18": {
+        "number": "060-000-0018",
+        "features": {
+          "pager": true
+        },
+        "contexts": {
+          "work": true
+        }
+      },
+      "tel19": {
+        "number": "060-000-0019"
+      },
+      "tel20": {
+        "number": "060-000-0020",
+        "vCardParams": {
+          "type": "msg"
+        }
+      }
+    },
+    "links": {
+      "link1": {
+        "uri": "http://cozy.io"
+      }
+    },
+    "notes": {
+      "note1": {
+        "note": "Notes"
+      }
+    },
     "vCardProps": [
       [
         "n",
@@ -16,12 +301,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "fn",
-        {},
-        "text",
-        "Dr. Jhon middle 2, Suffix"
       ],
       [
         "x-phonetic-first-name",
@@ -42,70 +321,10 @@
         "Smiss"
       ],
       [
-        "nickname",
-        {},
-        "text",
-        "Pseudo"
-      ],
-      [
         "bday",
         {},
         "date-and-or-time",
         "2015-03-03"
-      ],
-      [
-        "org",
-        {},
-        "text",
-        [
-          "SuperCorp"
-        ]
-      ],
-      [
-        "title",
-        {},
-        "text",
-        "Chairman"
-      ],
-      [
-        "url",
-        {},
-        "uri",
-        "http://cozy.io"
-      ],
-      [
-        "note",
-        {},
-        "text",
-        "Notes"
-      ],
-      [
-        "email",
-        {
-          "type": "home"
-        },
-        "text",
-        "mail@supercorp.com"
-      ],
-      [
-        "email",
-        {
-          "type": "work"
-        },
-        "text",
-        "mail2@supercorp.com"
-      ],
-      [
-        "email",
-        {},
-        "text",
-        "mail3@supercorp.cpm"
-      ],
-      [
-        "email",
-        {},
-        "text",
-        "mail4@supercorp.com"
       ],
       [
         "adr",
@@ -133,169 +352,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "tel",
-        {
-          "type": "cell"
-        },
-        "text",
-        "060-000-0001"
-      ],
-      [
-        "tel",
-        {
-          "type": "home"
-        },
-        "text",
-        "060-000-0002"
-      ],
-      [
-        "tel",
-        {
-          "type": "work"
-        },
-        "text",
-        "060-000-0003"
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "work",
-            "fax"
-          ]
-        },
-        "text",
-        "060-000-0004"
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "home",
-            "fax"
-          ]
-        },
-        "text",
-        "060-000-0005"
-      ],
-      [
-        "tel",
-        {
-          "type": "pager"
-        },
-        "text",
-        "06 00 00 00 06"
-      ],
-      [
-        "tel",
-        {},
-        "text",
-        "060-000-0007"
-      ],
-      [
-        "tel",
-        {},
-        "text",
-        "060-000-0008"
-      ],
-      [
-        "tel",
-        {
-          "type": "car"
-        },
-        "text",
-        "060-000-0009"
-      ],
-      [
-        "tel",
-        {
-          "type": "work",
-          "pref": "1"
-        },
-        "text",
-        "060-000-0010"
-      ],
-      [
-        "tel",
-        {
-          "type": "isdn"
-        },
-        "text",
-        "060-000-0011"
-      ],
-      [
-        "tel",
-        {
-          "pref": "1"
-        },
-        "text",
-        "060-000-0012"
-      ],
-      [
-        "tel",
-        {
-          "type": "fax"
-        },
-        "text",
-        "060-000-0013"
-      ],
-      [
-        "tel",
-        {},
-        "text",
-        "060-000-0014"
-      ],
-      [
-        "tel",
-        {
-          "type": "tlx"
-        },
-        "text",
-        "060-000-0015"
-      ],
-      [
-        "tel",
-        {},
-        "text",
-        "060-000-0016"
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "work",
-            "cell"
-          ]
-        },
-        "text",
-        "060-000-0017"
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "work",
-            "pager"
-          ]
-        },
-        "text",
-        "060-000-0018"
-      ],
-      [
-        "tel",
-        {},
-        "text",
-        "060-000-0019"
-      ],
-      [
-        "tel",
-        {
-          "type": "msg"
-        },
-        "text",
-        "060-000-0020"
       ],
       [
         "anniversary",
@@ -348,188 +404,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "impp",
-        {
-          "service-type": "Skype"
-        },
-        "uri",
-        "skype:skypeaccount"
-      ],
-      [
-        "impp",
-        {
-          "service-type": "AIM"
-        },
-        "uri",
-        "aim:aimaccount"
-      ],
-      [
-        "impp",
-        {
-          "service-type": "MSN"
-        },
-        "uri",
-        "msnim:winaccount"
-      ],
-      [
-        "impp",
-        {
-          "service-type": "Yahoo"
-        },
-        "uri",
-        "ymsgr:yahooaccount"
-      ],
-      [
-        "impp",
-        {
-          "service-type": "QQ"
-        },
-        "uri",
-        "qq:qqaccount"
-      ],
-      [
-        "impp",
-        {
-          "service-type": "GoogleTalk"
-        },
-        "uri",
-        "xmpp:account"
-      ],
-      [
-        "impp",
-        {
-          "service-type": "ICQ"
-        },
-        "uri",
-        "icq:account"
-      ],
-      [
-        "impp",
-        {
-          "service-type": "Jabber"
-        },
-        "uri",
-        "xmpp:account"
-      ],
-      [
-        "impp",
-        {},
-        "uri",
-        "sip:appel-internet"
-      ],
-      [
-        "related",
-        {
-          "type": "x-assistant"
-        },
-        "text",
-        "Assistant"
-      ],
-      [
-        "related",
-        {
-          "type": "x-brother"
-        },
-        "text",
-        "Brother"
-      ],
-      [
-        "related",
-        {
-          "type": "child"
-        },
-        "text",
-        "Child"
-      ],
-      [
-        "related",
-        {
-          "type": "x-domestic-partner"
-        },
-        "text",
-        "Domestic Partner"
-      ],
-      [
-        "related",
-        {
-          "type": "x-father"
-        },
-        "text",
-        "Father"
-      ],
-      [
-        "related",
-        {
-          "type": "friend"
-        },
-        "text",
-        "Friend"
-      ],
-      [
-        "related",
-        {
-          "type": "x-manager"
-        },
-        "text",
-        "Manager"
-      ],
-      [
-        "related",
-        {
-          "type": "x-mother"
-        },
-        "text",
-        "Mother"
-      ],
-      [
-        "related",
-        {
-          "type": "parent"
-        },
-        "text",
-        "Parent"
-      ],
-      [
-        "related",
-        {
-          "type": "x-partner"
-        },
-        "text",
-        "Partner"
-      ],
-      [
-        "related",
-        {
-          "type": "x-referred-by"
-        },
-        "text",
-        "Referred by"
-      ],
-      [
-        "related",
-        {
-          "type": "kin"
-        },
-        "text",
-        "Relative"
-      ],
-      [
-        "related",
-        {
-          "type": "x-sister"
-        },
-        "text",
-        "Sister"
-      ],
-      [
-        "related",
-        {
-          "type": "spouse"
-        },
-        "text",
-        "Spouse"
       ]
     ],
     "remileduc.github.io:formatVersion": 1

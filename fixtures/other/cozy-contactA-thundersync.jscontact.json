@@ -2,13 +2,41 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "uid": "c01b4a11-b7ab-4223-bd72-cbef2849258d",
+    "updated": "2015-01-19T09:33:57Z",
+    "name": {
+      "full": "Testé de Cozy"
+    },
+    "organizations": {
+      "org1": {
+        "name": "Société Cozycloud"
+      }
+    },
+    "emails": {
+      "email1": {
+        "address": "testcozy@cozycloud.cc"
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "0123456789",
+        "contexts": {
+          "work": true
+        }
+      },
+      "tel2": {
+        "number": "+33612345678",
+        "features": {
+          "mobile": true
+        }
+      }
+    },
+    "notes": {
+      "note1": {
+        "note": "46b12,\n3ème étage droite."
+      }
+    },
     "vCardProps": [
-      [
-        "rev",
-        {},
-        "timestamp",
-        "2015-01-19T09:33:57Z"
-      ],
       [
         "n",
         {},
@@ -22,24 +50,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "fn",
-        {},
-        "text",
-        "Testé de Cozy"
-      ],
-      [
-        "uid",
-        {},
-        "text",
-        "c01b4a11-b7ab-4223-bd72-cbef2849258d"
-      ],
-      [
-        "email",
-        {},
-        "text",
-        "testcozy@cozycloud.cc"
       ],
       [
         "adr",
@@ -96,41 +106,10 @@
         ]
       ],
       [
-        "tel",
-        {
-          "type": "work"
-        },
-        "text",
-        "0123456789"
-      ],
-      [
-        "tel",
-        {
-          "type": "cell"
-        },
-        "text",
-        "+33612345678"
-      ],
-      [
-        "org",
-        {},
-        "text",
-        [
-          "Société Cozycloud",
-          ""
-        ]
-      ],
-      [
         "bday",
         {},
         "date-and-or-time",
         "1989-02-02"
-      ],
-      [
-        "note",
-        {},
-        "text",
-        "46b12,\n3ème étage droite."
       ],
       [
         "x-mozilla-property",

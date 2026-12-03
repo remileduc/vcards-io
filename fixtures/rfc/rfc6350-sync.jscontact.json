@@ -2,21 +2,19 @@
   {
     "@type": "Card",
     "version": "2.0",
-    "vCardProps": [
-      [
-        "uid",
-        {},
-        "uri",
-        "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1"
-      ],
-      [
-        "fn",
-        {
+    "uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
+    "name": {
+      "full": "J. Doe"
+    },
+    "emails": {
+      "email1": {
+        "address": "jdoe@example.com",
+        "vCardParams": {
           "pid": "1.1"
-        },
-        "text",
-        "J. Doe"
-      ],
+        }
+      }
+    },
+    "vCardProps": [
       [
         "n",
         {},
@@ -30,14 +28,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "email",
-        {
-          "pid": "1.1"
-        },
-        "text",
-        "jdoe@example.com"
       ],
       [
         "clientpidmap",
@@ -54,21 +44,27 @@
   {
     "@type": "Card",
     "version": "2.0",
-    "vCardProps": [
-      [
-        "uid",
-        {},
-        "uri",
-        "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1"
-      ],
-      [
-        "fn",
-        {
+    "uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
+    "name": {
+      "full": "J. Doe"
+    },
+    "emails": {
+      "email1": {
+        "address": "jdoe@example.com",
+        "vCardParams": {
           "pid": "1.1"
-        },
-        "text",
-        "J. Doe"
-      ],
+        }
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "tel:+1-555-555-5555",
+        "vCardParams": {
+          "pid": "1.1"
+        }
+      }
+    },
+    "vCardProps": [
       [
         "n",
         {},
@@ -82,22 +78,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "email",
-        {
-          "pid": "1.1"
-        },
-        "text",
-        "jdoe@example.com"
-      ],
-      [
-        "tel",
-        {
-          "pid": "1.1"
-        },
-        "uri",
-        "tel:+1-555-555-5555"
       ],
       [
         "clientpidmap",
@@ -114,66 +94,52 @@
   {
     "@type": "Card",
     "version": "2.0",
-    "vCardProps": [
-      [
-        "uid",
-        {},
-        "uri",
-        "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1"
-      ],
-      [
-        "fn",
-        {
+    "uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
+    "name": {
+      "full": "J. Doe"
+    },
+    "emails": {
+      "email1": {
+        "address": "jdoe@example.com",
+        "vCardParams": {
           "pid": "1.1"
-        },
-        "text",
-        "J. Doe"
-      ],
-      [
-        "n",
-        {},
-        "text",
-        [
-          "Doe",
-          "J.",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "email",
-        {
-          "pid": "1.1"
-        },
-        "text",
-        "jdoe@example.com"
-      ],
-      [
-        "email",
-        {
+        }
+      },
+      "email2": {
+        "address": "boss@example.com",
+        "vCardParams": {
           "pid": "2.1"
-        },
-        "text",
-        "boss@example.com"
-      ],
-      [
-        "tel",
-        {
+        }
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "tel:+1-555-555-5555",
+        "vCardParams": {
           "pid": "1.1"
-        },
-        "uri",
-        "tel:+1-555-555-5555"
-      ],
-      [
-        "tel",
-        {
+        }
+      },
+      "tel2": {
+        "number": "tel:+1-666-666-6666",
+        "vCardParams": {
           "pid": "2.1"
-        },
-        "uri",
-        "tel:+1-666-666-6666"
+        }
+      }
+    },
+    "vCardProps": [
+      [
+        "n",
+        {},
+        "text",
+        [
+          "Doe",
+          "J.",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
       ],
       [
         "clientpidmap",
@@ -190,21 +156,39 @@
   {
     "@type": "Card",
     "version": "2.0",
-    "vCardProps": [
-      [
-        "uid",
-        {},
-        "uri",
-        "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1"
-      ],
-      [
-        "fn",
-        {
+    "uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
+    "name": {
+      "full": "J. Doe"
+    },
+    "emails": {
+      "email1": {
+        "address": "jdoe@example.com",
+        "vCardParams": {
           "pid": "1.1"
-        },
-        "text",
-        "J. Doe"
-      ],
+        }
+      },
+      "email2": {
+        "address": "ceo@example.com",
+        "vCardParams": {
+          "pid": "2.2"
+        }
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "tel:+1-555-555-5555",
+        "vCardParams": {
+          "pid": "1.1"
+        }
+      },
+      "tel2": {
+        "number": "tel:+1-666-666-6666",
+        "vCardParams": {
+          "pid": "2.2"
+        }
+      }
+    },
+    "vCardProps": [
       [
         "n",
         {},
@@ -218,38 +202,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "email",
-        {
-          "pid": "1.1"
-        },
-        "text",
-        "jdoe@example.com"
-      ],
-      [
-        "email",
-        {
-          "pid": "2.2"
-        },
-        "text",
-        "ceo@example.com"
-      ],
-      [
-        "tel",
-        {
-          "pid": "1.1"
-        },
-        "uri",
-        "tel:+1-555-555-5555"
-      ],
-      [
-        "tel",
-        {
-          "pid": "2.2"
-        },
-        "uri",
-        "tel:+1-666-666-6666"
       ],
       [
         "clientpidmap",
@@ -275,75 +227,61 @@
   {
     "@type": "Card",
     "version": "2.0",
-    "vCardProps": [
-      [
-        "uid",
-        {},
-        "uri",
-        "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1"
-      ],
-      [
-        "fn",
-        {},
-        "text",
-        "J. Doe"
-      ],
-      [
-        "n",
-        {},
-        "text",
-        [
-          "Doe",
-          "J.",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "email",
-        {
+    "uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
+    "name": {
+      "full": "J. Doe"
+    },
+    "emails": {
+      "email1": {
+        "address": "jdoe@example.com",
+        "vCardParams": {
           "pid": "1.1"
-        },
-        "text",
-        "jdoe@example.com"
-      ],
-      [
-        "email",
-        {
+        }
+      },
+      "email2": {
+        "address": "boss@example.com",
+        "vCardParams": {
           "pid": "2.1"
-        },
-        "text",
-        "boss@example.com"
-      ],
-      [
-        "email",
-        {
+        }
+      },
+      "email3": {
+        "address": "ceo@example.com",
+        "vCardParams": {
           "pid": "2.2"
-        },
-        "text",
-        "ceo@example.com"
-      ],
-      [
-        "tel",
-        {
+        }
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "tel:+1-555-555-5555",
+        "vCardParams": {
           "pid": "1.1"
-        },
-        "uri",
-        "tel:+1-555-555-5555"
-      ],
-      [
-        "tel",
-        {
+        }
+      },
+      "tel2": {
+        "number": "tel:+1-666-666-6666",
+        "vCardParams": {
           "pid": [
             "2.1",
             "2.2"
           ]
-        },
-        "uri",
-        "tel:+1-666-666-6666"
+        }
+      }
+    },
+    "vCardProps": [
+      [
+        "n",
+        {},
+        "text",
+        [
+          "Doe",
+          "J.",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
       ],
       [
         "clientpidmap",
@@ -369,19 +307,45 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
+    "name": {
+      "full": "J. Doe"
+    },
+    "emails": {
+      "email1": {
+        "address": "jdoe@example.com",
+        "vCardParams": {
+          "pid": "1.1"
+        }
+      },
+      "email2": {
+        "address": "boss@example.com",
+        "vCardParams": {
+          "pid": "2.1"
+        }
+      },
+      "email3": {
+        "address": "ceo@example.com",
+        "vCardParams": {
+          "pid": "3.1"
+        }
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "tel:+1-555-555-5555",
+        "vCardParams": {
+          "pid": "1.1"
+        }
+      },
+      "tel2": {
+        "number": "tel:+1-666-666-6666",
+        "vCardParams": {
+          "pid": "2.1"
+        }
+      }
+    },
     "vCardProps": [
-      [
-        "uid",
-        {},
-        "uri",
-        "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1"
-      ],
-      [
-        "fn",
-        {},
-        "text",
-        "J. Doe"
-      ],
       [
         "n",
         {},
@@ -395,46 +359,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "email",
-        {
-          "pid": "1.1"
-        },
-        "text",
-        "jdoe@example.com"
-      ],
-      [
-        "email",
-        {
-          "pid": "2.1"
-        },
-        "text",
-        "boss@example.com"
-      ],
-      [
-        "email",
-        {
-          "pid": "3.1"
-        },
-        "text",
-        "ceo@example.com"
-      ],
-      [
-        "tel",
-        {
-          "pid": "1.1"
-        },
-        "uri",
-        "tel:+1-555-555-5555"
-      ],
-      [
-        "tel",
-        {
-          "pid": "2.1"
-        },
-        "uri",
-        "tel:+1-666-666-6666"
       ],
       [
         "clientpidmap",

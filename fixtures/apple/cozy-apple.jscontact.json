@@ -2,6 +2,79 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "relatedTo": {
+      "Cozypouet": {
+        "relation": {
+          "friend": true
+        },
+        "vCardParams": {
+          "pref": "1"
+        }
+      }
+    },
+    "name": {
+      "full": "Cozy Test"
+    },
+    "organizations": {
+      "org1": {
+        "name": "Cozycloud"
+      }
+    },
+    "titles": {
+      "title1": {
+        "name": "Testeur Fou",
+        "kind": "title"
+      }
+    },
+    "emails": {
+      "email1": {
+        "address": "cozytest@cozycloud.cc",
+        "contexts": {
+          "work": true
+        },
+        "pref": 1
+      },
+      "email2": {
+        "address": "cozytest2@cozycloud.cc",
+        "contexts": {
+          "private": true
+        }
+      }
+    },
+    "onlineServices": {
+      "os1": {
+        "service": "AIM",
+        "uri": "aim:cozypseudo",
+        "contexts": {
+          "private": true
+        },
+        "pref": 1,
+        "vCardName": "impp"
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "06 00 00 00 00",
+        "features": {
+          "mobile": true
+        },
+        "pref": 1
+      },
+      "tel2": {
+        "number": "06 00 00 00 00",
+        "features": {
+          "mobile": true
+        },
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "notes": {
+      "note1": {
+        "note": "Something"
+      }
+    },
     "vCardProps": [
       [
         "n",
@@ -16,64 +89,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "fn",
-        {},
-        "text",
-        "Cozy Test"
-      ],
-      [
-        "org",
-        {},
-        "text",
-        [
-          "Cozycloud",
-          ""
-        ]
-      ],
-      [
-        "title",
-        {},
-        "text",
-        "Testeur Fou"
-      ],
-      [
-        "email",
-        {
-          "type": "work",
-          "pref": "1"
-        },
-        "text",
-        "cozytest@cozycloud.cc"
-      ],
-      [
-        "email",
-        {
-          "type": "home"
-        },
-        "text",
-        "cozytest2@cozycloud.cc"
-      ],
-      [
-        "tel",
-        {
-          "type": "cell",
-          "pref": "1"
-        },
-        "text",
-        "06 00 00 00 00"
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "cell",
-            "work"
-          ]
-        },
-        "text",
-        "06 00 00 00 00"
       ],
       [
         "adr",
@@ -140,36 +155,10 @@
         "1999-02-01"
       ],
       [
-        "impp",
-        {
-          "type": "home",
-          "pref": "1",
-          "service-type": "AIM"
-        },
-        "uri",
-        "aim:cozypseudo"
-      ],
-      [
-        "related",
-        {
-          "pref": "1",
-          "type": "friend",
-          "group": "item2"
-        },
-        "text",
-        "Cozypouet"
-      ],
-      [
         "x-abuid",
         {},
         "text",
         "7EC63789-9F24-4F95-AF74-A85483437BC8:ABPerson"
-      ],
-      [
-        "note",
-        {},
-        "text",
-        "Something"
       ]
     ],
     "remileduc.github.io:formatVersion": 1

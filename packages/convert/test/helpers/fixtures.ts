@@ -1,7 +1,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Card, JCardProp } from "@vcards-io/jscontact";
-import { importVCards } from "../../src/index.js";
+import { parseVCards, upgradeTo40, type VCard } from "@vcards-io/vcard";
+import { ConvertContext } from "../../src/context.js";
+import { type ConvertResult, vcardToJSContact } from "../../src/index.js";
+import { keepInVCardProps } from "../../src/jcard.js";
 
 export const fixtureRoot = fileURLToPath(new URL("../../../../fixtures/", import.meta.url));
 
@@ -29,7 +32,27 @@ export function vcard(...lines: string[]): string {
 	return ["BEGIN:VCARD", "VERSION:4.0", ...lines, "END:VCARD", ""].join("\r\n");
 }
 
-/** What the whole chain keeps in `vCardProps` of content lines read as one 4.0 card. */
+/** Content lines read as one 4.0 card and normalised: what the converter is given. */
+export function sourceOf(...lines: string[]): VCard {
+	const [card] = parseVCards(vcard(...lines)).cards;
+	if (card === undefined) throw new Error("the card did not parse");
+	return upgradeTo40(card).card;
+}
+
+/** What the converter makes of content lines, with what it says of them. */
+export function convert(...lines: string[]): ConvertResult {
+	return vcardToJSContact(sourceOf(...lines));
+}
+
+/** The Card of `convert`, as a record: a test reads any property of it. */
+export function cardOf(...lines: string[]): Card {
+	return convert(...lines).card;
+}
+
+/** The jCard form of content lines, each kept as `vCardProps` keeps one, handler or not. */
 export function vCardPropsOf(...lines: string[]): JCardProp[] {
-	return importVCards(vcard(...lines)).cards[0]?.vCardProps ?? [];
+	const source = sourceOf(...lines);
+	const ctx = new ConvertContext(source);
+	for (const p of source.properties) keepInVCardProps(p, ctx);
+	return ctx.card.vCardProps ?? [];
 }

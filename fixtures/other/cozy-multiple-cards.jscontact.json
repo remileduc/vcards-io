@@ -2,13 +2,33 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "prodId": "-//Apple Inc.//iOS 8.4//EN",
+    "uid": "599",
+    "name": {
+      "full": "Dana Zohar"
+    },
+    "onlineServices": {
+      "os1": {
+        "service": "Facebook",
+        "uri": "http://www.facebook.com/dana.zohar.14",
+        "user": "dana.zohar.14",
+        "vCardParams": {
+          "x-userid": "1349217247",
+          "x-displayname": "Dana Zohar"
+        }
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "0544333834",
+        "features": {
+          "mobile": true,
+          "voice": true
+        },
+        "pref": 1
+      }
+    },
     "vCardProps": [
-      [
-        "prodid",
-        {},
-        "text",
-        "-//Apple Inc.//iOS 8.4//EN"
-      ],
       [
         "n",
         {},
@@ -22,24 +42,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "fn",
-        {},
-        "text",
-        "Dana Zohar"
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "cell",
-            "voice"
-          ],
-          "pref": "1"
-        },
-        "text",
-        "0544333834"
       ],
       [
         "adr",
@@ -75,23 +77,6 @@
         {},
         "date-and-or-time",
         "--07-30"
-      ],
-      [
-        "socialprofile",
-        {
-          "x-userid": "1349217247",
-          "x-displayname": "Dana Zohar",
-          "service-type": "Facebook",
-          "username": "dana.zohar.14"
-        },
-        "uri",
-        "http://www.facebook.com/dana.zohar.14"
-      ],
-      [
-        "uid",
-        {},
-        "text",
-        "599"
       ]
     ],
     "remileduc.github.io:formatVersion": 1
@@ -99,13 +84,30 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "prodId": "-//Apple Inc.//iOS 8.4//EN",
+    "uid": "2733",
+    "name": {
+      "full": "Daniel"
+    },
+    "emails": {
+      "email1": {
+        "address": "daniel14bm@gmail.com",
+        "pref": 1,
+        "vCardParams": {
+          "group": "item1"
+        }
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "0524657162",
+        "pref": 1,
+        "vCardParams": {
+          "group": "item2"
+        }
+      }
+    },
     "vCardProps": [
-      [
-        "prodid",
-        {},
-        "text",
-        "-//Apple Inc.//iOS 8.4//EN"
-      ],
       [
         "n",
         {},
@@ -121,21 +123,6 @@
         ]
       ],
       [
-        "fn",
-        {},
-        "text",
-        "Daniel"
-      ],
-      [
-        "email",
-        {
-          "pref": "1",
-          "group": "item1"
-        },
-        "text",
-        "daniel14bm@gmail.com"
-      ],
-      [
         "x-ablabel",
         {
           "group": "item1"
@@ -144,27 +131,12 @@
         "בית"
       ],
       [
-        "tel",
-        {
-          "pref": "1",
-          "group": "item2"
-        },
-        "text",
-        "0524657162"
-      ],
-      [
         "x-ablabel",
         {
           "group": "item2"
         },
         "text",
         "בית"
-      ],
-      [
-        "uid",
-        {},
-        "text",
-        "2733"
       ]
     ],
     "remileduc.github.io:formatVersion": 1

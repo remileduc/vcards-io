@@ -2,13 +2,51 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "prodId": "-//Apple Inc.//iOS 8.1.2//EN",
+    "uid": "8925F4AF-9773-4030-ACDE-F12D78627DBD",
+    "updated": "2015-01-19T09:25:56Z",
+    "name": {
+      "full": "Testé de Cozy"
+    },
+    "organizations": {
+      "org1": {
+        "name": "Société Cozycloud"
+      }
+    },
+    "emails": {
+      "email1": {
+        "address": "testcozy@cozycloud.cc",
+        "contexts": {
+          "private": true
+        }
+      },
+      "email2": {
+        "address": "test.decozy@cozycloud.cc",
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "+33 6 12 34 56 78",
+        "features": {
+          "mobile": true
+        }
+      },
+      "tel2": {
+        "number": "01 23 45 67 89",
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "notes": {
+      "note1": {
+        "note": "46b12,\n3ème étage droite."
+      }
+    },
     "vCardProps": [
-      [
-        "prodid",
-        {},
-        "text",
-        "-//Apple Inc.//iOS 8.1.2//EN"
-      ],
       [
         "n",
         {},
@@ -22,53 +60,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "fn",
-        {},
-        "text",
-        "Testé de Cozy"
-      ],
-      [
-        "org",
-        {},
-        "text",
-        [
-          "Société Cozycloud",
-          ""
-        ]
-      ],
-      [
-        "email",
-        {
-          "type": "home"
-        },
-        "text",
-        "testcozy@cozycloud.cc"
-      ],
-      [
-        "email",
-        {
-          "type": "work"
-        },
-        "text",
-        "test.decozy@cozycloud.cc"
-      ],
-      [
-        "tel",
-        {
-          "type": "cell"
-        },
-        "text",
-        "+33 6 12 34 56 78"
-      ],
-      [
-        "tel",
-        {
-          "type": "work"
-        },
-        "text",
-        "01 23 45 67 89"
       ],
       [
         "adr",
@@ -129,28 +120,10 @@
         ]
       ],
       [
-        "note",
-        {},
-        "text",
-        "46b12,\n3ème étage droite."
-      ],
-      [
         "bday",
         {},
         "date-and-or-time",
         "--02-02"
-      ],
-      [
-        "rev",
-        {},
-        "timestamp",
-        "2015-01-19T09:25:56Z"
-      ],
-      [
-        "uid",
-        {},
-        "text",
-        "8925F4AF-9773-4030-ACDE-F12D78627DBD"
       ]
     ],
     "remileduc.github.io:formatVersion": 1

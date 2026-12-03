@@ -12,6 +12,52 @@ const names = Object.keys(figures);
  * keeps the Card the RFC prints, this is the one the test expects.
  */
 const OWN: Record<string, Card> = {
+	// A group of one property ties nothing together: its name is not kept.
+	"figure-01": {
+		"@type": "Card",
+		version: "2.0",
+		phones: { tel1: { number: "tel:+1-555-555-5555" } },
+	},
+	// A PROP-ID is no Id here: it stays a parameter (2026-12-02).
+	"figure-06": {
+		"@type": "Card",
+		version: "2.0",
+		phones: {
+			tel1: {
+				contexts: { private: true },
+				features: { voice: true },
+				number: "tel:+1-555-555-5555;ext=5555",
+				pref: 1,
+				vCardParams: { "prop-id": "PHONE-A" },
+			},
+			tel2: {
+				contexts: { private: true },
+				number: "tel:+33-01-23-45-67",
+				vCardParams: { "prop-id": "PHONE-B" },
+			},
+		},
+	},
+	// The lines of the figure have no UID, and a library never makes one up.
+	"figure-24": {
+		"@type": "Card",
+		version: "2.0",
+		kind: "group",
+		name: { full: "The Doe family" },
+		members: {
+			"urn:uuid:03a0e51f-d1aa-4385-8a53-e29025acd8af": true,
+			"urn:uuid:b8767877-b4a1-4c70-9acc-505d3819e519": true,
+		},
+	},
+	// A relation of no kind has no `relation`: the empty one the RFC prints is the default.
+	"figure-26": {
+		"@type": "Card",
+		version: "2.0",
+		relatedTo: {
+			"urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6": { relation: { friend: true } },
+			"https://example.com/directory/john.vcf": { relation: { contact: true } },
+			"Please contact my deputy John for any inquiries.": {},
+		},
+	},
 	// A JSPROP is a patch another converter wrote for itself: kept, not applied (2026-12-02).
 	"figure-48": {
 		"@type": "Card",
@@ -23,12 +69,31 @@ const OWN: Record<string, Card> = {
 		version: "2.0",
 		vCardProps: [["jsprop", { jsptr: "example.com:foo" }, "text", '{"bar":1234}']],
 	},
+	"figure-50": {
+		"@type": "Card",
+		version: "2.0",
+		phones: { tel1: { number: "tel:+33-01-23-45-67" } },
+		vCardProps: [
+			["jsprop", { jsptr: "phones/phone1/example.com:foo~1bar" }, "text", '"tux hux"'],
+		],
+	},
 };
 
 /** The figures no handler converts yet. A checkpoint of M4 ends with its own taken off. */
-const PENDING = new Set(
-	names.filter((name) => !["figure-02", "figure-45", "figure-48", "figure-49"].includes(name)),
-);
+const PENDING = new Set([
+	// Checkpoint 3: ALTID sets, N, ADR and the anniversaries.
+	"figure-03",
+	"figure-04",
+	"figure-05",
+	"figure-09",
+	"figure-12",
+	"figure-15",
+	"figure-51",
+	"figure-52",
+	"figure-53",
+	// Checkpoint 4: X-ABLabel.
+	"figure-40",
+]);
 
 type Json = Record<string, unknown>;
 

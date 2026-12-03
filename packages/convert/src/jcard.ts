@@ -10,34 +10,40 @@ import {
 	formatUtcOffset,
 	type VProperty,
 } from "@vcards-io/vcard";
-import { type ConvertContext, isUnsafeKey, MAX_KEY_LENGTH } from "./context.js";
+import type { ConvertContext } from "./context.js";
+import { isUnsafeKey, MAX_KEY_LENGTH } from "./keys.js";
 
 const EXTENDED = { extended: true };
 
 /** The parameter jCard keeps the group of a property under (RFC 7095 3.3.1.2). */
-const GROUP = "group";
+export const GROUP = "group";
 
 /** Keeps a property whole in `vCardProps`: nothing a file holds is lost for want of a mapping. */
 export function keepInVCardProps(p: VProperty, ctx: ConvertContext): void {
 	ctx.card.vCardProps ??= [];
 	ctx.card.vCardProps.push(toJCardProp(p, ctx));
+	ctx.countInGroup(p);
 }
 
 /** Throws a RangeError for a date or an offset out of its range, which the parser never makes. */
 function toJCardProp(p: VProperty, ctx: ConvertContext): JCardProp {
-	const params = toJCardParams(p, ctx);
+	const params = toJCardParams(p.params, p, ctx);
 	if (p.group !== null) params[GROUP] = p.group;
 	const [type, value, ...values] = typedValues(p);
 	return [p.name.toLowerCase(), params, type, value, ...values];
 }
 
 /**
- * The parameters of a property as jCard writes them: lowercase names, a list only for several
+ * Parameters of a property as jCard writes them: lowercase names, a list only for several
  * values. VALUE is left out, the type of the jCard property says it.
  */
-function toJCardParams(p: VProperty, ctx: ConvertContext): VCardParams {
+export function toJCardParams(
+	source: ReadonlyMap<string, readonly string[]>,
+	p: VProperty,
+	ctx: ConvertContext,
+): VCardParams {
 	const params: VCardParams = {};
-	for (const [name, values] of p.params) {
+	for (const [name, values] of source) {
 		const key = name.toLowerCase();
 		if (key === "value") continue;
 		const refusal = refused(key);
@@ -57,7 +63,7 @@ function refused(key: string): string | undefined {
 	// Kept, it would be read back as the group of the property.
 	if (key === GROUP) return "jCard keeps the group of the property under that name";
 	if (!isUnsafeKey(key)) return undefined;
-	return `a Card keeps no key named __proto__ or longer than ${MAX_KEY_LENGTH} characters`;
+	return `a Card keeps no key named __proto__ or longer than ${MAX_KEY_LENGTH} characters in a path`;
 }
 
 function typedValues(p: VProperty): [type: string, value: JCardValue, ...values: JCardValue[]] {

@@ -2,6 +2,17 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "name": {
+      "full": "Barbara Firefox"
+    },
+    "phones": {
+      "tel1": {
+        "number": "+966238347324",
+        "features": {
+          "mobile": true
+        }
+      }
+    },
     "vCardProps": [
       [
         "n",
@@ -16,20 +27,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "fn",
-        {},
-        "text",
-        "Barbara Firefox"
-      ],
-      [
-        "tel",
-        {
-          "type": "cell"
-        },
-        "text",
-        "+966238347324"
       ]
     ],
     "remileduc.github.io:formatVersion": 1

@@ -2,13 +2,359 @@
   {
     "@type": "Card",
     "version": "2.0",
+    "prodId": "-//Apple Inc.//iOS 8.1.1//EN",
+    "relatedTo": {
+      "Mother": {
+        "vCardParams": {
+          "pref": "1",
+          "type": "x-mother"
+        }
+      },
+      "Father": {
+        "vCardParams": {
+          "type": "x-father"
+        }
+      },
+      "Parent": {
+        "relation": {
+          "parent": true
+        }
+      },
+      "Brother": {
+        "vCardParams": {
+          "type": "x-brother"
+        }
+      },
+      "Sister": {
+        "vCardParams": {
+          "type": "x-sister"
+        }
+      },
+      "Child": {
+        "relation": {
+          "child": true
+        }
+      },
+      "Friend": {
+        "relation": {
+          "friend": true
+        }
+      },
+      "Spouse": {
+        "relation": {
+          "spouse": true
+        }
+      },
+      "Partner": {
+        "vCardParams": {
+          "type": "x-partner"
+        }
+      },
+      "Assistant": {
+        "vCardParams": {
+          "type": "x-assistant"
+        }
+      },
+      "Manager": {
+        "vCardParams": {
+          "type": "x-manager"
+        }
+      },
+      "Other": {},
+      "Custom Relation": {
+        "vCardParams": {
+          "type": "x-custom",
+          "group": "item43"
+        }
+      }
+    },
+    "name": {
+      "full": "Dr. Full Middle Contact Suffix"
+    },
+    "nicknames": {
+      "nick1": {
+        "name": "Pseudo"
+      }
+    },
+    "organizations": {
+      "org1": {
+        "name": "SuperCorp",
+        "units": [
+          {
+            "name": "Department"
+          }
+        ]
+      }
+    },
+    "titles": {
+      "title1": {
+        "name": "Chairman",
+        "kind": "title"
+      }
+    },
+    "emails": {
+      "email1": {
+        "address": "test@cozy.io",
+        "contexts": {
+          "private": true
+        },
+        "pref": 1
+      },
+      "email2": {
+        "address": "test2@cozy.io",
+        "contexts": {
+          "work": true
+        }
+      },
+      "email3": {
+        "address": "test3@cozy.io",
+        "vCardParams": {
+          "group": "item1"
+        }
+      },
+      "email4": {
+        "address": "test4@cozy.io",
+        "vCardParams": {
+          "type": "other"
+        }
+      },
+      "email5": {
+        "address": "test5@cozy.io",
+        "vCardParams": {
+          "group": "item3"
+        }
+      },
+      "email6": {
+        "address": "gelnior@free.fr",
+        "contexts": {
+          "private": true
+        }
+      }
+    },
+    "onlineServices": {
+      "os1": {
+        "service": "Skype",
+        "uri": "skype:skype",
+        "pref": 1,
+        "vCardName": "impp"
+      },
+      "os2": {
+        "service": "MSN",
+        "uri": "msnim:msn",
+        "vCardName": "impp"
+      },
+      "os3": {
+        "service": "GoogleTalk",
+        "uri": "xmpp:gtalk",
+        "vCardName": "impp"
+      },
+      "os4": {
+        "service": "Facebook",
+        "uri": "xmpp:facebook",
+        "vCardName": "impp"
+      },
+      "os5": {
+        "service": "AIM",
+        "uri": "aim:aim",
+        "vCardName": "impp"
+      },
+      "os6": {
+        "service": "Yahoo",
+        "uri": "ymsgr:yahoo",
+        "vCardName": "impp"
+      },
+      "os7": {
+        "service": "ICQ",
+        "uri": "aim:icq",
+        "vCardName": "impp"
+      },
+      "os8": {
+        "service": "Jabber",
+        "uri": "xmpp:jabber",
+        "vCardName": "impp"
+      },
+      "os9": {
+        "service": "QQ",
+        "uri": "x-apple:qq",
+        "vCardName": "impp"
+      },
+      "os10": {
+        "service": "GaduGadu",
+        "uri": "x-apple:gad",
+        "vCardName": "impp"
+      },
+      "os11": {
+        "service": "Customim",
+        "uri": "x-apple:custom%20im",
+        "vCardName": "impp",
+        "vCardParams": {
+          "group": "item27"
+        }
+      },
+      "os12": {
+        "service": "Twitter",
+        "uri": "http://twitter.com/twitteruser",
+        "user": "twitteruser"
+      },
+      "os13": {
+        "service": "Facebook",
+        "uri": "http://www.facebook.com/facebookuser",
+        "user": "facebookuser"
+      },
+      "os14": {
+        "service": "Flickr",
+        "uri": "http://www.flickr.com/photos/flickruser",
+        "user": "flickruser"
+      },
+      "os15": {
+        "service": "LinkedIn",
+        "uri": "http://www.linkedin.com/in/linkedinuser",
+        "user": "linkedinuser"
+      },
+      "os16": {
+        "service": "Myspace",
+        "uri": "http://www.myspace.com/myspaceuser",
+        "user": "myspaceuser"
+      },
+      "os17": {
+        "service": "Sina Weibo",
+        "uri": "http://weibo.com/n/sinauser",
+        "user": "sinauser"
+      },
+      "os18": {
+        "service": "Customsocial",
+        "uri": "x-apple:custom%20socialuser",
+        "user": "custom socialuser"
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "0102030400",
+        "features": {
+          "voice": true
+        },
+        "contexts": {
+          "private": true
+        },
+        "pref": 1
+      },
+      "tel2": {
+        "number": "0102030401",
+        "features": {
+          "voice": true
+        },
+        "contexts": {
+          "work": true
+        }
+      },
+      "tel3": {
+        "number": "0102030402",
+        "features": {
+          "mobile": true,
+          "voice": true
+        },
+        "vCardParams": {
+          "type": "iphone"
+        }
+      },
+      "tel4": {
+        "number": "0102030403",
+        "features": {
+          "mobile": true,
+          "voice": true
+        }
+      },
+      "tel5": {
+        "number": "010203040Nickname4",
+        "features": {
+          "main-number": true
+        }
+      },
+      "tel6": {
+        "number": "0102030405",
+        "features": {
+          "fax": true
+        },
+        "contexts": {
+          "private": true
+        }
+      },
+      "tel7": {
+        "number": "0102030406",
+        "features": {
+          "fax": true
+        },
+        "contexts": {
+          "work": true
+        }
+      },
+      "tel8": {
+        "number": "0102030407",
+        "features": {
+          "pager": true
+        }
+      },
+      "tel9": {
+        "number": "0102030408",
+        "features": {
+          "voice": true
+        },
+        "vCardParams": {
+          "type": "other"
+        }
+      },
+      "tel10": {
+        "number": "0102030409",
+        "vCardParams": {
+          "group": "item4"
+        }
+      },
+      "tel11": {
+        "number": "0867 45346",
+        "features": {
+          "voice": true
+        },
+        "contexts": {
+          "private": true
+        }
+      }
+    },
+    "links": {
+      "link1": {
+        "uri": "http://homepage.fr",
+        "pref": 1
+      },
+      "link2": {
+        "uri": "http://home.fr",
+        "contexts": {
+          "private": true
+        }
+      },
+      "link3": {
+        "uri": "http://work.fr",
+        "contexts": {
+          "work": true
+        }
+      },
+      "link4": {
+        "uri": "http://other.fr",
+        "vCardParams": {
+          "type": "other"
+        }
+      },
+      "link5": {
+        "uri": "http://custom.fr",
+        "vCardParams": {
+          "group": "item11"
+        }
+      }
+    },
+    "notes": {
+      "note1": {
+        "note": "My note"
+      }
+    },
     "vCardProps": [
-      [
-        "prodid",
-        {},
-        "text",
-        "-//Apple Inc.//iOS 8.1.1//EN"
-      ],
       [
         "n",
         {},
@@ -22,24 +368,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "fn",
-        {},
-        "text",
-        "Dr. Full Middle Contact Suffix"
-      ],
-      [
-        "nickname",
-        {},
-        "text",
-        "Pseudo"
-      ],
-      [
-        "note",
-        {},
-        "text",
-        "My note"
       ],
       [
         "x-phonetic-first-name",
@@ -60,69 +388,12 @@
         "Phonetic Last Name"
       ],
       [
-        "org",
-        {},
-        "text",
-        [
-          "SuperCorp",
-          "Department"
-        ]
-      ],
-      [
-        "title",
-        {},
-        "text",
-        "Chairman"
-      ],
-      [
-        "email",
-        {
-          "type": "home",
-          "pref": "1"
-        },
-        "text",
-        "test@cozy.io"
-      ],
-      [
-        "email",
-        {
-          "type": "work"
-        },
-        "text",
-        "test2@cozy.io"
-      ],
-      [
-        "email",
-        {
-          "group": "item1"
-        },
-        "text",
-        "test3@cozy.io"
-      ],
-      [
         "x-ablabel",
         {
           "group": "item1"
         },
         "text",
         "iCloud"
-      ],
-      [
-        "email",
-        {
-          "type": "other",
-          "group": "item2"
-        },
-        "text",
-        "test4@cozy.io"
-      ],
-      [
-        "email",
-        {
-          "group": "item3"
-        },
-        "text",
-        "test5@cozy.io"
       ],
       [
         "x-ablabel",
@@ -133,134 +404,12 @@
         "Customemail"
       ],
       [
-        "email",
-        {
-          "type": "home"
-        },
-        "text",
-        "gelnior@free.fr"
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "home",
-            "voice"
-          ],
-          "pref": "1"
-        },
-        "text",
-        "0102030400"
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "work",
-            "voice"
-          ]
-        },
-        "text",
-        "0102030401"
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "iphone",
-            "cell",
-            "voice"
-          ]
-        },
-        "text",
-        "0102030402"
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "cell",
-            "voice"
-          ]
-        },
-        "text",
-        "0102030403"
-      ],
-      [
-        "tel",
-        {
-          "type": "main"
-        },
-        "text",
-        "010203040Nickname4"
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "home",
-            "fax"
-          ]
-        },
-        "text",
-        "0102030405"
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "work",
-            "fax"
-          ]
-        },
-        "text",
-        "0102030406"
-      ],
-      [
-        "tel",
-        {
-          "type": "pager"
-        },
-        "text",
-        "0102030407"
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "other",
-            "voice"
-          ]
-        },
-        "text",
-        "0102030408"
-      ],
-      [
-        "tel",
-        {
-          "group": "item4"
-        },
-        "text",
-        "0102030409"
-      ],
-      [
         "x-ablabel",
         {
           "group": "item4"
         },
         "text",
         "Customphone"
-      ],
-      [
-        "tel",
-        {
-          "type": [
-            "home",
-            "voice"
-          ]
-        },
-        "text",
-        "0867 45346"
       ],
       [
         "adr",
@@ -388,48 +537,6 @@
         "Customaddress"
       ],
       [
-        "url",
-        {
-          "pref": "1",
-          "group": "item9"
-        },
-        "uri",
-        "http://homepage.fr"
-      ],
-      [
-        "url",
-        {
-          "type": "home"
-        },
-        "uri",
-        "http://home.fr"
-      ],
-      [
-        "url",
-        {
-          "type": "work"
-        },
-        "uri",
-        "http://work.fr"
-      ],
-      [
-        "url",
-        {
-          "type": "other",
-          "group": "item10"
-        },
-        "uri",
-        "http://other.fr"
-      ],
-      [
-        "url",
-        {
-          "group": "item11"
-        },
-        "uri",
-        "http://custom.fr"
-      ],
-      [
         "x-ablabel",
         {
           "group": "item11"
@@ -444,175 +551,12 @@
         "2015-03-03"
       ],
       [
-        "impp",
-        {
-          "pref": "1",
-          "service-type": "Skype",
-          "group": "item17"
-        },
-        "uri",
-        "skype:skype"
-      ],
-      [
-        "impp",
-        {
-          "service-type": "MSN",
-          "group": "item18"
-        },
-        "uri",
-        "msnim:msn"
-      ],
-      [
-        "impp",
-        {
-          "service-type": "GoogleTalk",
-          "group": "item19"
-        },
-        "uri",
-        "xmpp:gtalk"
-      ],
-      [
-        "impp",
-        {
-          "service-type": "Facebook",
-          "group": "item20"
-        },
-        "uri",
-        "xmpp:facebook"
-      ],
-      [
-        "impp",
-        {
-          "service-type": "AIM",
-          "group": "item21"
-        },
-        "uri",
-        "aim:aim"
-      ],
-      [
-        "impp",
-        {
-          "service-type": "Yahoo",
-          "group": "item22"
-        },
-        "uri",
-        "ymsgr:yahoo"
-      ],
-      [
-        "impp",
-        {
-          "service-type": "ICQ",
-          "group": "item23"
-        },
-        "uri",
-        "aim:icq"
-      ],
-      [
-        "impp",
-        {
-          "service-type": "Jabber",
-          "group": "item24"
-        },
-        "uri",
-        "xmpp:jabber"
-      ],
-      [
-        "impp",
-        {
-          "service-type": "QQ",
-          "group": "item25"
-        },
-        "uri",
-        "x-apple:qq"
-      ],
-      [
-        "impp",
-        {
-          "service-type": "GaduGadu",
-          "group": "item26"
-        },
-        "uri",
-        "x-apple:gad"
-      ],
-      [
-        "impp",
-        {
-          "service-type": "Customim",
-          "group": "item27"
-        },
-        "uri",
-        "x-apple:custom%20im"
-      ],
-      [
         "x-ablabel",
         {
           "group": "item27"
         },
         "text",
         "Skype"
-      ],
-      [
-        "socialprofile",
-        {
-          "service-type": "Twitter",
-          "username": "twitteruser"
-        },
-        "uri",
-        "http://twitter.com/twitteruser"
-      ],
-      [
-        "socialprofile",
-        {
-          "service-type": "Facebook",
-          "username": "facebookuser"
-        },
-        "uri",
-        "http://www.facebook.com/facebookuser"
-      ],
-      [
-        "socialprofile",
-        {
-          "service-type": "Flickr",
-          "username": "flickruser"
-        },
-        "uri",
-        "http://www.flickr.com/photos/flickruser"
-      ],
-      [
-        "socialprofile",
-        {
-          "service-type": "LinkedIn",
-          "username": "linkedinuser"
-        },
-        "uri",
-        "http://www.linkedin.com/in/linkedinuser"
-      ],
-      [
-        "socialprofile",
-        {
-          "service-type": "Myspace",
-          "username": "myspaceuser"
-        },
-        "uri",
-        "http://www.myspace.com/myspaceuser"
-      ],
-      [
-        "socialprofile",
-        {
-          "service-type": "Sina Weibo",
-          "username": "sinauser"
-        },
-        "uri",
-        "http://weibo.com/n/sinauser"
-      ],
-      [
-        "socialprofile",
-        {
-          "service-type": "Customsocial",
-          "username": "custom socialuser"
-        },
-        "uri",
-        "x-apple:custom%20socialuser"
       ],
       [
         "anniversary",
@@ -654,123 +598,6 @@
         },
         "text",
         "Customdate"
-      ],
-      [
-        "related",
-        {
-          "pref": "1",
-          "type": "x-mother",
-          "group": "item31"
-        },
-        "text",
-        "Mother"
-      ],
-      [
-        "related",
-        {
-          "type": "x-father",
-          "group": "item32"
-        },
-        "text",
-        "Father"
-      ],
-      [
-        "related",
-        {
-          "type": "parent",
-          "group": "item33"
-        },
-        "text",
-        "Parent"
-      ],
-      [
-        "related",
-        {
-          "type": "x-brother",
-          "group": "item34"
-        },
-        "text",
-        "Brother"
-      ],
-      [
-        "related",
-        {
-          "type": "x-sister",
-          "group": "item35"
-        },
-        "text",
-        "Sister"
-      ],
-      [
-        "related",
-        {
-          "type": "child",
-          "group": "item36"
-        },
-        "text",
-        "Child"
-      ],
-      [
-        "related",
-        {
-          "type": "friend",
-          "group": "item37"
-        },
-        "text",
-        "Friend"
-      ],
-      [
-        "related",
-        {
-          "type": "spouse",
-          "group": "item38"
-        },
-        "text",
-        "Spouse"
-      ],
-      [
-        "related",
-        {
-          "type": "x-partner",
-          "group": "item39"
-        },
-        "text",
-        "Partner"
-      ],
-      [
-        "related",
-        {
-          "type": "x-assistant",
-          "group": "item40"
-        },
-        "text",
-        "Assistant"
-      ],
-      [
-        "related",
-        {
-          "type": "x-manager",
-          "group": "item41"
-        },
-        "text",
-        "Manager"
-      ],
-      [
-        "related",
-        {
-          "group": "item42"
-        },
-        "text",
-        "Other"
-      ],
-      [
-        "related",
-        {
-          "type": "x-custom",
-          "group": "item43"
-        },
-        "text",
-        "Custom Relation"
       ],
       [
         "x-ablabel",
