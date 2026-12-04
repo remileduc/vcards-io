@@ -1966,3 +1966,40 @@ and `convert` calls it by name on both paths. It checks ranges, not
 shapes: a full date with a second and no minute, which threw by way of
 the formatter, now reads with the minute at zero. No parser makes
 either, so no file converts differently.
+
+2026-12-04 The label of a custom nickname takes Apple's shape
+-------------------------------------------------------------
+
+The normaliser wrote the label of an Android custom nickname inside
+`X-KIND` (`custom:<label>`), and the converter had a reader for that
+one form, while the label of a custom event or relation was a group
+and its X-ABLabel, which the converter reads for every object. The
+nickname now takes the same shape: `X-KIND=custom`, and the label in
+the X-ABLabel of a group the card does not have. Three things follow.
+The rule that no X-ABLabel replaces the label of a nickname is gone
+with the second place a label could stand. The label passes the
+Apple label rule like any other, so one typed as `_$!<Work>!$_`
+reads as Apple's own word, as it already did on a relation. And
+`X-KIND`, a word of a closed list once read, no longer counts among
+the parameters a list of nicknames copies: the cap on the copies of
+a label covers the label where it now stands.
+
+2026-12-04 The converter tidied: shared words, groups, string entries
+---------------------------------------------------------------------
+
+Four changes of structure, none of behaviour. The words the
+normaliser writes for the converter to read were literals in both
+packages; they are constants of the second tier of `vcard`
+(`NICKNAME_KIND_PARAM`, `CUSTOM_RELATION_TYPE`, `SKYPE_NUMBER_TYPE`),
+so a change on one side cannot leave the other reading a word nobody
+writes. The bookkeeping of groups left the context for `groups.ts`
+(`GroupLinks`, reached as `ctx.links`), as the ALTID sets have
+`alternatives.ts`; the `Location` type went to `addresses.ts`, the
+two maps of addresses stay on the context, being state of one
+conversion. Nine handlers that read one string, made an entry and
+filed it are one factory, `stringEntry`, each giving only what it
+makes of the value and the parameters. And locals whose names said
+little (`isSaid` with two meanings, `said`, `again`, `homes`, `owns`,
+`takes`) are named for what they hold. The cache of `ctx.pick` keeps
+its key on the chooser: flat, a second chooser for a name would be
+given the answer of the first.

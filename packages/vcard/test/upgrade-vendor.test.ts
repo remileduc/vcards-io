@@ -85,11 +85,31 @@ describe("Android X-ANDROID-CUSTOM", () => {
 		expect(params(only("2.1", android("nickname", "Bob", "5")))).toEqual({
 			"X-KIND": ["initials"],
 		});
-		expect(params(only("2.1", android("nickname", "Bob", "0", "Gamer tag")))).toEqual({
-			"X-KIND": ["custom:Gamer tag"],
-		});
 		expect(codes(upgrade("2.1", android("nickname", "Bob", "1")).issues)).toEqual([
 			"android-nickname",
+		]);
+	});
+
+	test("the label of a custom nickname is the X-ABLabel of its group, as Apple writes one", () => {
+		const { props, issues } = upgrade(
+			"2.1",
+			"item1.TEL:1",
+			android("nickname", "Bob", "0", "Gamer tag"),
+			android("nickname", "Rob", "0", " "),
+		);
+		expect(names(props)).toEqual([
+			"item1.TEL",
+			"item2.NICKNAME",
+			"item2.X-ABLABEL",
+			"NICKNAME",
+		]);
+		expect(params(props[1])).toEqual({ "X-KIND": ["custom"] });
+		expect(props[2]?.value).toEqual({ kind: "text", value: "Gamer tag" });
+		expect(params(props[2])).toEqual({});
+		expect(params(props[3])).toEqual({ "X-KIND": ["custom"] });
+		expect(issues.map((issue) => issue.message)).toEqual([
+			'Android nickname rewritten as NICKNAME;X-KIND="custom"',
+			'Android nickname rewritten as NICKNAME;X-KIND="custom"',
 		]);
 	});
 

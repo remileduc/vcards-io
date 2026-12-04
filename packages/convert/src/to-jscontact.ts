@@ -67,7 +67,7 @@ function convert(source: VCard, count: number): { ctx: ConvertContext; refusal?:
 		if (!isConverted) keepInVCardProps(p, ctx);
 	}
 	joinLocations(ctx);
-	ctx.closeGroups();
+	ctx.links.close(ctx.card);
 	// It checks types only; any other refusal is a fault of this converter, said rather than hidden.
 	const refused = validateCard(ctx.card).issues;
 	const tooLarge = refused.find((found) => found.code === TOO_LARGE);

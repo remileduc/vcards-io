@@ -2,7 +2,7 @@ import type { UTCDateTime } from "@vcards-io/jscontact";
 import { assertDateAndOrTimeInRange, type DateAndOrTime, type VProperty } from "@vcards-io/vcard";
 import type { ConvertContext } from "./context.js";
 
-type StringKind = "text" | "uri" | "language-tag";
+export type StringKind = "text" | "uri" | "language-tag";
 
 /** The value of a property when it is of one of `kinds` and holds something: no entry is empty. */
 export function stringOf(p: VProperty, ...kinds: StringKind[]): string | undefined {

@@ -64,12 +64,17 @@ export {
 } from "./registry.js";
 export { type Group, type GroupIndex, groupIndex } from "./upgrade/context.js";
 export {
+	CUSTOM_RELATION_TYPE,
 	RELATION_MAPPINGS,
 	type RelationMapping,
 	relationMappingForAndroid,
 	relationMappingForLabel,
 } from "./upgrade/relations.js";
-export { APPLE_BUILTIN_LABEL } from "./upgrade/vendor.js";
+export {
+	APPLE_BUILTIN_LABEL,
+	NICKNAME_KIND_PARAM,
+	SKYPE_NUMBER_TYPE,
+} from "./upgrade/vendor.js";
 export { assertDateAndOrTimeInRange } from "./values/date.js";
 export {
 	declaredMediaType,

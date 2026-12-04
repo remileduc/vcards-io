@@ -21,6 +21,7 @@ const FOR_SIBLINGS = names(`
 	URI_SCHEME
 	IssueCollector excerpt groupIndex APPLE_BUILTIN_LABEL
 	assertDateAndOrTimeInRange
+	CUSTOM_RELATION_TYPE NICKNAME_KIND_PARAM SKYPE_NUMBER_TYPE
 `);
 
 test("the package exports the pinned names, and nothing else", () => {

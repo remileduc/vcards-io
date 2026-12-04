@@ -18,17 +18,26 @@ import {
 	rewrite,
 	type UpgradeContext,
 } from "./context.js";
-import { relationMappingForAndroid, relationMappingForLabel } from "./relations.js";
+import {
+	CUSTOM_RELATION_TYPE,
+	relationMappingForAndroid,
+	relationMappingForLabel,
+} from "./relations.js";
 
 const ANDROID_MIME = "vnd.android.cursor.item/";
 /** A label of Apple's own list, `_$!<Mother>!$_`: the word is what a custom label would say. */
 export const APPLE_BUILTIN_LABEL = /^_\$!<(.*)>!\$_$/;
+/** The parameter of a NICKNAME that says the type of an Android nickname. */
+export const NICKNAME_KIND_PARAM = "X-KIND";
+/** The TYPE of the TEL an X-SKYPE-PSTNNUMBER becomes: a word of the normaliser, no label. */
+export const SKYPE_NUMBER_TYPE = "x-skype";
 const APPLE_PLACEHOLDER_YEAR = 1604;
 // RFC 3986 pchar plus `/`: what a handle may contain verbatim in the path of its IMPP URI.
 const HANDLE_SAFE = /^[A-Za-z0-9\-._~!$&'()*+,;=:@/]$/;
 
 /** `vnd.android.cursor.item/nickname` type numbers and the vendor Nickname kind each means. */
 const ANDROID_NICKNAME_KINDS: ReadonlyMap<number, string | null> = new Map([
+	[0, "custom"],
 	[1, null],
 	[2, "other"],
 	[3, "maiden"],
@@ -137,6 +146,12 @@ function unusedLabel(label: string, isCustom: boolean): string {
 	return isCustom || label.trim() === "" ? "" : `, its unused label ${excerpt(label)} dropped`;
 }
 
+/** A custom label in Apple's shape, a group and its X-ABLabel: the converter looks in one place. */
+function labelOf(labelled: VProperty, label: string, nextGroup: () => string): VProperty {
+	labelled.group ??= nextGroup();
+	return derive(labelled, "X-ABLABEL", { kind: "text", value: label }, new Map());
+}
+
 function builtinLabel(label: VProperty | undefined): string | undefined {
 	const text = label === undefined ? undefined : textOf(label);
 	return text === undefined ? undefined : APPLE_BUILTIN_LABEL.exec(text)?.[1];
@@ -152,7 +167,7 @@ const androidCustom: Rule = (card, ctx) => {
 		if (!mime.startsWith(ANDROID_MIME)) return undefined;
 		switch (mime.slice(ANDROID_MIME.length)) {
 			case "nickname":
-				return androidNickname(p, ctx);
+				return androidNickname(p, nextGroup, ctx);
 			case "contact_event":
 				return androidEvent(p, nextGroup, ctx);
 			case "relation":
@@ -163,11 +178,16 @@ const androidCustom: Rule = (card, ctx) => {
 	});
 };
 
-function androidNickname(p: VProperty, ctx: UpgradeContext): VProperty | undefined {
+function androidNickname(
+	p: VProperty,
+	nextGroup: () => string,
+	ctx: UpgradeContext,
+): VProperty[] | undefined {
 	const name = component(p, 1);
 	if (name.trim() === "") return undefined;
 	const type = androidType(p, 1);
-	if (type === undefined || (type !== 0 && !ANDROID_NICKNAME_KINDS.has(type))) {
+	const kind = type === undefined ? undefined : ANDROID_NICKNAME_KINDS.get(type);
+	if (kind === undefined) {
 		ctx.warn(
 			"android-custom-unknown-type",
 			`Unknown nickname type ${excerpt(component(p, 2))}, kept as written`,
@@ -176,18 +196,14 @@ function androidNickname(p: VProperty, ctx: UpgradeContext): VProperty | undefin
 		return undefined;
 	}
 	const nickname = derive(p, "NICKNAME", { kind: "text-list", values: [name] });
+	const out = [nickname];
+	if (kind !== null) nickname.params.set(NICKNAME_KIND_PARAM, [kind]);
 	const label = component(p, 3);
-	const kind =
-		type === 0
-			? label === ""
-				? "custom"
-				: `custom:${label}`
-			: ANDROID_NICKNAME_KINDS.get(type);
-	if (kind != null) nickname.params.set("X-KIND", [kind]);
-	const said = kind == null ? "" : `;X-KIND=${excerpt(kind)}`;
+	if (type === 0 && label.trim() !== "") out.push(labelOf(nickname, label, nextGroup));
+	const said = kind === null ? "" : `;${NICKNAME_KIND_PARAM}=${excerpt(kind)}`;
 	const lost = unusedLabel(label, type === 0);
 	ctx.info("android-nickname", `Android nickname rewritten as NICKNAME${said}${lost}`, p);
-	return nickname;
+	return out;
 }
 
 function androidEvent(
@@ -218,11 +234,7 @@ function androidEvent(
 	const event = derive(p, target, value);
 	const out = [event];
 	const label = component(p, 3);
-	if (type === 0 && label.trim() !== "") {
-		// The Apple shape, as for a relation: the converter has one place to look for a label.
-		event.group = p.group ?? nextGroup();
-		out.push(derive(event, "X-ABLABEL", { kind: "text", value: label }, new Map()));
-	}
+	if (type === 0 && label.trim() !== "") out.push(labelOf(event, label, nextGroup));
 	const lost = unusedLabel(label, type === 0);
 	ctx.info("android-event", `Android event rewritten as ${target}${lost}`, p);
 	return out;
@@ -250,9 +262,7 @@ function androidRelation(
 	const out = [related];
 	const label = component(p, 3);
 	if (relation.android === 0 && label.trim() !== "") {
-		// The Apple shape, so the converter has one place to look for a relation's label.
-		related.group = p.group ?? nextGroup();
-		out.push(derive(related, "X-ABLABEL", { kind: "text", value: label }, new Map()));
+		out.push(labelOf(related, label, nextGroup));
 	}
 	const lost = unusedLabel(label, relation.android === 0);
 	ctx.info(
@@ -312,8 +322,9 @@ function skypeNumberToTel(p: VProperty, ctx: UpgradeContext): VProperty | undefi
 	const handle = handleOf(p);
 	if (handle === undefined) return undefined;
 	const tel = derive(p, "TEL", { kind: "text", value: handle });
-	addType(tel, "x-skype");
-	ctx.info("legacy-im-to-tel", "X-SKYPE-PSTNNUMBER rewritten as TEL;TYPE=x-skype", p);
+	addType(tel, SKYPE_NUMBER_TYPE);
+	const message = `X-SKYPE-PSTNNUMBER rewritten as TEL;TYPE=${SKYPE_NUMBER_TYPE}`;
+	ctx.info("legacy-im-to-tel", message, p);
 	return tel;
 }
 
@@ -488,7 +499,7 @@ const appleRelatedNames: Rule = (card, ctx) => {
 		} else if (builtin?.toLowerCase() === "other") {
 			if (label !== undefined) doomed.add(label);
 		} else if (text !== undefined) {
-			type = "x-custom";
+			type = CUSTOM_RELATION_TYPE;
 		}
 		if (type !== undefined) addType(p, type);
 		ctx.info(

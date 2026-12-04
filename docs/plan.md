@@ -277,6 +277,9 @@ per code, generic on the code as `Issue` is, `excerpt`, the group
 index of the normaliser (`groupIndex`, `Group`, `GroupIndex`), and
 `assertDateAndOrTimeInRange`, the range check of the formatters under
 its own name (2026-12-04): `convert` runs it on every date it reads.
+The words the normaliser writes for `convert` to read are named once,
+here (2026-12-04): `NICKNAME_KIND_PARAM` (`X-KIND`),
+`CUSTOM_RELATION_TYPE` (`x-custom`) and `SKYPE_NUMBER_TYPE` (`x-skype`).
 Parsers return
 `null` on bad input, including mixed basic/extended forms such as
 `1985-0412`; formatters throw `RangeError` for a field out of range or a
@@ -486,8 +489,9 @@ This is where the "understand Android fields" requirement lives:
 
 | Vendor property                                           | 4.0 output                                                                |
 | --------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `X-ANDROID-CUSTOM:vnd.android.cursor.item/nickname;`      | `NICKNAME`, plus `X-KIND=other|maiden|short|initials|custom[:<label>]`    |
-| `<name>;<type>;<label>;...`                               | for types 2-5 and 0 (convert reads it into the vendor `kind` and `label`) |
+| `X-ANDROID-CUSTOM:vnd.android.cursor.item/nickname;`      | `NICKNAME`, plus `X-KIND=other|maiden|short|initials|custom` for types    |
+| `<name>;<type>;<label>;...`                               | 2-5 and 0 (convert reads it into the vendor `kind`); the label of type 0  |
+|                                                           | is the `X-ABLabel` of its group, as for a custom event or relation        |
 |                                                           | (a label on another type than 0: dropped and quoted in the `info`)        |
 | `.../contact_event;<date>;1;...` (anniversary)            | `ANNIVERSARY:<date>`, every row                                           |
 | `.../contact_event;<date>;3;...` (birthday)               | `BDAY:<date>`, every row, beside a BDAY the card has                      |
@@ -1375,8 +1379,8 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
      in a Card whose `KIND` is `group` (RFC 9553 2.1.6), a `KIND` that
      may follow it.
    - Groups (decision of 2026-12-03). A closing pass
-     (`ctx.closeGroups`) reads what the properties of each group
-     became. A TITLE or ROLE takes the `organizationId` of the one ORG
+     (`ctx.links.close`, in `groups.ts`) reads what the properties of
+     each group became. A TITLE or ROLE takes the `organizationId` of the one ORG
      of its group, wherever the ORG stands in the file. The group name
      is kept, as `vCardParams.group` on each object made in the group,
      only where it still ties two properties together: not for a
@@ -1385,7 +1389,7 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
      the titles and their organization are all the group holds. A
      property kept in `vCardProps` always has its `group`. The group of
      a value of the Card is not kept: when it holds another property
-     (`ctx.isTied`, read off the group index), the loss is reported
+     (`ctx.links.isTied`, read off the group index), the loss is reported
      like that of a parameter.
    - `DERIVED=true` on any property: the property is not converted and
      not kept, with an `info` (`derived-skipped`).
@@ -1519,8 +1523,8 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
      relation table (standard keys as-is, `x-mother` → vendor key,
      `x-custom` → `{}`), vendor `label` from X-ABLabel/Android label.
    - NICKNAME → one Nickname per list value; `X-KIND` param (from the
-     normaliser) → vendor `kind`, the text after `custom:` → vendor
-     `label`.
+     normaliser) → vendor `kind`; the vendor `label` comes as on any
+     object (as built, see below).
    - CATEGORIES → `keywords`; MEMBER → `members`; ORG → `organizations`
      (first comp `name`, rest `units`); TITLE/ROLE → `titles` with
      `organizationId` when exactly one ORG shares the group; X-ABLabel →
@@ -1543,7 +1547,7 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
      The label of a group is the one the normaliser's index gives it: its
      one X-ABLabel that says something. The line is kept in `vCardProps`
      where it stands like any property without a handler, and the
-     closing pass reads it (`ctx.closeGroups`): when every other
+     closing pass reads it (`ctx.links.close`): when every other
      property of the group became an object that holds a label and has
      none, each takes it, the line leaves `vCardProps` and the group
      counts one property less, so a TEL and its label keep no group
@@ -1572,7 +1576,8 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
      one row per kind: "Alex" as spouse and as child), when that is all
      it says; with a parameter left it is kept in `vCardProps`, a
      Relation holding the parameters of one line, and so is one whose
-     group holds another property (`ctx.isTied`: a custom X-ABLabel),
+     group holds another property (`ctx.links.isTied`: a custom
+     X-ABLabel),
      a Relation holding the group of one line. A relation of no kind
      has no `relation`: the empty one is the default, and the backup
      writes no empty map. A TYPE word that is no relation of RFC 9553
@@ -1580,11 +1585,14 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
      4): `x-mother` and the eight others are a kind under the vendor
      key, `x-custom` is taken and gives none, and any other `x-` word
      is the vendor `label`, as on any object.
-   - NICKNAME: `X-KIND` is read when it is one of the five kinds, with
-     a label after `custom:` only; any other stays a parameter. That
-     label is the Nickname's own: no word of TYPE and no X-ABLabel
-     replaces it. `X-KIND` counts among the copies below, and its
-     strings are shared. Each Nickname of a list has its own copy of the
+   - NICKNAME: `X-KIND` is read when it is one of the five kinds; any
+     other stays a parameter. Its label is that of any object, the
+     X-ABLabel of its group or a word of TYPE: the normaliser writes
+     the label of an Android custom nickname as it does that of a
+     custom event or relation (2026-12-04; until then it stood in
+     `X-KIND` after `custom:`, with a reader of its own). Once read,
+     `X-KIND` is no parameter left to copy. Each Nickname of a list
+     has its own copy of the
      parameters of the line. Past 10 000 copies (names times
      parameter values left) the line is kept whole in `vCardProps`: a
      line of 150 KB would otherwise cost the memory of a gigabyte. The
@@ -1977,8 +1985,9 @@ test + build green, docs updated, then stop for review and commit.
    type tests. Done 2026-11-18. Left to checkpoint 3 by the checklist:
    the severity and code of each row, and the points listed under "Where
    the RFC leaves room". Left to M4 then, settled on 2026-11-24: the
-   label of an Android custom nickname (the normaliser writes
-   `X-KIND=custom:<label>`) and the one of a custom relation (the
+   label of an Android custom nickname (the normaliser wrote
+   `X-KIND=custom:<label>` until 2026-12-04) and the one of a custom
+   relation (the
    relation table above said `{}` + `label`) go to the vendor `label`
    property, since neither Nickname nor Relation has a `label` in RFC
    9553.
