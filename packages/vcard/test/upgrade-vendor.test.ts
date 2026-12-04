@@ -191,17 +191,20 @@ describe("Android X-ANDROID-CUSTOM", () => {
 		]);
 	});
 
-	test("an event in a group keeps it, and only a custom one has a label", () => {
+	test("a custom event leaves its group for its label, and only a custom one has a label", () => {
 		const { props, issues } = upgrade(
 			"2.1",
+			"item4.TEL:1",
 			`item4.${android("contact_event", "2015-03-07", "0", "First")}`,
 			android("contact_event", "2015-03-04", "1", "Stale"),
 			android("contact_event", "2015-03-05", "2", "Stale"),
 			android("contact_event", "2015-03-06", "3", "Stale"),
 		);
+		// In `item4` the label would be that of the phone too.
 		expect(names(props)).toEqual([
-			"item4.X-ABDATE",
-			"item4.X-ABLABEL",
+			"item4.TEL",
+			"item5.X-ABDATE",
+			"item5.X-ABLABEL",
 			"ANNIVERSARY",
 			"X-ABDATE",
 			"BDAY",

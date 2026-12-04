@@ -1,153 +1,151 @@
 [
-  {
-    "@type": "Card",
-    "version": "2.0",
-    "relatedTo": {
-      "Cozypouet": {
-        "relation": {
-          "friend": true
-        }
-      }
-    },
-    "name": {
-      "components": [
-        {
-          "value": "Test",
-          "kind": "surname"
-        },
-        {
-          "value": "Cozy",
-          "kind": "given"
-        }
-      ],
-      "full": "Cozy Test"
-    },
-    "organizations": {
-      "org1": {
-        "name": "Cozycloud"
-      }
-    },
-    "titles": {
-      "title1": {
-        "name": "Testeur Fou",
-        "kind": "title",
-        "organizationId": "org1"
-      },
-      "title2": {
-        "name": "CEO",
-        "kind": "title",
-        "organizationId": "org1"
-      }
-    },
-    "emails": {
-      "email1": {
-        "address": "cozytest@cozycloud.cc",
-        "contexts": {
-          "work": true
-        }
-      },
-      "email2": {
-        "address": "cozytest2@cozycloud.cc",
-        "contexts": {
-          "private": true
-        }
-      },
-      "email3": {
-        "address": "test3@example.com",
-        "label": "truc"
-      }
-    },
-    "phones": {
-      "tel1": {
-        "number": "0600000000",
-        "features": {
-          "mobile": true
-        }
-      },
-      "tel2": {
-        "number": "0610000000",
-        "contexts": {
-          "work": true
-        }
-      }
-    },
-    "addresses": {
-      "adr1": {
-        "components": [
-          {
-            "value": "1 Sample Adress",
-            "kind": "name"
-          },
-          {
-            "value": "PARIS",
-            "kind": "locality"
-          },
-          {
-            "value": "75001",
-            "kind": "postcode"
-          },
-          {
-            "value": "FRANCE",
-            "kind": "country"
-          }
-        ],
-        "contexts": {
-          "private": true
-        }
-      },
-      "adr2": {
-        "components": [
-          {
-            "value": "2 Sample Address",
-            "kind": "name"
-          },
-          {
-            "value": "PARIS",
-            "kind": "locality"
-          },
-          {
-            "value": "75002",
-            "kind": "postcode"
-          },
-          {
-            "value": "FRANCE",
-            "kind": "country"
-          }
-        ],
-        "contexts": {
-          "work": true
-        }
-      }
-    },
-    "links": {
-      "link1": {
-        "uri": "http://test.example.com",
-        "label": "PROFILE"
-      }
-    },
-    "anniversaries": {
-      "date1": {
-        "kind": "birth",
-        "date": {
-          "year": 1989,
-          "month": 2,
-          "day": 2
-        }
-      },
-      "date2": {
-        "kind": "wedding",
-        "date": {
-          "year": 2013,
-          "month": 1,
-          "day": 1
-        }
-      }
-    },
-    "notes": {
-      "note1": {
-        "note": "Something"
-      }
-    },
-    "remileduc.github.io:formatVersion": 1
-  }
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"relatedTo": {
+			"Cozypouet": {
+				"relation": {
+					"friend": true
+				}
+			}
+		},
+		"name": {
+			"components": [
+				{
+					"value": "Test",
+					"kind": "surname"
+				},
+				{
+					"value": "Cozy",
+					"kind": "given"
+				}
+			],
+			"full": "Cozy Test"
+		},
+		"organizations": {
+			"org1": {
+				"name": "Cozycloud"
+			}
+		},
+		"titles": {
+			"title1": {
+				"name": "Testeur Fou",
+				"kind": "title"
+			},
+			"title2": {
+				"name": "CEO",
+				"kind": "title"
+			}
+		},
+		"emails": {
+			"email1": {
+				"address": "cozytest@cozycloud.cc",
+				"contexts": {
+					"work": true
+				}
+			},
+			"email2": {
+				"address": "cozytest2@cozycloud.cc",
+				"contexts": {
+					"private": true
+				}
+			},
+			"email3": {
+				"address": "test3@example.com",
+				"label": "truc"
+			}
+		},
+		"phones": {
+			"tel1": {
+				"number": "0600000000",
+				"features": {
+					"mobile": true
+				}
+			},
+			"tel2": {
+				"number": "0610000000",
+				"contexts": {
+					"work": true
+				}
+			}
+		},
+		"addresses": {
+			"adr1": {
+				"components": [
+					{
+						"value": "1 Sample Adress",
+						"kind": "name"
+					},
+					{
+						"value": "PARIS",
+						"kind": "locality"
+					},
+					{
+						"value": "75001",
+						"kind": "postcode"
+					},
+					{
+						"value": "FRANCE",
+						"kind": "country"
+					}
+				],
+				"contexts": {
+					"private": true
+				}
+			},
+			"adr2": {
+				"components": [
+					{
+						"value": "2 Sample Address",
+						"kind": "name"
+					},
+					{
+						"value": "PARIS",
+						"kind": "locality"
+					},
+					{
+						"value": "75002",
+						"kind": "postcode"
+					},
+					{
+						"value": "FRANCE",
+						"kind": "country"
+					}
+				],
+				"contexts": {
+					"work": true
+				}
+			}
+		},
+		"links": {
+			"link1": {
+				"uri": "http://test.example.com",
+				"label": "PROFILE"
+			}
+		},
+		"anniversaries": {
+			"date1": {
+				"kind": "birth",
+				"date": {
+					"year": 1989,
+					"month": 2,
+					"day": 2
+				}
+			},
+			"date2": {
+				"kind": "wedding",
+				"date": {
+					"year": 2013,
+					"month": 1,
+					"day": 1
+				}
+			}
+		},
+		"notes": {
+			"note1": {
+				"note": "Something"
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	}
 ]

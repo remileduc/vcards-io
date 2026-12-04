@@ -26,7 +26,6 @@ interface DateRead {
 /**
  * The date of an anniversary: a point in time when the value names one, else the date it has.
  * Undefined for a month, a day or a time alone, a text, and a date counted in another calendar.
- * Throws a RangeError for a field out of range, which the parser never makes.
  */
 function readDate(p: VProperty): DateRead | undefined {
 	if (p.value.kind !== "date-and-or-time" && p.value.kind !== "timestamp") return undefined;

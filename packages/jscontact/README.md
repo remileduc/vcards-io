@@ -146,7 +146,7 @@ patch rejects it, and every invalid one is reported.
 JSON backup
 -----------
 
-`serializeCards(cards)` writes an array of Cards as two-space JSON:
+`serializeCards(cards)` writes an array of Cards as tab-indented JSON:
 properties in the order of RFC 9553, unknown and vendor ones after by
 name, `media` last, empty maps left out (`normalizeCard` does the same
 for one Card). Each Card is written as version "2.0" and stamped with

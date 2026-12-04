@@ -69,7 +69,6 @@ describe("the date of an anniversary", () => {
 		["a time alone", "BDAY:T102200Z"],
 		["a text", "BDAY;VALUE=text:circa 1800"],
 		["what is no date", "BDAY:soon"],
-		["nothing", "BDAY:"],
 	])("%s is no date of an anniversary and is kept as it is", (_what, line) => {
 		const { card, issues } = convert(line);
 		expect(card.anniversaries).toBeUndefined();

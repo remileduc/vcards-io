@@ -80,7 +80,7 @@ to one shape:
   other, custom) is `remileduc.github.io:kind`.
 - A title is the title at the one organization of its card
   (`organizationId`), as a phone has it, unless a group of the card says
-  which title goes with which organization.
+  which title goes with which organization or the card has two titles.
 - Every birthday and wedding date is an entry of `anniversaries`, however
   many a card has. A date that is neither (Android "other" and custom
   events, Apple `X-ABDATE`) is one of kind `remileduc.github.io:other`.
@@ -92,6 +92,7 @@ are left out on purpose and kept the same way: JSPROP, JSCOMPS, PROP-ID
 and `localizations` (of an ALTID set the base is read, the other languages
 kept). A property of the table above that is kept in `vCardProps` is
 reported, `not-converted`: its field is empty where the user looks for it.
+An empty one (`N:;;;;`, `ORG:`) is kept without a word.
 A `uid` is never made up: a card without `UID` gives a Card without one.
 
 Issues

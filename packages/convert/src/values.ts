@@ -13,6 +13,25 @@ export function stringOf(p: VProperty, ...kinds: StringKind[]): string | undefin
 	return kinds.includes(value.kind) && value.value !== "" ? value.value : undefined;
 }
 
+/** Whether a property holds no value at all, as the `N:;;;;` a phone writes for a company. */
+export function isEmptyValue(p: VProperty): boolean {
+	const { value } = p;
+	switch (value.kind) {
+		case "text":
+		case "uri":
+		case "language-tag":
+			return value.value === "";
+		case "text-list":
+			return value.values.every((item) => item === "");
+		case "structured":
+			return value.components.every((component) => component.every((item) => item === ""));
+		case "unknown":
+			return value.raw === "";
+		default:
+			return false;
+	}
+}
+
 /** The values of a list that hold something. */
 export function listOf(p: VProperty): string[] {
 	return p.value.kind === "text-list" ? p.value.values.filter((value) => value !== "") : [];

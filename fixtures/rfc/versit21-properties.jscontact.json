@@ -1,325 +1,325 @@
 [
-  {
-    "@type": "Card",
-    "version": "2.0",
-    "uid": "19950401-080045-40000F192713-0052",
-    "updated": "1995-10-31T22:27:10Z",
-    "name": {
-      "components": [
-        {
-          "value": "Public",
-          "kind": "surname"
-        },
-        {
-          "value": "John",
-          "kind": "given"
-        },
-        {
-          "value": "Quinlan",
-          "kind": "given2"
-        },
-        {
-          "value": "Mr.",
-          "kind": "title"
-        },
-        {
-          "value": "Esq.",
-          "kind": "credential"
-        }
-      ],
-      "full": "Mr. John Q. Public, Esq."
-    },
-    "organizations": {
-      "org1": {
-        "name": "ABC, Inc.",
-        "units": [
-          {
-            "name": "North American Division"
-          },
-          {
-            "name": "Marketing"
-          }
-        ]
-      }
-    },
-    "titles": {
-      "title1": {
-        "name": "V.P., Research and Development",
-        "kind": "title",
-        "organizationId": "org1"
-      },
-      "title2": {
-        "name": "Executive",
-        "kind": "role",
-        "organizationId": "org1"
-      }
-    },
-    "emails": {
-      "email1": {
-        "address": "john.public@abc.com"
-      }
-    },
-    "phones": {
-      "tel1": {
-        "number": "+1-919-555-1234",
-        "contexts": {
-          "private": true
-        }
-      },
-      "tel2": {
-        "number": "+1-213-555-1234",
-        "contexts": {
-          "private": true
-        },
-        "vCardParams": {
-          "group": "a"
-        }
-      },
-      "tel3": {
-        "number": "+1-800-555-1234",
-        "features": {
-          "fax": true
-        },
-        "contexts": {
-          "work": true
-        },
-        "pref": 1,
-        "vCardParams": {
-          "type": "msg"
-        }
-      },
-      "tel4": {
-        "number": "+1-800-555-1234",
-        "features": {
-          "voice": true,
-          "fax": true
-        },
-        "contexts": {
-          "work": true,
-          "private": true
-        }
-      }
-    },
-    "addresses": {
-      "adr1": {
-        "full": "123 Winding Way\r\n  Any Town, CA 12345\r\n  USA"
-      },
-      "adr2": {
-        "components": [
-          {
-            "value": "P.O. Box 101",
-            "kind": "postOfficeBox"
-          },
-          {
-            "value": "Suite 101",
-            "kind": "apartment"
-          },
-          {
-            "value": "123 Main Street",
-            "kind": "name"
-          },
-          {
-            "value": "Any Town",
-            "kind": "locality"
-          },
-          {
-            "value": "CA",
-            "kind": "region"
-          },
-          {
-            "value": "91921-1234",
-            "kind": "postcode"
-          }
-        ],
-        "contexts": {
-          "private": true
-        },
-        "full": "Suite 101\r\n123 Main Street\r\nAny Town, CA 91921-1234",
-        "vCardParams": {
-          "type": "dom"
-        }
-      },
-      "adr3": {
-        "components": [
-          {
-            "value": "P.O. Box 101",
-            "kind": "postOfficeBox"
-          },
-          {
-            "value": "Any Town",
-            "kind": "locality"
-          },
-          {
-            "value": "CA",
-            "kind": "region"
-          },
-          {
-            "value": "91921-1234",
-            "kind": "postcode"
-          }
-        ],
-        "contexts": {
-          "work": true,
-          "private": true
-        },
-        "vCardParams": {
-          "type": [
-            "dom",
-            "postal"
-          ]
-        }
-      },
-      "adr4": {
-        "full": "P. O. Box 456\r\n123 Main Street\r\nAny Town, CA 91921-1234",
-        "vCardParams": {
-          "type": [
-            "dom",
-            "postal"
-          ]
-        }
-      },
-      "adr5": {
-        "full": "Suite 101\r\n123 Main Street\r\nAny Town, CA 91921-1234\r\nU.S.A.",
-        "vCardParams": {
-          "type": [
-            "intl",
-            "parcel"
-          ]
-        }
-      },
-      "adr6": {
-        "coordinates": "geo:37.24,-17.87",
-        "timeZone": "Etc/GMT+5"
-      },
-      "adr7": {
-        "timeZone": "Etc/GMT+8"
-      }
-    },
-    "links": {
-      "link1": {
-        "uri": "http://abc.com/pub/directory/northam/jpublic.ecd"
-      }
-    },
-    "anniversaries": {
-      "date1": {
-        "kind": "birth",
-        "date": {
-          "year": 1995,
-          "month": 4,
-          "day": 15
-        }
-      },
-      "date2": {
-        "kind": "birth",
-        "date": {
-          "year": 1995,
-          "month": 4,
-          "day": 15
-        }
-      }
-    },
-    "notes": {
-      "note1": {
-        "note": "Don't remember to order Girl  Scout cookies from Stacey today!"
-      },
-      "note2": {
-        "note": "Don't remember to order Girl  Scout cookies from Stacey today!"
-      },
-      "note3": {
-        "note": "This is a very long description that exists on a long line."
-      },
-      "note4": {
-        "note": "This is a very long description  that exists on a long line."
-      },
-      "note5": {
-        "note": "This is my vacation home.",
-        "vCardParams": {
-          "group": "a"
-        }
-      },
-      "note6": {
-        "note": "This facsimile machine if operational 0830 to 1715 hours\r\nMonday through Friday. Call +1-213-555-1234 if you have problems\r\nwith access to the machine."
-      }
-    },
-    "vCardProps": [
-      [
-        "n",
-        {},
-        "text",
-        [
-          "Veni, Vidi, Vici",
-          "The Restaurant.",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "mailer",
-        {},
-        "text",
-        "ccMail 2.2"
-      ],
-      [
-        "agent",
-        {},
-        "text",
-        "BEGIN:VCARD\nVERSION:2.1\nN:Friday;Fred\nTEL;WORK;VOICE:+1-213-555-1234\nTEL;WORK;FAX:+1-213-555-5678\nEND:VCARD"
-      ],
-      [
-        "rev",
-        {},
-        "timestamp",
-        "1995-10-31T22:27:10Z"
-      ],
-      [
-        "sound",
-        {},
-        "text",
-        "JON Q PUBLIK"
-      ],
-      [
-        "x-abc-video",
-        {
-          "type": "mpeg2"
-        },
-        "unknown",
-        "http://lonestar.bubbas.org/billibob.mpg"
-      ]
-    ],
-    "remileduc.github.io:formatVersion": 1,
-    "media": {
-      "media1": {
-        "kind": "photo",
-        "uri": "http://www.abc.com/dir_photos/my_photo.gif",
-        "mediaType": "image/gif"
-      },
-      "media2": {
-        "kind": "sound",
-        "uri": "<jsmith.part3.960817T083000.xyzMail@host1.com"
-      },
-      "media3": {
-        "kind": "photo",
-        "uri": "file:///jqpublic.gif"
-      },
-      "media4": {
-        "kind": "photo",
-        "uri": "data:image/gif;base64,R0lGODdhfgA4AOYAAAAAAK+vr62trVIxa6WlpZ+fnzEpCEpzlAha/0Kc74+PjyGMSuecKRhrtX9/fzExORBSjCEYCGtra2NjYyF7nDGE50JrhAg51qWtOTl7vee1MWu150o5e3PO/3sxcwAx/4R7GBgQOcDAwFoAQt61hJyMGHuUSpRKIf8A/wAY54yMjHtz"
-      },
-      "media5": {
-        "kind": "logo",
-        "uri": "data:image/gif;base64,R0lGODdhfgA4AOYAAAAAAK+vr62trVIxa6WlpZ+fnzEpCEpzlAha/0Kc74+PjyGMSuecKRhrtX9/fzExORBSjCEYCGtra2NjYyF7nDGE50JrhAg51qWtOTl7vee1MWu150o5e3PO/3sxcwAx/4R7GBgQOcDAwFoAQt61hJyMGHuUSpRKIf8A/wAY54yMjHtz"
-      },
-      "media6": {
-        "kind": "sound",
-        "uri": "file///multimed/audio/jqpublic.wav"
-      },
-      "media7": {
-        "kind": "sound",
-        "uri": "data:audio/wav;base64,UklGRhAsAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YesrAACAg4eCeXR4e3uAhoiIiYmKjIiDfnx5eX6CgoKEhYWDenV5fH6BhISGiIiDfHZ2eXt/hIiKjY2IhH12d3Vyc3uDiIiFf3l7fn18eXl+houFf319fnyAgHl5eoCIiISChIeAfnt2"
-      }
-    }
-  }
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"uid": "19950401-080045-40000F192713-0052",
+		"updated": "1995-10-31T22:27:10Z",
+		"name": {
+			"components": [
+				{
+					"value": "Public",
+					"kind": "surname"
+				},
+				{
+					"value": "John",
+					"kind": "given"
+				},
+				{
+					"value": "Quinlan",
+					"kind": "given2"
+				},
+				{
+					"value": "Mr.",
+					"kind": "title"
+				},
+				{
+					"value": "Esq.",
+					"kind": "credential"
+				}
+			],
+			"full": "Mr. John Q. Public, Esq."
+		},
+		"organizations": {
+			"org1": {
+				"name": "ABC, Inc.",
+				"units": [
+					{
+						"name": "North American Division"
+					},
+					{
+						"name": "Marketing"
+					}
+				]
+			}
+		},
+		"titles": {
+			"title1": {
+				"name": "V.P., Research and Development",
+				"kind": "title",
+				"organizationId": "org1"
+			},
+			"title2": {
+				"name": "Executive",
+				"kind": "role",
+				"organizationId": "org1"
+			}
+		},
+		"emails": {
+			"email1": {
+				"address": "john.public@abc.com"
+			}
+		},
+		"phones": {
+			"tel1": {
+				"number": "+1-919-555-1234",
+				"contexts": {
+					"private": true
+				}
+			},
+			"tel2": {
+				"number": "+1-213-555-1234",
+				"contexts": {
+					"private": true
+				},
+				"vCardParams": {
+					"group": "a"
+				}
+			},
+			"tel3": {
+				"number": "+1-800-555-1234",
+				"features": {
+					"fax": true
+				},
+				"contexts": {
+					"work": true
+				},
+				"pref": 1,
+				"vCardParams": {
+					"type": "msg"
+				}
+			},
+			"tel4": {
+				"number": "+1-800-555-1234",
+				"features": {
+					"voice": true,
+					"fax": true
+				},
+				"contexts": {
+					"work": true,
+					"private": true
+				}
+			}
+		},
+		"addresses": {
+			"adr1": {
+				"full": "123 Winding Way\r\n  Any Town, CA 12345\r\n  USA"
+			},
+			"adr2": {
+				"components": [
+					{
+						"value": "P.O. Box 101",
+						"kind": "postOfficeBox"
+					},
+					{
+						"value": "Suite 101",
+						"kind": "apartment"
+					},
+					{
+						"value": "123 Main Street",
+						"kind": "name"
+					},
+					{
+						"value": "Any Town",
+						"kind": "locality"
+					},
+					{
+						"value": "CA",
+						"kind": "region"
+					},
+					{
+						"value": "91921-1234",
+						"kind": "postcode"
+					}
+				],
+				"contexts": {
+					"private": true
+				},
+				"full": "Suite 101\r\n123 Main Street\r\nAny Town, CA 91921-1234",
+				"vCardParams": {
+					"type": "dom"
+				}
+			},
+			"adr3": {
+				"components": [
+					{
+						"value": "P.O. Box 101",
+						"kind": "postOfficeBox"
+					},
+					{
+						"value": "Any Town",
+						"kind": "locality"
+					},
+					{
+						"value": "CA",
+						"kind": "region"
+					},
+					{
+						"value": "91921-1234",
+						"kind": "postcode"
+					}
+				],
+				"contexts": {
+					"work": true,
+					"private": true
+				},
+				"vCardParams": {
+					"type": [
+						"dom",
+						"postal"
+					]
+				}
+			},
+			"adr4": {
+				"full": "P. O. Box 456\r\n123 Main Street\r\nAny Town, CA 91921-1234",
+				"vCardParams": {
+					"type": [
+						"dom",
+						"postal"
+					]
+				}
+			},
+			"adr5": {
+				"full": "Suite 101\r\n123 Main Street\r\nAny Town, CA 91921-1234\r\nU.S.A.",
+				"vCardParams": {
+					"type": [
+						"intl",
+						"parcel"
+					]
+				}
+			},
+			"adr6": {
+				"coordinates": "geo:37.24,-17.87",
+				"timeZone": "Etc/GMT+5"
+			},
+			"adr7": {
+				"timeZone": "Etc/GMT+8"
+			}
+		},
+		"links": {
+			"link1": {
+				"uri": "http://abc.com/pub/directory/northam/jpublic.ecd"
+			}
+		},
+		"anniversaries": {
+			"date1": {
+				"kind": "birth",
+				"date": {
+					"year": 1995,
+					"month": 4,
+					"day": 15
+				}
+			},
+			"date2": {
+				"kind": "birth",
+				"date": {
+					"year": 1995,
+					"month": 4,
+					"day": 15
+				}
+			}
+		},
+		"notes": {
+			"note1": {
+				"note": "Don't remember to order Girl  Scout cookies from Stacey today!"
+			},
+			"note2": {
+				"note": "Don't remember to order Girl  Scout cookies from Stacey today!"
+			},
+			"note3": {
+				"note": "This is a very long description that exists on a long line."
+			},
+			"note4": {
+				"note": "This is a very long description  that exists on a long line."
+			},
+			"note5": {
+				"note": "This is my vacation home.",
+				"vCardParams": {
+					"group": "a"
+				}
+			},
+			"note6": {
+				"note": "This facsimile machine if operational 0830 to 1715 hours\r\nMonday through Friday. Call +1-213-555-1234 if you have problems\r\nwith access to the machine."
+			}
+		},
+		"vCardProps": [
+			[
+				"n",
+				{},
+				"text",
+				[
+					"Veni, Vidi, Vici",
+					"The Restaurant.",
+					"",
+					"",
+					"",
+					"",
+					""
+				]
+			],
+			[
+				"mailer",
+				{},
+				"text",
+				"ccMail 2.2"
+			],
+			[
+				"agent",
+				{},
+				"text",
+				"BEGIN:VCARD\nVERSION:2.1\nN:Friday;Fred\nTEL;WORK;VOICE:+1-213-555-1234\nTEL;WORK;FAX:+1-213-555-5678\nEND:VCARD"
+			],
+			[
+				"rev",
+				{},
+				"timestamp",
+				"1995-10-31T22:27:10Z"
+			],
+			[
+				"sound",
+				{},
+				"text",
+				"JON Q PUBLIK"
+			],
+			[
+				"x-abc-video",
+				{
+					"type": "mpeg2"
+				},
+				"unknown",
+				"http://lonestar.bubbas.org/billibob.mpg"
+			]
+		],
+		"remileduc.github.io:formatVersion": 1,
+		"media": {
+			"media1": {
+				"kind": "photo",
+				"uri": "http://www.abc.com/dir_photos/my_photo.gif",
+				"mediaType": "image/gif"
+			},
+			"media2": {
+				"kind": "sound",
+				"uri": "<jsmith.part3.960817T083000.xyzMail@host1.com"
+			},
+			"media3": {
+				"kind": "photo",
+				"uri": "file:///jqpublic.gif"
+			},
+			"media4": {
+				"kind": "photo",
+				"uri": "data:image/gif;base64,R0lGODdhfgA4AOYAAAAAAK+vr62trVIxa6WlpZ+fnzEpCEpzlAha/0Kc74+PjyGMSuecKRhrtX9/fzExORBSjCEYCGtra2NjYyF7nDGE50JrhAg51qWtOTl7vee1MWu150o5e3PO/3sxcwAx/4R7GBgQOcDAwFoAQt61hJyMGHuUSpRKIf8A/wAY54yMjHtz"
+			},
+			"media5": {
+				"kind": "logo",
+				"uri": "data:image/gif;base64,R0lGODdhfgA4AOYAAAAAAK+vr62trVIxa6WlpZ+fnzEpCEpzlAha/0Kc74+PjyGMSuecKRhrtX9/fzExORBSjCEYCGtra2NjYyF7nDGE50JrhAg51qWtOTl7vee1MWu150o5e3PO/3sxcwAx/4R7GBgQOcDAwFoAQt61hJyMGHuUSpRKIf8A/wAY54yMjHtz"
+			},
+			"media6": {
+				"kind": "sound",
+				"uri": "file///multimed/audio/jqpublic.wav"
+			},
+			"media7": {
+				"kind": "sound",
+				"uri": "data:audio/wav;base64,UklGRhAsAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YesrAACAg4eCeXR4e3uAhoiIiYmKjIiDfnx5eX6CgoKEhYWDenV5fH6BhISGiIiDfHZ2eXt/hIiKjY2IhH12d3Vyc3uDiIiFf3l7fn18eXl+houFf319fnyAgHl5eoCIiISChIeAfnt2"
+			}
+		}
+	}
 ]

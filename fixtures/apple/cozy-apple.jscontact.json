@@ -1,160 +1,160 @@
 [
-  {
-    "@type": "Card",
-    "version": "2.0",
-    "relatedTo": {
-      "Cozypouet": {
-        "relation": {
-          "friend": true
-        },
-        "vCardParams": {
-          "pref": "1"
-        }
-      }
-    },
-    "name": {
-      "components": [
-        {
-          "value": "Test",
-          "kind": "surname"
-        },
-        {
-          "value": "Cozy",
-          "kind": "given"
-        }
-      ],
-      "full": "Cozy Test"
-    },
-    "organizations": {
-      "org1": {
-        "name": "Cozycloud"
-      }
-    },
-    "titles": {
-      "title1": {
-        "name": "Testeur Fou",
-        "kind": "title",
-        "organizationId": "org1"
-      }
-    },
-    "emails": {
-      "email1": {
-        "address": "cozytest@cozycloud.cc",
-        "contexts": {
-          "work": true
-        },
-        "pref": 1
-      },
-      "email2": {
-        "address": "cozytest2@cozycloud.cc",
-        "contexts": {
-          "private": true
-        }
-      }
-    },
-    "onlineServices": {
-      "os1": {
-        "service": "AIM",
-        "uri": "aim:cozypseudo",
-        "contexts": {
-          "private": true
-        },
-        "pref": 1,
-        "vCardName": "impp"
-      }
-    },
-    "phones": {
-      "tel1": {
-        "number": "06 00 00 00 00",
-        "features": {
-          "mobile": true
-        },
-        "pref": 1
-      },
-      "tel2": {
-        "number": "06 00 00 00 00",
-        "features": {
-          "mobile": true
-        },
-        "contexts": {
-          "work": true
-        }
-      }
-    },
-    "addresses": {
-      "adr1": {
-        "components": [
-          {
-            "value": "43 rue blabla",
-            "kind": "name"
-          },
-          {
-            "value": "Paris",
-            "kind": "locality"
-          },
-          {
-            "value": "750000",
-            "kind": "postcode"
-          },
-          {
-            "value": "France",
-            "kind": "country"
-          }
-        ],
-        "contexts": {
-          "private": true
-        },
-        "pref": 1
-      },
-      "adr2": {
-        "components": [
-          {
-            "value": "18 rue poulet",
-            "kind": "name"
-          },
-          {
-            "value": "Paris",
-            "kind": "locality"
-          },
-          {
-            "value": "75000",
-            "kind": "postcode"
-          },
-          {
-            "value": "France",
-            "kind": "country"
-          }
-        ],
-        "countryCode": "FR",
-        "contexts": {
-          "work": true
-        },
-        "pref": 1
-      }
-    },
-    "anniversaries": {
-      "date1": {
-        "kind": "birth",
-        "date": {
-          "year": 1999,
-          "month": 2,
-          "day": 1
-        }
-      }
-    },
-    "notes": {
-      "note1": {
-        "note": "Something"
-      }
-    },
-    "vCardProps": [
-      [
-        "x-abuid",
-        {},
-        "text",
-        "7EC63789-9F24-4F95-AF74-A85483437BC8:ABPerson"
-      ]
-    ],
-    "remileduc.github.io:formatVersion": 1
-  }
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"relatedTo": {
+			"Cozypouet": {
+				"relation": {
+					"friend": true
+				},
+				"vCardParams": {
+					"pref": "1"
+				}
+			}
+		},
+		"name": {
+			"components": [
+				{
+					"value": "Test",
+					"kind": "surname"
+				},
+				{
+					"value": "Cozy",
+					"kind": "given"
+				}
+			],
+			"full": "Cozy Test"
+		},
+		"organizations": {
+			"org1": {
+				"name": "Cozycloud"
+			}
+		},
+		"titles": {
+			"title1": {
+				"name": "Testeur Fou",
+				"kind": "title",
+				"organizationId": "org1"
+			}
+		},
+		"emails": {
+			"email1": {
+				"address": "cozytest@cozycloud.cc",
+				"contexts": {
+					"work": true
+				},
+				"pref": 1
+			},
+			"email2": {
+				"address": "cozytest2@cozycloud.cc",
+				"contexts": {
+					"private": true
+				}
+			}
+		},
+		"onlineServices": {
+			"os1": {
+				"service": "AIM",
+				"uri": "aim:cozypseudo",
+				"contexts": {
+					"private": true
+				},
+				"pref": 1,
+				"vCardName": "impp"
+			}
+		},
+		"phones": {
+			"tel1": {
+				"number": "06 00 00 00 00",
+				"features": {
+					"mobile": true
+				},
+				"pref": 1
+			},
+			"tel2": {
+				"number": "06 00 00 00 00",
+				"features": {
+					"mobile": true
+				},
+				"contexts": {
+					"work": true
+				}
+			}
+		},
+		"addresses": {
+			"adr1": {
+				"components": [
+					{
+						"value": "43 rue blabla",
+						"kind": "name"
+					},
+					{
+						"value": "Paris",
+						"kind": "locality"
+					},
+					{
+						"value": "750000",
+						"kind": "postcode"
+					},
+					{
+						"value": "France",
+						"kind": "country"
+					}
+				],
+				"contexts": {
+					"private": true
+				},
+				"pref": 1
+			},
+			"adr2": {
+				"components": [
+					{
+						"value": "18 rue poulet",
+						"kind": "name"
+					},
+					{
+						"value": "Paris",
+						"kind": "locality"
+					},
+					{
+						"value": "75000",
+						"kind": "postcode"
+					},
+					{
+						"value": "France",
+						"kind": "country"
+					}
+				],
+				"countryCode": "FR",
+				"contexts": {
+					"work": true
+				},
+				"pref": 1
+			}
+		},
+		"anniversaries": {
+			"date1": {
+				"kind": "birth",
+				"date": {
+					"year": 1999,
+					"month": 2,
+					"day": 1
+				}
+			}
+		},
+		"notes": {
+			"note1": {
+				"note": "Something"
+			}
+		},
+		"vCardProps": [
+			[
+				"x-abuid",
+				{},
+				"text",
+				"7EC63789-9F24-4F95-AF74-A85483437BC8:ABPerson"
+			]
+		],
+		"remileduc.github.io:formatVersion": 1
+	}
 ]

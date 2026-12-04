@@ -60,7 +60,7 @@ export function parseCards(
 }
 
 /**
- * The backup text of Cards the validator accepted: stamped, normalized, two-space JSON. Written
+ * The backup text of Cards the validator accepted: stamped, normalized, tab-indented JSON. Written
  * as version "2.0", which is what `parseCards` reads a "1.0" Card as.
  */
 export function serializeCards(cards: readonly Card[]): string {
@@ -68,7 +68,7 @@ export function serializeCards(cards: readonly Card[]): string {
 	const stamped = cards.map((card) =>
 		normalizeCard({ ...card, version: "2.0", [FORMAT_STAMP]: FORMAT_VERSION }),
 	);
-	return `${JSON.stringify(stamped, null, 2)}\n`;
+	return `${JSON.stringify(stamped, null, "\t")}\n`;
 }
 
 function candidates(input: unknown, maxTextLength: number, issues: IssueCollector): unknown[] {

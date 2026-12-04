@@ -2079,8 +2079,12 @@ is: figure 27 of RFC 9555 (a TITLE alone, a ROLE and an ORG in a group)
 stays as the RFC prints it, which is why the rule asks for no link at
 all and not only for one organization. Two organizations are not paired
 by their order, though AOSP writes each title after its ORG: no fixture
-has two. Nothing is reported, no value being rewritten. `rfc` will
-write the pair in a group the source did not have (M5).
+has two. Nor is a card with two TITLEs, or two ROLEs, linked at all: a
+row holds one title, so the second is of another row, whose ORG a phone
+writes empty or not at all (`cozy-google.vcf` has a second TITLE alone,
+and AOSP is believed to write `ORG:` for a row with a title only, which
+is not checked). Nothing is reported, no value being rewritten. `rfc`
+will write the pair in a group the source did not have (M5).
 
 2026-12-05 A known property kept as written is said
 ---------------------------------------------------
@@ -2091,7 +2095,11 @@ user sees an empty birthday with nothing to say why, or at most the
 reader's word on the value. The converter now says it, `not-converted`,
 for every property that has a handler and is kept: a warning when the
 handler did not read it, an info for the member of an ALTID set that is
-not its base, kept by design. One message for all, without the reason:
+not its base, kept by design. Not for an empty one (`N:;;;;` of a
+company, `ORG:` of a row with a title only): phones write those in every
+export, nothing of the Card is missing, and a warning per card would
+use up the cap per code ahead of the ones that matter. One message for
+all, without the reason:
 giving it means a word from each of some 25 refusals in the handlers,
 left until the panel of M6 shows it is missed. No export fixture raises
 it; the lists of examples of the RFCs do, for a name or a date said
@@ -2099,9 +2107,10 @@ several times. It is a code added to a frozen list, which the README
 calls a major release: the package is not published, so the freeze is
 reopened this once. With it the fuzz gained the property it lacked,
 that nothing is lost in silence: taking any one property out of a card
-changes the Card or the issues, a repeated CATEGORIES, MEMBER or
-RELATED aside, and the `not-converted` issues of a card are as many as
-its `vCardProps` entries that have a handler. 20 000 generated cards
+changes the Card or the issues, a repeated CATEGORIES, MEMBER, RELATED,
+GEO or TZ aside (a GEO said twice joins its Address once), and the
+`not-converted` issues of a card are as many as its `vCardProps` entries
+that have a handler and a value. 20 000 generated cards
 hold it, and it fails on a handler made to swallow a property and on
 the issue left out.
 
@@ -2119,3 +2128,16 @@ anyway, a phone profile having to write `X-PHONETIC-*` for a Name with
 script read off the text (`\p{Script=...}`) gives the `phoneticScript`
 RFC 9553 asks for, so no rule needs relaxing; and whether AOSP reads
 `SOUND;X-IRMC-N` in a 3.0 file is not verified.
+
+2026-12-05 The JSON backup is indented with tabs
+------------------------------------------------
+
+`serializeCards` wrote two-space JSON while the rest of the repo is
+indented with tabs, its other JSON and the `.model.json` snapshots
+included: the `.jscontact.json` snapshots, which are the backup byte
+for byte, were the one exception and needed a rule of their own in
+`.editorconfig`. The backup is now written with one tab per level, and
+the hand-made `fixtures/jscontact/*.json` are re-indented to match.
+Nothing else of the format moves and `formatVersion` stays 1:
+`parseCards` reads any indentation, so a backup written before loads
+as it did.

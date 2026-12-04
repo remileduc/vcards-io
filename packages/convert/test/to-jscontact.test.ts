@@ -47,21 +47,42 @@ describe("vcardToJSContact", () => {
 	});
 
 	test("keeps a property its handler cannot read, where it stood in the file", () => {
-		const lines = ["X-A:1", "EMAIL:", "KIND:thing", "TEL;VALUE=uri:", "X-B:2"];
+		const lines = [
+			"X-A:1",
+			"EMAIL;VALUE=uri:a",
+			"KIND:thing",
+			"TEL;VALUE=boolean:true",
+			"X-B:2",
+		];
 		expect(vcardToJSContact(parsed(...lines))).toEqual({
 			card: {
 				"@type": "Card",
 				version: "2.0",
 				vCardProps: [
 					["x-a", {}, "unknown", "1"],
-					["email", {}, "text", ""],
+					["email", {}, "uri", "a"],
 					["kind", {}, "text", "thing"],
-					["tel", {}, "uri", ""],
+					["tel", {}, "boolean", true],
 					["x-b", {}, "unknown", "2"],
 				],
 			},
 			issues: [declined("EMAIL", 4), declined("KIND", 5), declined("TEL", 6)],
 		});
+	});
+
+	test("keeps an empty property without a word: the Card misses nothing of it", () => {
+		// What a phone writes for a company, or a field left blank.
+		const lines = ["N:;;;;", "FN:", "ORG:", "ADR;TYPE=home:;;;;;;", "CATEGORIES:", "BDAY:"];
+		const { card, issues } = vcardToJSContact(parsed(...lines));
+		expect(card.vCardProps?.map(([name]) => name)).toEqual([
+			"n",
+			"fn",
+			"org",
+			"adr",
+			"categories",
+			"bday",
+		]);
+		expect(issues).toEqual([]);
 	});
 
 	test("does not convert a property that says it is derived, with an info", () => {

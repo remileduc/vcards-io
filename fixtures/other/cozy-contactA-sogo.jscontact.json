@@ -1,130 +1,130 @@
 [
-  {
-    "@type": "Card",
-    "version": "2.0",
-    "prodId": "-//Inverse inc.//SOGo Connector 1.0//EN",
-    "uid": "C67C51E2-8A60-0001-38DA-18D01DBF80D0",
-    "name": {
-      "components": [
-        {
-          "value": "de Cozy",
-          "kind": "surname"
-        },
-        {
-          "value": "Testé",
-          "kind": "given"
-        }
-      ],
-      "full": "Testé de Cozy"
-    },
-    "organizations": {
-      "org1": {
-        "name": "CozyCloud"
-      }
-    },
-    "emails": {
-      "email1": {
-        "address": "test.decozy@cozycloud.cc",
-        "contexts": {
-          "work": true
-        }
-      },
-      "email2": {
-        "address": "testcozy@cozycloud.cc",
-        "contexts": {
-          "private": true
-        }
-      }
-    },
-    "phones": {
-      "tel1": {
-        "number": "01 23 45 67 89",
-        "contexts": {
-          "work": true
-        }
-      },
-      "tel2": {
-        "number": "+33612345678",
-        "features": {
-          "mobile": true
-        }
-      }
-    },
-    "addresses": {
-      "adr1": {
-        "components": [
-          {
-            "value": "4, rue Léon Jouhaux",
-            "kind": "name"
-          },
-          {
-            "value": "Paris",
-            "kind": "locality"
-          },
-          {
-            "value": "75010",
-            "kind": "postcode"
-          },
-          {
-            "value": "France",
-            "kind": "country"
-          }
-        ],
-        "contexts": {
-          "work": true
-        }
-      },
-      "adr2": {
-        "components": [
-          {
-            "value": "12, rue René Boulanger",
-            "kind": "name"
-          },
-          {
-            "value": "Paris",
-            "kind": "locality"
-          },
-          {
-            "value": "75010",
-            "kind": "postcode"
-          },
-          {
-            "value": "France",
-            "kind": "country"
-          }
-        ],
-        "contexts": {
-          "private": true
-        }
-      }
-    },
-    "anniversaries": {
-      "date1": {
-        "kind": "birth",
-        "date": {
-          "year": 1989,
-          "month": 2,
-          "day": 2
-        }
-      }
-    },
-    "keywords": {
-      "groupe1": true,
-      "groupe2": true
-    },
-    "notes": {
-      "note1": {
-        "note": "46b12,\n3ème étage droite."
-      }
-    },
-    "vCardProps": [
-      [
-        "x-mozilla-html",
-        {},
-        "unknown",
-        "FALSE"
-      ]
-    ],
-    "remileduc.github.io:formatVersion": 1
-  }
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"prodId": "-//Inverse inc.//SOGo Connector 1.0//EN",
+		"uid": "C67C51E2-8A60-0001-38DA-18D01DBF80D0",
+		"name": {
+			"components": [
+				{
+					"value": "de Cozy",
+					"kind": "surname"
+				},
+				{
+					"value": "Testé",
+					"kind": "given"
+				}
+			],
+			"full": "Testé de Cozy"
+		},
+		"organizations": {
+			"org1": {
+				"name": "CozyCloud"
+			}
+		},
+		"emails": {
+			"email1": {
+				"address": "test.decozy@cozycloud.cc",
+				"contexts": {
+					"work": true
+				}
+			},
+			"email2": {
+				"address": "testcozy@cozycloud.cc",
+				"contexts": {
+					"private": true
+				}
+			}
+		},
+		"phones": {
+			"tel1": {
+				"number": "01 23 45 67 89",
+				"contexts": {
+					"work": true
+				}
+			},
+			"tel2": {
+				"number": "+33612345678",
+				"features": {
+					"mobile": true
+				}
+			}
+		},
+		"addresses": {
+			"adr1": {
+				"components": [
+					{
+						"value": "4, rue Léon Jouhaux",
+						"kind": "name"
+					},
+					{
+						"value": "Paris",
+						"kind": "locality"
+					},
+					{
+						"value": "75010",
+						"kind": "postcode"
+					},
+					{
+						"value": "France",
+						"kind": "country"
+					}
+				],
+				"contexts": {
+					"work": true
+				}
+			},
+			"adr2": {
+				"components": [
+					{
+						"value": "12, rue René Boulanger",
+						"kind": "name"
+					},
+					{
+						"value": "Paris",
+						"kind": "locality"
+					},
+					{
+						"value": "75010",
+						"kind": "postcode"
+					},
+					{
+						"value": "France",
+						"kind": "country"
+					}
+				],
+				"contexts": {
+					"private": true
+				}
+			}
+		},
+		"anniversaries": {
+			"date1": {
+				"kind": "birth",
+				"date": {
+					"year": 1989,
+					"month": 2,
+					"day": 2
+				}
+			}
+		},
+		"keywords": {
+			"groupe1": true,
+			"groupe2": true
+		},
+		"notes": {
+			"note1": {
+				"note": "46b12,\n3ème étage droite."
+			}
+		},
+		"vCardProps": [
+			[
+				"x-mozilla-html",
+				{},
+				"unknown",
+				"FALSE"
+			]
+		],
+		"remileduc.github.io:formatVersion": 1
+	}
 ]

@@ -148,7 +148,8 @@ function unusedLabel(label: string, isCustom: boolean): string {
 
 /** A custom label in Apple's shape, a group and its X-ABLabel: the converter looks in one place. */
 function labelOf(labelled: VProperty, label: string, nextGroup: () => string): VProperty {
-	labelled.group ??= nextGroup();
+	// Never the group of the source: the label would name what else that group holds.
+	labelled.group = nextGroup();
 	return derive(labelled, "X-ABLABEL", { kind: "text", value: label }, new Map());
 }
 

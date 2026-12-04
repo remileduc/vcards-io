@@ -216,8 +216,9 @@ const REACHED = [
 	...["organizationId", "phoneticSystem", "phoneticScript", "phonetic", "place", "label"],
 ];
 
-// A word, a member or a relation said twice is in its set once: the second line adds nothing.
-const SETS: ReadonlySet<string> = new Set(["CATEGORIES", "MEMBER", "RELATED"]);
+// A word, a member or a relation said twice is in its set once, a place or a zone in its
+// Address once: the second line adds nothing.
+const SETS: ReadonlySet<string> = new Set(["CATEGORIES", "MEMBER", "RELATED", "GEO", "TZ"]);
 
 /** The properties without which the converter makes the same Card and says the same of it. */
 function silentIn(card: VCard): VProperty[] {
@@ -279,10 +280,13 @@ describe("importVCards fuzz", () => {
 				for (const parsed of parseVCards(lines.join("\r\n")).cards) {
 					const { card } = upgradeTo40(parsed);
 					expect(silentIn(card)).toEqual([]);
-					// One the Card has a place for and that is kept as written is said to be.
+					// One the Card has a place for and that is kept as written is said to be,
+					// unless it is empty.
 					const { card: made, issues } = vcardToJSContact(card);
-					const kept = made.vCardProps?.filter(([name]) =>
-						HANDLERS.has(name.toUpperCase()),
+					const kept = made.vCardProps?.filter(
+						([name, , , ...values]) =>
+							HANDLERS.has(name.toUpperCase()) &&
+							values.flat(2).some((value) => value !== ""),
 					);
 					const told = issues.filter((issue) => issue.code === "not-converted");
 					expect(told).toHaveLength(kept?.length ?? 0);

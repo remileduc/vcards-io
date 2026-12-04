@@ -36,16 +36,16 @@ describe("the format stamp", () => {
 });
 
 describe("serializeCards", () => {
-	test("writes an array of stamped Cards as two-space JSON ending with a line feed", () => {
+	test("writes an array of stamped Cards as tab-indented JSON ending with a line feed", () => {
 		expect(serializeCards([john])).toBe(`[
-  {
-    "@type": "Card",
-    "version": "2.0",
-    "name": {
-      "full": "John Doe"
-    },
-    "remileduc.github.io:formatVersion": 1
-  }
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "John Doe"
+		},
+		"remileduc.github.io:formatVersion": 1
+	}
 ]
 `);
 		expect(serializeCards([])).toBe("[]\n");

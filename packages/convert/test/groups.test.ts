@@ -169,6 +169,14 @@ describe("a title and the only organization of a card that links none by a group
 		});
 	});
 
+	test("are not linked when the card holds two titles: a row of a phone holds one", () => {
+		// Android writes a row that has a title only as an empty ORG and its TITLE.
+		expect(cardOf("ORG:A", "TITLE:a", "ORG:", "TITLE:b").titles).toEqual({
+			title1: { name: "a", kind: "title" },
+			title2: { name: "b", kind: "title" },
+		});
+	});
+
 	test("count the organizations that are read, not those kept as written", () => {
 		const lines = [
 			"ORG;ALTID=1:ACME",

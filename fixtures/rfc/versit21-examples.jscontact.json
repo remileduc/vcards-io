@@ -1,264 +1,264 @@
 [
-  {
-    "@type": "Card",
-    "version": "2.0",
-    "name": {
-      "components": [
-        {
-          "value": "Smith",
-          "kind": "surname"
-        },
-        {
-          "value": "John",
-          "kind": "given"
-        },
-        {
-          "value": "M.",
-          "kind": "given2"
-        },
-        {
-          "value": "Mr.",
-          "kind": "title"
-        },
-        {
-          "value": "Esq.",
-          "kind": "credential"
-        }
-      ]
-    },
-    "phones": {
-      "tel1": {
-        "number": "+1 (919) 555-1234",
-        "features": {
-          "voice": true
-        },
-        "contexts": {
-          "work": true
-        },
-        "vCardParams": {
-          "type": "msg"
-        }
-      },
-      "tel2": {
-        "number": "+1 (919) 555-9876",
-        "features": {
-          "fax": true
-        },
-        "contexts": {
-          "work": true
-        }
-      }
-    },
-    "addresses": {
-      "adr1": {
-        "components": [
-          {
-            "value": "Suite 101",
-            "kind": "postOfficeBox"
-          },
-          {
-            "value": "1 Central St.",
-            "kind": "apartment"
-          },
-          {
-            "value": "Any Town",
-            "kind": "name"
-          },
-          {
-            "value": "NC",
-            "kind": "locality"
-          },
-          {
-            "value": "27654",
-            "kind": "region"
-          }
-        ],
-        "contexts": {
-          "work": true
-        },
-        "vCardParams": {
-          "type": [
-            "parcel",
-            "postal",
-            "dom"
-          ]
-        }
-      }
-    },
-    "remileduc.github.io:formatVersion": 1
-  },
-  {
-    "@type": "Card",
-    "version": "2.0",
-    "name": {
-      "components": [
-        {
-          "value": "Martin",
-          "kind": "surname"
-        },
-        {
-          "value": "Stephen",
-          "kind": "given"
-        }
-      ]
-    },
-    "phones": {
-      "tel1": {
-        "number": "+1 (210) 555-1357",
-        "features": {
-          "voice": true
-        },
-        "contexts": {
-          "private": true
-        }
-      },
-      "tel2": {
-        "number": "+1 (210) 555-0864",
-        "features": {
-          "fax": true
-        },
-        "contexts": {
-          "private": true
-        }
-      }
-    },
-    "addresses": {
-      "adr1": {
-        "components": [
-          {
-            "value": "123 Cliff Ave.",
-            "kind": "postOfficeBox"
-          },
-          {
-            "value": "Big Town",
-            "kind": "apartment"
-          },
-          {
-            "value": "CA",
-            "kind": "name"
-          },
-          {
-            "value": "97531",
-            "kind": "locality"
-          }
-        ],
-        "contexts": {
-          "work": true
-        },
-        "vCardParams": {
-          "type": [
-            "parcel",
-            "postal",
-            "dom"
-          ]
-        }
-      }
-    },
-    "remileduc.github.io:formatVersion": 1
-  },
-  {
-    "@type": "Card",
-    "version": "2.0",
-    "name": {
-      "components": [
-        {
-          "value": "Smith",
-          "kind": "surname"
-        },
-        {
-          "value": "John",
-          "kind": "given"
-        },
-        {
-          "value": "M.",
-          "kind": "given2"
-        },
-        {
-          "value": "Mr.",
-          "kind": "title"
-        },
-        {
-          "value": "Esq.",
-          "kind": "credential"
-        }
-      ]
-    },
-    "phones": {
-      "tel1": {
-        "number": "+1 (919) 555-1234",
-        "features": {
-          "voice": true
-        },
-        "contexts": {
-          "work": true
-        },
-        "vCardParams": {
-          "type": "msg"
-        }
-      },
-      "tel2": {
-        "number": "+1 (919) 554-6758",
-        "features": {
-          "mobile": true
-        }
-      },
-      "tel3": {
-        "number": "+1 (919) 555-9876",
-        "features": {
-          "fax": true
-        },
-        "contexts": {
-          "work": true
-        }
-      }
-    },
-    "addresses": {
-      "adr1": {
-        "components": [
-          {
-            "value": "Suite 101",
-            "kind": "postOfficeBox"
-          },
-          {
-            "value": "1 Central St.",
-            "kind": "apartment"
-          },
-          {
-            "value": "Any Town",
-            "kind": "name"
-          },
-          {
-            "value": "NC",
-            "kind": "locality"
-          },
-          {
-            "value": "27654",
-            "kind": "region"
-          }
-        ],
-        "contexts": {
-          "work": true
-        },
-        "vCardParams": {
-          "type": [
-            "parcel",
-            "postal",
-            "dom"
-          ]
-        }
-      }
-    },
-    "vCardProps": [
-      [
-        "photo",
-        {
-          "type": "mime",
-          "mediatype": "image/gif"
-        },
-        "unknown",
-        "<<JOHNSMITH.part3.960129T083020.xyzMail@host3.com>"
-      ]
-    ],
-    "remileduc.github.io:formatVersion": 1
-  }
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Smith",
+					"kind": "surname"
+				},
+				{
+					"value": "John",
+					"kind": "given"
+				},
+				{
+					"value": "M.",
+					"kind": "given2"
+				},
+				{
+					"value": "Mr.",
+					"kind": "title"
+				},
+				{
+					"value": "Esq.",
+					"kind": "credential"
+				}
+			]
+		},
+		"phones": {
+			"tel1": {
+				"number": "+1 (919) 555-1234",
+				"features": {
+					"voice": true
+				},
+				"contexts": {
+					"work": true
+				},
+				"vCardParams": {
+					"type": "msg"
+				}
+			},
+			"tel2": {
+				"number": "+1 (919) 555-9876",
+				"features": {
+					"fax": true
+				},
+				"contexts": {
+					"work": true
+				}
+			}
+		},
+		"addresses": {
+			"adr1": {
+				"components": [
+					{
+						"value": "Suite 101",
+						"kind": "postOfficeBox"
+					},
+					{
+						"value": "1 Central St.",
+						"kind": "apartment"
+					},
+					{
+						"value": "Any Town",
+						"kind": "name"
+					},
+					{
+						"value": "NC",
+						"kind": "locality"
+					},
+					{
+						"value": "27654",
+						"kind": "region"
+					}
+				],
+				"contexts": {
+					"work": true
+				},
+				"vCardParams": {
+					"type": [
+						"parcel",
+						"postal",
+						"dom"
+					]
+				}
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Martin",
+					"kind": "surname"
+				},
+				{
+					"value": "Stephen",
+					"kind": "given"
+				}
+			]
+		},
+		"phones": {
+			"tel1": {
+				"number": "+1 (210) 555-1357",
+				"features": {
+					"voice": true
+				},
+				"contexts": {
+					"private": true
+				}
+			},
+			"tel2": {
+				"number": "+1 (210) 555-0864",
+				"features": {
+					"fax": true
+				},
+				"contexts": {
+					"private": true
+				}
+			}
+		},
+		"addresses": {
+			"adr1": {
+				"components": [
+					{
+						"value": "123 Cliff Ave.",
+						"kind": "postOfficeBox"
+					},
+					{
+						"value": "Big Town",
+						"kind": "apartment"
+					},
+					{
+						"value": "CA",
+						"kind": "name"
+					},
+					{
+						"value": "97531",
+						"kind": "locality"
+					}
+				],
+				"contexts": {
+					"work": true
+				},
+				"vCardParams": {
+					"type": [
+						"parcel",
+						"postal",
+						"dom"
+					]
+				}
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Smith",
+					"kind": "surname"
+				},
+				{
+					"value": "John",
+					"kind": "given"
+				},
+				{
+					"value": "M.",
+					"kind": "given2"
+				},
+				{
+					"value": "Mr.",
+					"kind": "title"
+				},
+				{
+					"value": "Esq.",
+					"kind": "credential"
+				}
+			]
+		},
+		"phones": {
+			"tel1": {
+				"number": "+1 (919) 555-1234",
+				"features": {
+					"voice": true
+				},
+				"contexts": {
+					"work": true
+				},
+				"vCardParams": {
+					"type": "msg"
+				}
+			},
+			"tel2": {
+				"number": "+1 (919) 554-6758",
+				"features": {
+					"mobile": true
+				}
+			},
+			"tel3": {
+				"number": "+1 (919) 555-9876",
+				"features": {
+					"fax": true
+				},
+				"contexts": {
+					"work": true
+				}
+			}
+		},
+		"addresses": {
+			"adr1": {
+				"components": [
+					{
+						"value": "Suite 101",
+						"kind": "postOfficeBox"
+					},
+					{
+						"value": "1 Central St.",
+						"kind": "apartment"
+					},
+					{
+						"value": "Any Town",
+						"kind": "name"
+					},
+					{
+						"value": "NC",
+						"kind": "locality"
+					},
+					{
+						"value": "27654",
+						"kind": "region"
+					}
+				],
+				"contexts": {
+					"work": true
+				},
+				"vCardParams": {
+					"type": [
+						"parcel",
+						"postal",
+						"dom"
+					]
+				}
+			}
+		},
+		"vCardProps": [
+			[
+				"photo",
+				{
+					"type": "mime",
+					"mediatype": "image/gif"
+				},
+				"unknown",
+				"<<JOHNSMITH.part3.960129T083020.xyzMail@host3.com>"
+			]
+		],
+		"remileduc.github.io:formatVersion": 1
+	}
 ]

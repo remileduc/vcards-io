@@ -6,6 +6,7 @@ import { HANDLERS } from "./handlers.js";
 import type { ConvertIssue } from "./issues.js";
 import { keepInVCardProps } from "./jcard.js";
 import { isDerived } from "./params.js";
+import { isEmptyValue } from "./values.js";
 
 export interface ConvertResult {
 	card: Card;
@@ -66,8 +67,8 @@ function convert(source: VCard, count: number): { ctx: ConvertContext; refusal?:
 		const isAlternative = ctx.alternatives.isAlternative(p);
 		if (handler !== undefined && !isAlternative && handler(p, ctx)) continue;
 		keepInVCardProps(p, ctx);
-		// Of a property the Card has no place for, nothing is missing: only the others are said.
-		if (handler !== undefined) reportKept(p, isAlternative, ctx);
+		// Of a property the Card has no place for, or of an empty one, nothing is missing.
+		if (handler !== undefined && !isEmptyValue(p)) reportKept(p, isAlternative, ctx);
 	}
 	joinLocations(ctx);
 	ctx.links.close(ctx.card);

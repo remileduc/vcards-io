@@ -1,218 +1,218 @@
 [
-  {
-    "@type": "Card",
-    "version": "2.0",
-    "name": {
-      "components": [
-        {
-          "value": "孫",
-          "kind": "surname",
-          "phonetic": "syun1"
-        },
-        {
-          "value": "中山",
-          "kind": "given",
-          "phonetic": "zung1saan1"
-        },
-        {
-          "value": "文",
-          "kind": "given2",
-          "phonetic": "man4"
-        },
-        {
-          "value": "逸仙",
-          "kind": "given2",
-          "phonetic": "jat6sin1"
-        }
-      ],
-      "full": "John Doe",
-      "phoneticScript": "Latn",
-      "phoneticSystem": "jyut",
-      "vCardParams": {
-        "altid": "1",
-        "language": "zh-Hant"
-      }
-    },
-    "titles": {
-      "title1": {
-        "name": "Boss",
-        "kind": "title",
-        "vCardParams": {
-          "altid": "1",
-          "language": "EN"
-        }
-      }
-    },
-    "emails": {
-      "email1": {
-        "address": "jane_doe@example.com",
-        "vCardParams": {
-          "x-foo": "Bar"
-        }
-      }
-    },
-    "phones": {
-      "tel1": {
-        "number": "tel:+1-555-555-5555",
-        "vCardParams": {
-          "group": "item1"
-        }
-      },
-      "tel2": {
-        "number": "tel:+1-555-555-5555;ext=5555",
-        "features": {
-          "voice": true
-        },
-        "contexts": {
-          "private": true
-        },
-        "pref": 1,
-        "vCardParams": {
-          "prop-id": "PHONE-A"
-        }
-      },
-      "tel3": {
-        "number": "tel:+33-01-23-45-67",
-        "contexts": {
-          "private": true
-        },
-        "vCardParams": {
-          "prop-id": "PHONE-B"
-        }
-      },
-      "tel4": {
-        "number": "tel:+33-01-23-45-67"
-      }
-    },
-    "addresses": {
-      "adr1": {
-        "components": [
-          {
-            "value": "Oak St",
-            "kind": "number"
-          },
-          {
-            "value": "54321",
-            "kind": "name"
-          },
-          {
-            "value": "Reston",
-            "kind": "locality"
-          }
-        ],
-        "vCardParams": {
-          "jscomps": "s,\\, ;11;s, ;10;3"
-        }
-      }
-    },
-    "notes": {
-      "note1": {
-        "note": "Office hours are from 0800 to 1715 EST, Mon-Fri.",
-        "created": "2022-11-23T15:01:32Z",
-        "author": {
-          "name": "John"
-        }
-      }
-    },
-    "vCardProps": [
-      [
-        "x-foo",
-        {
-          "group": "item2"
-        },
-        "unknown",
-        "bar"
-      ],
-      [
-        "title",
-        {
-          "altid": "1",
-          "language": "fr"
-        },
-        "text",
-        "Patron"
-      ],
-      [
-        "x-foo",
-        {
-          "x-bar": "Hello",
-          "group": "item1"
-        },
-        "unknown",
-        "World!"
-      ],
-      [
-        "jsprop",
-        {
-          "jsptr": "someUnknownProperty"
-        },
-        "text",
-        "true"
-      ],
-      [
-        "jsprop",
-        {
-          "jsptr": "example.com:foo"
-        },
-        "text",
-        "{\"bar\":1234}"
-      ],
-      [
-        "jsprop",
-        {
-          "jsptr": "phones/phone1/example.com:foo~1bar"
-        },
-        "text",
-        "\"tux hux\""
-      ],
-      [
-        "n",
-        {
-          "jscomps": ";1;0"
-        },
-        "text",
-        [
-          "Doe",
-          "Jane",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "n",
-        {
-          "jscomps": ";1;2;2,1;0;6;4,1"
-        },
-        "text",
-        [
-          "Stevenson",
-          "John",
-          [
-            "Philip",
-            "Paul"
-          ],
-          "",
-          [
-            "Jr.",
-            "M.D."
-          ],
-          "",
-          "Jr."
-        ]
-      ],
-      [
-        "jsprop",
-        {
-          "jsptr": "example.com:foo"
-        },
-        "text",
-        "\"bar\""
-      ]
-    ],
-    "remileduc.github.io:formatVersion": 1
-  }
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "孫",
+					"kind": "surname",
+					"phonetic": "syun1"
+				},
+				{
+					"value": "中山",
+					"kind": "given",
+					"phonetic": "zung1saan1"
+				},
+				{
+					"value": "文",
+					"kind": "given2",
+					"phonetic": "man4"
+				},
+				{
+					"value": "逸仙",
+					"kind": "given2",
+					"phonetic": "jat6sin1"
+				}
+			],
+			"full": "John Doe",
+			"phoneticScript": "Latn",
+			"phoneticSystem": "jyut",
+			"vCardParams": {
+				"altid": "1",
+				"language": "zh-Hant"
+			}
+		},
+		"titles": {
+			"title1": {
+				"name": "Boss",
+				"kind": "title",
+				"vCardParams": {
+					"altid": "1",
+					"language": "EN"
+				}
+			}
+		},
+		"emails": {
+			"email1": {
+				"address": "jane_doe@example.com",
+				"vCardParams": {
+					"x-foo": "Bar"
+				}
+			}
+		},
+		"phones": {
+			"tel1": {
+				"number": "tel:+1-555-555-5555",
+				"vCardParams": {
+					"group": "item1"
+				}
+			},
+			"tel2": {
+				"number": "tel:+1-555-555-5555;ext=5555",
+				"features": {
+					"voice": true
+				},
+				"contexts": {
+					"private": true
+				},
+				"pref": 1,
+				"vCardParams": {
+					"prop-id": "PHONE-A"
+				}
+			},
+			"tel3": {
+				"number": "tel:+33-01-23-45-67",
+				"contexts": {
+					"private": true
+				},
+				"vCardParams": {
+					"prop-id": "PHONE-B"
+				}
+			},
+			"tel4": {
+				"number": "tel:+33-01-23-45-67"
+			}
+		},
+		"addresses": {
+			"adr1": {
+				"components": [
+					{
+						"value": "Oak St",
+						"kind": "number"
+					},
+					{
+						"value": "54321",
+						"kind": "name"
+					},
+					{
+						"value": "Reston",
+						"kind": "locality"
+					}
+				],
+				"vCardParams": {
+					"jscomps": "s,\\, ;11;s, ;10;3"
+				}
+			}
+		},
+		"notes": {
+			"note1": {
+				"note": "Office hours are from 0800 to 1715 EST, Mon-Fri.",
+				"created": "2022-11-23T15:01:32Z",
+				"author": {
+					"name": "John"
+				}
+			}
+		},
+		"vCardProps": [
+			[
+				"x-foo",
+				{
+					"group": "item2"
+				},
+				"unknown",
+				"bar"
+			],
+			[
+				"title",
+				{
+					"altid": "1",
+					"language": "fr"
+				},
+				"text",
+				"Patron"
+			],
+			[
+				"x-foo",
+				{
+					"x-bar": "Hello",
+					"group": "item1"
+				},
+				"unknown",
+				"World!"
+			],
+			[
+				"jsprop",
+				{
+					"jsptr": "someUnknownProperty"
+				},
+				"text",
+				"true"
+			],
+			[
+				"jsprop",
+				{
+					"jsptr": "example.com:foo"
+				},
+				"text",
+				"{\"bar\":1234}"
+			],
+			[
+				"jsprop",
+				{
+					"jsptr": "phones/phone1/example.com:foo~1bar"
+				},
+				"text",
+				"\"tux hux\""
+			],
+			[
+				"n",
+				{
+					"jscomps": ";1;0"
+				},
+				"text",
+				[
+					"Doe",
+					"Jane",
+					"",
+					"",
+					"",
+					"",
+					"",
+					""
+				]
+			],
+			[
+				"n",
+				{
+					"jscomps": ";1;2;2,1;0;6;4,1"
+				},
+				"text",
+				[
+					"Stevenson",
+					"John",
+					[
+						"Philip",
+						"Paul"
+					],
+					"",
+					[
+						"Jr.",
+						"M.D."
+					],
+					"",
+					"Jr."
+				]
+			],
+			[
+				"jsprop",
+				{
+					"jsptr": "example.com:foo"
+				},
+				"text",
+				"\"bar\""
+			]
+		],
+		"remileduc.github.io:formatVersion": 1
+	}
 ]

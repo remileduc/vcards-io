@@ -696,7 +696,7 @@ The files are meant to be opened in a text editor as much as in a phone.
 | `blankLinesBetweenCards` (0..9) opts in for a reader who  | tolerance for anything between cards is unverified, so the `apple`           |
 | wants to see where one card ends                          | profile must leave it at 0                                                   |
 | `UID`/`REV` written once, at the end, not interleaved     | Easier to skim; both phones ignore or accept them anywhere                   |
-| JSON export: `JSON.stringify(cards, null, 2)` with a      | JSContact says key order is irrelevant; a stable order diffs well in git     |
+| JSON export: `JSON.stringify(cards, null, "\t")` with a   | JSContact says key order is irrelevant; a stable order diffs well in git     |
 | stable key order (`@type`, `version`, `uid`, `name`, …,   | and reads top-down                                                           |
 | `vCardProps`, `media` last)                               |                                                                              |
 
@@ -1299,7 +1299,7 @@ exportVCards(cards: Card[], opts: { profile }): ExportResult   // { text: string
 | ------------------- | -------- | ------------------------------------------------ |
 | `begin-end-dropped` | info     | a stray `BEGIN` or `END` is dropped (step 6)     |
 | `derived-skipped`   | info     | a `DERIVED=true` property is left out (step 5)   |
-| `not-converted`     | warning  | a handler did not read its property (step 6)     |
+| `not-converted`     | warning  | a handler did not read a value (step 6)          |
 |                     | info     | a member of an ALTID set is not its base         |
 | `parameter-dropped` | info     | a parameter or a group has no place in the Card  |
 |                     | warning  | a parameter name cannot be a key of the Card     |
@@ -1342,8 +1342,9 @@ exportVCards(cards: Card[], opts: { profile }): ExportResult   // { text: string
    the groups are closed (`ctx.links.close`).
 6. **Fallback**: a property without a handler, or one its handler did
    not convert, is kept in `vCardProps` as jCard, where it stood in the
-   file ("Fallback: `vCardProps`"). One that has a handler is then said
-   (`not-converted`): the Card has a place for it and shows none.
+   file ("Fallback: `vCardProps`"). One that has a handler and a value
+   is then said (`not-converted`): the Card has a place for it and shows
+   none.
 7. **Validation**: `validateCard` on the result, and a card that makes
    more than a Card holds is cut ("Validation and the cap per card").
 
@@ -1441,7 +1442,9 @@ property whose value the Card holds bare or as the key of a set,
   where no group of the card links a title, every TITLE and ROLE takes
   the organization of a Card that holds exactly one (decision of
   2026-12-05). A card that links one title by a group has said which
-  are linked, and the rule leaves it alone. A property kept in `vCardProps`
+  are linked, and the rule leaves it alone, as it does a card with two
+  TITLEs or two ROLEs: a row of a phone holds one title. A property kept
+  in `vCardProps`
   always has its `group`. The group of a value of the Card is not kept:
   when it holds another property (`ctx.links.isTied`, read off the
   group index), the loss is reported like that of a parameter.
@@ -1715,7 +1718,8 @@ KIND, never the dates of step 5.
   MEMBER without `KIND:group`), an `info` for the member of an ALTID
   set that is not its base. The message names the property and not the
   reason, which each handler would have to give. A property without a
-  handler is kept without a word: nothing of the Card is missing.
+  handler is kept without a word: nothing of the Card is missing. So is
+  an empty one (`N:;;;;`, `ORG:`), which phones write in every export.
 
 The jCard of a property (RFC 7095, `jcard.ts`):
 
@@ -1893,9 +1897,10 @@ one conflict is yearless birthdays, where the profiles must differ.
   every collection of a Card, so that a shape they stop making fails
   instead of going untested. Nothing is lost in silence: the Card or
   the issues differ once any one property is taken out of the card
-  (a second CATEGORIES, MEMBER or RELATED aside: a word said twice is
-  in its set once), and a card has as many `not-converted` issues as
-  `vCardProps` entries that have a handler.
+  (a second CATEGORIES, MEMBER, RELATED, GEO or TZ aside: a word said
+  twice is in its set once, a place in its Address once), and a card
+  has as many `not-converted` issues as `vCardProps` entries that have
+  a handler and a value.
 - Linear time (`import-fuzz.test.ts`): a card of 10 000 rows of each
   shape a scan per row would make quadratic (a label each, one group
   for all, events, relations, nicknames, places) converts under a time

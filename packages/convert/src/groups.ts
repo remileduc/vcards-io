@@ -105,7 +105,6 @@ export class GroupLinks {
 	/**
 	 * Once every property is read: a label joins the objects of its group, a title its one
 	 * organization (RFC 9555 2.9.6), and the objects of a group that still ties keep its name.
-	 * Where no group links a title, each takes the organization of a Card that holds one only.
 	 */
 	close(card: Card): void {
 		const read = new Set<JCardProp>();
@@ -144,5 +143,7 @@ function linkToOnlyOrganization(card: Card): void {
 	const titles = Object.values(card.titles ?? {});
 	if (id === undefined || others.length > 0) return;
 	if (titles.some((title) => title.organizationId !== undefined)) return;
+	// A row holds one title: a second is of another row, whose organization the card may not say.
+	if (new Set(titles.map((title) => title.kind)).size < titles.length) return;
 	for (const title of titles) title.organizationId = id;
 }

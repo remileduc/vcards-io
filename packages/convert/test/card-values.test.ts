@@ -55,8 +55,8 @@ describe("one value of the Card", () => {
 					["rev", {}, "unknown", "x"],
 				],
 			},
+			// The empty one is no value the Card misses: kept, and nothing is said of it.
 			issues: [
-				declined("UID", 3),
 				declined("UID", 5),
 				declined("KIND", 6),
 				declined("KIND", 8),
@@ -139,7 +139,6 @@ describe("FN", () => {
 		expect(issues.map((issue) => issue.message)).toEqual([
 			declined("FN", 3).message,
 			'Parameter "LANGUAGE" dropped with its value "fr": the Card holds the value of FN and no parameter of it',
-			declined("FN", 5).message,
 			declined("FN", 6).message,
 		]);
 	});
