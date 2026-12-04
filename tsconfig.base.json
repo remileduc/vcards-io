@@ -1,30 +1,30 @@
 {
-  "compilerOptions": {
-    "target": "ES2025",
-    "lib": ["ES2025"],
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "strict": true,
-    "exactOptionalPropertyTypes": true,
-    "noUncheckedIndexedAccess": true,
-    "noImplicitOverride": true,
-    "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true,
-    "noPropertyAccessFromIndexSignature": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "verbatimModuleSyntax": true,
-    "isolatedModules": true,
-    // No maps: the packages publish dist without src, so they would point at missing files.
-    "declaration": true,
-    "skipLibCheck": true,
-    // No ambient @types: library code must not see Node; tests opt in via a reference directive.
-    "types": [],
-    "forceConsistentCasingInFileNames": true,
-    // Typecheck and tests resolve workspace packages from source, so no build is needed first.
-    // tsconfig.build.json files reset this: emitted declarations must resolve siblings via dist.
-    "paths": {
-      "@vcards-io/*": ["./packages/*/src/index.ts"]
-    }
-  }
+	"compilerOptions": {
+		"target": "ES2025",
+		"lib": ["ES2025"],
+		"module": "NodeNext",
+		"moduleResolution": "NodeNext",
+		"strict": true,
+		"exactOptionalPropertyTypes": true,
+		"noUncheckedIndexedAccess": true,
+		"noImplicitOverride": true,
+		"noImplicitReturns": true,
+		"noFallthroughCasesInSwitch": true,
+		"noPropertyAccessFromIndexSignature": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"verbatimModuleSyntax": true,
+		"isolatedModules": true,
+		// No maps: the packages publish dist without src, so they would point at missing files.
+		"declaration": true,
+		"skipLibCheck": true,
+		// No ambient @types: library code must not see Node; tests opt in via a reference directive.
+		"types": [],
+		"forceConsistentCasingInFileNames": true,
+		// Typecheck and tests resolve workspace packages from source, so no build is needed first.
+		// tsconfig.build.json files reset this: emitted declarations must resolve siblings via dist.
+		"paths": {
+			"@vcards-io/*": ["./packages/*/src/index.ts"]
+		}
+	}
 }
