@@ -69,6 +69,28 @@
       }
     },
     "name": {
+      "components": [
+        {
+          "value": "Contact",
+          "kind": "surname"
+        },
+        {
+          "value": "Full",
+          "kind": "given"
+        },
+        {
+          "value": "Middle",
+          "kind": "given2"
+        },
+        {
+          "value": "Dr.",
+          "kind": "title"
+        },
+        {
+          "value": "Suffix",
+          "kind": "credential"
+        }
+      ],
       "full": "Dr. Full Middle Contact Suffix"
     },
     "nicknames": {
@@ -319,6 +341,124 @@
         }
       }
     },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "52\nRue Bonsergent",
+            "kind": "name"
+          },
+          {
+            "value": "Paris",
+            "kind": "locality"
+          },
+          {
+            "value": "Ile De France",
+            "kind": "region"
+          },
+          {
+            "value": "75010",
+            "kind": "postcode"
+          },
+          {
+            "value": "France",
+            "kind": "country"
+          }
+        ],
+        "countryCode": "FR",
+        "contexts": {
+          "private": true
+        },
+        "pref": 1
+      },
+      "adr2": {
+        "components": [
+          {
+            "value": "53\nRue Bonsergent",
+            "kind": "name"
+          },
+          {
+            "value": "Paris",
+            "kind": "locality"
+          },
+          {
+            "value": "Ile De France",
+            "kind": "region"
+          },
+          {
+            "value": "75010",
+            "kind": "postcode"
+          },
+          {
+            "value": "France",
+            "kind": "country"
+          }
+        ],
+        "countryCode": "FR",
+        "contexts": {
+          "work": true
+        }
+      },
+      "adr3": {
+        "components": [
+          {
+            "value": "54\nRue Bonsergent",
+            "kind": "name"
+          },
+          {
+            "value": "Paris",
+            "kind": "locality"
+          },
+          {
+            "value": "Ile De France",
+            "kind": "region"
+          },
+          {
+            "value": "75010",
+            "kind": "postcode"
+          },
+          {
+            "value": "France",
+            "kind": "country"
+          }
+        ],
+        "countryCode": "FR",
+        "vCardParams": {
+          "type": "other"
+        }
+      },
+      "adr4": {
+        "components": [
+          {
+            "value": "55\nRue Bonsergent",
+            "kind": "name"
+          },
+          {
+            "value": "75010",
+            "kind": "locality"
+          },
+          {
+            "value": "Ile De France",
+            "kind": "region"
+          },
+          {
+            "value": "Paris",
+            "kind": "postcode"
+          },
+          {
+            "value": "France",
+            "kind": "country"
+          }
+        ],
+        "countryCode": "FR",
+        "contexts": {
+          "private": true
+        },
+        "vCardParams": {
+          "group": "item8"
+        }
+      }
+    },
     "links": {
       "link1": {
         "uri": "http://homepage.fr",
@@ -349,26 +489,33 @@
         }
       }
     },
+    "anniversaries": {
+      "date1": {
+        "kind": "birth",
+        "date": {
+          "year": 2015,
+          "month": 3,
+          "day": 3
+        }
+      },
+      "date2": {
+        "kind": "wedding",
+        "date": {
+          "year": 2013,
+          "month": 3,
+          "day": 12
+        },
+        "vCardParams": {
+          "pref": "1"
+        }
+      }
+    },
     "notes": {
       "note1": {
         "note": "My note"
       }
     },
     "vCardProps": [
-      [
-        "n",
-        {},
-        "text",
-        [
-          "Contact",
-          "Full",
-          "Middle",
-          "Dr.",
-          "Suffix",
-          "",
-          ""
-        ]
-      ],
       [
         "x-phonetic-first-name",
         {},
@@ -412,123 +559,6 @@
         "Customphone"
       ],
       [
-        "adr",
-        {
-          "type": "home",
-          "pref": "1",
-          "cc": "FR",
-          "group": "item5"
-        },
-        "text",
-        [
-          "",
-          "",
-          "52\nRue Bonsergent",
-          "Paris",
-          "Ile De France",
-          "75010",
-          "France",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "work",
-          "cc": "FR",
-          "group": "item6"
-        },
-        "text",
-        [
-          "",
-          "",
-          "53\nRue Bonsergent",
-          "Paris",
-          "Ile De France",
-          "75010",
-          "France",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "other",
-          "cc": "FR",
-          "group": "item7"
-        },
-        "text",
-        [
-          "",
-          "",
-          "54\nRue Bonsergent",
-          "Paris",
-          "Ile De France",
-          "75010",
-          "France",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "home",
-          "cc": "FR",
-          "group": "item8"
-        },
-        "text",
-        [
-          "",
-          "",
-          "55\nRue Bonsergent",
-          "75010",
-          "Ile De France",
-          "Paris",
-          "France",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
         "x-ablabel",
         {
           "group": "item8"
@@ -545,27 +575,12 @@
         "Custom"
       ],
       [
-        "bday",
-        {},
-        "date-and-or-time",
-        "2015-03-03"
-      ],
-      [
         "x-ablabel",
         {
           "group": "item27"
         },
         "text",
         "Skype"
-      ],
-      [
-        "anniversary",
-        {
-          "pref": "1",
-          "group": "item28"
-        },
-        "date-and-or-time",
-        "2013-03-12"
       ],
       [
         "x-abdate",

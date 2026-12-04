@@ -4,6 +4,8 @@ export const CONVERT_ISSUE_CODES = [
 	"parameter-dropped",
 	"derived-skipped",
 	"utc-assumed",
+	"time-dropped",
+	"component-dropped",
 	"card-invalid",
 ] as const;
 export type ConvertIssueCode = (typeof CONVERT_ISSUE_CODES)[number];

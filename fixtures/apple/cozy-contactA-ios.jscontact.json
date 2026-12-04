@@ -6,6 +6,16 @@
     "uid": "8925F4AF-9773-4030-ACDE-F12D78627DBD",
     "updated": "2015-01-19T09:25:56Z",
     "name": {
+      "components": [
+        {
+          "value": "de Cozy",
+          "kind": "surname"
+        },
+        {
+          "value": "Testé",
+          "kind": "given"
+        }
+      ],
       "full": "Testé de Cozy"
     },
     "organizations": {
@@ -41,91 +51,70 @@
         }
       }
     },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "12, rue René Boulanger",
+            "kind": "name"
+          },
+          {
+            "value": "Paris",
+            "kind": "locality"
+          },
+          {
+            "value": "75010",
+            "kind": "postcode"
+          },
+          {
+            "value": "France",
+            "kind": "country"
+          }
+        ],
+        "countryCode": "FR",
+        "contexts": {
+          "private": true
+        }
+      },
+      "adr2": {
+        "components": [
+          {
+            "value": "4, rue Léon Jouhaux",
+            "kind": "name"
+          },
+          {
+            "value": "Paris",
+            "kind": "locality"
+          },
+          {
+            "value": "75010",
+            "kind": "postcode"
+          },
+          {
+            "value": "France",
+            "kind": "country"
+          }
+        ],
+        "countryCode": "FR",
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "anniversaries": {
+      "date1": {
+        "kind": "birth",
+        "date": {
+          "month": 2,
+          "day": 2
+        }
+      }
+    },
     "notes": {
       "note1": {
         "note": "46b12,\n3ème étage droite."
       }
     },
-    "vCardProps": [
-      [
-        "n",
-        {},
-        "text",
-        [
-          "de Cozy",
-          "Testé",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "home",
-          "cc": "FR",
-          "group": "item1"
-        },
-        "text",
-        [
-          "",
-          "",
-          "12, rue René Boulanger",
-          "Paris",
-          "",
-          "75010",
-          "France",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "work",
-          "cc": "FR",
-          "group": "item2"
-        },
-        "text",
-        [
-          "",
-          "",
-          "4, rue Léon Jouhaux",
-          "Paris",
-          "",
-          "75010",
-          "France",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "bday",
-        {},
-        "date-and-or-time",
-        "--02-02"
-      ]
-    ],
     "remileduc.github.io:formatVersion": 1
   }
 ]

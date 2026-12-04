@@ -10,6 +10,16 @@
       }
     },
     "name": {
+      "components": [
+        {
+          "value": "de Cozy",
+          "kind": "surname"
+        },
+        {
+          "value": "Testé",
+          "kind": "given"
+        }
+      ],
       "full": "Testé de Cozy"
     },
     "nicknames": {
@@ -50,80 +60,46 @@
         }
       }
     },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "1, rue Accentuée 75010 Paris",
+            "kind": "name"
+          }
+        ],
+        "contexts": {
+          "private": true
+        }
+      },
+      "adr2": {
+        "components": [
+          {
+            "value": "2 Sample Adress 75001 Paris",
+            "kind": "name"
+          }
+        ],
+        "contexts": {
+          "private": true
+        }
+      }
+    },
+    "anniversaries": {
+      "date1": {
+        "kind": "birth",
+        "date": {
+          "year": 1989,
+          "month": 2,
+          "day": 2
+        }
+      }
+    },
     "notes": {
       "note1": {
         "note": "Something"
       }
     },
     "vCardProps": [
-      [
-        "n",
-        {},
-        "text",
-        [
-          "de Cozy",
-          "Testé",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "home"
-        },
-        "text",
-        [
-          "",
-          "",
-          "1, rue Accentuée 75010 Paris",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "home"
-        },
-        "text",
-        [
-          "",
-          "",
-          "2 Sample Adress 75001 Paris",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
       [
         "x-android-custom",
         {},
@@ -146,12 +122,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "bday",
-        {},
-        "date-and-or-time",
-        "1989-02-02"
       ]
     ],
     "remileduc.github.io:formatVersion": 1

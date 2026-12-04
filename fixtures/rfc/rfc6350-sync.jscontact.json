@@ -4,6 +4,16 @@
     "version": "2.0",
     "uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
     "name": {
+      "components": [
+        {
+          "value": "Doe",
+          "kind": "surname"
+        },
+        {
+          "value": "J.",
+          "kind": "given"
+        }
+      ],
       "full": "J. Doe"
     },
     "emails": {
@@ -15,20 +25,6 @@
       }
     },
     "vCardProps": [
-      [
-        "n",
-        {},
-        "text",
-        [
-          "Doe",
-          "J.",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
       [
         "clientpidmap",
         {},
@@ -46,6 +42,16 @@
     "version": "2.0",
     "uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
     "name": {
+      "components": [
+        {
+          "value": "Doe",
+          "kind": "surname"
+        },
+        {
+          "value": "J.",
+          "kind": "given"
+        }
+      ],
       "full": "J. Doe"
     },
     "emails": {
@@ -66,20 +72,6 @@
     },
     "vCardProps": [
       [
-        "n",
-        {},
-        "text",
-        [
-          "Doe",
-          "J.",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
         "clientpidmap",
         {},
         "text",
@@ -96,6 +88,16 @@
     "version": "2.0",
     "uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
     "name": {
+      "components": [
+        {
+          "value": "Doe",
+          "kind": "surname"
+        },
+        {
+          "value": "J.",
+          "kind": "given"
+        }
+      ],
       "full": "J. Doe"
     },
     "emails": {
@@ -128,20 +130,6 @@
     },
     "vCardProps": [
       [
-        "n",
-        {},
-        "text",
-        [
-          "Doe",
-          "J.",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
         "clientpidmap",
         {},
         "text",
@@ -158,6 +146,16 @@
     "version": "2.0",
     "uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
     "name": {
+      "components": [
+        {
+          "value": "Doe",
+          "kind": "surname"
+        },
+        {
+          "value": "J.",
+          "kind": "given"
+        }
+      ],
       "full": "J. Doe"
     },
     "emails": {
@@ -190,20 +188,6 @@
     },
     "vCardProps": [
       [
-        "n",
-        {},
-        "text",
-        [
-          "Doe",
-          "J.",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
         "clientpidmap",
         {},
         "text",
@@ -229,6 +213,16 @@
     "version": "2.0",
     "uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
     "name": {
+      "components": [
+        {
+          "value": "Doe",
+          "kind": "surname"
+        },
+        {
+          "value": "J.",
+          "kind": "given"
+        }
+      ],
       "full": "J. Doe"
     },
     "emails": {
@@ -270,20 +264,6 @@
     },
     "vCardProps": [
       [
-        "n",
-        {},
-        "text",
-        [
-          "Doe",
-          "J.",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
         "clientpidmap",
         {},
         "text",
@@ -309,6 +289,16 @@
     "version": "2.0",
     "uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
     "name": {
+      "components": [
+        {
+          "value": "Doe",
+          "kind": "surname"
+        },
+        {
+          "value": "J.",
+          "kind": "given"
+        }
+      ],
       "full": "J. Doe"
     },
     "emails": {
@@ -346,20 +336,6 @@
       }
     },
     "vCardProps": [
-      [
-        "n",
-        {},
-        "text",
-        [
-          "Doe",
-          "J.",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
       [
         "clientpidmap",
         {},

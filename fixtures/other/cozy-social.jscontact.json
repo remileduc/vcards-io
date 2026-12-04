@@ -5,6 +5,16 @@
     "prodId": "-//Apple Inc.//iOS 8.1.2//EN",
     "uid": "8925F4AF-9773-4030-ACDE-F12D78627DBD",
     "name": {
+      "components": [
+        {
+          "value": "de Cozy",
+          "kind": "surname"
+        },
+        {
+          "value": "Testé",
+          "kind": "given"
+        }
+      ],
       "full": "Testé de Cozy"
     },
     "organizations": {
@@ -31,22 +41,6 @@
         "user": "mizrachiran"
       }
     },
-    "vCardProps": [
-      [
-        "n",
-        {},
-        "text",
-        [
-          "de Cozy",
-          "Testé",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ]
-    ],
     "remileduc.github.io:formatVersion": 1
   }
 ]

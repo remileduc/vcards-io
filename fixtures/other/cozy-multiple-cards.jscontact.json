@@ -5,6 +5,16 @@
     "prodId": "-//Apple Inc.//iOS 8.4//EN",
     "uid": "599",
     "name": {
+      "components": [
+        {
+          "value": "Zohar",
+          "kind": "surname"
+        },
+        {
+          "value": "Dana",
+          "kind": "given"
+        }
+      ],
       "full": "Dana Zohar"
     },
     "onlineServices": {
@@ -28,57 +38,37 @@
         "pref": 1
       }
     },
-    "vCardProps": [
-      [
-        "n",
-        {},
-        "text",
-        [
-          "Zohar",
-          "Dana",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "home",
-          "pref": "1",
-          "group": "item1"
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "Tel Aviv",
+            "kind": "locality"
+          },
+          {
+            "value": "Tel Aviv",
+            "kind": "region"
+          },
+          {
+            "value": "Israel",
+            "kind": "country"
+          }
+        ],
+        "contexts": {
+          "private": true
         },
-        "text",
-        [
-          "",
-          "",
-          "",
-          "Tel Aviv",
-          "Tel Aviv",
-          "",
-          "Israel",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "bday",
-        {},
-        "date-and-or-time",
-        "--07-30"
-      ]
-    ],
+        "pref": 1
+      }
+    },
+    "anniversaries": {
+      "date1": {
+        "kind": "birth",
+        "date": {
+          "month": 7,
+          "day": 30
+        }
+      }
+    },
     "remileduc.github.io:formatVersion": 1
   },
   {
@@ -87,6 +77,16 @@
     "prodId": "-//Apple Inc.//iOS 8.4//EN",
     "uid": "2733",
     "name": {
+      "components": [
+        {
+          "value": "Daniel",
+          "kind": "given"
+        },
+        {
+          "value": "Ben Moshe",
+          "kind": "given2"
+        }
+      ],
       "full": "Daniel"
     },
     "emails": {
@@ -108,20 +108,6 @@
       }
     },
     "vCardProps": [
-      [
-        "n",
-        {},
-        "text",
-        [
-          "",
-          "Daniel",
-          "Ben Moshe",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
       [
         "x-ablabel",
         {

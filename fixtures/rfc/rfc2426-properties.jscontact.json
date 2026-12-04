@@ -13,7 +13,32 @@
     "uid": "19950401-080045-40000F192713-0052",
     "updated": "1995-10-31T22:27:10Z",
     "name": {
-      "full": "Mr. John Q. Public, Esq."
+      "components": [
+        {
+          "value": "Public",
+          "kind": "surname"
+        },
+        {
+          "value": "John",
+          "kind": "given"
+        },
+        {
+          "value": "Quinlan",
+          "kind": "given2"
+        },
+        {
+          "value": "Mr.",
+          "kind": "title"
+        },
+        {
+          "value": "Esq.",
+          "kind": "credential"
+        }
+      ],
+      "full": "Mr. John Q. Public, Esq.",
+      "sortAs": {
+        "surname": "Harten"
+      }
     },
     "nicknames": {
       "nick1": {
@@ -76,6 +101,41 @@
         }
       }
     },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "123 Main Street",
+            "kind": "name"
+          },
+          {
+            "value": "Any Town",
+            "kind": "locality"
+          },
+          {
+            "value": "CA",
+            "kind": "region"
+          },
+          {
+            "value": "91921-1234",
+            "kind": "postcode"
+          }
+        ],
+        "coordinates": "geo:37.386013,-122.082932",
+        "timeZone": "Etc/GMT+5",
+        "contexts": {
+          "private": true
+        },
+        "full": "Mr.John Q. Public, Esq.\nMail Drop: TNE QB\n123 Main Street\nAny Town, CA  91921-1234\nU.S.A.",
+        "vCardParams": {
+          "type": [
+            "dom",
+            "postal",
+            "parcel"
+          ]
+        }
+      }
+    },
     "cryptoKeys": {
       "key1": {
         "uri": "data:;base64,MIICajCCAdOgAwIBAgICBEUwDQYJKoZIhvcNAQEEBQAwdzELMAkGA1UEBhMCVVMxLDAqBgNVBAoTI05ldHNjYXBlIENvbW11bmljYXRpb25zIENvcnBvcmF0aW9uMRwwGgYDVQQLExNJbmZvcm1hdGlvbiBTeXN0ZW1zMRwwGgYDVQQDExNyb290Y2EubmV0c2NhcGUuY29tMB4XDTk3MDYwNjE5NDc1OVoXDTk3MTIwMzE5NDc1OVowgYkxCzAJBgNVBAYTAlVTMSYwJAYDVQQKEx1OZXRzY2FwZSBDb21tdW5pY2F0aW9ucyBDb3JwLjEYMBYGA1UEAxMPVGltb3RoeSBBIEhvd2VzMSEwHwYJKoZIhvcNAQkBFhJob3dlc0BuZXRzY2FwZS5jb20xFTATBgoJkiaJk/IsZAEBEwVob3dlczBcMA0GCSqGSIb3DQEBAQUAA0sAMEgCQQC0JZf6wkg8pLMXHHCUvMfL5H6zjSk4vTTXZpYyrdN2dXcoX49LKiOmgeJSzoiFKHtLOIboyludF90CgqcxtwKnAgMBAAGjNjA0MBEGCWCGSAGG+EIBAQQEAwIAoDAfBgNVHSMEGDAWgBT84FToB/GV3jr3mcau+hUMbsQukjANBgkqhkiG9w0BAQQFAAOBgQBexv7o7mi3PLXadkmNP9LcIPmx93HGp0Kgyx1jIVMyNgsemeAwBM+MSlhMfcpbTrONwNjZYW8vJDSoi//yrZlVt9bJbs7MNYZVsyF1unsqaln4/vy6Uawfg8VUMk1U7jt8LYpo4YULU7UZHPYVUaSgVttImOHZIKi4hlPXBOhcUQ=="
@@ -84,6 +144,30 @@
     "links": {
       "link1": {
         "uri": "http://www.swbyps.restaurant.french/~chezchic.html"
+      }
+    },
+    "anniversaries": {
+      "date1": {
+        "kind": "birth",
+        "date": {
+          "year": 1996,
+          "month": 4,
+          "day": 15
+        }
+      },
+      "date2": {
+        "kind": "birth",
+        "date": {
+          "@type": "Timestamp",
+          "utc": "1953-10-15T23:10:00Z"
+        }
+      },
+      "date3": {
+        "kind": "birth",
+        "date": {
+          "@type": "Timestamp",
+          "utc": "1987-09-27T14:30:00Z"
+        }
       }
     },
     "keywords": {
@@ -99,22 +183,6 @@
       }
     },
     "vCardProps": [
-      [
-        "n",
-        {
-          "sort-as": "Harten"
-        },
-        "text",
-        [
-          "Public",
-          "John",
-          "Quinlan",
-          "Mr.",
-          "Esq.",
-          "",
-          ""
-        ]
-      ],
       [
         "n",
         {},
@@ -137,57 +205,6 @@
         ]
       ],
       [
-        "bday",
-        {},
-        "date-and-or-time",
-        "1996-04-15"
-      ],
-      [
-        "bday",
-        {},
-        "date-and-or-time",
-        "1953-10-15T23:10:00Z"
-      ],
-      [
-        "bday",
-        {},
-        "date-and-or-time",
-        "1987-09-27T08:30:00-06:00"
-      ],
-      [
-        "adr",
-        {
-          "type": [
-            "dom",
-            "home",
-            "postal",
-            "parcel"
-          ],
-          "label": "Mr.John Q. Public, Esq.\nMail Drop: TNE QB\n123 Main Street\nAny Town, CA  91921-1234\nU.S.A."
-        },
-        "text",
-        [
-          "",
-          "",
-          "123 Main Street",
-          "Any Town",
-          "CA",
-          "91921-1234",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
         "mailer",
         {},
         "text",
@@ -196,20 +213,8 @@
       [
         "tz",
         {},
-        "utc-offset",
-        "-05:00"
-      ],
-      [
-        "tz",
-        {},
         "text",
         "-05:00; EST; Raleigh/North America"
-      ],
-      [
-        "geo",
-        {},
-        "uri",
-        "geo:37.386013,-122.082932"
       ],
       [
         "agent",

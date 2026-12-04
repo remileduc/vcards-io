@@ -9,23 +9,11 @@ import {
 	isListed,
 	type UTCDateTime,
 } from "@vcards-io/jscontact";
-import { excerpt, type VProperty } from "@vcards-io/vcard";
+import type { VProperty } from "@vcards-io/vcard";
 import type { ConvertContext, Handler } from "./context.js";
 import { isUnsafeKey } from "./keys.js";
-import { ParamReader } from "./params.js";
+import { loseParams, ParamReader } from "./params.js";
 import { listOf, stringOf, utcDateTime } from "./values.js";
-
-/** A bare value has no object to keep the parameters of its property in: says which are lost. */
-function loseParams(p: VProperty, ctx: ConvertContext): void {
-	if (ctx.isTied(p)) {
-		const message = `Group ${excerpt(p.group ?? "")} of ${p.name} dropped: the Card holds the value of ${p.name} and no group of it`;
-		ctx.info("parameter-dropped", message, p);
-	}
-	for (const [name, values] of new ParamReader(p).rest) {
-		const message = `Parameter ${excerpt(name)} dropped with its value ${excerpt(values.join(","))}: the Card holds the value of ${p.name} and no parameter of it`;
-		ctx.info("parameter-dropped", message, p);
-	}
-}
 
 type CardValue = "uid" | "prodId" | "language" | "created" | "updated";
 
@@ -39,7 +27,7 @@ function single<K extends CardValue>(
 		const value = read(p, ctx);
 		if (value === undefined) return false;
 		ctx.card[key] = value;
-		loseParams(p, ctx);
+		loseParams(new ParamReader(p), ctx);
 		return true;
 	};
 }
@@ -64,7 +52,7 @@ const kind: Handler = (p, ctx) => {
 	const value = kindOf(p);
 	if (value === undefined || p !== ctx.pick("KIND", pickKind)) return false;
 	ctx.card.kind = value;
-	loseParams(p, ctx);
+	loseParams(new ParamReader(p), ctx);
 	return true;
 };
 
@@ -81,8 +69,10 @@ function pickFullName(candidates: VProperty[]): VProperty | undefined {
 const fullName: Handler = (p, ctx) => {
 	const full = stringOf(p, "text");
 	if (full === undefined || p !== ctx.pick("FN", pickFullName)) return false;
-	ctx.card.name = { ...ctx.card.name, full };
-	loseParams(p, ctx);
+	// The Name N made, when it came first, is the one its group knows: it is not replaced.
+	ctx.card.name ??= {};
+	ctx.card.name.full = full;
+	loseParams(new ParamReader(p), ctx);
 	return true;
 };
 
@@ -102,7 +92,7 @@ const categories: Handler = (p, ctx) => {
 	if (words.length === 0 || words.some(isUnsafeKey)) return false;
 	ctx.card.keywords ??= {};
 	for (const word of words) ctx.card.keywords[word] = true;
-	loseParams(p, ctx);
+	loseParams(new ParamReader(p), ctx);
 	return true;
 };
 
@@ -113,7 +103,7 @@ const member: Handler = (p, ctx) => {
 	if (kindOf(ctx.pick("KIND", pickKind)) !== "group") return false;
 	ctx.card.members ??= {};
 	ctx.card.members[uid] = true;
-	loseParams(p, ctx);
+	loseParams(new ParamReader(p), ctx);
 	return true;
 };
 

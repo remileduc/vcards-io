@@ -5,6 +5,28 @@
     "created": "2022-07-05T09:34:12Z",
     "language": "de-AT",
     "name": {
+      "components": [
+        {
+          "value": "Public",
+          "kind": "surname"
+        },
+        {
+          "value": "John",
+          "kind": "given"
+        },
+        {
+          "value": "Quinlan",
+          "kind": "given2"
+        },
+        {
+          "value": "Mr.",
+          "kind": "title"
+        },
+        {
+          "value": "Esq.",
+          "kind": "credential"
+        }
+      ],
       "full": "John Quinlan Public"
     },
     "speakToAs": {
@@ -46,6 +68,91 @@
         "user": "The Foo"
       }
     },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "123",
+            "kind": "number"
+          },
+          {
+            "value": "Main Street",
+            "kind": "name"
+          },
+          {
+            "value": "Any Town",
+            "kind": "locality"
+          },
+          {
+            "value": "CA",
+            "kind": "region"
+          },
+          {
+            "value": "91921-1234",
+            "kind": "postcode"
+          },
+          {
+            "value": "U.S.A",
+            "kind": "country"
+          }
+        ],
+        "coordinates": "geo:12.3457,78.910"
+      },
+      "adr2": {
+        "components": [
+          {
+            "value": "123 Main Street",
+            "kind": "name"
+          },
+          {
+            "value": "Any Town",
+            "kind": "locality"
+          },
+          {
+            "value": "CA",
+            "kind": "region"
+          },
+          {
+            "value": "91921-1234",
+            "kind": "postcode"
+          },
+          {
+            "value": "U.S.A.",
+            "kind": "country"
+          }
+        ],
+        "contexts": {
+          "billing": true
+        }
+      },
+      "adr3": {
+        "components": [
+          {
+            "value": "123 Main Street",
+            "kind": "name"
+          },
+          {
+            "value": "Any Town",
+            "kind": "locality"
+          },
+          {
+            "value": "CA",
+            "kind": "region"
+          },
+          {
+            "value": "91921-1234",
+            "kind": "postcode"
+          },
+          {
+            "value": "U.S.A.",
+            "kind": "country"
+          }
+        ],
+        "contexts": {
+          "delivery": true
+        }
+      }
+    },
     "notes": {
       "note1": {
         "note": "This is some note.",
@@ -65,47 +172,6 @@
       }
     },
     "vCardProps": [
-      [
-        "adr",
-        {
-          "geo": "geo:12.3457,78.910"
-        },
-        "text",
-        [
-          "",
-          "",
-          "123 Main Street",
-          "Any Town",
-          "CA",
-          "91921-1234",
-          "U.S.A",
-          "",
-          "",
-          "",
-          "123",
-          "Main Street",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "n",
-        {},
-        "text",
-        [
-          "Public",
-          "John",
-          "Quinlan",
-          "Mr.",
-          "Esq.",
-          "",
-          ""
-        ]
-      ],
       [
         "n",
         {},
@@ -183,60 +249,6 @@
             "man4",
             "jat6sin1"
           ],
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "billing"
-        },
-        "text",
-        [
-          "",
-          "",
-          "123 Main Street",
-          "Any Town",
-          "CA",
-          "91921-1234",
-          "U.S.A.",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "delivery"
-        },
-        "text",
-        [
-          "",
-          "",
-          "123 Main Street",
-          "Any Town",
-          "CA",
-          "91921-1234",
-          "U.S.A.",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
           "",
           "",
           "",

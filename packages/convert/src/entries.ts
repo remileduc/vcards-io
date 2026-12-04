@@ -25,6 +25,7 @@ import {
 	positiveInteger,
 	readContexts,
 	readContextsAndPref,
+	sortKeys,
 } from "./params.js";
 import { listOf, stringOf, utcDateTime } from "./values.js";
 
@@ -43,11 +44,6 @@ const nickname: Handler = (p, ctx) => {
 	for (const name of names) ctx.file("nicknames", { name, ...structuredClone(shared) }, params);
 	return true;
 };
-
-/** SORT-AS is one list whatever its quoting: an item per component of ORG, in their order. */
-function sortKeys(values: readonly string[]): string[] {
-	return values.flatMap((value) => value.split(","));
-}
 
 const organization: Handler = (p, ctx) => {
 	if (p.value.kind !== "structured") return false;

@@ -463,6 +463,8 @@ Standard rules:
 | `VALUE=CONTENT-ID:<id>`                         | `cid:id` URI (RFC 2392)                                               |
 | LABEL property (an empty one is dropped, info)  | `LABEL=` param on the ADR with the same group, else the ADR with      |
 |                                                 | the same TYPE set, else a new ADR with only LABEL (lossless)          |
+| `\n` in a `LABEL=` param of ADR, however it     | a line break, with an `info`: RFC 6350 6.3.1 prints its example so,   |
+| came there (decision of 2026-12-04)             | RFC 6868 says `^n`; no other `\x` is an escape in a parameter         |
 | SORT-STRING                                     | `SORT-AS` on the first N without one; otherwise kept                  |
 | AGENT (uri, or text with a scheme)              | `RELATED;TYPE=agent`                                                  |
 | AGENT (inline vcard, free text)                 | kept as-is for `vCardProps`                                           |
@@ -1273,7 +1275,35 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
    `vCardProps` (step 6) with its `ALTID` and `LANGUAGE`, so a second
    language is neither lost nor read as a second organization. The base
    keeps its own `ALTID` in `vCardParams`, so `rfc` writes the set back
-   as it came. FN is the exception (decision of 2026-12-03): its base
+   as it came. As built in checkpoint 3 of M4 (`alternatives.ts`,
+   decision of 2026-12-04): the sets are indexed once per card, a set
+   being the properties of one name that have one and the same `ALTID`,
+   a derived property left out; the main loop keeps a member that is no
+   base in `vCardProps` before any handler sees it, and `ctx.pick` does
+   not offer it, so the FN, the KIND and the N a Card takes are bases.
+   `PHONETIC` is read on N and ADR, the two properties RFC 9554 defines
+   it for, where the property that has it is never the base and never a
+   name or an address by itself. The first one of a set is the
+   pronunciation of its base when the base is the only member written
+   (of a name in two languages nothing says which one is pronounced:
+   code review of checkpoint 3), and it names `ipa`, `jyut` or `piny`, or
+   `script` with a `SCRIPT`, and says no value but at a position where
+   the base has one that is read (RFC 9554 4.6): each value is then the
+   `phonetic` of its component, the system and the script those of the
+   Name or the Address, and what else the line says (its `LANGUAGE`, a
+   `SCRIPT` of several values) is reported lost, the Card having one
+   pronunciation and no language for it. Any other one is kept whole in
+   `vCardProps`, never merged in part. The two lines are read by the
+   same rules (review of checkpoint 3): the pronunciation of a surname
+   the base reads as its secondary surname, or of a street it reads in
+   detail, is merged only when it is written the same way again. The
+   language of the Card, for the choice of a base, is the one the Card
+   takes: the first LANGUAGE that reads and is the base of its own set.
+   The base is chosen before anything is read, so a set whose base does
+   not read (a BDAY given as text) converts no member; all are kept.
+   No `language` is made up for the Card from the languages of its sets
+   (figure 3 of RFC 9555 does).
+   FN is the exception (decision of 2026-12-03): its base
    is `name.full`, a value of the Card with no `vCardParams` of its own
    (`name.vCardParams` is N's), so its `ALTID` and `LANGUAGE` are
    reported lost like any parameter of such a value (step 5), and the
@@ -1336,15 +1366,67 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
    - N → `name.components` (7 comps, kinds `surname, given, given2, title,
      credential, surname2, generation`); drop family values duplicated in
      surname2 and suffix values duplicated in generation; `SORT-AS` →
-     `sortAs[kind]`; `isOrdered: false` always. `JSCOMPS` is not read
+     `sortAs[kind]`; `isOrdered` never set. `JSCOMPS` is not read
      (decision of 2026-12-02) and stays in `vCardParams`, on N and ADR.
-   - ADR → 18 components; if any of comps 7..17 is non-empty ignore ext (1)
-     and street (2); `LABEL`→`full`, `GEO`→`coordinates`, `TZ`→`timeZone`,
-     `CC`→`countryCode`; TYPE `home|work|billing|delivery` → contexts.
-   - GEO / TZ properties: attach to the same-group ADR; else to the single
-     ADR if exactly one and the GEO/TZ is ungrouped; else a standalone
+     As built (`names.ts`, decision of 2026-12-04): a Card has one name,
+     the first N that holds one, picked ahead (`ctx.pick`), and a later
+     N is kept in `vCardProps`; the components come in the order of the
+     value, an empty one left out; FN and N write the same Name object,
+     whichever comes first, and `name.vCardParams` is N's. `SORT-AS` is
+     taken as ORG takes it: only when each key has a component of its
+     kind, else the parameter stays whole. A key is trimmed, on N and
+     on ORG: `SORT-STRING:Harten, Rene` of a 3.0 card is two keys. A
+     value past the seventh component is no N of RFC 9554: the property
+     is kept as it is.
+   - ADR → 18 components; `LABEL`→`full`, `GEO`→`coordinates`,
+     `TZ`→`timeZone`, `CC`→`countryCode`; TYPE
+     `home|work|billing|delivery` → contexts. As built (`addresses.ts`,
+     decision of 2026-12-04): the order is that of the seven components
+     of RFC 6350, and the components RFC 9554 added stand where the one
+     they detail stood, the extended address for room, apartment, floor
+     and building, the street for number, name, block, subdistrict,
+     district, landmark and direction (table 2 of RFC 9555). The
+     extended address or the street is not read when its own details
+     are set and say every word of it (a run of letters or of digits,
+     in any order), and this is said with an `info` that quotes the
+     value (`component-dropped`). One that says more is read beside
+     its details, said twice and not lost (code review of checkpoint
+     3). The plan first dropped both as soon as any of the eleven was
+     set, which lost a street beside a lone room. A parameter is taken
+     when it is what the Address holds: a `geo:` URI that is more than
+     its scheme, two letters for `CC` (in capitals, as ISO 3166-1 has
+     them), a zone for `TZ`, read as the property is; else it stays in
+     `vCardParams`. An ADR that says nowhere (no component, none of the
+     four parameters) is kept in `vCardProps`: a `TYPE` alone is no
+     Address.
+   - GEO / TZ properties: attach to the same-group ADR (the first, if
+     the group has several); without a group, to the one ADR that has
+     none, or failing any to the one ADR of the card; else a standalone
      Address. utc-offset whole hours −12..+14 → `Etc/GMT∓n`, `+0000` →
      `Etc/UTC`; text must look like `Area/Location` else `vCardProps`.
+     As built (decision of 2026-12-04): the ADR may follow in the card,
+     so a GEO or a TZ that reads waits (`ctx.locations`) and is placed
+     once every property is read (`joinLocations`, before the groups
+     are closed). It joins its Address when that one has no such member
+     yet or the same one, no `GEO` or `TZ` parameter left unread in
+     `vCardParams`, and the line says nothing more than the Address
+     does (no parameter left, a context or a `PREF` the Address has
+     too). Else it makes an Address of its own, numbered after those of
+     the ADR. The first such Address of a group, or of the properties
+     of no group, is the one a later GEO or TZ of that group joins the
+     same way when the Address of the ADR does not take it or there is
+     none: RFC 9555 2.8.3 wants one Address for a GEO and a TZ that go
+     together, and for the ADR, GEO and TZ of no group when the others
+     have one (the plan first asked for a single ADR in the whole card,
+     review of checkpoint 3; and a GEO and a TZ their ADR refused were
+     two Addresses, code review of checkpoint 3). A property that
+     joined is not counted in its group, so an ADR with its GEO and TZ
+     keeps no group name. A zone
+     is told by its shape (`Area/Location`, no space), not looked up in
+     the runtime's database: the same file converts the same in every
+     browser. A text that is an offset (`TZ:-0500`, as RFC 6350 itself
+     writes) is read as one. A GEO of another scheme than `geo:` is
+     kept in `vCardProps`.
    - TEL → `number` verbatim (text or `tel:`); features only when a
      TEL-specific TYPE is present (`cell`→`mobile`, `fax`, `main-number`,
      `pager`, `text`, `textphone`, `video`, `voice`); `home|work` →
@@ -1366,6 +1448,20 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
      2026-12-03): vCard allows one BDAY and one ANNIVERSARY, the
      `anniversaries` map any number, and the first stays the one a phone
      profile writes as `BDAY`.
+     As built (`anniversaries.ts`, decision of 2026-12-04): a time is a
+     Timestamp only with a whole date and a zone, and when it is on
+     the same day in UTC (`19900101T000000+0100` would read as the 31st
+     of December; code review of checkpoint 3); any other time is
+     dropped with a warning (`time-dropped`) and the date kept, a day
+     of a month included. `CALSCALE=gregorian` → `calendarScale` on a
+     PartialDate; a date counted in another calendar is kept in
+     `vCardProps`, RFC 9553 wanting Gregorian numbers whatever the
+     scale and no conversion being done here. A place is a text
+     (`full`) or a `geo:` URI (`coordinates`), an Address with the
+     parameters of its own line: the first place that reads goes with
+     the first date of its kind that reads, wherever each stands in the
+     card, and a place without that date is kept in `vCardProps`, an
+     Anniversary having no place without a date.
      `X-ABDATE` (from checkpoint 4 of M4: an Apple date that is no
      anniversary, and what the normaliser makes of an Android "other" or
      custom event) → an Anniversary of the vendor kind
@@ -1399,8 +1495,8 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
      `MEDIATYPE` → `mediaType`; `PID` → `vCardParams.pid`; `VALUE` never
      copied; unknown params → `vCardParams`.
    - Several FN: keep the one with the fewest params, the first of
-     those; the others go to `vCardProps`. Its `LANGUAGE` is a parameter
-     like another until checkpoint 3 reads the ALTID sets.
+     those; the others go to `vCardProps`. An FN that is no base of its
+     ALTID set is none of those (step 4).
    - ORG `SORT-AS`: one list whatever its quoting (`"ABC,NAD"` and
      `ABC,NAD`), an item per component; taken only when each item has
      its component, else the parameter stays whole in `vCardParams`. An
@@ -1482,7 +1578,11 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
    returned all the same, so the contact is not lost with it. One
    failure is no bug: a card of some 20 000 lines, or one line of as
    many values, is over the validator's 100 000 values, which the cap
-   of step 3 is to settle in checkpoint 4. It checks types only: formats,
+   of step 3 is to settle in checkpoint 4. Measured in the review of
+   checkpoint 3, the first refusal comes sooner for a property kept
+   with all its components: at 4 000 `ADR` kept in `vCardProps`
+   (143 KB), 8 300 `N`, 20 000 `ADR` converted, 25 000 `BDAY`, or one
+   `N` of 33 000 values (67 KB). It checks types only: formats,
    ranges and the rules between properties (the `no` rows of
    `docs/jscontact-constraints.md`) are the converter's own to get
    right, held by its tests.
@@ -1883,7 +1983,16 @@ converter on npm was read again and not taken (same decision).
    checkpoint 1) is read or goes: it is read, by `ctx.isTied`.
 3. **Hard handlers.** N, ADR with the GEO/TZ merge, the anniversaries
    and their places, ALTID sets and PHONETIC. Exit: every figure pair
-   green but figure 40, whose X-ABLabel is of checkpoint 4.
+   green but figure 40, whose X-ABLabel is of checkpoint 4. Done
+   2026-12-04 (decisions.md): 9 more properties have a handler, 45 in
+   all. Figures 9, 12 and 15 are green as the RFC prints them, and
+   3, 4, 5, 51, 52 and 53 for the Card the decision of 2026-12-02
+   makes of them (no `localizations`, no JSCOMPS), 52 of the 53 in
+   all. No export fixture leaves a name, an address or a date in
+   `vCardProps`. Left to checkpoint 4, as planned: `X-ABDATE`, the
+   label of an Address or an Anniversary (X-ABLabel, the `x-` word of
+   TYPE, Apple's `type=other`), and the Android events after the
+   first.
 4. **Phones and freeze.** X-ABLabel and custom TYPE labels, vendor
    nickname kinds and relation keys. The events: the normaliser lifts an
    Android "other" or custom event to the shape Apple's X-ABDATE has (a

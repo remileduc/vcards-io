@@ -128,6 +128,20 @@ const geoToUri: Rule = (card, ctx) => {
 	}
 };
 
+// RFC 6350 6.3.1 prints the line breaks of its LABEL parameter as `\n` and writers copy it, where
+// RFC 6868 says `^n`. Run on every LABEL, however it came to its ADR: a second pass finds none.
+const labelParamLineBreaks: Rule = (card, ctx) => {
+	for (const p of card.properties) {
+		const labels = p.name === "ADR" ? p.params.get("LABEL") : undefined;
+		if (!labels?.some((label) => /\\n/i.test(label))) continue;
+		p.params.set(
+			"LABEL",
+			labels.map((label) => label.replace(/\\n/gi, "\n")),
+		);
+		ctx.info("label-line-break", "\\n in the LABEL parameter read as a line break", p);
+	}
+};
+
 // A LABEL joins the ADR of its group, else one with the same TYPE set, else a new empty ADR so
 // the text is never lost. ADRs are indexed once, last first: `lastFree` then takes them in order.
 const labelToAdrParam: Rule = (card, ctx) => {
@@ -352,6 +366,7 @@ export const STANDARD_RULES: readonly Rule[] = [
 	contentIdToUri,
 	dropInternetType,
 	adrFormattedComponent,
+	labelParamLineBreaks,
 ];
 
 /** Run last so properties the vendor rules create are canonical too. */

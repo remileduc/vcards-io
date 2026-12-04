@@ -6,6 +6,16 @@
     "uid": "2b838d8f3980384187b8f6ee7f00b372",
     "updated": "2015-02-06T07:33:47Z",
     "name": {
+      "components": [
+        {
+          "value": "de Cozy",
+          "kind": "surname"
+        },
+        {
+          "value": "Testé",
+          "kind": "given"
+        }
+      ],
       "full": "Testé de Cozy"
     },
     "emails": {
@@ -36,6 +46,32 @@
         }
       }
     },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "4, rue Léon Jouhaux\n75010 Paris",
+            "kind": "name"
+          }
+        ],
+        "contexts": {
+          "work": true
+        },
+        "full": "4, rue Léon Jouhaux\n75010 Paris  \n "
+      },
+      "adr2": {
+        "components": [
+          {
+            "value": "12, rue René Boulanger\n75010 Paris",
+            "kind": "name"
+          }
+        ],
+        "contexts": {
+          "private": true
+        },
+        "full": "12, rue René Boulanger\n75010 Paris  \n "
+      }
+    },
     "keywords": {
       "groupe1": true,
       "groupe2": true
@@ -45,78 +81,6 @@
         "note": "46b12,\n3ème étage droite."
       }
     },
-    "vCardProps": [
-      [
-        "n",
-        {},
-        "text",
-        [
-          "de Cozy",
-          "Testé",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "work",
-          "label": "4, rue Léon Jouhaux\n75010 Paris  \n "
-        },
-        "text",
-        [
-          "",
-          "",
-          "4, rue Léon Jouhaux\n75010 Paris",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "home",
-          "label": "12, rue René Boulanger\n75010 Paris  \n "
-        },
-        "text",
-        [
-          "",
-          "",
-          "12, rue René Boulanger\n75010 Paris",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ]
-    ],
     "remileduc.github.io:formatVersion": 1
   }
 ]

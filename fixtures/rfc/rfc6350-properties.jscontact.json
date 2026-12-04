@@ -23,6 +23,28 @@
     "uid": "urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6",
     "updated": "1995-10-31T22:27:10Z",
     "name": {
+      "components": [
+        {
+          "value": "Public",
+          "kind": "surname"
+        },
+        {
+          "value": "John",
+          "kind": "given"
+        },
+        {
+          "value": "Quinlan",
+          "kind": "given2"
+        },
+        {
+          "value": "Mr.",
+          "kind": "title"
+        },
+        {
+          "value": "Esq.",
+          "kind": "credential"
+        }
+      ],
       "full": "Mr. John Q. Public, Esq."
     },
     "nicknames": {
@@ -176,6 +198,38 @@
         "uri": "http://example.com/calendar/jdoe"
       }
     },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "123 Main Street",
+            "kind": "name"
+          },
+          {
+            "value": "Any Town",
+            "kind": "locality"
+          },
+          {
+            "value": "CA",
+            "kind": "region"
+          },
+          {
+            "value": "91921-1234",
+            "kind": "postcode"
+          },
+          {
+            "value": "U.S.A.",
+            "kind": "country"
+          }
+        ],
+        "coordinates": "geo:12.3457,78.910",
+        "timeZone": "Etc/GMT+5",
+        "full": "Mr. John Q. Public, Esq.\nMail Drop: TNE QB\n123 Main Street\nAny Town, CA  91921-1234\nU.S.A."
+      },
+      "adr2": {
+        "coordinates": "geo:37.386013,-122.082932"
+      }
+    },
     "cryptoKeys": {
       "key1": {
         "uri": "http://www.example.com/keys/jdoe.cer"
@@ -196,6 +250,38 @@
         "uri": "http://example.org/restaurant.french/~chezchic.html"
       }
     },
+    "anniversaries": {
+      "date1": {
+        "kind": "birth",
+        "date": {
+          "year": 1996,
+          "month": 4,
+          "day": 15
+        }
+      },
+      "date2": {
+        "kind": "birth",
+        "date": {
+          "month": 4,
+          "day": 15
+        }
+      },
+      "date3": {
+        "kind": "birth",
+        "date": {
+          "@type": "Timestamp",
+          "utc": "1953-10-15T23:10:00Z"
+        }
+      },
+      "date4": {
+        "kind": "wedding",
+        "date": {
+          "year": 1996,
+          "month": 4,
+          "day": 15
+        }
+      }
+    },
     "keywords": {
       "TRAVEL AGENT": true
     },
@@ -205,20 +291,6 @@
       }
     },
     "vCardProps": [
-      [
-        "n",
-        {},
-        "text",
-        [
-          "Public",
-          "John",
-          "Quinlan",
-          "Mr.",
-          "Esq.",
-          "",
-          ""
-        ]
-      ],
       [
         "n",
         {},
@@ -268,32 +340,8 @@
       [
         "bday",
         {},
-        "date-and-or-time",
-        "1996-04-15"
-      ],
-      [
-        "bday",
-        {},
-        "date-and-or-time",
-        "--04-15"
-      ],
-      [
-        "bday",
-        {},
-        "date-and-or-time",
-        "1953-10-15T23:10:00Z"
-      ],
-      [
-        "bday",
-        {},
         "text",
         "circa 1800"
-      ],
-      [
-        "anniversary",
-        {},
-        "date-and-or-time",
-        "1996-04-15"
       ],
       [
         "gender",
@@ -348,50 +396,10 @@
         ]
       ],
       [
-        "adr",
-        {
-          "geo": "geo:12.3457,78.910",
-          "label": "Mr. John Q. Public, Esq.\\nMail Drop: TNE QB\\n123 Main Street\\nAny Town, CA  91921-1234\\nU.S.A."
-        },
-        "text",
-        [
-          "",
-          "",
-          "123 Main Street",
-          "Any Town",
-          "CA",
-          "91921-1234",
-          "U.S.A.",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
         "tz",
         {},
         "text",
         "Raleigh/North America"
-      ],
-      [
-        "tz",
-        {},
-        "utc-offset",
-        "-05:00"
-      ],
-      [
-        "geo",
-        {},
-        "uri",
-        "geo:37.386013,-122.082932"
       ],
       [
         "related",

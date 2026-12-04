@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { isId, nextId } from "@vcards-io/jscontact";
-import { parseVCards } from "@vcards-io/vcard";
+import { parseVCards, type VProperty } from "@vcards-io/vcard";
 import { describe, expect, test } from "vitest";
 import { ConvertContext, ID_PREFIXES, type IdCollection } from "../src/context.js";
 import { isUnsafeKey } from "../src/keys.js";
@@ -66,6 +66,39 @@ describe("groups", () => {
 		expect([...ctx.groups.keys()]).toEqual(["item1", "item2"]);
 		expect(ctx.groups.get("item1")?.members.map((p) => p.name)).toEqual(["TEL"]);
 		expect(ctx.groups.get("item1")?.label?.value).toEqual({ kind: "text", value: "Boat" });
+	});
+});
+
+describe("pick", () => {
+	test("chooses once among the properties of a name that are read", () => {
+		const ctx = contextOf(
+			"X-A;DERIVED=true:0",
+			"X-A;ALTID=1;LANGUAGE=fr:1",
+			"X-A;ALTID=1:2",
+			"X-B:3",
+			"X-A:4",
+		);
+		const seen: VProperty[][] = [];
+		const last = (candidates: VProperty[]) => {
+			seen.push(candidates);
+			return candidates.at(-1);
+		};
+		expect(ctx.pick("X-A", last)).toBe(ctx.pick("X-A", last));
+		// Neither the derived one nor the member of an ALTID set that is not its base.
+		expect(seen.map((candidates) => candidates.map((p) => p.value))).toEqual([
+			[
+				{ kind: "unknown", raw: "2" },
+				{ kind: "unknown", raw: "4" },
+			],
+		]);
+	});
+
+	test("keeps the choice of one name apart from that of another", () => {
+		const ctx = contextOf("X-A:1", "X-B:2");
+		const first = <T>(candidates: T[]) => candidates[0];
+		expect(ctx.pick("X-A", first)?.name).toBe("X-A");
+		expect(ctx.pick("X-B", first)?.name).toBe("X-B");
+		expect(ctx.pick("X-C", first)).toBeUndefined();
 	});
 });
 

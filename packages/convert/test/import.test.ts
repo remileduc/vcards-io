@@ -24,8 +24,8 @@ describe("importVCards", () => {
 			{
 				"@type": "Card",
 				version: "2.0",
+				name: { components: [{ kind: "surname", value: "Second" }] },
 				phones: { tel1: { number: "1", pref: 1 } },
-				vCardProps: [["n", {}, "text", ["Second", "", "", "", "", "", ""]]],
 			},
 		]);
 	});

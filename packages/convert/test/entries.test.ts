@@ -11,8 +11,8 @@ describe("the handlers table", () => {
 		for (const name of HANDLERS.keys()) {
 			expect(PROPERTY_REGISTRY.get(name)?.versions, name).toContain("4.0");
 		}
-		// Checkpoints 3 and 4 of M4 bring N, ADR, GEO, TZ, the dates, their places and X-ABLABEL.
-		expect(HANDLERS.size).toBe(36);
+		// Checkpoint 4 of M4 brings X-ABLABEL and X-ABDATE.
+		expect(HANDLERS.size).toBe(45);
 	});
 
 	test.each([...HANDLERS.keys()])("%s without a value makes nothing and is kept", (name) => {

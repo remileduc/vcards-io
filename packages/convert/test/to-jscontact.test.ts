@@ -99,7 +99,7 @@ describe("vcardToJSContact", () => {
 		expect(source).toEqual(before);
 		expect(vcardToJSContact(source)).toEqual(first);
 		// Copies, not the arrays of the model: editing the Card must not reach the vCard.
-		const kept = first.card.vCardProps?.[1]?.[1]?.[TYPE];
+		const kept = first.card.vCardProps?.[0]?.[1]?.[TYPE];
 		expect(kept).toEqual(["a", "b"]);
 		expect(kept).not.toBe(source.properties[1]?.params.get("TYPE"));
 		const left = Object.values(first.card.phones ?? {})[0]?.vCardParams?.[TYPE];

@@ -1,4 +1,4 @@
-import type { Card, Id, JSContactObject, Pronouns, Title } from "@vcards-io/jscontact";
+import type { Address, Card, Id, JSContactObject, Pronouns, Title } from "@vcards-io/jscontact";
 import {
 	type GroupIndex,
 	groupIndex,
@@ -8,6 +8,7 @@ import {
 	type VCard,
 	type VProperty,
 } from "@vcards-io/vcard";
+import { AlternativeSets } from "./alternatives.js";
 import type { ConvertIssueCode } from "./issue-codes.js";
 import type { ConvertCode, ConvertIssue } from "./issues.js";
 import { GROUP } from "./jcard.js";
@@ -56,20 +57,33 @@ interface GroupRecord {
 	readonly members: GroupMember[];
 }
 
+/** A GEO or a TZ that was read: the member of an Address it gives, the Address still to find. */
+export interface Location {
+	readonly source: VProperty;
+	readonly member: "coordinates" | "timeZone";
+	readonly value: string;
+}
+
 /** What the handlers of one card share: the Card being built, its Ids, its groups, its issues. */
 export class ConvertContext {
 	readonly card: Card = { "@type": "Card", version: "2.0" };
 	/** The groups of the source card, indexed once: a handler never scans the card for one. */
 	readonly groups: GroupIndex;
+	/** Its ALTID sets: the one property of each that is read. */
+	readonly alternatives: AlternativeSets;
+	/** The Address each ADR became, and the GEO and TZ read: they join once every ADR is known. */
+	readonly addressOf = new Map<VProperty, Address>();
+	readonly locations: Location[] = [];
 	/** The groups as converted so far, by name. */
 	private readonly byGroup = new Map<string, GroupRecord>();
-	private readonly picked = new Map<unknown, VProperty | undefined>();
+	private readonly picked = new Map<string, Map<unknown, VProperty | undefined>>();
 	// Same cap as the parser: a card of a million odd lines must not cost a million messages.
 	private readonly collector = new IssueCollector<ConvertCode>();
 	private readonly counters = new Map<IdCollection, number>();
 
 	constructor(private readonly source: VCard) {
 		this.groups = groupIndex(source);
+		this.alternatives = new AlternativeSets(source);
 	}
 
 	get issues(): ConvertIssue[] {
@@ -83,18 +97,26 @@ export class ConvertContext {
 		return `${ID_PREFIXES[collection]}${n}`;
 	}
 
-	/** The one property of a name the Card takes, chosen once by each `choose`: it may come later. */
+	/**
+	 * The one property of a name a handler looks for, chosen once by each `choose` among those
+	 * that are read: it may come later in the card.
+	 */
 	pick(
 		name: string,
 		choose: (candidates: VProperty[]) => VProperty | undefined,
 	): VProperty | undefined {
-		if (!this.picked.has(choose)) {
-			const candidates = this.source.properties.filter(
-				(p) => p.name === name && !isDerived(p),
-			);
-			this.picked.set(choose, choose(candidates));
+		let choices = this.picked.get(name);
+		if (choices === undefined) {
+			choices = new Map();
+			this.picked.set(name, choices);
 		}
-		return this.picked.get(choose);
+		if (!choices.has(choose)) {
+			const candidates = this.source.properties.filter(
+				(p) => p.name === name && !isDerived(p) && !this.alternatives.isAlternative(p),
+			);
+			choices.set(choose, choose(candidates));
+		}
+		return choices.get(choose);
 	}
 
 	/** Files an entry under the next Id of its map, with the parameters no handler read. */

@@ -1,5 +1,5 @@
 import type { Context, Contexts, VCardParams } from "@vcards-io/jscontact";
-import type { VParams, VProperty } from "@vcards-io/vcard";
+import { excerpt, type VParams, type VProperty } from "@vcards-io/vcard";
 import type { ConvertContext } from "./context.js";
 import { toJCardParams } from "./jcard.js";
 
@@ -65,10 +65,36 @@ export class ParamReader {
 	}
 }
 
+/** The value of a parameter that has exactly one. */
+export function soleParam(p: VProperty, name: string): string | undefined {
+	const [only, ...others] = p.params.get(name) ?? [];
+	return others.length === 0 ? only : undefined;
+}
+
 /** Whether a property says it is derived from the others: RFC 9555 2.3.7 lets it go unread. */
 export function isDerived(p: VProperty): boolean {
-	const [only, ...others] = p.params.get("DERIVED") ?? [];
-	return others.length === 0 && only?.toLowerCase() === "true";
+	return soleParam(p, "DERIVED")?.toLowerCase() === "true";
+}
+
+/** Says which parameters are lost, and the group, when the Card has no object to keep them in. */
+export function loseParams(params: ParamReader, ctx: ConvertContext): void {
+	const p = params.source;
+	if (ctx.isTied(p)) {
+		const message = `Group ${excerpt(p.group ?? "")} of ${p.name} dropped: the Card holds the value of ${p.name} and no group of it`;
+		ctx.info("parameter-dropped", message, p);
+	}
+	for (const [name, values] of params.rest) {
+		const message = `Parameter ${excerpt(name)} dropped with its value ${excerpt(values.join(","))}: the Card holds the value of ${p.name} and no parameter of it`;
+		ctx.info("parameter-dropped", message, p);
+	}
+}
+
+/**
+ * SORT-AS is one list whatever its quoting: an item per component of its property, in their
+ * order. The space after a comma is no part of a key (a 3.0 `SORT-STRING:Harten, Rene`).
+ */
+export function sortKeys(values: readonly string[]): string[] {
+	return values.flatMap((value) => value.split(",").map((key) => key.trim()));
 }
 
 /** An object without its undefined properties: what is absent is absent, not `undefined`. */
@@ -94,7 +120,7 @@ export function positiveInteger(value: string): number | undefined {
 	return /^[1-9]\d{0,8}$/.test(value) ? Number(value) : undefined;
 }
 
-const CONTEXT_OF_TYPE: ReadonlyMap<string, Context> = new Map([
+export const CONTEXT_OF_TYPE: ReadonlyMap<string, Context> = new Map([
 	["home", "private"],
 	["work", "work"],
 ]);

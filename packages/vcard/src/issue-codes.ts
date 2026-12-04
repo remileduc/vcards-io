@@ -62,6 +62,7 @@ export const UPGRADE_ISSUE_CODES = [
 	"type-dropped",
 	"adr-extra-components",
 	"adr-label-component",
+	"label-line-break",
 	"value-param-rewritten",
 	"android-custom-unknown-type",
 	"android-nickname",

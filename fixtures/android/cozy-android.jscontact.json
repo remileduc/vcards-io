@@ -10,6 +10,16 @@
       }
     },
     "name": {
+      "components": [
+        {
+          "value": "Test",
+          "kind": "surname"
+        },
+        {
+          "value": "Cozy",
+          "kind": "given"
+        }
+      ],
       "full": "Cozy Test"
     },
     "nicknames": {
@@ -50,80 +60,54 @@
         }
       }
     },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "1 Sample Adress 75001 Paris",
+            "kind": "name"
+          }
+        ],
+        "contexts": {
+          "private": true
+        }
+      },
+      "adr2": {
+        "components": [
+          {
+            "value": "2 Sample Adress 75001 Paris",
+            "kind": "name"
+          }
+        ],
+        "vCardParams": {
+          "type": "home2"
+        }
+      }
+    },
+    "anniversaries": {
+      "date1": {
+        "kind": "wedding",
+        "date": {
+          "year": 2013,
+          "month": 1,
+          "day": 1
+        }
+      },
+      "date2": {
+        "kind": "birth",
+        "date": {
+          "year": 1989,
+          "month": 2,
+          "day": 2
+        }
+      }
+    },
     "notes": {
       "note1": {
         "note": "Something"
       }
     },
     "vCardProps": [
-      [
-        "n",
-        {},
-        "text",
-        [
-          "Test",
-          "Cozy",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "home"
-        },
-        "text",
-        [
-          "",
-          "",
-          "1 Sample Adress 75001 Paris",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "home2"
-        },
-        "text",
-        [
-          "",
-          "",
-          "2 Sample Adress 75001 Paris",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
       [
         "x-android-custom",
         {},
@@ -146,18 +130,6 @@
           "",
           ""
         ]
-      ],
-      [
-        "anniversary",
-        {},
-        "date-and-or-time",
-        "2013-01-01"
-      ],
-      [
-        "bday",
-        {},
-        "date-and-or-time",
-        "1989-02-02"
       ]
     ],
     "remileduc.github.io:formatVersion": 1

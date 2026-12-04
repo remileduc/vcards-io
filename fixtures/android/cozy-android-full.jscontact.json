@@ -75,6 +75,28 @@
       }
     },
     "name": {
+      "components": [
+        {
+          "value": "Smith",
+          "kind": "surname"
+        },
+        {
+          "value": "Jhon",
+          "kind": "given"
+        },
+        {
+          "value": "Middle",
+          "kind": "given2"
+        },
+        {
+          "value": "Dr.",
+          "kind": "title"
+        },
+        {
+          "value": "Suffix",
+          "kind": "credential"
+        }
+      ],
       "full": "Dr. Jhon middle 2, Suffix"
     },
     "nicknames": {
@@ -277,9 +299,40 @@
         }
       }
     },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "678 Plain Home Address\\nAll one field 354\\nBridgeport CT 06",
+            "kind": "name"
+          }
+        ],
+        "contexts": {
+          "private": true
+        }
+      }
+    },
     "links": {
       "link1": {
         "uri": "http://cozy.io"
+      }
+    },
+    "anniversaries": {
+      "date1": {
+        "kind": "birth",
+        "date": {
+          "year": 2015,
+          "month": 3,
+          "day": 3
+        }
+      },
+      "date2": {
+        "kind": "wedding",
+        "date": {
+          "year": 2015,
+          "month": 3,
+          "day": 4
+        }
       }
     },
     "notes": {
@@ -288,20 +341,6 @@
       }
     },
     "vCardProps": [
-      [
-        "n",
-        {},
-        "text",
-        [
-          "Smith",
-          "Jhon",
-          "Middle",
-          "Dr.",
-          "Suffix",
-          "",
-          ""
-        ]
-      ],
       [
         "x-phonetic-first-name",
         {},
@@ -319,45 +358,6 @@
         {},
         "text",
         "Smiss"
-      ],
-      [
-        "bday",
-        {},
-        "date-and-or-time",
-        "2015-03-03"
-      ],
-      [
-        "adr",
-        {
-          "type": "home"
-        },
-        "text",
-        [
-          "",
-          "",
-          "678 Plain Home Address\\nAll one field 354\\nBridgeport CT 06",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "anniversary",
-        {},
-        "date-and-or-time",
-        "2015-03-04"
       ],
       [
         "x-android-custom",

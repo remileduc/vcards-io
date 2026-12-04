@@ -18,6 +18,41 @@ const OWN: Record<string, Card> = {
 		version: "2.0",
 		phones: { tel1: { number: "tel:+1-555-555-5555" } },
 	},
+	// An ALTID set makes no `localizations` (2026-12-02): its base is read, with the ALTID and
+	// the LANGUAGE it has, and the other language is kept as it is. No `language` is made up.
+	"figure-03": {
+		"@type": "Card",
+		version: "2.0",
+		name: { full: "John Doe" },
+		titles: {
+			title1: { name: "Boss", kind: "title", vCardParams: { altid: "1", language: "EN" } },
+		},
+		vCardProps: [["title", { altid: "1", language: "fr" }, "text", "Patron"]],
+	},
+	"figure-04": {
+		"@type": "Card",
+		version: "2.0",
+		name: { full: "John Doe" },
+		titles: { title1: { name: "Boss", kind: "title", vCardParams: { altid: "1" } } },
+		vCardProps: [["title", { altid: "1", language: "fr" }, "text", "Patron"]],
+	},
+	// The pronunciation is that of the name itself, not a patch of another language.
+	"figure-05": {
+		"@type": "Card",
+		version: "2.0",
+		language: "zh-Hant",
+		name: {
+			components: [
+				{ kind: "surname", value: "孫", phonetic: "syun1" },
+				{ kind: "given", value: "中山", phonetic: "zung1saan1" },
+				{ kind: "given2", value: "文", phonetic: "man4" },
+				{ kind: "given2", value: "逸仙", phonetic: "jat6sin1" },
+			],
+			phoneticSystem: "jyut",
+			phoneticScript: "Latn",
+			vCardParams: { altid: "1", language: "zh-Hant" },
+		},
+	},
 	// A PROP-ID is no Id here: it stays a parameter (2026-12-02).
 	"figure-06": {
 		"@type": "Card",
@@ -77,20 +112,52 @@ const OWN: Record<string, Card> = {
 			["jsprop", { jsptr: "phones/phone1/example.com:foo~1bar" }, "text", '"tux hux"'],
 		],
 	},
+	// JSCOMPS is not read (2026-12-02): the components come in the order of the value, without
+	// `isOrdered` or a separator, and the parameter stays one.
+	"figure-51": {
+		"@type": "Card",
+		version: "2.0",
+		name: {
+			components: [
+				{ kind: "surname", value: "Doe" },
+				{ kind: "given", value: "Jane" },
+			],
+			vCardParams: { jscomps: ";1;0" },
+		},
+	},
+	"figure-52": {
+		"@type": "Card",
+		version: "2.0",
+		name: {
+			components: [
+				{ kind: "surname", value: "Stevenson" },
+				{ kind: "given", value: "John" },
+				{ kind: "given2", value: "Philip" },
+				{ kind: "given2", value: "Paul" },
+				{ kind: "credential", value: "M.D." },
+				{ kind: "generation", value: "Jr." },
+			],
+			vCardParams: { jscomps: ";1;2;2,1;0;6;4,1" },
+		},
+	},
+	"figure-53": {
+		"@type": "Card",
+		version: "2.0",
+		addresses: {
+			adr1: {
+				components: [
+					{ kind: "number", value: "54321" },
+					{ kind: "name", value: "Oak St" },
+					{ kind: "locality", value: "Reston" },
+				],
+				vCardParams: { jscomps: "s,\\, ;10;s, ;11;3" },
+			},
+		},
+	},
 };
 
 /** The figures no handler converts yet. A checkpoint of M4 ends with its own taken off. */
 const PENDING = new Set([
-	// Checkpoint 3: ALTID sets, N, ADR and the anniversaries.
-	"figure-03",
-	"figure-04",
-	"figure-05",
-	"figure-09",
-	"figure-12",
-	"figure-15",
-	"figure-51",
-	"figure-52",
-	"figure-53",
 	// Checkpoint 4: X-ABLabel.
 	"figure-40",
 ]);

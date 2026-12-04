@@ -18,18 +18,18 @@ export function listOf(p: VProperty): string[] {
 	return p.value.kind === "text-list" ? p.value.values.filter((value) => value !== "") : [];
 }
 
+/** A `geo:` URI that says something, the one form the `coordinates` of an Address have. */
+export function geoUri(value: string): string | undefined {
+	return /^geo:./i.test(value) ? value : undefined;
+}
+
 const MINUTE = 60_000;
 
 /**
- * A date and time as a UTCDateTime, undefined without a full date: what the value does not
- * say is read as UTC, or as midnight, with a warning. Throws a RangeError for a field out of range.
+ * The instant a date and time names, undefined without a full date or out of the four digits
+ * of a year: no zone is UTC, no time midnight. Throws a RangeError for a field out of range.
  */
-export function utcDateTime(
-	value: DateAndOrTime,
-	what: string,
-	source: VProperty,
-	ctx: ConvertContext,
-): UTCDateTime | undefined {
+export function utcOf(value: DateAndOrTime): UTCDateTime | undefined {
 	const { year, month, day, hour, minute = 0, second = 0, zone } = value;
 	if (year === undefined || month === undefined || day === undefined) return undefined;
 	// For its check alone: a Date would roll a 30th of February over into March without a word.
@@ -44,10 +44,22 @@ export function utcDateTime(
 	// The offset may have taken it out of the four digits a UTCDateTime has for the year.
 	const utcYear = date.getUTCFullYear();
 	if (!(utcYear >= 0 && utcYear <= 9999)) return undefined;
-	if (hour === undefined) {
+	return date.toISOString().replace(/\.\d+Z$/, "Z");
+}
+
+/** `utcOf` for a value of the Card: what the value does not say is said with a warning. */
+export function utcDateTime(
+	value: DateAndOrTime,
+	what: string,
+	source: VProperty,
+	ctx: ConvertContext,
+): UTCDateTime | undefined {
+	const utc = utcOf(value);
+	if (utc === undefined) return undefined;
+	if (value.hour === undefined) {
 		ctx.warn("utc-assumed", `${what} is a date without a time: read as midnight UTC`, source);
-	} else if (zone === undefined) {
+	} else if (value.zone === undefined) {
 		ctx.warn("utc-assumed", `${what} has no time zone: read as UTC`, source);
 	}
-	return date.toISOString().replace(/\.\d+Z$/, "Z");
+	return utc;
 }

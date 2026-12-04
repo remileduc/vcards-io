@@ -1676,3 +1676,140 @@ takes a thousand such lines in one card to hide a warning, and
 `issues-truncated` says so. And `DERIVED=true` still skips any
 property: only a converter from JSContact writes it, on a value it
 derived.
+
+2026-12-04 The hard handlers: what checkpoint 3 settled
+-------------------------------------------------------
+
+Checkpoint 3 of M4 is built: N, ADR with GEO and TZ, the dates with
+their places, the ALTID sets and PHONETIC, nine more handlers and 52 of
+the 53 figures of RFC 9555 green, figure 40 being of checkpoint 4. Nine
+points were settled on the way. The ALTID sets are indexed once per card
+and a member that is no base never reaches a handler: it is kept in
+`vCardProps` by the main loop, and `ctx.pick` does not offer it, so the
+FN of the fewest parameters is chosen among the bases. No `language` is
+made up for the Card from the languages of its sets, as figure 3 does:
+a value the file does not hold is not written. PHONETIC is read on N and
+ADR only, the two properties RFC 9554 defines it for; elsewhere it is a
+parameter like another. A property that has it is the pronunciation of
+another and never a name or an address by itself, so one without a base
+is kept in `vCardProps`, where showing `syun1` as the surname was the
+alternative. It is merged only when RFC 9554 4.6 holds, a system or a
+script named and no value said that the base has not at that position:
+a partial merge would lose the rest in silence. Its `LANGUAGE` has no
+place in a Card that has one pronunciation and no `localizations`, and
+is reported lost. The components of an ADR come in the order of the
+seven of RFC 6350, those RFC 9554 added standing where the one they
+detail stood. RFC 9555 2.6.1 says left to right, which would put the
+street number after the country, and its own figure 15 prints number,
+name, locality: the figure is followed, the order having no meaning
+while `isOrdered` is false and reading better in the backup. The plan
+dropped the extended address and the street as soon as any of the
+eleven new components was set, as RFC 9554 advises; it is now each for
+its own details, since a lone `room` beside a street cost the street,
+and the drop is said with an `info`: the two are taken to say the same
+thing and nothing checks it. A GEO or a TZ may stand before its ADR, so
+both wait until every property is read. Each joins the Address of the
+ADR of its group or, without a group, of the one ADR that has none,
+when that one has no such member yet and the line says no more than
+the Address does; else it makes an Address of its own, which a later
+one of a group that had none joins the same way. This is RFC 9555
+2.8.3 and two things more: an ungrouped GEO and TZ of a card without
+ADR are one Address, where two would have said two places, and when
+every ADR has a group the only one of the card takes what has none.
+The cost is the Id of such an Address, numbered after those of the ADR
+whatever the order of the file. A time zone is told by its
+shape and not looked up with `Intl`: the runtime's database differs
+from one browser to the next, and a file must not convert in two ways.
+`Raleigh/North America`, the example of RFC 6350, is no zone by the
+space in it; `TZ:-0500`, which the same RFC writes without `VALUE`, is
+read as the offset it is. Of a date, a time is kept only where JSContact
+has a place for it, a Timestamp, which takes a whole date and a zone;
+any other time is dropped with a warning, the date kept, which is what
+a birthday is. A date whose `CALSCALE` is not `gregorian` is kept in
+`vCardProps`: RFC 9553 wants Gregorian numbers whatever the scale, RFC
+9555 2.3.4 copies the parameter and says nothing of the numbers, and no
+conversion is done here; Apple's `X-ALTBDAY;CALSCALE=chinese` is no
+BDAY and was already kept. A place goes with the first date of its
+kind, wherever both stand, and a BIRTHPLACE without a BDAY is kept in
+`vCardProps`, an Anniversary having no place without a date. A Card has
+one name, the first N that holds one. FN used to replace the Name
+object, which is now written by both in place: the group of N knows the
+object it gave its name to. And `ctx.pick` keeps one choice per name
+and function, where it kept one per function: the dates of two kinds
+share theirs. `CC` is kept as written when it is two letters, Apple's
+being uppercased by the normaliser already. Two codes are new,
+`time-dropped` and `component-dropped`.
+The cold review fuzzed 530 000 cards without a throw, an invalid Card
+or a backup that did not read back, timed 100 000 lines of each kind
+as linear, and found four things worth a change, all made. A
+pronunciation was checked against the value as written and not as
+read: `pe` for a surname the name reads as its secondary surname, or
+the pronunciation of a street the address reads in detail, was merged
+for the rest and lost for itself, in silence. The two lines are now
+read by the same rules and the pronunciation is merged whole or kept
+whole. A `SCRIPT` of several values was taken with the line and said
+nowhere: only what was read is taken, the rest reported. The GEO and
+TZ of no group went to an ADR of no group only when the card had no
+other ADR, where RFC 9555 2.8.3 says they go together whenever the
+others have a group; the plan had the narrower rule and is corrected.
+And the `info` of a dropped street did not say which street: it quotes
+the value, cut short, so the report alone gives it back. Smaller ones
+went with them: `geo:` alone is no coordinates, an ADR whose own `TZ`
+or `GEO` parameter could not be read takes no second one from a
+property, and the language of the Card that chooses a base is the one
+the Card takes. One is left as it is: the base of a set is chosen
+before anything is read, as the plan has it, so a set whose base is a
+text BDAY converts none of its dates and keeps them all. Two that were
+the normaliser's or older than this checkpoint were settled with the
+user the same day. A `LABEL` parameter written `"line1\nline2"`, as
+the example of RFC 6350 6.3.1 is, gave a backslash and an `n` in
+`full`, RFC 6868 having `^n` for a line break: a rule of the
+normaliser now reads `\n` as one in every `LABEL` parameter of an ADR,
+with an `info` (`label-line-break`), and nothing else as an escape.
+It runs last and on every such parameter, the one a 2.1 `LABEL`
+property became included, where AOSP's 2.1 has no `\n`: read only on
+a parameter that came as one, a second pass over the result would
+have read the others, and the normaliser is idempotent. And a 3.0
+`SORT-STRING:Harten, Rene` gave the keys of two kinds, the second
+with its space, the normaliser handing it over as a `SORT-AS` whose
+commas separate: the converter trims each key, on N and on ORG.
+Of the mutations of the code that no test caught, seven now have a
+test; a quadratic join still passes the suite, which asserts a count
+and no time, and was timed by hand.
+
+2026-12-04 Checkpoint 3, code review: nothing lost for a guess
+--------------------------------------------------------------
+
+A code review of checkpoint 3 found ten things; eight are changed, on
+the rule that most files come from tools and a rare case earns little
+code. Four change what checkpoint 3 settled. The extended address or
+the street of an ADR was dropped as soon as one of its details was
+set, the two taken to say the same and nothing checking it: `c/o Mrs
+Smith` was lost to a lone floor, and the `info` gave back forty
+characters. It is now dropped only when the details say every word of
+it, a word being a run of letters or of digits, in any order; one that
+says more is read beside its details, said twice and never lost. The
+same holds for the line that pronounces an ADR, so a pronunciation
+whose street says more than its details is kept whole in `vCardProps`
+when the base reads no street. A date with a time and an offset was a
+Timestamp in UTC, which made `BDAY:19900101T000000+0100` the 31st of
+December without a word: a Timestamp is now made only when it is on
+the day written, else the time is dropped with the existing warning
+and the date kept, so that the date of a Timestamp in UTC is always
+the birthday and an export can write it. The pronunciation of an
+ALTID set went to its base whatever the set held: with the name
+written in two languages nothing says which one is pronounced, so it
+is merged only when the base is the only member written, and else
+kept as it is. And a GEO and a TZ that the Address of their ADR
+refused, for another context or for saying it already, made an
+Address each: the first one made for a group is now tried after that
+of the ADR, so they are one. Two smaller ones: a GEO or a TZ that
+says what its Address says already joins it and makes no empty
+second, and `CC` is written in capitals, as ISO 3166-1 has it and as
+the normaliser writes Apple's, where it was kept as written. Two are
+left as they are. A text such as `N/A` still reads as a zone by its
+shape: a list of areas would not spare a consumer the check, a name
+of the right shape being unknown to one runtime or another anyway.
+And the base of a set is still matched to the language of the Card by
+the whole tag, `fr-CA` being no `fr`: a converter writes the same
+tag on both, and the member passed over is kept.

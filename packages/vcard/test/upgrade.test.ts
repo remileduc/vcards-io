@@ -258,6 +258,36 @@ describe("standard rules", () => {
 		expect(codes(issues)).toEqual(["label-to-adr"]);
 	});
 
+	test("a \\n in a LABEL parameter is a line break, as RFC 6350 prints its own example", () => {
+		const { props, issues } = upgrade(
+			"4.0",
+			'ADR;LABEL="1 Main St\\nAny Town\\NU.S.A.":;;1 Main St;;;;',
+			'ADR;LABEL="C:\\temp^n2 Side St":;;2 Side St;;;;',
+		);
+		expect(params(props[0])).toEqual({ LABEL: ["1 Main St\nAny Town\nU.S.A."] });
+		// Nothing else is an escape in a parameter, and `^n` was a line break already.
+		expect(params(props[1])).toEqual({ LABEL: ["C:\\temp\n2 Side St"] });
+		expect(issues).toEqual([
+			{
+				severity: "info",
+				code: "label-line-break",
+				message: "\\n in the LABEL parameter read as a line break",
+				line: 3,
+				property: "ADR",
+			},
+		]);
+	});
+
+	test("so is the one a 2.1 LABEL leaves in the parameter it becomes", () => {
+		const { props, issues } = upgrade(
+			"2.1",
+			"ADR;HOME:;;1 Main;;;;",
+			"LABEL;HOME:1 Main\\nTown",
+		);
+		expect(params(props[0])).toEqual({ TYPE: ["home"], LABEL: ["1 Main\nTown"] });
+		expect(codes(issues)).toEqual(["label-merged", "label-line-break"]);
+	});
+
 	test("SORT-STRING becomes SORT-AS on N, or stays when there is no room", () => {
 		const moved = upgrade("3.0", "N:Harten;Rene", "SORT-STRING:Harten");
 		expect(moved.props.map((p) => p.name)).toEqual(["N"]);

@@ -10,6 +10,16 @@
       }
     },
     "name": {
+      "components": [
+        {
+          "value": "Test",
+          "kind": "surname"
+        },
+        {
+          "value": "Cozy",
+          "kind": "given"
+        }
+      ],
       "full": "Cozy Test"
     },
     "organizations": {
@@ -61,11 +71,77 @@
         }
       }
     },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "1 Sample Adress",
+            "kind": "name"
+          },
+          {
+            "value": "PARIS",
+            "kind": "locality"
+          },
+          {
+            "value": "75001",
+            "kind": "postcode"
+          },
+          {
+            "value": "FRANCE",
+            "kind": "country"
+          }
+        ],
+        "contexts": {
+          "private": true
+        }
+      },
+      "adr2": {
+        "components": [
+          {
+            "value": "2 Sample Address",
+            "kind": "name"
+          },
+          {
+            "value": "PARIS",
+            "kind": "locality"
+          },
+          {
+            "value": "75002",
+            "kind": "postcode"
+          },
+          {
+            "value": "FRANCE",
+            "kind": "country"
+          }
+        ],
+        "contexts": {
+          "work": true
+        }
+      }
+    },
     "links": {
       "link1": {
         "uri": "http://test.example.com",
         "vCardParams": {
           "group": "item1"
+        }
+      }
+    },
+    "anniversaries": {
+      "date1": {
+        "kind": "birth",
+        "date": {
+          "year": 1989,
+          "month": 2,
+          "day": 2
+        }
+      },
+      "date2": {
+        "kind": "wedding",
+        "date": {
+          "year": 2013,
+          "month": 1,
+          "day": 1
         }
       }
     },
@@ -75,80 +151,6 @@
       }
     },
     "vCardProps": [
-      [
-        "n",
-        {},
-        "text",
-        [
-          "Test",
-          "Cozy",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "home"
-        },
-        "text",
-        [
-          "",
-          "",
-          "1 Sample Adress",
-          "PARIS",
-          "",
-          "75001",
-          "FRANCE",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "work"
-        },
-        "text",
-        [
-          "",
-          "",
-          "2 Sample Address",
-          "PARIS",
-          "",
-          "75002",
-          "FRANCE",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "bday",
-        {},
-        "date-and-or-time",
-        "1989-02-02"
-      ],
       [
         "x-ablabel",
         {
@@ -164,14 +166,6 @@
         },
         "text",
         "truc"
-      ],
-      [
-        "anniversary",
-        {
-          "group": "item3"
-        },
-        "date-and-or-time",
-        "2013-01-01"
       ]
     ],
     "remileduc.github.io:formatVersion": 1

@@ -13,6 +13,16 @@
       }
     },
     "name": {
+      "components": [
+        {
+          "value": "Test",
+          "kind": "surname"
+        },
+        {
+          "value": "Cozy",
+          "kind": "given"
+        }
+      ],
       "full": "Cozy Test"
     },
     "organizations": {
@@ -70,90 +80,73 @@
         }
       }
     },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "43 rue blabla",
+            "kind": "name"
+          },
+          {
+            "value": "Paris",
+            "kind": "locality"
+          },
+          {
+            "value": "750000",
+            "kind": "postcode"
+          },
+          {
+            "value": "France",
+            "kind": "country"
+          }
+        ],
+        "contexts": {
+          "private": true
+        },
+        "pref": 1
+      },
+      "adr2": {
+        "components": [
+          {
+            "value": "18 rue poulet",
+            "kind": "name"
+          },
+          {
+            "value": "Paris",
+            "kind": "locality"
+          },
+          {
+            "value": "75000",
+            "kind": "postcode"
+          },
+          {
+            "value": "France",
+            "kind": "country"
+          }
+        ],
+        "countryCode": "FR",
+        "contexts": {
+          "work": true
+        },
+        "pref": 1
+      }
+    },
+    "anniversaries": {
+      "date1": {
+        "kind": "birth",
+        "date": {
+          "year": 1999,
+          "month": 2,
+          "day": 1
+        }
+      }
+    },
     "notes": {
       "note1": {
         "note": "Something"
       }
     },
     "vCardProps": [
-      [
-        "n",
-        {},
-        "text",
-        [
-          "Test",
-          "Cozy",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "home",
-          "pref": "1"
-        },
-        "text",
-        [
-          "",
-          "",
-          "43 rue blabla",
-          "Paris",
-          "",
-          "750000",
-          "France",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "work",
-          "pref": "1",
-          "cc": "FR",
-          "group": "item1"
-        },
-        "text",
-        [
-          "",
-          "",
-          "18 rue poulet",
-          "Paris",
-          "",
-          "75000",
-          "France",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "bday",
-        {},
-        "date-and-or-time",
-        "1999-02-01"
-      ],
       [
         "x-abuid",
         {},

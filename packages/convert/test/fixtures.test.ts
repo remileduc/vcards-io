@@ -15,9 +15,16 @@ const EXPECTED_ISSUES: Record<string, string[]> = {
 	"other/cozy-contactA-davdroid.vcf": ["begin-end-dropped"],
 	// `FN;PID=1.1`, once in each of its four cards: a name has no place for a PID.
 	"rfc/rfc6350-sync.vcf": Array.from({ length: 4 }, () => "parameter-dropped"),
-	"rfc/rfc9554-properties.vcf": ["derived-skipped"],
-	// `FN;LANGUAGE=EN` of figure 3, and the derived FN of figure 51.
-	"rfc/rfc9555-figures.vcf": ["parameter-dropped", "derived-skipped"],
+	// The street of the ADR of section 2.1, written again as a number and a name.
+	"rfc/rfc9554-properties.vcf": ["component-dropped", "derived-skipped"],
+	// `FN;LANGUAGE=EN` of figure 3, the `LANGUAGE=yue` of the pronunciation of figure 5, which
+	// the Name has no place for, the derived FN of figure 51 and the street of figure 15.
+	"rfc/rfc9555-figures.vcf": [
+		"parameter-dropped",
+		"parameter-dropped",
+		"derived-skipped",
+		"component-dropped",
+	],
 	// `REV:19951031T222710`, the form versit prints.
 	"rfc/versit21-properties.vcf": ["utc-assumed"],
 };

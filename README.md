@@ -23,10 +23,11 @@ JSContact (RFC 9553) with reusable libraries:
 Status: milestones 0 to 3 are done: `@vcards-io/vcard` reads, normalises
 and writes, and `@vcards-io/jscontact` has the types, the validator, the
 patches and the JSON backup format. Milestone 4 (`@vcards-io/convert`,
-vCard to JSContact) is under way: two checkpoints of four are done, and
-a file is imported with its phones, emails, organizations, links and the
-like as JSContact; the structured name, the addresses and the dates are
-still kept as unmapped data. The specification, architecture and
+vCard to JSContact) is under way: three checkpoints of four are done,
+and a file is imported with its names, phones, emails, addresses,
+organizations, dates, links and the like as JSContact; the custom labels
+of a phone (`X-ABLabel`, Android's `TYPE=X-...`) and its "other" dates
+are still kept as unmapped data. The specification, architecture and
 milestones are in `docs/plan.md`; device behaviour in `docs/interop.md`;
 decisions in `docs/decisions.md`.
 

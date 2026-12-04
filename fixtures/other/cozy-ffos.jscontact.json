@@ -3,6 +3,16 @@
     "@type": "Card",
     "version": "2.0",
     "name": {
+      "components": [
+        {
+          "value": "Firefox",
+          "kind": "surname"
+        },
+        {
+          "value": "Barbara",
+          "kind": "given"
+        }
+      ],
       "full": "Barbara Firefox"
     },
     "phones": {
@@ -13,22 +23,6 @@
         }
       }
     },
-    "vCardProps": [
-      [
-        "n",
-        {},
-        "text",
-        [
-          "Firefox",
-          "Barbara",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ]
-    ],
     "remileduc.github.io:formatVersion": 1
   }
 ]

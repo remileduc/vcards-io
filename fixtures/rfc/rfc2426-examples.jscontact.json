@@ -42,44 +42,46 @@
         }
       }
     },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "6544 Battleford Drive",
+            "kind": "name"
+          },
+          {
+            "value": "Raleigh",
+            "kind": "locality"
+          },
+          {
+            "value": "NC",
+            "kind": "region"
+          },
+          {
+            "value": "27613-3502",
+            "kind": "postcode"
+          },
+          {
+            "value": "U.S.A.",
+            "kind": "country"
+          }
+        ],
+        "contexts": {
+          "work": true
+        },
+        "vCardParams": {
+          "type": [
+            "postal",
+            "parcel"
+          ]
+        }
+      }
+    },
     "links": {
       "link1": {
         "uri": "http://home.earthlink.net/~fdawson"
       }
     },
-    "vCardProps": [
-      [
-        "adr",
-        {
-          "type": [
-            "work",
-            "postal",
-            "parcel"
-          ]
-        },
-        "text",
-        [
-          "",
-          "",
-          "6544 Battleford Drive",
-          "Raleigh",
-          "NC",
-          "27613-3502",
-          "U.S.A.",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ]
-    ],
     "remileduc.github.io:formatVersion": 1
   },
   {
@@ -121,35 +123,35 @@
         }
       }
     },
-    "vCardProps": [
-      [
-        "adr",
-        {
-          "type": "work"
-        },
-        "text",
-        [
-          "",
-          "",
-          "501 E. Middlefield Rd.",
-          "Mountain View",
-          "CA",
-          " 94043",
-          "U.S.A.",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ]
-    ],
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "501 E. Middlefield Rd.",
+            "kind": "name"
+          },
+          {
+            "value": "Mountain View",
+            "kind": "locality"
+          },
+          {
+            "value": "CA",
+            "kind": "region"
+          },
+          {
+            "value": " 94043",
+            "kind": "postcode"
+          },
+          {
+            "value": "U.S.A.",
+            "kind": "country"
+          }
+        ],
+        "contexts": {
+          "work": true
+        }
+      }
+    },
     "remileduc.github.io:formatVersion": 1
   }
 ]

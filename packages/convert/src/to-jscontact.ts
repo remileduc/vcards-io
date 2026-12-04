@@ -1,5 +1,6 @@
 import { type Card, validateCard } from "@vcards-io/jscontact";
 import type { VCard, VProperty } from "@vcards-io/vcard";
+import { joinLocations } from "./addresses.js";
 import { ConvertContext } from "./context.js";
 import { HANDLERS } from "./handlers.js";
 import type { ConvertIssue } from "./issues.js";
@@ -35,9 +36,12 @@ export function vcardToJSContact(card: VCard): ConvertResult {
 			);
 			continue;
 		}
-		const isConverted = HANDLERS.get(p.name)?.(p, ctx) ?? false;
+		// What says the base of an ALTID set again in another language is kept, not read twice.
+		const handler = ctx.alternatives.isAlternative(p) ? undefined : HANDLERS.get(p.name);
+		const isConverted = handler?.(p, ctx) ?? false;
 		if (!isConverted) keepInVCardProps(p, ctx);
 	}
+	joinLocations(ctx);
 	ctx.closeGroups();
 	// It checks types only; a refusal is a fault of this converter, said rather than hidden.
 	for (const found of validateCard(ctx.card).issues) {

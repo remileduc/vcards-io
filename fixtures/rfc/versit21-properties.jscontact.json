@@ -5,6 +5,28 @@
     "uid": "19950401-080045-40000F192713-0052",
     "updated": "1995-10-31T22:27:10Z",
     "name": {
+      "components": [
+        {
+          "value": "Public",
+          "kind": "surname"
+        },
+        {
+          "value": "John",
+          "kind": "given"
+        },
+        {
+          "value": "Quinlan",
+          "kind": "given2"
+        },
+        {
+          "value": "Mr.",
+          "kind": "title"
+        },
+        {
+          "value": "Esq.",
+          "kind": "credential"
+        }
+      ],
       "full": "Mr. John Q. Public, Esq."
     },
     "organizations": {
@@ -76,9 +98,122 @@
         }
       }
     },
+    "addresses": {
+      "adr1": {
+        "full": "123 Winding Way\r\n  Any Town, CA 12345\r\n  USA"
+      },
+      "adr2": {
+        "components": [
+          {
+            "value": "P.O. Box 101",
+            "kind": "postOfficeBox"
+          },
+          {
+            "value": "Suite 101",
+            "kind": "apartment"
+          },
+          {
+            "value": "123 Main Street",
+            "kind": "name"
+          },
+          {
+            "value": "Any Town",
+            "kind": "locality"
+          },
+          {
+            "value": "CA",
+            "kind": "region"
+          },
+          {
+            "value": "91921-1234",
+            "kind": "postcode"
+          }
+        ],
+        "contexts": {
+          "private": true
+        },
+        "full": "Suite 101\r\n123 Main Street\r\nAny Town, CA 91921-1234",
+        "vCardParams": {
+          "type": "dom"
+        }
+      },
+      "adr3": {
+        "components": [
+          {
+            "value": "P.O. Box 101",
+            "kind": "postOfficeBox"
+          },
+          {
+            "value": "Any Town",
+            "kind": "locality"
+          },
+          {
+            "value": "CA",
+            "kind": "region"
+          },
+          {
+            "value": "91921-1234",
+            "kind": "postcode"
+          }
+        ],
+        "contexts": {
+          "work": true,
+          "private": true
+        },
+        "vCardParams": {
+          "type": [
+            "dom",
+            "postal"
+          ]
+        }
+      },
+      "adr4": {
+        "full": "P. O. Box 456\r\n123 Main Street\r\nAny Town, CA 91921-1234",
+        "vCardParams": {
+          "type": [
+            "dom",
+            "postal"
+          ]
+        }
+      },
+      "adr5": {
+        "full": "Suite 101\r\n123 Main Street\r\nAny Town, CA 91921-1234\r\nU.S.A.",
+        "vCardParams": {
+          "type": [
+            "intl",
+            "parcel"
+          ]
+        }
+      },
+      "adr6": {
+        "coordinates": "geo:37.24,-17.87",
+        "timeZone": "Etc/GMT+5"
+      },
+      "adr7": {
+        "timeZone": "Etc/GMT+8"
+      }
+    },
     "links": {
       "link1": {
         "uri": "http://abc.com/pub/directory/northam/jpublic.ecd"
+      }
+    },
+    "anniversaries": {
+      "date1": {
+        "kind": "birth",
+        "date": {
+          "year": 1995,
+          "month": 4,
+          "day": 15
+        }
+      },
+      "date2": {
+        "kind": "birth",
+        "date": {
+          "year": 1995,
+          "month": 4,
+          "day": 15
+        }
       }
     },
     "notes": {
@@ -106,47 +241,6 @@
     },
     "vCardProps": [
       [
-        "adr",
-        {
-          "label": "123 Winding Way\r\n  Any Town, CA 12345\r\n  USA"
-        },
-        "text",
-        [
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "n",
-        {},
-        "text",
-        [
-          "Public",
-          "John",
-          "Quinlan",
-          "Mr.",
-          "Esq.",
-          "",
-          ""
-        ]
-      ],
-      [
         "n",
         {},
         "text",
@@ -161,165 +255,10 @@
         ]
       ],
       [
-        "bday",
-        {},
-        "date-and-or-time",
-        "1995-04-15"
-      ],
-      [
-        "bday",
-        {},
-        "date-and-or-time",
-        "1995-04-15"
-      ],
-      [
-        "adr",
-        {
-          "type": [
-            "dom",
-            "home"
-          ],
-          "label": "Suite 101\r\n123 Main Street\r\nAny Town, CA 91921-1234"
-        },
-        "text",
-        [
-          "P.O. Box 101",
-          "Suite 101",
-          "123 Main Street",
-          "Any Town",
-          "CA",
-          "91921-1234",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": [
-            "dom",
-            "work",
-            "home",
-            "postal"
-          ]
-        },
-        "text",
-        [
-          "P.O. Box 101",
-          "",
-          "",
-          "Any Town",
-          "CA",
-          "91921-1234",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": [
-            "dom",
-            "postal"
-          ],
-          "label": "P. O. Box 456\r\n123 Main Street\r\nAny Town, CA 91921-1234"
-        },
-        "text",
-        [
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": [
-            "intl",
-            "parcel"
-          ],
-          "label": "Suite 101\r\n123 Main Street\r\nAny Town, CA 91921-1234\r\nU.S.A."
-        },
-        "text",
-        [
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
         "mailer",
         {},
         "text",
         "ccMail 2.2"
-      ],
-      [
-        "tz",
-        {},
-        "utc-offset",
-        "-05:00"
-      ],
-      [
-        "tz",
-        {},
-        "utc-offset",
-        "-08:00"
-      ],
-      [
-        "geo",
-        {},
-        "uri",
-        "geo:37.24,-17.87"
       ],
       [
         "agent",

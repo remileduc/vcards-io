@@ -5,6 +5,64 @@
     "name": {
       "full": "Jane Doe"
     },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "54321 Oak St",
+            "kind": "name"
+          },
+          {
+            "value": "Reston",
+            "kind": "locality"
+          },
+          {
+            "value": "VA",
+            "kind": "region"
+          },
+          {
+            "value": "20190",
+            "kind": "postcode"
+          },
+          {
+            "value": "USA",
+            "kind": "country"
+          }
+        ],
+        "countryCode": "US",
+        "contexts": {
+          "work": true
+        }
+      },
+      "adr2": {
+        "components": [
+          {
+            "value": "12345 Elm St",
+            "kind": "name"
+          },
+          {
+            "value": "Reston",
+            "kind": "locality"
+          },
+          {
+            "value": "VA",
+            "kind": "region"
+          },
+          {
+            "value": "20190",
+            "kind": "postcode"
+          },
+          {
+            "value": "USA",
+            "kind": "country"
+          }
+        ],
+        "countryCode": "US",
+        "contexts": {
+          "private": true
+        }
+      }
+    },
     "directories": {
       "dir1": {
         "kind": "directory",
@@ -26,6 +84,33 @@
         "kind": "contact",
         "uri": "mailto:contact@example.com",
         "pref": 1
+      }
+    },
+    "anniversaries": {
+      "date1": {
+        "kind": "death",
+        "date": {
+          "year": 1996,
+          "month": 4,
+          "day": 15
+        },
+        "place": {
+          "full": "Aboard the Titanic, near Newfoundland"
+        }
+      },
+      "date2": {
+        "kind": "death",
+        "date": {
+          "month": 4,
+          "day": 15
+        }
+      },
+      "date3": {
+        "kind": "death",
+        "date": {
+          "@type": "Timestamp",
+          "utc": "1953-10-15T23:10:00Z"
+        }
       }
     },
     "personalInfo": {
@@ -88,12 +173,6 @@
       [
         "deathplace",
         {},
-        "text",
-        "Aboard the Titanic, near Newfoundland"
-      ],
-      [
-        "deathplace",
-        {},
         "uri",
         "http://example.com/ships/titanic.vcf"
       ],
@@ -106,82 +185,8 @@
       [
         "deathdate",
         {},
-        "date-and-or-time",
-        "1996-04-15"
-      ],
-      [
-        "deathdate",
-        {},
-        "date-and-or-time",
-        "--04-15"
-      ],
-      [
-        "deathdate",
-        {},
-        "date-and-or-time",
-        "1953-10-15T23:10:00Z"
-      ],
-      [
-        "deathdate",
-        {},
         "text",
         "circa 1800"
-      ],
-      [
-        "adr",
-        {
-          "type": "work",
-          "cc": "US"
-        },
-        "text",
-        [
-          "",
-          "",
-          "54321 Oak St",
-          "Reston",
-          "VA",
-          "20190",
-          "USA",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "adr",
-        {
-          "type": "home",
-          "cc": "US"
-        },
-        "text",
-        [
-          "",
-          "",
-          "12345 Elm St",
-          "Reston",
-          "VA",
-          "20190",
-          "USA",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
       ]
     ],
     "remileduc.github.io:formatVersion": 1
