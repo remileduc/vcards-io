@@ -2064,6 +2064,136 @@ panel that reads it. Left to settle there (plan, M6): issues raised
 before the entry is filed, lines that make no entry or several, the
 issues of the normaliser, and paths that a merge renaming Ids outdates.
 
+2026-12-04 M4.5 is settled before its code: four checkpoints, no dependency
+---------------------------------------------------------------------------
+
+The spec of M4.5 was a sketch older than the converter. Before any code
+it was read again four ways: against the code of the two packages as
+built, against what M5, M6, M7 and M8 will call, against every
+`*.jscontact.json` (181 Cards, the five passes simulated with one edit
+at a time) and against the registry. The section "Match, diff, merge" of
+plan.md is rewritten from that; the entries below say what changed and
+why. The registry first. `jsondiffpatch` 0.7.7 (`objectHash`) and
+`json-diff-ts` 5.1.2 (`arrayIdentityKeys`) pair by content in arrays
+only and by one key, where a Card keeps its entries in maps keyed by
+Ids and pairs them in two steps; `json-diff-ts` throws on two entries of
+one key, which one number saved twice is. `rfc6902`, `fast-json-patch`,
+`microdiff` and `just-diff` compare by key or position, and none returns
+the pairing the merge needs to rename Ids: each takes a wrapper of the
+size of the code it replaces. Four of them have had a prototype
+pollution advisory, and `microdiff` reads a key with `in`, so an Id of
+`constructor` is compared with `Object.prototype`. The merge packages
+need a common ancestor (`node-diff3`; `trimerge` and `json-diff3`,
+abandoned) or overwrite without a word (`deepmerge`,
+`json-merge-patch`). Two are kept in mind for later and are not needed
+now. `libphonenumber-js/min` (29 kB gzip, no dependency, one maintainer,
+a release every twelve days or so) would tell `06…` from `+336…` given
+a country: 160 of the 161 numbers of the real export start with `+`,
+so nothing asks for it. `diff` (`diffWords`, 2.5 kB gzip) is the option
+M8 already names for long text, in the app. The work is four
+checkpoints by the method of M4 (plan.md, M4.5), one session at a time:
+the second needs the first, the third the second, and all four write
+the same `index.ts`, README and list of exports.
+
+2026-12-04 No merge of two sets, and nothing applies a Change
+-------------------------------------------------------------
+
+Two functions of the sketch are left out (decision of the user).
+`mergeCardSets` fits no caller: the import dialog has one policy for the
+strong pairs, asks for each weak pair and each ambiguous card, and has
+to record which stored Card an action replaced so that Undo can put it
+back. That is a loop over the pairs of `matchCardSets` with one
+`mergeCards` each, and it belongs to the app. "A `Change` can be applied
+as well as shown" had no function behind it and no caller: the diff
+view of M8 only shows changes, and a conflict of a merge is a `replace`
+on a path that exists, taken back with one `jsonPointer.set`. Applying
+any change would have asked more of the pointer code than it does (no
+parent created, no element added to a list). `diffCardSets` returns the
+result of the matching with the changes of each pair, in place of four
+lists of Cards: the weak pairs and the ambiguous cards had no place in
+those, and the diff view reads its four lists off it.
+
+2026-12-04 Entries are aligned by content only, and B takes A's Ids at once
+---------------------------------------------------------------------------
+
+Three things the sketch said of Ids did not hold. It paired entries by
+equal value, by identity for phones, emails and URIs, "then by Id": but
+the Ids of two backups are positions, both have a `tel1`, so the last
+step read two unrelated numbers as one that changed, and a merge kept
+one and reported the other as a conflict. There is no such step: every
+entry type has an identity (plan.md has the table, an Address by its
+components, an Anniversary by its kind, label and date), and what
+neither step pairs is an entry removed and an entry added, both kept by
+a merge. It renamed B's Ids one at a time: B's `tel1` being A's `tel2`
+and the reverse is the normal case with deterministic Ids and cannot be
+done so, so a collection is renamed by its whole map, and `renameId` is
+that for one Id. And it re-keyed with `nextId`, which rescans from 1 and
+is quadratic when it fills a map (45 s for 20 000 entries, measured):
+the merge counts forward as the converter does, by the prefix of the
+collection, `ID_PREFIXES` being in the jscontact package for it
+(decision above). The diff and the merge share that alignment, so a diff
+is the preview of a merge: a `Change` points into A for what A has and
+into the merged Card for what only B has. Its paths are pointers with
+the leading `/`, as those of an issue, which the default
+`ignore: ['updated']` of the sketch was not. `renameId` and
+`removeEntry` follow `organizationId`, a patch that writes one included,
+and the paths of localization patches. They do not follow group names,
+`ALTID`, `PID` or `jscomps` (decision of the user): no export of a phone
+keeps one once converted (3 objects and 2 entries in the fixtures, all
+under `rfc/`), and renaming them would undo the pairing by equal value.
+
+2026-12-04 A merge keeps A's record of the Card and returns a valid Card or none
+--------------------------------------------------------------------------------
+
+`version`, `uid`, `created`, `updated` and `prodId` are never conflicts:
+the merged Card keeps A's, B's where A has none (decision of the user).
+The app assigns a `uid` before it looks for duplicates, so every merge
+of a re-import conflicted on it, and `prefer: 'b'` replaced the key the
+store files the Card under; the `members` and `relatedTo` keys that
+named the `uid` dropped are the app's to rewrite. The result says which
+side `'newer'` chose, a conflict alone did not. A list, a date and the
+PatchObject of a language are single values, never merged member by
+member: a year of A with a day of B is a date nobody wrote. Last, two
+Cards under the cap of the validator can make one over it, which its
+own backup would not read back: `mergeCards` validates its result and
+returns no Card with the validator's errors, the caller keeping both,
+by the rule that a cap is an issue and no exception.
+
+2026-12-04 Matching: what the fixtures said
+-------------------------------------------
+
+The passes hold on the real export: 787 trials of one edit and 600 of
+several never paired a card with the copy of another, and "32 of 106
+names on two cards" is exact. Four things change. The name key was
+"`cardDisplayName`, and none when that line is a phone number, an email
+or (no name)", which the line alone cannot say: the function answers
+its source internally. A card with no key at all is paired by nothing
+but a `uid`: the wording of pass 2 let all of them be `exact` with each
+other. In pass 2, cards of one key pair first with a Card equal to
+them, then in input order: in `rfc6350-sync`, two cards of the same
+keys that differ elsewhere were paired with each other's copy when the
+order of one set changed, against the invariant the tests were to hold,
+which now reads "with the one it was copied from, a Card equal to that
+one, or none". And the ambiguous cards are no rare case: tidying a
+duplicate on the phone leaves 32 of the 32 same-name pairs ambiguous,
+so the dialog asks for them as a matter of course, and each says its
+side, its pass and its candidates. For the same reason an `exact` pair
+is skipped on import only when its diff is empty (decision of the
+user): the keys being the same, a photo or a note may still have been
+added. The export itself could not test twins: the anonymiser gave each
+occurrence of a number its own fake, so no number was on two cards and
+no contact was there twice. It now gives equal numbers equal fakes
+(decision of the user), which says no more of the owner than that two
+cards share a number. The export, anonymised again the same day from
+its original, has 32 numbers on two cards each and 14 pairs of cards of
+the same name, phones and emails, 11 of them equal Cards: the twin rule
+of pass 2 has real cards to pair, where the file is on disk. The
+anonymiser also keeps the leading zeros of a number it used to replace,
+so the file says how many numbers are written `06…` and how many
+`+336…`: one and 160. It does not say that two of them are one number:
+each form gets a fake of its own, and tying them takes the country,
+which is the very question left out of v1.
+
 2026-12-05 A title takes the only organization of its card
 ----------------------------------------------------------
 

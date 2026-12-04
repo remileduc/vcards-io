@@ -282,10 +282,23 @@ function fakeDate(v) {
 }
 
 const usedTels = new Set();
+// Equal numbers get equal fakes: the card matching is tested on cards that share a number.
+const fakeTels = new Map();
 function fakeTel(v) {
 	const digits = v.replace(/\D/g, "");
 	// Nothing to replace, and no fake could ever differ from the empty one already used.
 	if (digits === "") return v;
+	const write = (fake) => {
+		let i = 0;
+		return v.replace(/\d/g, () => fake[i++]);
+	};
+	const leaks = (out) => out.match(/\d{4,}/g)?.some((run) => origDigitRuns.has(run));
+	const known = fakeTels.get(digits);
+	if (known !== undefined) {
+		// The fake was checked as the number was first written; the salt changes with each run.
+		if (leaks(write(known))) throw new Error("a number written two ways leaks: run again");
+		return write(known);
+	}
 	for (let k = 0; ; k++) {
 		const r = rng(`tel|${v}|${k}`);
 		let fake;
@@ -305,12 +318,16 @@ function fakeTel(v) {
 		} else if (v.startsWith("+")) {
 			const cc = /^\+[17]/.test(v) ? 1 : 2;
 			fake = digits.slice(0, cc) + digitsOf(r, digits.length - cc, true);
-		} else fake = digitsOf(r, digits.length, true);
+		} else {
+			// National (06…) or 00 form: the leading zeros say the form, not whose number it is.
+			const zeros = /^0*(?=.)/.exec(digits)[0];
+			fake = zeros + digitsOf(r, digits.length - zeros.length, true);
+		}
 		if (usedTels.has(fake)) continue;
-		let i = 0;
-		const out = v.replace(/\d/g, () => fake[i++]);
-		if (out.match(/\d{4,}/g)?.some((run) => origDigitRuns.has(run))) continue;
+		const out = write(fake);
+		if (leaks(out)) continue;
 		usedTels.add(fake);
+		fakeTels.set(digits, fake);
 		return out;
 	}
 }
