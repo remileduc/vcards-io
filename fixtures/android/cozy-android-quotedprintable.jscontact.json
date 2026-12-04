@@ -1,0 +1,113 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "relatedTo": {
+      "Cozypouet": {
+        "relation": {
+          "remileduc.github.io:assistant": true
+        }
+      }
+    },
+    "name": {
+      "components": [
+        {
+          "value": "de Cozy",
+          "kind": "surname"
+        },
+        {
+          "value": "Testé",
+          "kind": "given"
+        }
+      ],
+      "full": "Testé de Cozy"
+    },
+    "nicknames": {
+      "nick1": {
+        "name": "Cozypseudo"
+      }
+    },
+    "organizations": {
+      "org1": {
+        "name": "Société Cozycloud"
+      }
+    },
+    "titles": {
+      "title1": {
+        "name": "Tésteur Fou",
+        "kind": "title"
+      }
+    },
+    "emails": {
+      "email1": {
+        "address": "cozytest@cozycloud.cc",
+        "contexts": {
+          "work": true
+        }
+      },
+      "email2": {
+        "address": "cozytest2@cozycloud.cc",
+        "contexts": {
+          "private": true
+        }
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "060-000-0000",
+        "features": {
+          "mobile": true
+        }
+      }
+    },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "1, rue Accentuée 75010 Paris",
+            "kind": "name"
+          }
+        ],
+        "contexts": {
+          "private": true
+        }
+      },
+      "adr2": {
+        "components": [
+          {
+            "value": "2 Sample Adress 75001 Paris",
+            "kind": "name"
+          }
+        ],
+        "contexts": {
+          "private": true
+        }
+      }
+    },
+    "anniversaries": {
+      "date1": {
+        "kind": "remileduc.github.io:other",
+        "date": {
+          "year": 2013,
+          "month": 1,
+          "day": 1
+        },
+        "remileduc.github.io:label": "Date Perso"
+      },
+      "date2": {
+        "kind": "birth",
+        "date": {
+          "year": 1989,
+          "month": 2,
+          "day": 2
+        }
+      }
+    },
+    "notes": {
+      "note1": {
+        "note": "Something"
+      }
+    },
+    "remileduc.github.io:formatVersion": 1
+  }
+]

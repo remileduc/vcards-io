@@ -1,0 +1,86 @@
+import { type Card, validateCard } from "@vcards-io/jscontact";
+import type { VCard, VProperty } from "@vcards-io/vcard";
+import { joinLocations } from "./addresses.js";
+import { ConvertContext } from "./context.js";
+import { HANDLERS } from "./handlers.js";
+import type { ConvertIssue } from "./issues.js";
+import { keepInVCardProps } from "./jcard.js";
+import { isDerived } from "./params.js";
+
+export interface ConvertResult {
+	card: Card;
+	issues: ConvertIssue[];
+}
+
+/** The code of the validator for a Card that holds more than one may: no fault of the converter. */
+const TOO_LARGE = "card-too-large";
+
+/**
+ * Converts one 4.0 vCard, so after `upgradeTo40`, to a Card, cut with an error when it makes
+ * more than a Card holds. Throws a RangeError for another version or a date out of range.
+ */
+export function vcardToJSContact(card: VCard): ConvertResult {
+	if (card.version !== "4.0") {
+		throw new RangeError(
+			`vcardToJSContact reads 4.0 cards only, got ${card.version}: call upgradeTo40 first`,
+		);
+	}
+	const total = card.properties.length;
+	const whole = convert(card, total);
+	if (whole.refusal === undefined) return { card: whole.ctx.card, issues: whole.ctx.issues };
+	// The longest run of its first properties that makes a Card: `fits` of them do, `over` do not.
+	let { ctx } = convert(card, 0);
+	let fits = 0;
+	let over = total;
+	while (over - fits > 1) {
+		const middle = fits + Math.floor((over - fits) / 2);
+		const tried = convert(card, middle);
+		if (tried.refusal === undefined) [ctx, fits] = [tried.ctx, middle];
+		else over = middle;
+	}
+	const first = card.properties[fits];
+	const message = `The card is too large for one Card (${whole.refusal}): the last ${total - fits} of its ${total} properties are dropped`;
+	if (first !== undefined) ctx.error("card-truncated", message, first);
+	return { card: ctx.card, issues: ctx.issues };
+}
+
+/** The Card of the first `count` properties, and what the validator says when it is too large. */
+function convert(source: VCard, count: number): { ctx: ConvertContext; refusal?: string } {
+	const card = { ...source, properties: source.properties.slice(0, count) };
+	const ctx = new ConvertContext(card);
+	for (const p of card.properties) {
+		if (isEmptyDelimiter(p)) {
+			ctx.info("begin-end-dropped", `${p.name} is no property of a card: dropped`, p);
+			continue;
+		}
+		if (isDerived(p)) {
+			ctx.info(
+				"derived-skipped",
+				`${p.name} says it is derived from the rest: not converted`,
+				p,
+			);
+			continue;
+		}
+		// What says the base of an ALTID set again in another language is kept, not read twice.
+		const handler = ctx.alternatives.isAlternative(p) ? undefined : HANDLERS.get(p.name);
+		const isConverted = handler?.(p, ctx) ?? false;
+		if (!isConverted) keepInVCardProps(p, ctx);
+	}
+	joinLocations(ctx);
+	ctx.closeGroups();
+	// It checks types only; any other refusal is a fault of this converter, said rather than hidden.
+	const refused = validateCard(ctx.card).issues;
+	const tooLarge = refused.find((found) => found.code === TOO_LARGE);
+	if (tooLarge !== undefined) return { ctx, refusal: tooLarge.message };
+	for (const found of refused) {
+		const message = `The converted Card is not valid (${found.code}): ${found.message}`;
+		ctx.report(found.severity, "card-invalid", message, found.path);
+	}
+	return { ctx };
+}
+
+/** A stray `BEGIN:` or `END:` the reader kept as a property: it holds no data of the contact. */
+function isEmptyDelimiter(p: VProperty): boolean {
+	const isDelimiter = p.name === "BEGIN" || p.name === "END";
+	return isDelimiter && p.value.kind === "unknown" && p.value.raw === "";
+}

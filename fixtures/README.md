@@ -9,7 +9,15 @@ reviewed `.model.json` / `.jscontact.json` snapshots live next to it.
 as objects, binary data as base64), written by `toMatchFileSnapshot` in
 `packages/vcard/test/parse-fixtures.test.ts`. After an intended parser
 change run `pnpm test -- --project vcard -u` and review the diff before
-committing it. `.jscontact.json` arrives with the converter (M4).
+committing it.
+
+`.jscontact.json` is what `importVCards` makes of the file, as the JSON
+backup `serializeCards` writes: an array of Cards, each with its format
+stamp, which `parseCards` reads back. It is written by
+`packages/convert/test/fixtures.test.ts`; after an intended change of the
+converter run `pnpm test -- --project convert -u` and review the diff. The
+issues of the import are not in it: the test lists what the converter may
+say of each fixture.
 
 | Folder       | Content                                                    |
 | ------------ | ---------------------------------------------------------- |
@@ -82,6 +90,7 @@ converter.
 | File                       | Content                                         |
 | -------------------------- | ----------------------------------------------- |
 | `rfc9553-figures.json`     | RFC 9553 figures, each as a complete Card       |
+| `rfc9555-figures.json`     | RFC 9555 figures: vCard lines and their Card    |
 | `rfc9553-registry.json`    | RFC 9553 section 3: types, properties, enums    |
 | `constraints-invalid.json` | one Card per rule of the RFC, breaking it       |
 | `constraints-valid.json`   | Cards a validator must accept                   |
@@ -99,6 +108,26 @@ joined, and figure 36 gets the closing brace of `directories` back. The
 rest is as printed, the leading space of `" Watthana"` (figure 32), the
 language tag `jp` (figure 33) and the truncated photo of figure 38
 included.
+
+`rfc9555-figures.json` holds the 53 figures of RFC 9555, each with its
+`title`, the content lines it prints (`vcard`, unfolded, one string per
+property, without `BEGIN`, `VERSION` or `END`) and the JSON it prints,
+wrapped in a Card (`card`). Members, Ids and values are as printed: the
+RFC names its Ids as it likes (`p1`, `PHONE-A`, `ENTRY-1`), and the
+figures about JSPROP, JSCOMPS, PROP-ID and ALTID sets show a Card this
+project's converter does not make. Both are dealt with in
+`packages/convert/test/figures.test.ts`, never here. Six misprints are
+corrected. Figure 5 prints `LANGUAGE=zh-Hant` for the content line
+`LANGUAGE:zh-Hant`. Figure 9 prints `"year": 15` for the day of the
+second date. Figures 20 and 37 print a `...` line inside their JSON, and
+figure 47 a trailing comma. Figure 53 swaps street number and street
+name, in the value and in the JSCOMPS indexes: RFC 9554 puts the number
+at index 10 and the name at 11, as figure 15 does (erratum 8786, the one
+verified erratum of RFC 9555 on 2026-12-03). Left as printed, among
+others: the upper-case `LANGUAGE=EN` of figure 3 against `"language":
+"en"`, the `uid` of figure 24 that no vCard line gives, the unescaped
+comma of `ORG:ABC, Inc.` in figure 27, the eighth component of the N of
+figure 51, and the captions of figures 51 and 52, which look swapped.
 
 `rfc9553-registry.json` is section 3 of RFC 9553 turned inside out: for
 each object type its properties with their type signature (Table 2, plus

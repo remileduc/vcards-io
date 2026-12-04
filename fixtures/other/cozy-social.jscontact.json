@@ -1,0 +1,46 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "prodId": "-//Apple Inc.//iOS 8.1.2//EN",
+    "uid": "8925F4AF-9773-4030-ACDE-F12D78627DBD",
+    "name": {
+      "components": [
+        {
+          "value": "de Cozy",
+          "kind": "surname"
+        },
+        {
+          "value": "Testé",
+          "kind": "given"
+        }
+      ],
+      "full": "Testé de Cozy"
+    },
+    "organizations": {
+      "org1": {
+        "name": "Société Cozycloud"
+      }
+    },
+    "onlineServices": {
+      "os1": {
+        "service": "Facebook",
+        "uri": "http://www.facebook.com/mizrachiran",
+        "user": "mizrachiran",
+        "vCardParams": {
+          "x-userid": "807274769",
+          "x-displayname": "Ran Mizrachi"
+        }
+      },
+      "os2": {
+        "service": "Facebook",
+        "user": "mizrachiran"
+      },
+      "os3": {
+        "service": "Facebook",
+        "user": "mizrachiran"
+      }
+    },
+    "remileduc.github.io:formatVersion": 1
+  }
+]

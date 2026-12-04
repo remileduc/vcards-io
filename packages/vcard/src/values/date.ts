@@ -235,7 +235,9 @@ export function formatDateAndOrTime(value: DateAndOrTime, options: DateFormatOpt
 		if (zone !== undefined) throw new RangeError("A zone needs a time");
 		return date;
 	}
-	if (zone !== undefined) time += zone === "utc" ? "Z" : formatUtcOffset(zone, { extended });
+	// A truncated time only exists in the basic form, its zone included.
+	const zoneOptions = { extended: extended && hour !== undefined };
+	if (zone !== undefined) time += zone === "utc" ? "Z" : formatUtcOffset(zone, zoneOptions);
 	// RFC 2426 writes a bare extended time; RFC 6350 and truncated forms need the T prefix.
 	if (date === "") return extended && time.includes(":") ? time : `T${time}`;
 	// A date-time is a complete day followed by a time that starts with the hour.

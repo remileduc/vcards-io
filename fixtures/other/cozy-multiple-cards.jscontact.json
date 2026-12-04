@@ -1,0 +1,108 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "prodId": "-//Apple Inc.//iOS 8.4//EN",
+    "uid": "599",
+    "name": {
+      "components": [
+        {
+          "value": "Zohar",
+          "kind": "surname"
+        },
+        {
+          "value": "Dana",
+          "kind": "given"
+        }
+      ],
+      "full": "Dana Zohar"
+    },
+    "onlineServices": {
+      "os1": {
+        "service": "Facebook",
+        "uri": "http://www.facebook.com/dana.zohar.14",
+        "user": "dana.zohar.14",
+        "vCardParams": {
+          "x-userid": "1349217247",
+          "x-displayname": "Dana Zohar"
+        }
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "0544333834",
+        "features": {
+          "mobile": true,
+          "voice": true
+        },
+        "pref": 1
+      }
+    },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "Tel Aviv",
+            "kind": "locality"
+          },
+          {
+            "value": "Tel Aviv",
+            "kind": "region"
+          },
+          {
+            "value": "Israel",
+            "kind": "country"
+          }
+        ],
+        "contexts": {
+          "private": true
+        },
+        "pref": 1
+      }
+    },
+    "anniversaries": {
+      "date1": {
+        "kind": "birth",
+        "date": {
+          "month": 7,
+          "day": 30
+        }
+      }
+    },
+    "remileduc.github.io:formatVersion": 1
+  },
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "prodId": "-//Apple Inc.//iOS 8.4//EN",
+    "uid": "2733",
+    "name": {
+      "components": [
+        {
+          "value": "Daniel",
+          "kind": "given"
+        },
+        {
+          "value": "Ben Moshe",
+          "kind": "given2"
+        }
+      ],
+      "full": "Daniel"
+    },
+    "emails": {
+      "email1": {
+        "address": "daniel14bm@gmail.com",
+        "pref": 1,
+        "label": "בית"
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "0524657162",
+        "pref": 1,
+        "label": "בית"
+      }
+    },
+    "remileduc.github.io:formatVersion": 1
+  }
+]

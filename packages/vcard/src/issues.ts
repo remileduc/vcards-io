@@ -1,4 +1,4 @@
-import type { IssueCode } from "./issue-codes.js";
+import type { CommonIssueCode, IssueCode } from "./issue-codes.js";
 import type { Issue, IssueSeverity } from "./types.js";
 
 export const DEFAULT_MAX_ISSUES_PER_CODE = 1000;
@@ -15,14 +15,14 @@ export interface IssueSink {
 export const discardIssues: IssueSink = { push() {} };
 
 /** `line` and `property` are only set when given, so issues compare equal by content. */
-export function issue(
+export function issue<Code extends IssueCode>(
 	severity: IssueSeverity,
-	code: IssueCode,
+	code: Code,
 	message: string,
 	line?: number,
 	property?: string,
-): Issue {
-	const out: Issue = { severity, code, message };
+): Issue<Code> {
+	const out: Issue<Code> = { severity, code, message };
 	if (line !== undefined) out.line = line;
 	if (property !== undefined) out.property = property;
 	return out;
@@ -38,9 +38,9 @@ export function excerpt(value: string | Uint8Array): string {
  * Caps issues per code: a hostile file can raise one per line and exhaust memory with messages.
  * The first one past the cap becomes an `issues-truncated` warning, at the same place.
  */
-export class IssueCollector implements IssueSink {
-	readonly issues: Issue[] = [];
-	private readonly counts = new Map<IssueCode, number>();
+export class IssueCollector<Code extends string = IssueCode> {
+	readonly issues: Issue<Code | CommonIssueCode>[] = [];
+	private readonly counts = new Map<string, number>();
 
 	constructor(private readonly maxPerCode = DEFAULT_MAX_ISSUES_PER_CODE) {
 		if (!Number.isInteger(maxPerCode) || maxPerCode < 1) {
@@ -48,7 +48,7 @@ export class IssueCollector implements IssueSink {
 		}
 	}
 
-	push(pushed: Issue): void {
+	push(pushed: Issue<Code | CommonIssueCode>): void {
 		const count = (this.counts.get(pushed.code) ?? 0) + 1;
 		this.counts.set(pushed.code, count);
 		if (count <= this.maxPerCode) {

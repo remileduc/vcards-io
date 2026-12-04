@@ -207,6 +207,7 @@ change in any release; pin an exact version if you depend on it.
 | -------------------- | --------------------------------------------------- |
 | Nickname kinds       | `NICKNAME_KIND`, `NICKNAME_KINDS`, `NicknameKind`   |
 | Custom labels        | `VENDOR_LABEL`                                      |
+| Dates                | `ANNIVERSARY_OTHER`                                 |
 | Relations            | `VENDOR_RELATIONS`, `VendorRelation`                |
 
 Ids are never random: `nextId(map, prefix)` gives the smallest unused

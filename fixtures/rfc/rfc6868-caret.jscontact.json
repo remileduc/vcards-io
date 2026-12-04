@@ -1,0 +1,18 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "name": {
+      "full": "Pittsburgh Pirates"
+    },
+    "addresses": {
+      "adr1": {
+        "coordinates": "geo:40.446816,-80.00566",
+        "vCardParams": {
+          "x-address": "Pittsburgh Pirates\n115 Federal St\nPittsburgh, PA 15212"
+        }
+      }
+    },
+    "remileduc.github.io:formatVersion": 1
+  }
+]

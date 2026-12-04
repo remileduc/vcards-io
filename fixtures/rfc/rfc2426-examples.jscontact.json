@@ -1,0 +1,157 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "name": {
+      "full": "Frank Dawson"
+    },
+    "organizations": {
+      "org1": {
+        "name": "Lotus Development Corporation"
+      }
+    },
+    "emails": {
+      "email1": {
+        "address": "Frank_Dawson@Lotus.com",
+        "pref": 1
+      },
+      "email2": {
+        "address": "fdawson@earthlink.net"
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "+1-919-676-9515",
+        "features": {
+          "voice": true
+        },
+        "contexts": {
+          "work": true
+        },
+        "vCardParams": {
+          "type": "msg"
+        }
+      },
+      "tel2": {
+        "number": "+1-919-676-9564",
+        "features": {
+          "fax": true
+        },
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "6544 Battleford Drive",
+            "kind": "name"
+          },
+          {
+            "value": "Raleigh",
+            "kind": "locality"
+          },
+          {
+            "value": "NC",
+            "kind": "region"
+          },
+          {
+            "value": "27613-3502",
+            "kind": "postcode"
+          },
+          {
+            "value": "U.S.A.",
+            "kind": "country"
+          }
+        ],
+        "contexts": {
+          "work": true
+        },
+        "vCardParams": {
+          "type": [
+            "postal",
+            "parcel"
+          ]
+        }
+      }
+    },
+    "links": {
+      "link1": {
+        "uri": "http://home.earthlink.net/~fdawson"
+      }
+    },
+    "remileduc.github.io:formatVersion": 1
+  },
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "name": {
+      "full": "Tim Howes"
+    },
+    "organizations": {
+      "org1": {
+        "name": "Netscape Communications Corp."
+      }
+    },
+    "emails": {
+      "email1": {
+        "address": "howes@netscape.com"
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "+1-415-937-3419",
+        "features": {
+          "voice": true
+        },
+        "contexts": {
+          "work": true
+        },
+        "vCardParams": {
+          "type": "msg"
+        }
+      },
+      "tel2": {
+        "number": "+1-415-528-4164",
+        "features": {
+          "fax": true
+        },
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "501 E. Middlefield Rd.",
+            "kind": "name"
+          },
+          {
+            "value": "Mountain View",
+            "kind": "locality"
+          },
+          {
+            "value": "CA",
+            "kind": "region"
+          },
+          {
+            "value": " 94043",
+            "kind": "postcode"
+          },
+          {
+            "value": "U.S.A.",
+            "kind": "country"
+          }
+        ],
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "remileduc.github.io:formatVersion": 1
+  }
+]

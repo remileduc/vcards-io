@@ -1,0 +1,155 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "name": {
+      "components": [
+        {
+          "value": "Perreault",
+          "kind": "surname"
+        },
+        {
+          "value": "Simon",
+          "kind": "given"
+        },
+        {
+          "value": "ing. jr",
+          "kind": "credential"
+        },
+        {
+          "value": "M.Sc.",
+          "kind": "credential"
+        }
+      ],
+      "full": "Simon Perreault"
+    },
+    "organizations": {
+      "org1": {
+        "name": "Viagenie",
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "emails": {
+      "email1": {
+        "address": "simon.perreault@viagenie.ca",
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "tel:+1-418-656-9254;ext=102",
+        "features": {
+          "voice": true
+        },
+        "contexts": {
+          "work": true
+        },
+        "pref": 1
+      },
+      "tel2": {
+        "number": "tel:+1-418-262-6501",
+        "features": {
+          "mobile": true,
+          "voice": true,
+          "video": true,
+          "text": true
+        },
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "preferredLanguages": {
+      "lang1": {
+        "language": "fr",
+        "pref": 1
+      },
+      "lang2": {
+        "language": "en",
+        "pref": 2
+      }
+    },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "Suite D2-630",
+            "kind": "apartment"
+          },
+          {
+            "value": "2875 Laurier",
+            "kind": "name"
+          },
+          {
+            "value": "Quebec",
+            "kind": "locality"
+          },
+          {
+            "value": "QC",
+            "kind": "region"
+          },
+          {
+            "value": "G1V 2M2",
+            "kind": "postcode"
+          },
+          {
+            "value": "Canada",
+            "kind": "country"
+          }
+        ],
+        "coordinates": "geo:46.772673,-71.282945",
+        "timeZone": "Etc/GMT+5",
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "cryptoKeys": {
+      "key1": {
+        "uri": "http://www.viagenie.ca/simon.perreault/simon.asc",
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "links": {
+      "link1": {
+        "uri": "http://nomis80.org",
+        "contexts": {
+          "private": true
+        }
+      }
+    },
+    "anniversaries": {
+      "date1": {
+        "kind": "birth",
+        "date": {
+          "month": 2,
+          "day": 3
+        }
+      },
+      "date2": {
+        "kind": "wedding",
+        "date": {
+          "@type": "Timestamp",
+          "utc": "2009-08-08T19:30:00Z"
+        }
+      }
+    },
+    "vCardProps": [
+      [
+        "gender",
+        {},
+        "text",
+        [
+          "M"
+        ]
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1
+  }
+]

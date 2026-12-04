@@ -1,0 +1,447 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "prodId": "-//ONLINE DIRECTORY//NONSGML Version 1//EN",
+    "relatedTo": {
+      "urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6": {
+        "relation": {
+          "friend": true
+        }
+      },
+      "http://example.com/directory/jdoe.vcf": {
+        "relation": {
+          "contact": true
+        }
+      },
+      "Please contact my assistant Jane Doe for any inquiries.": {
+        "relation": {
+          "co-worker": true
+        }
+      }
+    },
+    "uid": "urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6",
+    "updated": "1995-10-31T22:27:10Z",
+    "name": {
+      "components": [
+        {
+          "value": "Public",
+          "kind": "surname"
+        },
+        {
+          "value": "John",
+          "kind": "given"
+        },
+        {
+          "value": "Quinlan",
+          "kind": "given2"
+        },
+        {
+          "value": "Mr.",
+          "kind": "title"
+        },
+        {
+          "value": "Esq.",
+          "kind": "credential"
+        }
+      ],
+      "full": "Mr. John Q. Public, Esq."
+    },
+    "nicknames": {
+      "nick1": {
+        "name": "Robbie"
+      },
+      "nick2": {
+        "name": "Jim"
+      },
+      "nick3": {
+        "name": "Jimmie"
+      },
+      "nick4": {
+        "name": "Boss",
+        "contexts": {
+          "work": true
+        }
+      }
+    },
+    "organizations": {
+      "org1": {
+        "name": "ABC, Inc.",
+        "units": [
+          {
+            "name": "North American Division"
+          },
+          {
+            "name": "Marketing"
+          }
+        ]
+      }
+    },
+    "titles": {
+      "title1": {
+        "name": "hoca",
+        "kind": "role",
+        "vCardParams": {
+          "language": "tr"
+        }
+      },
+      "title2": {
+        "name": "Research Scientist",
+        "kind": "title"
+      },
+      "title3": {
+        "name": "Project Leader",
+        "kind": "role"
+      }
+    },
+    "emails": {
+      "email1": {
+        "address": "jqpublic@xyz.example.com",
+        "contexts": {
+          "work": true
+        }
+      },
+      "email2": {
+        "address": "jdoe@example.com",
+        "vCardParams": {
+          "pid": [
+            "4.1",
+            "5.2"
+          ]
+        }
+      }
+    },
+    "onlineServices": {
+      "os1": {
+        "uri": "xmpp:alice@example.com",
+        "pref": 1,
+        "vCardName": "impp"
+      }
+    },
+    "phones": {
+      "tel1": {
+        "number": "tel:+1-555-555-5555;ext=5555",
+        "features": {
+          "voice": true
+        },
+        "contexts": {
+          "private": true
+        },
+        "pref": 1
+      },
+      "tel2": {
+        "number": "tel:+33-01-23-45-67",
+        "contexts": {
+          "private": true
+        }
+      },
+      "tel3": {
+        "number": "tel:+1-555-555-5555",
+        "vCardParams": {
+          "pid": [
+            "3.1",
+            "4.2"
+          ]
+        }
+      }
+    },
+    "preferredLanguages": {
+      "lang1": {
+        "language": "en",
+        "contexts": {
+          "work": true
+        },
+        "pref": 1
+      },
+      "lang2": {
+        "language": "fr",
+        "contexts": {
+          "work": true
+        },
+        "pref": 2
+      },
+      "lang3": {
+        "language": "fr",
+        "contexts": {
+          "private": true
+        }
+      }
+    },
+    "calendars": {
+      "cal1": {
+        "kind": "freeBusy",
+        "uri": "http://www.example.com/busy/janedoe",
+        "pref": 1
+      },
+      "cal2": {
+        "kind": "freeBusy",
+        "uri": "ftp://example.com/busy/project-a.ifb",
+        "mediaType": "text/calendar"
+      },
+      "cal3": {
+        "kind": "calendar",
+        "uri": "http://cal.example.com/calA",
+        "pref": 1
+      },
+      "cal4": {
+        "kind": "calendar",
+        "uri": "ftp://ftp.example.com/calA.ics",
+        "mediaType": "text/calendar"
+      }
+    },
+    "schedulingAddresses": {
+      "sched1": {
+        "uri": "mailto:janedoe@example.com",
+        "pref": 1
+      },
+      "sched2": {
+        "uri": "http://example.com/calendar/jdoe"
+      }
+    },
+    "addresses": {
+      "adr1": {
+        "components": [
+          {
+            "value": "123 Main Street",
+            "kind": "name"
+          },
+          {
+            "value": "Any Town",
+            "kind": "locality"
+          },
+          {
+            "value": "CA",
+            "kind": "region"
+          },
+          {
+            "value": "91921-1234",
+            "kind": "postcode"
+          },
+          {
+            "value": "U.S.A.",
+            "kind": "country"
+          }
+        ],
+        "coordinates": "geo:12.3457,78.910",
+        "timeZone": "Etc/GMT+5",
+        "full": "Mr. John Q. Public, Esq.\nMail Drop: TNE QB\n123 Main Street\nAny Town, CA  91921-1234\nU.S.A."
+      },
+      "adr2": {
+        "coordinates": "geo:37.386013,-122.082932"
+      }
+    },
+    "cryptoKeys": {
+      "key1": {
+        "uri": "http://www.example.com/keys/jdoe.cer"
+      },
+      "key2": {
+        "uri": "ftp://example.com/keys/jdoe",
+        "mediaType": "application/pgp-keys"
+      }
+    },
+    "directories": {
+      "dir1": {
+        "kind": "entry",
+        "uri": "ldap://ldap.example.com/cn=Babs%20Jensen,%20o=Babsco,%20c=US"
+      }
+    },
+    "links": {
+      "link1": {
+        "uri": "http://example.org/restaurant.french/~chezchic.html"
+      }
+    },
+    "anniversaries": {
+      "date1": {
+        "kind": "birth",
+        "date": {
+          "year": 1996,
+          "month": 4,
+          "day": 15
+        }
+      },
+      "date2": {
+        "kind": "birth",
+        "date": {
+          "month": 4,
+          "day": 15
+        }
+      },
+      "date3": {
+        "kind": "birth",
+        "date": {
+          "@type": "Timestamp",
+          "utc": "1953-10-15T23:10:00Z"
+        }
+      },
+      "date4": {
+        "kind": "wedding",
+        "date": {
+          "year": 1996,
+          "month": 4,
+          "day": 15
+        }
+      }
+    },
+    "keywords": {
+      "TRAVEL AGENT": true
+    },
+    "notes": {
+      "note1": {
+        "note": "This fax number is operational 0800 to 1715 EST, Mon-Fri."
+      }
+    },
+    "vCardProps": [
+      [
+        "n",
+        {},
+        "text",
+        [
+          "Stevenson",
+          "John",
+          [
+            "Philip",
+            "Paul"
+          ],
+          "Dr.",
+          [
+            "Jr.",
+            "M.D.",
+            "A.C.P."
+          ],
+          "",
+          ""
+        ]
+      ],
+      [
+        "fn",
+        {},
+        "text",
+        "Rene van der Harten"
+      ],
+      [
+        "n",
+        {
+          "sort-as": "Harten,Rene"
+        },
+        "text",
+        [
+          "van der Harten",
+          [
+            "Rene",
+            "J."
+          ],
+          "Sir",
+          "R.D.O.N.",
+          "",
+          "",
+          ""
+        ]
+      ],
+      [
+        "bday",
+        {},
+        "text",
+        "circa 1800"
+      ],
+      [
+        "gender",
+        {},
+        "text",
+        [
+          "M"
+        ]
+      ],
+      [
+        "gender",
+        {},
+        "text",
+        [
+          "F"
+        ]
+      ],
+      [
+        "gender",
+        {},
+        "text",
+        [
+          "M",
+          "Fellow"
+        ]
+      ],
+      [
+        "gender",
+        {},
+        "text",
+        [
+          "F",
+          "grrrl"
+        ]
+      ],
+      [
+        "gender",
+        {},
+        "text",
+        [
+          "O",
+          "intersex"
+        ]
+      ],
+      [
+        "gender",
+        {},
+        "text",
+        [
+          "",
+          "it's complicated"
+        ]
+      ],
+      [
+        "tz",
+        {},
+        "text",
+        "Raleigh/North America"
+      ],
+      [
+        "related",
+        {
+          "type": "supervisor"
+        },
+        "uri",
+        "urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+      ],
+      [
+        "clientpidmap",
+        {},
+        "text",
+        [
+          "1",
+          "urn:uuid:3df403f4-5924-4bb7-b077-3c711d9eb34b"
+        ]
+      ],
+      [
+        "clientpidmap",
+        {},
+        "text",
+        [
+          "2",
+          "urn:uuid:d89c9c7a-2e1b-4832-82de-7e992d95faa5"
+        ]
+      ]
+    ],
+    "remileduc.github.io:formatVersion": 1,
+    "media": {
+      "media1": {
+        "kind": "photo",
+        "uri": "http://www.example.com/pub/photos/jqpublic.gif"
+      },
+      "media2": {
+        "kind": "logo",
+        "uri": "http://www.example.com/pub/logos/abccorp.jpg"
+      },
+      "media3": {
+        "kind": "sound",
+        "uri": "CID:JOHNQPUBLIC.part8.19960229T080000.xyzMail@example.com"
+      }
+    }
+  }
+]

@@ -21,7 +21,8 @@ import {
 import { relationMappingForAndroid, relationMappingForLabel } from "./relations.js";
 
 const ANDROID_MIME = "vnd.android.cursor.item/";
-const APPLE_BUILTIN = /^_\$!<(.*)>!\$_$/;
+/** A label of Apple's own list, `_$!<Mother>!$_`: the word is what a custom label would say. */
+export const APPLE_BUILTIN_LABEL = /^_\$!<(.*)>!\$_$/;
 const APPLE_PLACEHOLDER_YEAR = 1604;
 // RFC 3986 pchar plus `/`: what a handle may contain verbatim in the path of its IMPP URI.
 const HANDLE_SAFE = /^[A-Za-z0-9\-._~!$&'()*+,;=:@/]$/;
@@ -35,11 +36,11 @@ const ANDROID_NICKNAME_KINDS: ReadonlyMap<number, string | null> = new Map([
 	[5, "initials"],
 ]);
 
-/** `vnd.android.cursor.item/contact_event` type numbers; only two have a 4.0 property. */
-const ANDROID_EVENT_TARGETS: ReadonlyMap<number, string | null> = new Map([
-	[0, null],
+/** `vnd.android.cursor.item/contact_event` type numbers: "other" and custom take Apple's shape. */
+const ANDROID_EVENT_TARGETS: ReadonlyMap<number, string> = new Map([
+	[0, "X-ABDATE"],
 	[1, "ANNIVERSARY"],
-	[2, null],
+	[2, "X-ABDATE"],
 	[3, "BDAY"],
 ]);
 
@@ -95,6 +96,9 @@ const PLACEHOLDER_DATE_PROPERTIES: ReadonlySet<string> = new Set([
 	"X-ALTBDAY",
 ]);
 
+/** What an X-ABDATE is, before and after the date rule: a label these share is theirs alone. */
+const APPLE_DATE_NAMES: ReadonlySet<string> = new Set(["X-ABDATE", "ANNIVERSARY"]);
+
 /** X-WAB-GENDER (Windows Address Book) numbers and X-GENDER words, to RFC 6350 sex codes. */
 const GENDER_CODES: ReadonlyMap<string, string> = new Map([
 	["1", "F"],
@@ -128,15 +132,19 @@ function dateValue(text: string): VValue | undefined {
 	return date === null ? undefined : { kind: "date-and-or-time", value: date, raw: trimmed };
 }
 
+/** Android reads the label of a custom row only: on another it is said in the issue, not kept. */
+function unusedLabel(label: string, isCustom: boolean): string {
+	return isCustom || label.trim() === "" ? "" : `, its unused label ${excerpt(label)} dropped`;
+}
+
 function builtinLabel(label: VProperty | undefined): string | undefined {
 	const text = label === undefined ? undefined : textOf(label);
-	return text === undefined ? undefined : APPLE_BUILTIN.exec(text)?.[1];
+	return text === undefined ? undefined : APPLE_BUILTIN_LABEL.exec(text)?.[1];
 }
 
 // `X-ANDROID-CUSTOM:<mime>;data1;...;data15` rows (docs/interop.md): nickname, contact_event and
-// relation have a 4.0 property; other MIME types and rows a cardinality rule cannot place stay raw.
+// relation have a 4.0 property or Apple's X- one; other MIME types stay raw.
 const androidCustom: Rule = (card, ctx) => {
-	const placed = new Set(["ANNIVERSARY", "BDAY"].filter((name) => hasProperty(card, name)));
 	const nextGroup = groupAllocator(card);
 	rewrite(card, (p) => {
 		if (p.name !== "X-ANDROID-CUSTOM" || p.value.kind !== "structured") return undefined;
@@ -146,7 +154,7 @@ const androidCustom: Rule = (card, ctx) => {
 			case "nickname":
 				return androidNickname(p, ctx);
 			case "contact_event":
-				return androidEvent(p, placed, ctx);
+				return androidEvent(p, nextGroup, ctx);
 			case "relation":
 				return androidRelation(p, nextGroup, ctx);
 			default:
@@ -176,19 +184,17 @@ function androidNickname(p: VProperty, ctx: UpgradeContext): VProperty | undefin
 				: `custom:${label}`
 			: ANDROID_NICKNAME_KINDS.get(type);
 	if (kind != null) nickname.params.set("X-KIND", [kind]);
-	ctx.info(
-		"android-nickname",
-		`Android nickname rewritten as NICKNAME${kind == null ? "" : `;X-KIND=${excerpt(kind)}`}`,
-		p,
-	);
+	const said = kind == null ? "" : `;X-KIND=${excerpt(kind)}`;
+	const lost = unusedLabel(label, type === 0);
+	ctx.info("android-nickname", `Android nickname rewritten as NICKNAME${said}${lost}`, p);
 	return nickname;
 }
 
 function androidEvent(
 	p: VProperty,
-	placed: Set<string>,
+	nextGroup: () => string,
 	ctx: UpgradeContext,
-): VProperty | undefined {
+): VProperty[] | undefined {
 	const type = androidType(p, 2);
 	const target = type === undefined ? undefined : ANDROID_EVENT_TARGETS.get(type);
 	if (target === undefined) {
@@ -208,10 +214,18 @@ function androidEvent(
 		);
 		return undefined;
 	}
-	if (target === null || placed.has(target)) return undefined;
-	placed.add(target);
-	ctx.info("android-event", `Android event rewritten as ${target}`, p);
-	return derive(p, target, value);
+	// Every row is a property: a card holds any number of dates, whatever vCard says of BDAY.
+	const event = derive(p, target, value);
+	const out = [event];
+	const label = component(p, 3);
+	if (type === 0 && label.trim() !== "") {
+		// The Apple shape, as for a relation: the converter has one place to look for a label.
+		event.group = p.group ?? nextGroup();
+		out.push(derive(event, "X-ABLABEL", { kind: "text", value: label }, new Map()));
+	}
+	const lost = unusedLabel(label, type === 0);
+	ctx.info("android-event", `Android event rewritten as ${target}${lost}`, p);
+	return out;
 }
 
 function androidRelation(
@@ -240,9 +254,26 @@ function androidRelation(
 		related.group = p.group ?? nextGroup();
 		out.push(derive(related, "X-ABLABEL", { kind: "text", value: label }, new Map()));
 	}
-	ctx.info("android-relation", `Android relation rewritten as RELATED;TYPE=${relation.type}`, p);
+	const lost = unusedLabel(label, relation.android === 0);
+	ctx.info(
+		"android-relation",
+		`Android relation rewritten as RELATED;TYPE=${relation.type}${lost}`,
+		p,
+	);
 	return out;
 }
+
+/**
+ * `X-OTHER` is how Android writes its Other type, on an ADR above all: no label of the user,
+ * and the word Apple's Other label becomes, so both phones say it the same way.
+ */
+const androidOtherType: Rule = (card, ctx) => {
+	for (const p of card.properties) {
+		if (removeTypes(p, (type) => type.toLowerCase() === "x-other").length === 0) continue;
+		addType(p, "other");
+		ctx.info("android-other-type", "TYPE=X-OTHER rewritten as TYPE=other", p);
+	}
+};
 
 // The handle is literal text: `#`, `?` and `%` are encoded too, so the URI decodes back to it.
 // A lone surrogate has no UTF-8 form and makes encodeURIComponent throw.
@@ -398,19 +429,34 @@ const appleOmitYear: Rule = (card, ctx) => {
 	}
 };
 
-/** `itemN.X-ABDATE` labelled Anniversary is the ANNIVERSARY; other dates have no 4.0 property. */
+/**
+ * Every `itemN.X-ABDATE` labelled Anniversary is an ANNIVERSARY. Another date has no 4.0
+ * property and stays one, with its label: Other says what an X-ABDATE without a label does.
+ */
 const appleDates: Rule = (card, ctx) => {
 	if (!hasProperty(card, "X-ABDATE")) return;
 	const index = groupIndex(card);
 	const doomed = new Set<VProperty>();
-	let placed = hasProperty(card, "ANNIVERSARY");
 	for (const p of card.properties) {
-		if (p.name !== "X-ABDATE" || p.value.kind !== "date-and-or-time" || placed) continue;
-		const label = groupOf(index, p)?.label;
-		if (builtinLabel(label)?.toLowerCase() !== "anniversary") continue;
+		if (p.name !== "X-ABDATE" || p.value.kind !== "date-and-or-time") continue;
+		const group = groupOf(index, p);
+		const label = group?.label;
+		const builtin = builtinLabel(label)?.toLowerCase();
+		if (label === undefined || (builtin !== "anniversary" && builtin !== "other")) continue;
+		// Beside a property that is no date, the label is that one's as well: it stays for it.
+		const isShared = group?.members.some((m) => !APPLE_DATE_NAMES.has(m.name)) ?? false;
+		if (builtin === "other") {
+			if (isShared || doomed.has(label)) continue;
+			doomed.add(label);
+			ctx.info(
+				"ablabel-dropped",
+				"X-ABLabel Other of an X-ABDATE dropped, it is the default",
+				label,
+			);
+			continue;
+		}
 		p.name = "ANNIVERSARY";
-		placed = true;
-		if (label !== undefined) doomed.add(label);
+		if (!isShared) doomed.add(label);
 		ctx.info(
 			"abdate-to-anniversary",
 			"X-ABDATE labelled Anniversary rewritten as ANNIVERSARY",
@@ -594,9 +640,10 @@ const appleLabels: Rule = (card, ctx) => {
 			);
 			continue;
 		}
-		// A label on a property kept raw (X-ABDATE "Other", unknown X-) is re-emitted with it.
+		// A label on a property kept raw (an unknown X-) is re-emitted with it, and the custom
+		// label of an X-ABDATE is the converter's to read.
 		if (members.every((m) => m.name.startsWith("X-"))) continue;
-		const builtin = APPLE_BUILTIN.exec(text)?.[1];
+		const builtin = APPLE_BUILTIN_LABEL.exec(text)?.[1];
 		if (builtin === undefined) {
 			const service = members.find(
 				(m) =>
@@ -633,6 +680,7 @@ const appleLabels: Rule = (card, ctx) => {
 /** Vendor rules in the order they run; `appleLabels` must stay last. */
 export const VENDOR_RULES: readonly Rule[] = [
 	androidCustom,
+	androidOtherType,
 	legacyIm,
 	appleServiceType,
 	appleOmitYear,

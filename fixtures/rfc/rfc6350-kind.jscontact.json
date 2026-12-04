@@ -1,0 +1,46 @@
+[
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "kind": "individual",
+    "name": {
+      "full": "Jane Doe"
+    },
+    "organizations": {
+      "org1": {
+        "name": "ABC, Inc.",
+        "units": [
+          {
+            "name": "North American Division"
+          },
+          {
+            "name": "Marketing"
+          }
+        ]
+      }
+    },
+    "remileduc.github.io:formatVersion": 1
+  },
+  {
+    "@type": "Card",
+    "version": "2.0",
+    "kind": "org",
+    "name": {
+      "full": "ABC Marketing"
+    },
+    "organizations": {
+      "org1": {
+        "name": "ABC, Inc.",
+        "units": [
+          {
+            "name": "North American Division"
+          },
+          {
+            "name": "Marketing"
+          }
+        ]
+      }
+    },
+    "remileduc.github.io:formatVersion": 1
+  }
+]

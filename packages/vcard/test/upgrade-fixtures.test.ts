@@ -91,13 +91,15 @@ describe("fixture expectations", () => {
 			"xmpp:account",
 			"sip:appel-internet",
 		]);
-		// The "other" event and the custom one have no 4.0 property and stay for vCardProps.
-		expect(names(card, "X-ANDROID-CUSTOM")).toHaveLength(2);
+		// The "other" event and the custom one have no 4.0 property: they take Apple's shape.
+		expect(names(card, "X-ANDROID-CUSTOM")).toEqual([]);
+		expect(names(card, "X-ABDATE").map(id)).toEqual(["X-ABDATE", "item1.X-ABDATE"]);
+		expect(names(card, "X-ABLABEL").map(id)).toEqual(["item1.X-ABLABEL"]);
 		expect(names(card, "TEL").filter((p) => p.params.has("PREF"))).toHaveLength(2);
 		expect(codes(issues)).toEqual(
 			[
 				"android-nickname",
-				"android-event",
+				...Array<string>(3).fill("android-event"),
 				...Array<string>(14).fill("android-relation"),
 				...Array<string>(9).fill("legacy-im-to-impp"),
 				"pref-to-param",
@@ -166,7 +168,6 @@ describe("fixture expectations", () => {
 			"Customaddress",
 			"Custom",
 			"Skype",
-			"_$!<Other>!$_",
 			"Customdate",
 			"Customrelation",
 		]);

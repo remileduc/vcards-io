@@ -72,6 +72,7 @@ export * as jsonPointer from "./pointer.js";
 export type * from "./types.js";
 export { type ValidationResult, validateCard } from "./validate.js";
 export {
+	ANNIVERSARY_OTHER,
 	FORMAT_STAMP,
 	FORMAT_VERSION,
 	NICKNAME_KIND,
