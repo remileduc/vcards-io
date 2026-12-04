@@ -24,6 +24,32 @@ export function nextId(map: Readonly<Record<string, unknown>> | undefined, prefi
 	return `${prefix}${n}`;
 }
 
+/**
+ * The Id maps of a Card, each with the prefix of the Ids generated for it: `tel1`, `tel2`.
+ * `pronouns` is the one of `speakToAs`. An Id says nothing of its map: never read one back.
+ */
+export const ID_PREFIXES = {
+	addresses: "adr",
+	anniversaries: "date",
+	calendars: "cal",
+	cryptoKeys: "key",
+	directories: "dir",
+	emails: "email",
+	links: "link",
+	media: "media",
+	nicknames: "nick",
+	notes: "note",
+	onlineServices: "os",
+	organizations: "org",
+	personalInfo: "info",
+	phones: "tel",
+	preferredLanguages: "lang",
+	pronouns: "pron",
+	schedulingAddresses: "sched",
+	titles: "title",
+} as const;
+export type IdCollection = keyof typeof ID_PREFIXES;
+
 /** A new `urn:uuid:` uid. Only the app calls it: a library never invents a uid (RFC 9982). */
 export function newUid(): string {
 	return `urn:uuid:${crypto.randomUUID()}`;

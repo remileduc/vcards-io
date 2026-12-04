@@ -1,7 +1,9 @@
 import {
 	type Address,
 	type Card,
+	ID_PREFIXES,
 	type Id,
+	type IdCollection,
 	type JSContactObject,
 	type Pronouns,
 	VENDOR_LABEL,
@@ -21,29 +23,6 @@ import { GroupLinks, type LabelKey, type Labelled } from "./groups.js";
 import type { ConvertIssueCode } from "./issue-codes.js";
 import type { ConvertCode, ConvertIssue } from "./issues.js";
 import { isDerived, type ParamReader } from "./params.js";
-
-/** The Id maps of a Card, each with the prefix of the Ids generated for it: `tel1`, `tel2`. */
-export const ID_PREFIXES = {
-	addresses: "adr",
-	anniversaries: "date",
-	calendars: "cal",
-	cryptoKeys: "key",
-	directories: "dir",
-	emails: "email",
-	links: "link",
-	media: "media",
-	nicknames: "nick",
-	notes: "note",
-	onlineServices: "os",
-	organizations: "org",
-	personalInfo: "info",
-	phones: "tel",
-	preferredLanguages: "lang",
-	pronouns: "pron",
-	schedulingAddresses: "sched",
-	titles: "title",
-} as const;
-export type IdCollection = keyof typeof ID_PREFIXES;
 
 /** The entry each Id map holds. */
 export type Entries = {

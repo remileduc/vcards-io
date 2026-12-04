@@ -1,5 +1,15 @@
 import { describe, expect, test } from "vitest";
-import { CARD_KINDS, type Card, type CardKind, isListed, newUid, nextId } from "../src/index.js";
+import {
+	CARD_KINDS,
+	type Card,
+	type CardKind,
+	ID_PREFIXES,
+	isId,
+	isListed,
+	newUid,
+	nextId,
+} from "../src/index.js";
+import { type Registry, readFixture } from "./helpers/fixtures.js";
 
 describe("nextId", () => {
 	test("counts from 1 with the prefix, as the examples of RFC 9553 do", () => {
@@ -38,6 +48,26 @@ describe("nextId", () => {
 
 	test("the longest prefix still gives an Id of at most 255 characters", () => {
 		expect(nextId({}, "x".repeat(200))).toMatch(/^[A-Za-z0-9_-]{1,255}$/);
+	});
+});
+
+describe("ID_PREFIXES", () => {
+	const collections = Object.keys(ID_PREFIXES);
+
+	test("a prefix is one of a single collection and starts an Id", () => {
+		const prefixes = Object.values(ID_PREFIXES);
+		expect(new Set(prefixes).size).toBe(collections.length);
+		for (const prefix of prefixes) expect(isId(nextId(undefined, prefix)), prefix).toBe(true);
+	});
+
+	test("the collections are the Id maps of the registry", () => {
+		const registry = readFixture<Registry>("rfc9553-registry.json");
+		const idMaps = Object.values(registry.properties).flatMap((properties) =>
+			Object.entries(properties)
+				.filter(([, signature]) => signature.startsWith("Id["))
+				.map(([name]) => name),
+		);
+		expect([...collections].sort()).toEqual(idMaps.sort());
 	});
 });
 

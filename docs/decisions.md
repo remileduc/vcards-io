@@ -2003,3 +2003,63 @@ little (`isSaid` with two meanings, `said`, `again`, `homes`, `owns`,
 `takes`) are named for what they hold. The cache of `ctx.pick` keeps
 its key on the chooser: flat, a second chooser for a name would be
 given the answer of the first.
+
+2026-12-04 The Id prefixes are a table of `jscontact`
+-----------------------------------------------------
+
+`ID_PREFIXES` (`phones` → `tel`, one word per Id map) was private to
+`convert`. The merge of M4.5 re-keys a colliding Id with `nextId` and
+the editor of M7 numbers the entries it adds: both want the prefix the
+converter used, and `jscontact`, where the merge is, cannot import
+`convert`. Cutting the prefix from the colliding Id (`tel2` → `tel`)
+needs no table and fails on a Card from elsewhere, whose Id may be `1`:
+an empty prefix, which `nextId` refuses. The table and its type
+`IdCollection` are now in `ids.ts` of `jscontact`, next to the schema
+that already lists the same maps, exported in the tier for siblings: a
+prefix is a choice of this project and may change. The converter keeps
+its own counter and reads the table. A prefix only makes an Id
+readable: nothing reads a map back from an Id.
+
+2026-12-04 `ConvertResult` takes a parameter in M5
+--------------------------------------------------
+
+`ConvertResult`, frozen with M4, is `{ card: Card; issues }`, and M5
+returns the same pair around a `VCard`. No second name: it becomes
+`ConvertResult<T = Card>`, which every use written today still
+compiles against, and `jscontactToVCard` returns `ConvertResult<VCard>`.
+`exportVCards` returns an `ExportResult`, as `importVCards` an
+`ImportResult`. Nothing is changed before M5: the name is settled so
+the freeze of M4 is not reopened then.
+
+2026-12-04 The import runs in a Worker
+--------------------------------------
+
+Measured on the M4 converter: 20 000 ordinary contacts (4.3 MB) import
+in 2.3 s, and a file made for it (3.3 MB, nine cards of 52 000 `TEL`
+lines, each cut by bisection) in 16 s, on the main thread a tab that
+answers nothing for as long. The second cost is capped, the file being
+just under the 500 000 lines the reader accepts, so the cut of an
+oversized card stays as it is; the first is the ordinary case and is
+reason enough. From M6 the app runs `importVCards` in a Worker made for
+one import and ended when it answers: the bytes are transferred in, the
+Cards copied out, and "Cancel" ends the Worker, the only time limit a
+browser offers. The Worker holds no logic, so the tests stay those of
+`convert`; uids, the duplicate check and the store stay on the main
+thread. The CSP should need no `worker-src`, which falls back to
+`default-src 'self'` for a Worker served as a file: to check on the
+built site.
+
+2026-12-04 An issue points at its entry by `path`, not by a source map
+----------------------------------------------------------------------
+
+An issue carries `line` and `property`, an entry of a Card neither, and
+`path` was set for `card-invalid` alone: the panel of M6 can say which
+card an issue is about and not which of its five phones. A source map
+beside the result (Card path to line) was the first idea. `ConvertIssue`
+already has `path`, and what the panel asks is the entry of an issue,
+never the line of an entry, nothing showing the source file: so `convert`
+will fill `path` for the issues of a property filed as one entry. It
+adds to the frozen API and breaks nothing, and is built in M6 with the
+panel that reads it. Left to settle there (plan, M6): issues raised
+before the entry is filed, lines that make no entry or several, the
+issues of the normaliser, and paths that a merge renaming Ids outdates.

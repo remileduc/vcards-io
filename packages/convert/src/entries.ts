@@ -2,6 +2,7 @@
 // its property has no JSContact word for: RFC 9555 sections 2.4.3 and 2.5.4 to 2.13.
 
 import {
+	type IdCollection,
 	isListed,
 	NICKNAME_KIND,
 	NICKNAME_KINDS,
@@ -29,7 +30,7 @@ import {
 	parseTimestamp,
 	type VProperty,
 } from "@vcards-io/vcard";
-import type { ConvertContext, Entries, Handler, IdCollection } from "./context.js";
+import type { ConvertContext, Entries, Handler } from "./context.js";
 import { isUnsafeKey } from "./keys.js";
 import {
 	defined,

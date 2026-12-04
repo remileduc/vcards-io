@@ -3,13 +3,13 @@
 import type {
 	Card,
 	Id,
+	IdCollection,
 	JCardProp,
 	JSContactObject,
 	Title,
 	VENDOR_LABEL,
 } from "@vcards-io/jscontact";
 import { APPLE_BUILTIN_LABEL, type GroupIndex, type VProperty } from "@vcards-io/vcard";
-import type { IdCollection } from "./context.js";
 import { GROUP } from "./jcard.js";
 import { nonEmpty, ParamReader } from "./params.js";
 import { stringOf } from "./values.js";

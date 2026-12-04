@@ -1,6 +1,5 @@
-import type { Card } from "@vcards-io/jscontact";
+import { type Card, ID_PREFIXES, type IdCollection } from "@vcards-io/jscontact";
 import { describe, expect, test } from "vitest";
-import { ID_PREFIXES, type IdCollection } from "../src/context.js";
 import { importVCards } from "../src/index.js";
 import { type Figure, readFigures, vcard } from "./helpers/fixtures.js";
 

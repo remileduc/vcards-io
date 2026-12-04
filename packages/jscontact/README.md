@@ -209,9 +209,11 @@ change in any release; pin an exact version if you depend on it.
 | Custom labels        | `VENDOR_LABEL`                                      |
 | Dates                | `ANNIVERSARY_OTHER`                                 |
 | Relations            | `VENDOR_RELATIONS`, `VendorRelation`                |
+| Generated Ids        | `ID_PREFIXES`, `IdCollection`                       |
 
 Ids are never random: `nextId(map, prefix)` gives the smallest unused
 `<prefix><n>`, so the same input gives the same Card; the prefix starts
-with a letter, `-` or `_`. No function of
-this package generates a `uid`; `newUid` is there for the application to
-call.
+with a letter, `-` or `_`. `ID_PREFIXES` has the one this project gives
+each Id map (`phones` → `tel`); it only makes an Id readable, and no
+code should tell a map from an Id. No function of this package
+generates a `uid`; `newUid` is there for the application to call.
