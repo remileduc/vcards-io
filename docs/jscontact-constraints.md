@@ -277,7 +277,8 @@ each one lands.
 | 1.3        | I-JSON: no duplicate member name in an object                    | not detected: `JSON.parse` keeps the    |
 |            |                                                                  | last one (decision of 2026-11-22)       |
 | 1.3        | I-JSON: UTF-8 text; no unpaired surrogate in a member name       | not checked: the app decodes the bytes  |
-| 1.4.1      | Map keys MUST be preserved across versions of an object          | editor, merge (`nextId` only for new)   |
+| 1.4.1      | Map keys MUST be preserved across versions of an object          | editor, merge (A keeps its Ids; a new   |
+|            |                                                                  | one only for an entry only B has)       |
 | 1.4.3      | A PatchObject is rejected in its entirety, never applied in part | `applyPatchObject`                      |
 | 1.4.3      | @type in a patch MUST be handled as any other patched value      | `applyPatchObject`                      |
 | 1.5.3      | No pref MUST be read as least preferred                          | whatever sorts by pref                  |
@@ -294,7 +295,8 @@ each one lands.
 | 1.8.1      | The prefix ietf.org and its subdomains are reserved for the IETF | never set; not checked on input         |
 | 2.2.1.1    | Components in name order MUST set isOrdered to true; the same    | editor; the converter leaves it false   |
 | 2.5.1.1    | for an Address                                                   |                                         |
-| 2.3.2      | Service names MUST be compared case-insensitively                | converter, card matching                |
+| 2.3.2      | Service names MUST be compared case-insensitively                | converter; the identity of an entry     |
+|            |                                                                  | (diff and merge, M4.5)                  |
 | 2.7.1      | Localizing: copy without localizations, then apply the patches   | `localize`                              |
 | 2.8.1      | year, month and day MUST be Gregorian whatever the calendarScale | converter, editor                       |
 | RFC 9982 3 | Created data MUST be of version "2.0" and say so                 | converter, `parseCards` (1.0 input)     |
