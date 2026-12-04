@@ -105,6 +105,7 @@ export class GroupLinks {
 	/**
 	 * Once every property is read: a label joins the objects of its group, a title its one
 	 * organization (RFC 9555 2.9.6), and the objects of a group that still ties keep its name.
+	 * Where no group links a title, each takes the organization of a Card that holds one only.
 	 */
 	close(card: Card): void {
 		const read = new Set<JCardProp>();
@@ -126,9 +127,22 @@ export class GroupLinks {
 				object.vCardParams[GROUP] = name;
 			}
 		}
+		linkToOnlyOrganization(card);
 		if (read.size === 0) return;
 		const left = card.vCardProps?.filter((kept) => !read.has(kept)) ?? [];
 		if (left.length > 0) card.vCardProps = left;
 		else delete card.vCardProps;
 	}
+}
+
+/**
+ * A phone keeps the title in the row of the organization and writes the two without a group.
+ * Not in a card that links one by a group: there a title without one has no organization.
+ */
+function linkToOnlyOrganization(card: Card): void {
+	const [id, ...others] = Object.keys(card.organizations ?? {});
+	const titles = Object.values(card.titles ?? {});
+	if (id === undefined || others.length > 0) return;
+	if (titles.some((title) => title.organizationId !== undefined)) return;
+	for (const title of titles) title.organizationId = id;
 }

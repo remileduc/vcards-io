@@ -2063,3 +2063,59 @@ adds to the frozen API and breaks nothing, and is built in M6 with the
 panel that reads it. Left to settle there (plan, M6): issues raised
 before the entry is filed, lines that make no entry or several, the
 issues of the normaliser, and paths that a merge renaming Ids outdates.
+
+2026-12-05 A title takes the only organization of its card
+----------------------------------------------------------
+
+The first real export (a Pixel 7a, 138 contacts) has seven cards with a
+title, each with one ORG, and none linked: RFC 9555 links a TITLE to
+an ORG by a group, and Android writes none, its title being a column of
+the organization row. Every phone fixture has that shape, Apple's and
+Google's too. So once the groups are read, where no title of the card
+has an `organizationId`, each takes the organization of a Card that
+holds exactly one; ROLE follows TITLE, both being Titles. A card that
+links one title by a group has said which are linked, and is left as it
+is: figure 27 of RFC 9555 (a TITLE alone, a ROLE and an ORG in a group)
+stays as the RFC prints it, which is why the rule asks for no link at
+all and not only for one organization. Two organizations are not paired
+by their order, though AOSP writes each title after its ORG: no fixture
+has two. Nothing is reported, no value being rewritten. `rfc` will
+write the pair in a group the source did not have (M5).
+
+2026-12-05 A known property kept as written is said
+---------------------------------------------------
+
+`BDAY:circa 1800`, a second UID, a MEMBER without `KIND:group`: the
+handler does not convert, the property goes to `vCardProps`, and the
+user sees an empty birthday with nothing to say why, or at most the
+reader's word on the value. The converter now says it, `not-converted`,
+for every property that has a handler and is kept: a warning when the
+handler did not read it, an info for the member of an ALTID set that is
+not its base, kept by design. One message for all, without the reason:
+giving it means a word from each of some 25 refusals in the handlers,
+left until the panel of M6 shows it is missed. No export fixture raises
+it; the lists of examples of the RFCs do, for a name or a date said
+several times. It is a code added to a frozen list, which the README
+calls a major release: the package is not published, so the freeze is
+reopened this once. With it the fuzz gained the property it lacked,
+that nothing is lost in silence: taking any one property out of a card
+changes the Card or the issues, a repeated CATEGORIES, MEMBER or
+RELATED aside, and the `not-converted` issues of a card are as many as
+its `vCardProps` entries that have a handler. 20 000 generated cards
+hold it, and it fails on a handler made to swallow a property and on
+the issue left out.
+
+2026-12-05 The phonetic names of the phones wait for M5
+-------------------------------------------------------
+
+The decision of 2026-12-03 left `X-PHONETIC-*` in `vCardProps` because
+no real export has one, and the Pixel export confirms it: none, and no
+`SOUND` either. Reading them was proposed again and is not done now.
+They are to go back to a phone as written with the `vCardProps` writer
+of M5, so a restore does not need the mapping; it serves the editor of
+M7 and a user with Japanese or Chinese contacts. M5 meets the question
+anyway, a phone profile having to write `X-PHONETIC-*` for a Name with
+`phonetic` values, and settles both directions at once. Noted for it: a
+script read off the text (`\p{Script=...}`) gives the `phoneticScript`
+RFC 9553 asks for, so no rule needs relaxing; and whether AOSP reads
+`SOUND;X-IRMC-N` in a 3.0 file is not verified.

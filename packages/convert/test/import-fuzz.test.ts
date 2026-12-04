@@ -1,7 +1,8 @@
 import { parseCards, serializeCards, validateCard } from "@vcards-io/jscontact";
-import { parseVCards, upgradeTo40 } from "@vcards-io/vcard";
+import { parseVCards, upgradeTo40, type VCard, type VProperty } from "@vcards-io/vcard";
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
+import { HANDLERS } from "../src/handlers.js";
 import { type ImportResult, importVCards, vcardToJSContact } from "../src/index.js";
 
 type Input = string | Uint8Array;
@@ -215,6 +216,20 @@ const REACHED = [
 	...["organizationId", "phoneticSystem", "phoneticScript", "phonetic", "place", "label"],
 ];
 
+// A word, a member or a relation said twice is in its set once: the second line adds nothing.
+const SETS: ReadonlySet<string> = new Set(["CATEGORIES", "MEMBER", "RELATED"]);
+
+/** The properties without which the converter makes the same Card and says the same of it. */
+function silentIn(card: VCard): VProperty[] {
+	const said = JSON.stringify(vcardToJSContact(card));
+	const isSaidTwice = (p: VProperty) =>
+		SETS.has(p.name) && card.properties.some((other) => other !== p && other.name === p.name);
+	return card.properties.filter((p, index) => {
+		const without = { ...card, properties: card.properties.toSpliced(index, 1) };
+		return !isSaidTwice(p) && JSON.stringify(vcardToJSContact(without)) === said;
+	});
+}
+
 describe("importVCards fuzz", () => {
 	// A shape the generators stop making is a handler the properties below stop testing.
 	test("the generated cards reach every collection of a Card", () => {
@@ -253,6 +268,25 @@ describe("importVCards fuzz", () => {
 			fc.property(fc.array(CARD, { minLength: 1, maxLength: 3 }), (cards) => {
 				const { cards: made } = sound(cards.flat().join("\r\n"));
 				expect(made).toHaveLength(cards.length);
+			}),
+			{ numRuns: 1000 },
+		);
+	});
+
+	test("loses no property in silence: each is in the Card or in what is said of it", () => {
+		fc.assert(
+			fc.property(CARD, (lines) => {
+				for (const parsed of parseVCards(lines.join("\r\n")).cards) {
+					const { card } = upgradeTo40(parsed);
+					expect(silentIn(card)).toEqual([]);
+					// One the Card has a place for and that is kept as written is said to be.
+					const { card: made, issues } = vcardToJSContact(card);
+					const kept = made.vCardProps?.filter(([name]) =>
+						HANDLERS.has(name.toUpperCase()),
+					);
+					const told = issues.filter((issue) => issue.code === "not-converted");
+					expect(told).toHaveLength(kept?.length ?? 0);
+				}
 			}),
 			{ numRuns: 1000 },
 		);

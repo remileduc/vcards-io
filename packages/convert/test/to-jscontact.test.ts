@@ -2,7 +2,7 @@ import { type Card, parseCards, serializeCards, validateCard } from "@vcards-io/
 import { parseVCards, type VCard, type VProperty } from "@vcards-io/vcard";
 import { describe, expect, test } from "vitest";
 import { importVCards, vcardToJSContact } from "../src/index.js";
-import { CARD, vcard } from "./helpers/fixtures.js";
+import { CARD, declined, vcard } from "./helpers/fixtures.js";
 
 function parsed(...lines: string[]): VCard {
 	const [card] = parseVCards(vcard(...lines)).cards;
@@ -60,7 +60,7 @@ describe("vcardToJSContact", () => {
 					["x-b", {}, "unknown", "2"],
 				],
 			},
-			issues: [],
+			issues: [declined("EMAIL", 4), declined("KIND", 5), declined("TEL", 6)],
 		});
 	});
 
@@ -211,7 +211,10 @@ describe("vcardToJSContact", () => {
 		const longer = importVCards(vcard(`RELATED;${name}~=1;VALUE=text:${value}/`));
 		expect(longer.cards[0]?.relatedTo).toBeUndefined();
 		expect(longer.cards[0]?.vCardProps).toEqual([["related", {}, "text", `${value}/`]]);
-		expect(longer.issues.map((issue) => issue.code)).toEqual(["parameter-dropped"]);
+		expect(longer.issues.map((issue) => issue.code)).toEqual([
+			"parameter-dropped",
+			"not-converted",
+		]);
 	});
 
 	test("a name the reader accepts and no Card can hold costs the parameter, not the Card", () => {

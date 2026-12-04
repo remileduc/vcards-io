@@ -3,6 +3,7 @@ export const CONVERT_ISSUE_CODES = [
 	"begin-end-dropped",
 	"parameter-dropped",
 	"derived-skipped",
+	"not-converted",
 	"utc-assumed",
 	"time-dropped",
 	"component-dropped",

@@ -78,6 +78,9 @@ to one shape:
   `relation` under the same prefix: `remileduc.github.io:mother`.
 - The type of an Android nickname (maiden name, short name, initials,
   other, custom) is `remileduc.github.io:kind`.
+- A title is the title at the one organization of its card
+  (`organizationId`), as a phone has it, unless a group of the card says
+  which title goes with which organization.
 - Every birthday and wedding date is an entry of `anniversaries`, however
   many a card has. A date that is neither (Android "other" and custom
   events, Apple `X-ABDATE`) is one of kind `remileduc.github.io:other`.
@@ -87,8 +90,9 @@ JSContact form, or one whose value cannot be read, is kept whole in
 `vCardProps`, and a parameter in `vCardParams`. Four things of RFC 9555
 are left out on purpose and kept the same way: JSPROP, JSCOMPS, PROP-ID
 and `localizations` (of an ALTID set the base is read, the other languages
-kept). A `uid` is never made up: a card without `UID` gives a Card without
-one.
+kept). A property of the table above that is kept in `vCardProps` is
+reported, `not-converted`: its field is empty where the user looks for it.
+A `uid` is never made up: a card without `UID` gives a Card without one.
 
 Issues
 ------
@@ -110,6 +114,11 @@ interface ConvertIssue { severity; code; message: string; line?: number; propert
 |                     | warning  | a parameter no Card can name (`__proto__`,  |
 |                     |          | `GROUP`, over 255 characters)               |
 | `derived-skipped`   | info     | a property that says `DERIVED=true`         |
+| `not-converted`     | warning  | a property the Card has a place for, kept   |
+|                     |          | in `vCardProps`: its value cannot be read,  |
+|                     |          | or the Card already holds its one value     |
+|                     | info     | the same, for the other languages of an     |
+|                     |          | ALTID set                                   |
 | `begin-end-dropped` | info     | a stray `BEGIN:` or `END:` line             |
 | `component-dropped` | info     | a street the RFC 9554 components say again  |
 | `utc-assumed`       | warning  | a timestamp without a zone, or a date alone |

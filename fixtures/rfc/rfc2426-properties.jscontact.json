@@ -67,11 +67,13 @@
     "titles": {
       "title1": {
         "name": "Director, Research and Development",
-        "kind": "title"
+        "kind": "title",
+        "organizationId": "org1"
       },
       "title2": {
         "name": "Programmer",
-        "kind": "role"
+        "kind": "role",
+        "organizationId": "org1"
       }
     },
     "emails": {

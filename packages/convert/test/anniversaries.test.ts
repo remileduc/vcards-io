@@ -1,7 +1,7 @@
 import type { DateAndOrTime, VProperty } from "@vcards-io/vcard";
 import { describe, expect, test } from "vitest";
 import { vcardToJSContact } from "../src/index.js";
-import { CARD, cardOf, convert } from "./helpers/fixtures.js";
+import { CARD, cardOf, convert, declined } from "./helpers/fixtures.js";
 
 describe("the date of an anniversary", () => {
 	test.each([
@@ -74,7 +74,7 @@ describe("the date of an anniversary", () => {
 		const { card, issues } = convert(line);
 		expect(card.anniversaries).toBeUndefined();
 		expect(card.vCardProps).toHaveLength(1);
-		expect(issues).toEqual([]);
+		expect(issues).toEqual([declined("BDAY", 3)]);
 	});
 
 	test.each<[string, DateAndOrTime]>([

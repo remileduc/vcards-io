@@ -138,3 +138,51 @@ describe("a title and the organization of its group", () => {
 		expect(cardOf("g.ORG:A").organizations).toEqual({ org1: { name: "A" } });
 	});
 });
+
+describe("a title and the only organization of a card that links none by a group", () => {
+	test("are linked as a phone has them, a role too, wherever the organization stands", () => {
+		expect(cardOf("ROLE:Skipper", "ORG:ACME;Boats", "TITLE:Captain")).toEqual({
+			...CARD,
+			organizations: { org1: { name: "ACME", units: [{ name: "Boats" }] } },
+			titles: {
+				title1: { name: "Skipper", kind: "role", organizationId: "org1" },
+				title2: { name: "Captain", kind: "title", organizationId: "org1" },
+			},
+		});
+	});
+
+	test("are linked across groups that say nothing of the two", () => {
+		const { titles } = cardOf("a.TITLE:Captain", "a.X-ABLabel:Boat", "b.ORG:ACME", "b.TEL:1");
+		expect(titles).toMatchObject({ title1: { name: "Captain", organizationId: "org1" } });
+	});
+
+	test("are not linked when the card holds two organizations", () => {
+		expect(cardOf("ORG:A", "ORG:B", "TITLE:Captain").titles).toEqual({
+			title1: { name: "Captain", kind: "title" },
+		});
+	});
+
+	test("are not linked when a group links another title: the card says which ones are", () => {
+		expect(cardOf("TITLE:Volunteer", "g.TITLE:Captain", "g.ORG:ACME").titles).toEqual({
+			title1: { name: "Volunteer", kind: "title" },
+			title2: { name: "Captain", kind: "title", organizationId: "org1" },
+		});
+	});
+
+	test("count the organizations that are read, not those kept as written", () => {
+		const lines = [
+			"ORG;ALTID=1:ACME",
+			"ORG;ALTID=1;LANGUAGE=fr:ACME SA",
+			"ORG:",
+			"TITLE:Captain",
+		];
+		const card = cardOf(...lines);
+		expect(card.vCardProps).toHaveLength(2);
+		expect(card.titles).toEqual({
+			title1: { name: "Captain", kind: "title", organizationId: "org1" },
+		});
+		expect(cardOf("ORG:", "TITLE:Captain").titles).toEqual({
+			title1: { name: "Captain", kind: "title" },
+		});
+	});
+});

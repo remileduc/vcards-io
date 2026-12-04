@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { CARD, cardOf, convert } from "./helpers/fixtures.js";
+import { CARD, cardOf, convert, declined } from "./helpers/fixtures.js";
 
 describe("one value of the Card", () => {
 	test.each([
@@ -55,7 +55,13 @@ describe("one value of the Card", () => {
 					["rev", {}, "unknown", "x"],
 				],
 			},
-			issues: [],
+			issues: [
+				declined("UID", 3),
+				declined("UID", 5),
+				declined("KIND", 6),
+				declined("KIND", 8),
+				declined("REV", 9),
+			],
 		});
 	});
 
@@ -76,8 +82,9 @@ describe("one value of the Card", () => {
 		]);
 	});
 
-	test("a second REV raises no warning: it is not read", () => {
-		expect(convert("REV:19951031T222710Z", "REV:19961031T222710").issues).toEqual([]);
+	test("a second REV is not read: the one warning says so, none that it has no zone", () => {
+		const { issues } = convert("REV:19951031T222710Z", "REV:19961031T222710");
+		expect(issues).toEqual([declined("REV", 4)]);
 	});
 
 	test("a parameter has no object to stay in: the value is kept and the loss is said", () => {
@@ -130,7 +137,10 @@ describe("FN", () => {
 			],
 		});
 		expect(issues.map((issue) => issue.message)).toEqual([
+			declined("FN", 3).message,
 			'Parameter "LANGUAGE" dropped with its value "fr": the Card holds the value of FN and no parameter of it',
+			declined("FN", 5).message,
+			declined("FN", 6).message,
 		]);
 	});
 

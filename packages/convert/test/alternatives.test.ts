@@ -28,7 +28,16 @@ describe("an ALTID set", () => {
 				},
 				vCardProps: [kept("fr", "Patron")],
 			},
-			issues: [],
+			issues: [
+				{
+					severity: "info",
+					code: "not-converted",
+					message:
+						"TITLE says another of its ALTID set again: kept as written in vCardProps",
+					line: 4,
+					property: "TITLE",
+				},
+			],
 		});
 	});
 
@@ -120,6 +129,7 @@ describe("the ALTID set of a value of the Card", () => {
 			"parameter-dropped",
 			"parameter-dropped",
 			"parameter-dropped",
+			"not-converted",
 		]);
 	});
 

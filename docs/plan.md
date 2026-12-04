@@ -519,7 +519,7 @@ This is where the "understand Android fields" requirement lives:
 | `X-SIP:<addr>`                                            | `IMPP:sip:<addr>` (Android's 3.0 form)                                    |
 | `X-SKYPE-PSTNNUMBER`                                      | `TEL;TYPE=x-skype`                                                        |
 | `X-PHONETIC-FIRST/MIDDLE/LAST-NAME`                       | kept raw in M2 (→ `vCardProps`); mapping to N;PHONETIC needs a            |
-|                                                           | script/system we do not know; revisit                                     |
+|                                                           | script/system we do not know; to settle in M5 (decision of 2026-12-05)    |
 | `X-ADDRESSBOOKSERVER-KIND` / `-MEMBER`                    | `KIND` (if none) / `MEMBER`                                               |
 | `itemN.X-ABLabel:_$!<X>!$_`                               | built-ins → TYPE on the grouped property (`Home`→home, `Work`→work,       |
 |                                                           | `Mobile`→cell, `Main`→main as Apple's own `type=MAIN`, `Other`→other as   |
@@ -805,7 +805,7 @@ have no standard `label`; the others keep theirs, so a label is `label` or
 kind of the project (decision of 2026-12-03, built in checkpoint 4 of M4):
 the fixtures showed the "other" and custom events of the phones matter.
 Nothing else: `X-PHONETIC-*`, `X-MS-*` stay in `vCardProps` until
-fixtures show they matter.
+fixtures show they matter (`X-PHONETIC-*` is looked at again in M5).
 
 ### Validator (`validate.ts`)
 
@@ -1299,6 +1299,8 @@ exportVCards(cards: Card[], opts: { profile }): ExportResult   // { text: string
 | ------------------- | -------- | ------------------------------------------------ |
 | `begin-end-dropped` | info     | a stray `BEGIN` or `END` is dropped (step 6)     |
 | `derived-skipped`   | info     | a `DERIVED=true` property is left out (step 5)   |
+| `not-converted`     | warning  | a handler did not read its property (step 6)     |
+|                     | info     | a member of an ALTID set is not its base         |
 | `parameter-dropped` | info     | a parameter or a group has no place in the Card  |
 |                     | warning  | a parameter name cannot be a key of the Card     |
 | `component-dropped` | info     | an ADR component is not read beside its details  |
@@ -1340,7 +1342,8 @@ exportVCards(cards: Card[], opts: { profile }): ExportResult   // { text: string
    the groups are closed (`ctx.links.close`).
 6. **Fallback**: a property without a handler, or one its handler did
    not convert, is kept in `vCardProps` as jCard, where it stood in the
-   file ("Fallback: `vCardProps`").
+   file ("Fallback: `vCardProps`"). One that has a handler is then said
+   (`not-converted`): the Card has a place for it and shows none.
 7. **Validation**: `validateCard` on the result, and a card that makes
    more than a Card holds is cut ("Validation and the cap per card").
 
@@ -1433,7 +1436,12 @@ property whose value the Card holds bare or as the key of a set,
   where it still ties two properties together: not for a property alone
   in its group, which is what an Apple or Google export leaves once the
   normaliser has read the label, and not when the titles and their
-  organization are all the group holds. A property kept in `vCardProps`
+  organization are all the group holds. A phone writes no group for the
+  two, its title being a column of the organization (interop.md): so
+  where no group of the card links a title, every TITLE and ROLE takes
+  the organization of a Card that holds exactly one (decision of
+  2026-12-05). A card that links one title by a group has said which
+  are linked, and the rule leaves it alone. A property kept in `vCardProps`
   always has its `group`. The group of a value of the Card is not kept:
   when it holds another property (`ctx.links.isTied`, read off the
   group index), the loss is reported like that of a parameter.
@@ -1701,6 +1709,13 @@ KIND, never the dates of step 5.
 - A stray `BEGIN` or `END` kept as a property with an empty value is no
   data: it is dropped with an `info` (`begin-end-dropped`). One with a
   value (`BEGIN:VCALENDAR`) is kept like any other.
+- A property that has a handler and is kept here is missing from where
+  the user looks for it, so it is said, `not-converted`: a `warning`
+  when its handler did not read it (`BDAY:circa 1800`, a second UID, a
+  MEMBER without `KIND:group`), an `info` for the member of an ALTID
+  set that is not its base. The message names the property and not the
+  reason, which each handler would have to give. A property without a
+  handler is kept without a word: nothing of the Card is missing.
 
 The jCard of a property (RFC 7095, `jcard.ts`):
 
@@ -1876,7 +1891,11 @@ one conflict is yearless birthdays, where the profiles must differ.
   and the backup gives back, and the same input gives the same Cards
   and the same issues. A test of a fixed seed holds the generators to
   every collection of a Card, so that a shape they stop making fails
-  instead of going untested.
+  instead of going untested. Nothing is lost in silence: the Card or
+  the issues differ once any one property is taken out of the card
+  (a second CATEGORIES, MEMBER or RELATED aside: a word said twice is
+  in its set once), and a card has as many `not-converted` issues as
+  `vCardProps` entries that have a handler.
 - Linear time (`import-fuzz.test.ts`): a card of 10 000 rows of each
   shape a scan per row would make quadratic (a label each, one group
   for all, events, relations, nicknames, places) converts under a time
@@ -2207,6 +2226,12 @@ converter on npm was read again and not taken (same decision).
    README has the table); `jscontactToVCard` and `exportVCards` come
    with M5.
 
+Follow-up of 2026-12-05 (decisions.md), from the first real export: a
+title takes the only organization of its card, a property that has a
+handler and is kept in `vCardProps` is said (`not-converted`, the one
+code added since the freeze), and the fuzz holds that no property is
+lost in silence.
+
 ### M4.5. `@vcards-io/jscontact`: match, diff, merge (medium)
 
 - `renameId`/`removeEntry`, `matchCardSets`, `diffCards`/`diffCardSets`,
@@ -2225,6 +2250,16 @@ converter on npm was read again and not taken (same decision).
 - Shared emitters, `rfc` profile (FN derivation, labels → groups,
   vCardProps writer), then `android`, then `apple` profile tables, all
   three with loss reporting. Trimmed on 2026-12-02 as M4 was.
+- `rfc` writes a Title and the Organization it names in one group,
+  also where the import made the link itself (2026-12-05): the file
+  then has a group its source had not. The phone profiles write none.
+- To settle first (2026-12-05): whether the phonetic names of the
+  phones are read. `X-PHONETIC-*` and the 2.1 `SOUND;X-IRMC-N` stay in
+  `vCardProps`, and a phone profile must write `X-PHONETIC-*` for a
+  Name that has `phonetic` values anyway, so the import is its mirror.
+  A Name needs `phoneticScript` or `phoneticSystem`: the script can be
+  read off the text (`\p{Script=...}`), a value of mixed scripts kept
+  as it is.
 - The vendor tables a profile reads backwards leave `upgrade/vendor.ts`
   as shared rows, one with the emitter that first needs it (M2 hand-offs).
 - Round-trip suites; phone round-trip snapshots.

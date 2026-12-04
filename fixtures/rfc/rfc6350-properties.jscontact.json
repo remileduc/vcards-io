@@ -81,17 +81,20 @@
       "title1": {
         "name": "hoca",
         "kind": "role",
+        "organizationId": "org1",
         "vCardParams": {
           "language": "tr"
         }
       },
       "title2": {
         "name": "Research Scientist",
-        "kind": "title"
+        "kind": "title",
+        "organizationId": "org1"
       },
       "title3": {
         "name": "Project Leader",
-        "kind": "role"
+        "kind": "role",
+        "organizationId": "org1"
       }
     },
     "emails": {
