@@ -111,21 +111,24 @@ describe("Android X-ANDROID-CUSTOM", () => {
 		]);
 	});
 
-	test("event rows: anniversary and birthday once, other kinds and duplicates stay raw", () => {
-		const { props } = upgrade(
+	test("event rows: every anniversary and birthday, the other kinds in Apple's shape", () => {
+		const { props, issues } = upgrade(
 			"2.1",
 			android("contact_event", "2015-03-04", "1"),
 			android("contact_event", "2016-03-04", "1"),
 			android("contact_event", "--03-05", "3"),
 			android("contact_event", "2015-03-06", "2"),
 			android("contact_event", "2015-03-07", "0", "Date Perso"),
+			android("contact_event", "2015-03-08", "0"),
 		);
-		expect(props.map((p) => p.name)).toEqual([
+		expect(names(props)).toEqual([
 			"ANNIVERSARY",
-			"X-ANDROID-CUSTOM",
+			"ANNIVERSARY",
 			"BDAY",
-			"X-ANDROID-CUSTOM",
-			"X-ANDROID-CUSTOM",
+			"X-ABDATE",
+			"item1.X-ABDATE",
+			"item1.X-ABLABEL",
+			"X-ABDATE",
 		]);
 		expect(props[0]?.value).toEqual({
 			kind: "date-and-or-time",
@@ -133,12 +136,69 @@ describe("Android X-ANDROID-CUSTOM", () => {
 			raw: "2015-03-04",
 		});
 		expect(props[2]?.value).toMatchObject({ value: { month: 3, day: 5 }, raw: "--03-05" });
+		expect(props[4]?.value).toMatchObject({ value: { year: 2015, month: 3, day: 7 } });
+		expect(props[5]?.value).toEqual({ kind: "text", value: "Date Perso" });
+		expect(params(props[5])).toEqual({});
+		expect(codes(issues)).toEqual(Array.from({ length: 6 }, () => "android-event"));
 	});
 
-	test("a birthday row never overrides an existing BDAY; a bad date warns", () => {
+	test("a custom event takes a group no property of the card has", () => {
+		const { props } = upgrade(
+			"2.1",
+			"item4.TEL:1",
+			android("contact_event", "2015-03-07", "0", "First"),
+			android("contact_event", "2015-03-08", "0", "Second"),
+		);
+		expect(names(props)).toEqual([
+			"item4.TEL",
+			"item5.X-ABDATE",
+			"item5.X-ABLABEL",
+			"item6.X-ABDATE",
+			"item6.X-ABLABEL",
+		]);
+	});
+
+	test("an event in a group keeps it, and only a custom one has a label", () => {
+		const { props, issues } = upgrade(
+			"2.1",
+			`item4.${android("contact_event", "2015-03-07", "0", "First")}`,
+			android("contact_event", "2015-03-04", "1", "Stale"),
+			android("contact_event", "2015-03-05", "2", "Stale"),
+			android("contact_event", "2015-03-06", "3", "Stale"),
+		);
+		expect(names(props)).toEqual([
+			"item4.X-ABDATE",
+			"item4.X-ABLABEL",
+			"ANNIVERSARY",
+			"X-ABDATE",
+			"BDAY",
+		]);
+		// Android shows no label on those three: the text is said in the issue, and gone.
+		expect(issues.map((issue) => issue.message)).toEqual([
+			"Android event rewritten as X-ABDATE",
+			'Android event rewritten as ANNIVERSARY, its unused label "Stale" dropped',
+			'Android event rewritten as X-ABDATE, its unused label "Stale" dropped',
+			'Android event rewritten as BDAY, its unused label "Stale" dropped',
+		]);
+	});
+
+	test("the label of a nickname or relation that is not custom is said, not kept", () => {
+		const { props, issues } = upgrade(
+			"2.1",
+			android("nickname", "Nick", "3", "Stale"),
+			android("relation", "Rel", "8", "Stale"),
+		);
+		expect(names(props)).toEqual(["NICKNAME", "RELATED"]);
+		expect(issues.map((issue) => issue.message)).toEqual([
+			'Android nickname rewritten as NICKNAME;X-KIND="maiden", its unused label "Stale" dropped',
+			'Android relation rewritten as RELATED;TYPE=x-mother, its unused label "Stale" dropped',
+		]);
+	});
+
+	test("a birthday row beside a BDAY is one more BDAY; a bad date warns", () => {
 		const kept = upgrade("2.1", "BDAY:1989-02-02", android("contact_event", "2015-03-04", "3"));
-		expect(kept.props.map((p) => p.name)).toEqual(["BDAY", "X-ANDROID-CUSTOM"]);
-		expect(kept.issues).toEqual([]);
+		expect(kept.props.map((p) => p.name)).toEqual(["BDAY", "BDAY"]);
+		expect(codes(kept.issues)).toEqual(["android-event"]);
 		const bad = upgrade("2.1", android("contact_event", "next spring", "1"));
 		expect(bad.props[0]?.name).toBe("X-ANDROID-CUSTOM");
 		expect(bad.issues).toEqual([
@@ -314,7 +374,7 @@ describe("Apple dates", () => {
 		expect(only("3.0", "BDAY:1604").value).toMatchObject({ value: { year: 1604 } });
 	});
 
-	test("X-ABDATE labelled Anniversary is the ANNIVERSARY; other dates stay with their label", () => {
+	test("every X-ABDATE labelled Anniversary is an ANNIVERSARY; Other is no label", () => {
 		const { props, issues } = upgrade(
 			"3.0",
 			"item1.X-ABDATE;type=pref:2013-03-12",
@@ -329,14 +389,82 @@ describe("Apple dates", () => {
 		expect(names(props)).toEqual([
 			"item1.ANNIVERSARY",
 			"item2.X-ABDATE",
-			"item2.X-ABLABEL",
 			"item3.X-ABDATE",
 			"item3.X-ABLABEL",
-			"item4.X-ABDATE",
-			"item4.X-ABLABEL",
+			"item4.ANNIVERSARY",
 		]);
 		expect(params(props[0])).toEqual({ PREF: ["1"] });
-		expect(codes(issues)).toEqual(["pref-to-param", "abdate-to-anniversary"]);
+		expect(codes(issues)).toEqual([
+			"pref-to-param",
+			"abdate-to-anniversary",
+			"ablabel-dropped",
+			"abdate-to-anniversary",
+		]);
+	});
+});
+
+describe("Android's Other type", () => {
+	test("X-OTHER is TYPE=other on any property, as Apple's Other label is", () => {
+		const { props, issues } = upgrade(
+			"2.1",
+			"ADR;X-OTHER;PREF:;;1 Main St;;;;",
+			"EMAIL;X-other;HOME:a@b.example",
+			"TEL;OTHER;X-OTHER:1",
+			"TEL;X-OTHERS:2",
+		);
+		expect(props.map(params)).toEqual([
+			{ PREF: ["1"], TYPE: ["other"] },
+			{ TYPE: ["home", "other"] },
+			{ TYPE: ["other"] },
+			{ TYPE: ["X-OTHERS"] },
+		]);
+		expect(codes(issues).filter((code) => code === "android-other-type")).toHaveLength(3);
+		const apple = upgrade("3.0", "item1.ADR:;;1 Main St;;;;", "item1.X-ABLabel:_$!<Other>!$_");
+		expect(params(apple.props[0])).toMatchObject({ TYPE: ["other"] });
+	});
+});
+
+describe("Apple dates beside something else", () => {
+	test("another label of Apple's list is no Anniversary: the date keeps it", () => {
+		const { props, issues } = upgrade(
+			"3.0",
+			"item1.X-ABDATE:2012-03-12",
+			"item1.X-ABLabel:_$!<Home>!$_",
+		);
+		expect(names(props)).toEqual(["item1.X-ABDATE", "item1.X-ABLABEL"]);
+		expect(issues).toEqual([]);
+	});
+
+	test("Other beside another property of the group is the TYPE of both", () => {
+		const { props, issues } = upgrade(
+			"3.0",
+			"item1.X-ABDATE:2012-03-12",
+			"item1.TEL:1",
+			"item1.X-ABLabel:_$!<Other>!$_",
+		);
+		expect(names(props)).toEqual(["item1.X-ABDATE", "item1.TEL"]);
+		expect(props.map(params)).toEqual([{ TYPE: ["other"] }, { TYPE: ["other"] }]);
+		expect(codes(issues)).toEqual(["ablabel-to-type"]);
+	});
+
+	test("Anniversary beside another property stays its label; dates alone share a drop", () => {
+		const beside = upgrade(
+			"3.0",
+			"item1.X-ABDATE:2000-01-02",
+			"item1.URL:https://a.example",
+			"item1.X-ABLabel:_$!<Anniversary>!$_",
+		);
+		expect(names(beside.props)).toEqual(["item1.ANNIVERSARY", "item1.URL", "item1.X-ABLABEL"]);
+		expect(codes(beside.issues)).toEqual(["abdate-to-anniversary"]);
+		for (const word of ["Anniversary", "Other"]) {
+			const alone = upgrade(
+				"3.0",
+				"item1.X-ABDATE:2000-01-02",
+				"item1.X-ABDATE:2001-01-02",
+				`item1.X-ABLabel:_$!<${word}>!$_`,
+			);
+			expect(alone.props.map((p) => p.name).includes("X-ABLABEL"), word).toBe(false);
+		}
 	});
 });
 

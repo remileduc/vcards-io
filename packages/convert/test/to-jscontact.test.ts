@@ -10,6 +10,7 @@ function parsed(...lines: string[]): VCard {
 	return card;
 }
 
+const CARD = { "@type": "Card", version: "2.0" } as const;
 const TYPE = "type";
 
 function property(name: string, value: VProperty["value"]): VProperty {
@@ -241,14 +242,41 @@ describe("vcardToJSContact", () => {
 		]);
 	});
 
-	// The cap of a card is settled in checkpoint 4 of M4; until then the validator's is the one.
-	test("reports a card over the validator's size cap instead of throwing", () => {
-		const lines = Array.from({ length: 20_000 }, () => "X-A:3");
-		const { card, issues } = vcardToJSContact(parsed(...lines));
-		expect(card.vCardProps).toHaveLength(20_000);
-		expect(issues).toHaveLength(1);
-		expect(issues[0]).toMatchObject({ severity: "error", code: "card-invalid", path: "" });
-		expect(issues[0]?.message).toContain("card-too-large");
+	test("cuts a card that makes more than a Card holds after the last property that fits", () => {
+		const lines = Array.from({ length: 30_000 }, (_, i) => `X-A:${i}`);
+		const { card, issues } = vcardToJSContact(parsed("FN:A", ...lines));
+		expect(validateCard(card).issues).toEqual([]);
+		// Five values for the Card and its name, five for each property kept: 100 000 in all.
+		expect(card.name).toEqual({ full: "A" });
+		expect(card.vCardProps).toHaveLength(19_999);
+		expect(card.vCardProps?.at(-1)).toEqual(["x-a", {}, "unknown", "19998"]);
+		expect(issues).toEqual([
+			{
+				severity: "error",
+				code: "card-truncated",
+				message:
+					"The card is too large for one Card (More than 100000 values in one Card): the last 10001 of its 30001 properties are dropped",
+				line: 20_003,
+				property: "X-A",
+			},
+		]);
+	});
+
+	test("cuts before a property that is too large by itself, and keeps what came first", () => {
+		const long = `CATEGORIES:${Array.from({ length: 100_001 }, (_, i) => i).join(",")}`;
+		const { card, issues } = vcardToJSContact(parsed("TEL:1", long, "TEL:2"));
+		expect(card).toEqual({ ...CARD, phones: { tel1: { number: "1" } } });
+		expect(issues).toMatchObject([{ code: "card-truncated", property: "CATEGORIES" }]);
+		const first = vcardToJSContact(parsed(long, "TEL:2"));
+		expect(first.card).toEqual(CARD);
+		expect(first.issues).toMatchObject([{ code: "card-truncated", line: 3 }]);
+	});
+
+	test("a card that just fits is whole and says nothing", () => {
+		const lines = Array.from({ length: 19_999 }, (_, i) => `X-A:${i}`);
+		const { card, issues } = vcardToJSContact(parsed("FN:A", ...lines));
+		expect(card.vCardProps).toHaveLength(19_999);
+		expect(issues).toEqual([]);
 	});
 
 	test("caps its issues per code, as the reader does", () => {

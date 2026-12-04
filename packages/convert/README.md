@@ -1,13 +1,146 @@
 @vcards-io/convert
 ==================
 
-vCard <-> JSContact conversion (RFC 9555) with Android, Apple and RFC export profiles
+vCard to JSContact conversion (RFC 9555) that understands what phones
+write: a file of vCards of any version, from Android, Apple, Google or
+anything else, read into JSContact 2.0 Cards. Vanilla TypeScript, ES2025,
+no dependency but its two siblings. Part of
+[vcards-io](https://github.com/remileduc/vcards-io); the full
+specification is `docs/plan.md` at the repository root.
 
-Status: milestone 4, checkpoint 3 of 4 (the hard handlers).
-`importVCards` and `vcardToJSContact` convert the properties of RFC 9555
-(UID, FN, N, ORG, TITLE, EMAIL, TEL, ADR with GEO and TZ, the dates and
-their places, URL, PHOTO, NOTE, RELATED and the like) and keep the others
-in `vCardProps`. Of an ALTID set the base is read, with its PHONETIC, and
-the other languages are kept as they are: no `localizations` is made. The
-custom labels of the phones (`X-ABLabel`, `TYPE=X-...`) and `X-ABDATE`
-come next. See `docs/plan.md` at the repository root.
+The other direction, JSContact to vCard with the `android`, `apple` and
+`rfc` export profiles, is planned (milestone 5) and not there yet.
+
+Install
+-------
+
+```
+npm install @vcards-io/convert
+```
+
+ESM only. Needs Node 24 or later, or a current browser. Depends on
+`@vcards-io/vcard` (the reader and the normaliser) and
+`@vcards-io/jscontact` (the types and the validator), and on nothing else.
+
+Usage
+-----
+
+```ts
+import { importVCards } from "@vcards-io/convert";
+import { serializeCards } from "@vcards-io/jscontact";
+
+// Bytes or text in, any version, mixed files allowed. Never throws on input.
+const { cards, issues } = importVCards(await file.bytes());
+
+// One Card per vCard, in the order of the file; the JSON backup holds them whole.
+const backup = serializeCards(cards);
+```
+
+`importVCards(input, options?)` is the chain `parseVCards` → `upgradeTo40`
+→ `vcardToJSContact`; the options are those of the parser. Its issues are
+the reader's, then those of each card in turn, each with `card`, the index
+in `cards`.
+
+`vcardToJSContact(card)` converts one card of 4.0 semantics, so one that
+went through `upgradeTo40`, and throws a `RangeError` for another version.
+
+What a Card holds
+-----------------
+
+| vCard                                      | JSContact                           |
+| ------------------------------------------ | ----------------------------------- |
+| FN, N (with PHONETIC), NICKNAME            | `name`, `nicknames`                 |
+| ORG, TITLE, ROLE                           | `organizations`, `titles`           |
+| EMAIL, TEL, IMPP, SOCIALPROFILE            | `emails`, `phones`,                 |
+|                                            | `onlineServices`                    |
+| ADR with GEO, TZ, LABEL and CC             | `addresses`                         |
+| BDAY, DEATHDATE, ANNIVERSARY, their places | `anniversaries`                     |
+| URL, PHOTO, LOGO, SOUND, KEY, SOURCE,      | `links`, `media`, `cryptoKeys`,     |
+| CALURI, FBURL, CALADRURI and the like      | `directories`, `calendars`,         |
+|                                            | `schedulingAddresses`               |
+| NOTE, CATEGORIES, RELATED, MEMBER, LANG    | `notes`, `keywords`, `relatedTo`,   |
+|                                            | `members`, `preferredLanguages`     |
+| EXPERTISE, HOBBY, INTEREST, GRAMGENDER,    | `personalInfo`, `speakToAs`         |
+| PRONOUNS                                   |                                     |
+| UID, KIND, PRODID, REV, CREATED, LANGUAGE  | the values of the Card of that name |
+| anything else                              | `vCardProps`, as jCard              |
+
+What the phones add, the normaliser of `@vcards-io/vcard` having lifted it
+to one shape:
+
+- A custom label (Apple and Google `itemN.X-ABLabel`, Android
+  `TYPE=X-<label>`) is the `label` of its object, and
+  `remileduc.github.io:label` on the four objects RFC 9553 gives none: an
+  Address, an Anniversary, a Nickname and a Relation.
+- The relations RFC 9553 has no word for (mother, father, brother, sister,
+  partner, domestic partner, assistant, manager, referred by) are keys of
+  `relation` under the same prefix: `remileduc.github.io:mother`.
+- The type of an Android nickname (maiden name, short name, initials,
+  other, custom) is `remileduc.github.io:kind`.
+- Every birthday and wedding date is an entry of `anniversaries`, however
+  many a card has. A date that is neither (Android "other" and custom
+  events, Apple `X-ABDATE`) is one of kind `remileduc.github.io:other`.
+
+Nothing a file holds is dropped for want of a mapping: a property with no
+JSContact form, or one whose value cannot be read, is kept whole in
+`vCardProps`, and a parameter in `vCardParams`. Four things of RFC 9555
+are left out on purpose and kept the same way: JSPROP, JSCOMPS, PROP-ID
+and `localizations` (of an ALTID set the base is read, the other languages
+kept). A `uid` is never made up: a card without `UID` gives a Card without
+one.
+
+Issues
+------
+
+Every stage reports what it changed or could not read, in the shape of
+`@vcards-io/vcard`:
+
+```ts
+interface ConvertIssue { severity; code; message: string; line?: number; property?: string; card?: number; path?: string }
+```
+
+`code` is one of the codes of `@vcards-io/vcard` or of
+`CONVERT_ISSUE_CODES`, the converter's own:
+
+| Code                | Severity | When                                        |
+| ------------------- | -------- | ------------------------------------------- |
+| `parameter-dropped` | info     | a parameter or a group on a value of the    |
+|                     |          | Card, which has no place for one            |
+|                     | warning  | a parameter no Card can name (`__proto__`,  |
+|                     |          | `GROUP`, over 255 characters)               |
+| `derived-skipped`   | info     | a property that says `DERIVED=true`         |
+| `begin-end-dropped` | info     | a stray `BEGIN:` or `END:` line             |
+| `component-dropped` | info     | a street the RFC 9554 components say again  |
+| `utc-assumed`       | warning  | a timestamp without a zone, or a date alone |
+| `time-dropped`      | warning  | the time of a birthday that is no Timestamp |
+| `card-truncated`    | error    | a card too large for one Card, cut after    |
+|                     |          | the last property that fits                 |
+| `card-invalid`      | error    | a Card the validator refuses: a bug here    |
+
+`path` is a JSON Pointer into the Card, on a `card-invalid` issue. Past
+1000 issues of one code, one `issues-truncated` warning stands for the
+rest.
+
+Every Card returned is one `validateCard` accepts. The validator caps a
+Card at 100 000 values, which some 20 000 lines in one card go over: such
+a card is cut after the last property that fits, and the `card-truncated`
+error says how many were left out. The caps of the reader (64 MiB,
+500 000 lines, 1 MiB a line) are options of `importVCards`.
+
+Exports
+-------
+
+The stable contract follows semver: a breaking change is a major release.
+
+| Stable contract | Exports                                                |
+| --------------- | ------------------------------------------------------ |
+| Conversion      | `importVCards`, `ImportResult`, `vcardToJSContact`,    |
+|                 | `ConvertResult`, `VERSION`                             |
+| Issues          | `ConvertIssue`, `ConvertIssueCode`,                    |
+|                 | `CONVERT_ISSUE_CODES`                                  |
+
+Adding, renaming or removing an issue code is a major release: a
+`Record<ConvertIssueCode, string>` table stops compiling when the union
+changes. Which property of a Card a vCard property becomes follows the
+phones and `docs/interop.md`, and may be refined in a minor release:
+`vCardProps` and `vCardParams` are where data waits for a mapping.

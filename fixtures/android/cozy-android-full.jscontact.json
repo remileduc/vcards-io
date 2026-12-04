@@ -4,13 +4,13 @@
     "version": "2.0",
     "relatedTo": {
       "Assistant": {
-        "vCardParams": {
-          "type": "x-assistant"
+        "relation": {
+          "remileduc.github.io:assistant": true
         }
       },
       "Brother": {
-        "vCardParams": {
-          "type": "x-brother"
+        "relation": {
+          "remileduc.github.io:brother": true
         }
       },
       "Child": {
@@ -19,13 +19,13 @@
         }
       },
       "Domestic Partner": {
-        "vCardParams": {
-          "type": "x-domestic-partner"
+        "relation": {
+          "remileduc.github.io:domestic-partner": true
         }
       },
       "Father": {
-        "vCardParams": {
-          "type": "x-father"
+        "relation": {
+          "remileduc.github.io:father": true
         }
       },
       "Friend": {
@@ -34,13 +34,13 @@
         }
       },
       "Manager": {
-        "vCardParams": {
-          "type": "x-manager"
+        "relation": {
+          "remileduc.github.io:manager": true
         }
       },
       "Mother": {
-        "vCardParams": {
-          "type": "x-mother"
+        "relation": {
+          "remileduc.github.io:mother": true
         }
       },
       "Parent": {
@@ -49,13 +49,13 @@
         }
       },
       "Partner": {
-        "vCardParams": {
-          "type": "x-partner"
+        "relation": {
+          "remileduc.github.io:partner": true
         }
       },
       "Referred by": {
-        "vCardParams": {
-          "type": "x-referred-by"
+        "relation": {
+          "remileduc.github.io:referred-by": true
         }
       },
       "Relative": {
@@ -64,8 +64,8 @@
         }
       },
       "Sister": {
-        "vCardParams": {
-          "type": "x-sister"
+        "relation": {
+          "remileduc.github.io:sister": true
         }
       },
       "Spouse": {
@@ -333,6 +333,23 @@
           "month": 3,
           "day": 4
         }
+      },
+      "date3": {
+        "kind": "remileduc.github.io:other",
+        "date": {
+          "year": 2015,
+          "month": 3,
+          "day": 5
+        }
+      },
+      "date4": {
+        "kind": "remileduc.github.io:other",
+        "date": {
+          "year": 2015,
+          "month": 3,
+          "day": 6
+        },
+        "remileduc.github.io:label": "Date Personnalisé"
       }
     },
     "notes": {
@@ -358,52 +375,6 @@
         {},
         "text",
         "Smiss"
-      ],
-      [
-        "x-android-custom",
-        {},
-        "text",
-        [
-          "vnd.android.cursor.item/contact_event",
-          "2015-03-05",
-          "2",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ],
-      [
-        "x-android-custom",
-        {},
-        "text",
-        [
-          "vnd.android.cursor.item/contact_event",
-          "2015-03-06",
-          "0",
-          "Date Personnalisé",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
       ]
     ],
     "remileduc.github.io:formatVersion": 1

@@ -16,7 +16,9 @@ const STABLE = names(`
 	COMMON_ISSUE_CODES VALIDATION_ISSUE_CODES PATCH_ISSUE_CODES BACKUP_ISSUE_CODES
 	VENDOR_PREFIX
 `);
-const FOR_SIBLINGS = names("NICKNAME_KIND NICKNAME_KINDS VENDOR_LABEL VENDOR_RELATIONS");
+const FOR_SIBLINGS = names(
+	"NICKNAME_KIND NICKNAME_KINDS VENDOR_LABEL VENDOR_RELATIONS ANNIVERSARY_OTHER",
+);
 
 test("the package exports the pinned names, and nothing else", () => {
 	expect(Object.keys(api).sort()).toEqual([...STABLE, ...FOR_SIBLINGS].sort());

@@ -20,9 +20,10 @@ export const GROUP = "group";
 
 /** Keeps a property whole in `vCardProps`: nothing a file holds is lost for want of a mapping. */
 export function keepInVCardProps(p: VProperty, ctx: ConvertContext): void {
+	const kept = toJCardProp(p, ctx);
 	ctx.card.vCardProps ??= [];
-	ctx.card.vCardProps.push(toJCardProp(p, ctx));
-	ctx.countInGroup(p);
+	ctx.card.vCardProps.push(kept);
+	ctx.countInGroup(p, kept);
 }
 
 /** Throws a RangeError for a date or an offset out of its range, which the parser never makes. */

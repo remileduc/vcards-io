@@ -20,14 +20,14 @@ JSContact (RFC 9553) with reusable libraries:
 |                        | export profiles                                              |
 | `apps/web`             | the Vite + Lit web app                                       |
 
-Status: milestones 0 to 3 are done: `@vcards-io/vcard` reads, normalises
-and writes, and `@vcards-io/jscontact` has the types, the validator, the
-patches and the JSON backup format. Milestone 4 (`@vcards-io/convert`,
-vCard to JSContact) is under way: three checkpoints of four are done,
-and a file is imported with its names, phones, emails, addresses,
-organizations, dates, links and the like as JSContact; the custom labels
-of a phone (`X-ABLabel`, Android's `TYPE=X-...`) and its "other" dates
-are still kept as unmapped data. The specification, architecture and
+Status: milestones 0 to 4 are done: `@vcards-io/vcard` reads, normalises
+and writes, `@vcards-io/jscontact` has the types, the validator, the
+patches and the JSON backup format, and `@vcards-io/convert` imports a
+file of vCards as JSContact: names, phones, emails, addresses,
+organizations, dates, links and the like, with the custom labels of a
+phone (`X-ABLabel`, Android's `TYPE=X-...`), its relations and its
+"other" dates. Next are card matching, diff and merge (milestone 4.5),
+then the export profiles (milestone 5). The specification, architecture and
 milestones are in `docs/plan.md`; device behaviour in `docs/interop.md`;
 decisions in `docs/decisions.md`.
 

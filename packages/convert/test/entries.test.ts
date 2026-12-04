@@ -11,8 +11,7 @@ describe("the handlers table", () => {
 		for (const name of HANDLERS.keys()) {
 			expect(PROPERTY_REGISTRY.get(name)?.versions, name).toContain("4.0");
 		}
-		// Checkpoint 4 of M4 brings X-ABLABEL and X-ABDATE.
-		expect(HANDLERS.size).toBe(45);
+		expect(HANDLERS.size).toBe(46);
 	});
 
 	test.each([...HANDLERS.keys()])("%s without a value makes nothing and is kept", (name) => {
@@ -25,14 +24,14 @@ describe("the handlers table", () => {
 describe("what every entry does with its parameters", () => {
 	test("keeps what it has no word for in vCardParams, as jCard writes it, VALUE left out", () => {
 		const line =
-			"EMAIL;VALUE=text;TYPE=WORK,x-a,other;PREF=1;PID=1.1,2.1;X-Foo=Bar;LANGUAGE=en;ALTID=1:a@b.example";
+			"EMAIL;VALUE=text;TYPE=WORK,msg,other;PREF=1;PID=1.1,2.1;X-Foo=Bar;LANGUAGE=en;ALTID=1:a@b.example";
 		expect(cardOf(line).emails).toEqual({
 			email1: {
 				address: "a@b.example",
 				contexts: { work: true },
 				pref: 1,
 				vCardParams: {
-					type: ["x-a", "other"],
+					type: ["msg", "other"],
 					pid: ["1.1", "2.1"],
 					"x-foo": "Bar",
 					language: "en",
@@ -92,8 +91,8 @@ describe("NICKNAME", () => {
 		expect(over.vCardProps).toHaveLength(1);
 		expect(over.vCardProps?.[0]).toHaveLength(103);
 		// Any number of values when no parameter is copied.
-		const plain = cardOf(`NICKNAME;TYPE=work;PREF=1:${names(20_000)}`);
-		expect(Object.keys(plain.nicknames ?? {})).toHaveLength(20_000);
+		const plain = cardOf(`NICKNAME;TYPE=work;PREF=1:${names(10_000)}`);
+		expect(Object.keys(plain.nicknames ?? {})).toHaveLength(10_000);
 	});
 
 	test("the values of one parameter count as so many copies", () => {
@@ -400,27 +399,27 @@ describe("NOTE", () => {
 describe("RELATED", () => {
 	test("is keyed by its value, a URI or a text, with the relations TYPE names", () => {
 		const lines = [
-			"RELATED;TYPE=Friend,co-worker,x-mother,supervisor;PREF=1:urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6",
+			"RELATED;TYPE=Friend,co-worker,boss,supervisor;PREF=1:urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6",
 			"RELATED;VALUE=text:Jane Doe",
 		];
 		expect(cardOf(...lines).relatedTo).toEqual({
 			"urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6": {
 				relation: { friend: true, "co-worker": true },
-				vCardParams: { type: ["x-mother", "supervisor"], pref: "1" },
+				vCardParams: { type: ["boss", "supervisor"], pref: "1" },
 			},
 			"Jane Doe": {},
 		});
 	});
 
 	test("a second line to the same value adds its kinds to the one Relation", () => {
-		const lines = ["friend", "spouse,FRIEND", "x-partner"].map(
+		const lines = ["friend", "spouse,FRIEND", "boss"].map(
 			(type) => `RELATED;TYPE=${type};VALUE=text:Alex`,
 		);
 		expect(cardOf(...lines, "RELATED;VALUE=text:Alex")).toEqual({
 			...CARD,
 			relatedTo: { Alex: { relation: { friend: true, spouse: true } } },
 			// It says more than a kind: a Relation holds the parameters of one line only.
-			vCardProps: [["related", { type: "x-partner" }, "text", "Alex"]],
+			vCardProps: [["related", { type: "boss" }, "text", "Alex"]],
 		});
 	});
 

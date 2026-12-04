@@ -14,6 +14,9 @@ export const NICKNAME_KIND = `${VENDOR_PREFIX}kind` as const;
 export const NICKNAME_KINDS = ["maiden", "short", "initials", "other", "custom"] as const;
 export type NicknameKind = (typeof NICKNAME_KINDS)[number];
 
+/** Kind of an Anniversary that is no birth, death or wedding: the "other" date of a phone. */
+export const ANNIVERSARY_OTHER = `${VENDOR_PREFIX}other` as const;
+
 /** Custom label of an Address, Anniversary, Nickname or Relation: RFC 9553 gives them none. */
 export const VENDOR_LABEL = `${VENDOR_PREFIX}label` as const;
 

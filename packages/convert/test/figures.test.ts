@@ -156,12 +156,6 @@ const OWN: Record<string, Card> = {
 	},
 };
 
-/** The figures no handler converts yet. A checkpoint of M4 ends with its own taken off. */
-const PENDING = new Set([
-	// Checkpoint 4: X-ABLabel.
-	"figure-40",
-]);
-
 type Json = Record<string, unknown>;
 
 function isObject(value: unknown): value is Json {
@@ -224,14 +218,7 @@ describe("RFC 9555 figures", () => {
 		const { cards, issues } = importVCards(vcard(...figure.vcard));
 		expect(issues.filter((issue) => issue.severity === "error")).toEqual([]);
 		expect(cards).toHaveLength(1);
-		if (PENDING.has(name)) {
-			// Green before its time: the figure leaves the list, or the list lies.
-			expect(cards[0], `${name} converts: take it off PENDING`).not.toEqual(
-				expected(name, figure),
-			);
-		} else {
-			expect(cards[0]).toEqual(expected(name, figure));
-		}
+		expect(cards[0]).toEqual(expected(name, figure));
 	});
 
 	test("the Ids of a figure are renumbered as the converter numbers them", () => {

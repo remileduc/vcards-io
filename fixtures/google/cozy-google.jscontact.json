@@ -52,9 +52,7 @@
       },
       "email3": {
         "address": "test3@example.com",
-        "vCardParams": {
-          "group": "item2"
-        }
+        "label": "truc"
       }
     },
     "phones": {
@@ -122,9 +120,7 @@
     "links": {
       "link1": {
         "uri": "http://test.example.com",
-        "vCardParams": {
-          "group": "item1"
-        }
+        "label": "PROFILE"
       }
     },
     "anniversaries": {
@@ -150,24 +146,6 @@
         "note": "Something"
       }
     },
-    "vCardProps": [
-      [
-        "x-ablabel",
-        {
-          "group": "item1"
-        },
-        "text",
-        "PROFILE"
-      ],
-      [
-        "x-ablabel",
-        {
-          "group": "item2"
-        },
-        "text",
-        "truc"
-      ]
-    ],
     "remileduc.github.io:formatVersion": 1
   }
 ]

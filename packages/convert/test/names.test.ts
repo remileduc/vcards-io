@@ -148,11 +148,11 @@ describe("SORT-AS on N", () => {
 });
 
 describe("a card of many names", () => {
-	// A scan of the long one for each of the others would be a thousand million steps.
+	// As many as one Card holds: a scan of the long one for each of the others would show.
 	test("is read in one pass, whatever stands in it", () => {
-		const names = Array.from({ length: 20_000 }, (_, i) => `N;ALTID=${i % 7}:Doe${i};;;;`);
-		const card = cardOf(`N:${"a,".repeat(50_000)}a;;;;`, ...names);
-		expect(card.name?.components).toHaveLength(50_001);
-		expect(card.vCardProps).toHaveLength(20_000);
+		const names = Array.from({ length: 4000 }, (_, i) => `N;ALTID=${i % 7}:Doe${i};;;;`);
+		const card = cardOf(`N:${"a,".repeat(15_000)}a;;;;`, ...names);
+		expect(card.name?.components).toHaveLength(15_001);
+		expect(card.vCardProps).toHaveLength(4000);
 	});
 });

@@ -93,38 +93,16 @@
       "email1": {
         "address": "daniel14bm@gmail.com",
         "pref": 1,
-        "vCardParams": {
-          "group": "item1"
-        }
+        "label": "בית"
       }
     },
     "phones": {
       "tel1": {
         "number": "0524657162",
         "pref": 1,
-        "vCardParams": {
-          "group": "item2"
-        }
+        "label": "בית"
       }
     },
-    "vCardProps": [
-      [
-        "x-ablabel",
-        {
-          "group": "item1"
-        },
-        "text",
-        "בית"
-      ],
-      [
-        "x-ablabel",
-        {
-          "group": "item2"
-        },
-        "text",
-        "בית"
-      ]
-    ],
     "remileduc.github.io:formatVersion": 1
   }
 ]

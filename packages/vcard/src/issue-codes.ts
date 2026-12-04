@@ -68,6 +68,7 @@ export const UPGRADE_ISSUE_CODES = [
 	"android-nickname",
 	"android-event",
 	"android-relation",
+	"android-other-type",
 	"vendor-date-invalid",
 	"legacy-im-to-impp",
 	"legacy-im-duplicate",

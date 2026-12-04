@@ -4,8 +4,8 @@
     "version": "2.0",
     "relatedTo": {
       "Cozypouet": {
-        "vCardParams": {
-          "type": "x-assistant"
+        "relation": {
+          "remileduc.github.io:assistant": true
         }
       }
     },
@@ -86,6 +86,15 @@
     },
     "anniversaries": {
       "date1": {
+        "kind": "remileduc.github.io:other",
+        "date": {
+          "year": 2013,
+          "month": 1,
+          "day": 1
+        },
+        "remileduc.github.io:label": "Date Perso"
+      },
+      "date2": {
         "kind": "birth",
         "date": {
           "year": 1989,
@@ -99,31 +108,6 @@
         "note": "Something"
       }
     },
-    "vCardProps": [
-      [
-        "x-android-custom",
-        {},
-        "text",
-        [
-          "vnd.android.cursor.item/contact_event",
-          "2013-01-01",
-          "0",
-          "Date Perso",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ]
-      ]
-    ],
     "remileduc.github.io:formatVersion": 1
   }
 ]

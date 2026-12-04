@@ -22,6 +22,8 @@ function stable(cards: VCard[]): void {
 
 const WORD = fc.string({ unit: "grapheme", maxLength: 12 }).filter((s) => !/[\r\n]/.test(s));
 const NUMBER = fc.integer({ min: -2, max: 16 }).map(String);
+/** A date as often as not: the event rules only fire on one. */
+const DATE = fc.oneof(fc.constantFrom("2015-03-04", "--0412", "1604-04-12", "20150304"), WORD);
 const GROUP = fc.constantFrom("", "item1.", "item2.", "a.");
 const TYPES = fc.constantFrom(
 	"",
@@ -29,6 +31,8 @@ const TYPES = fc.constantFrom(
 	";TYPE=home,pref",
 	";PREF;WORK",
 	";TYPE=INTERNET",
+	";TYPE=X-OTHER,home",
+	";X-other",
 	";TYPE=JPEG",
 );
 const LABEL = fc.constantFrom(
@@ -48,8 +52,11 @@ const LINE = fc.oneof(
 		.tuple(WORD, NUMBER, WORD)
 		.map(([n, t, l]) => `X-ANDROID-CUSTOM:vnd.android.cursor.item/nickname;${n};${t};${l}`),
 	fc
-		.tuple(WORD, NUMBER)
-		.map(([d, t]) => `X-ANDROID-CUSTOM:vnd.android.cursor.item/contact_event;${d};${t};x`),
+		.tuple(GROUP, DATE, NUMBER, fc.oneof(WORD, LABEL))
+		.map(
+			([g, d, t, l]) =>
+				`${g}X-ANDROID-CUSTOM:vnd.android.cursor.item/contact_event;${d};${t};${l}`,
+		),
 	fc
 		.tuple(WORD, NUMBER, WORD)
 		.map(([n, t, l]) => `X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;${n};${t};${l}`),
@@ -59,7 +66,7 @@ const LINE = fc.oneof(
 	fc.tuple(GROUP, WORD).map(([g, v]) => `${g}ADR:;;${v};;;;;${v}`),
 	fc.tuple(GROUP, WORD).map(([g, v]) => `${g}LABEL;TYPE=home:${v}`),
 	fc.tuple(GROUP, LABEL).map(([g, l]) => `${g}X-ABLabel:${l}`),
-	fc.tuple(GROUP, WORD).map(([g, v]) => `${g}X-ABDATE:${v}`),
+	fc.tuple(GROUP, DATE).map(([g, v]) => `${g}X-ABDATE:${v}`),
 	fc.tuple(GROUP, WORD).map(([g, v]) => `${g}X-ABRELATEDNAMES:${v}`),
 	fc.tuple(GROUP, WORD).map(([g, v]) => `${g}X-ABADR:${v}`),
 	fc.tuple(GROUP, WORD).map(([g, v]) => `${g}IMPP;X-SERVICE-TYPE=Skype:${v}`),

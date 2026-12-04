@@ -17,7 +17,7 @@ const sources = readdirSync(SRC)
 
 /** A call of a reporting helper with the code as its first argument, or second after a severity. */
 function raised(code: string): boolean {
-	const call = String.raw`\b(?:info|warn|report)\(\s*(?:[^,()]*,\s*)?`;
+	const call = String.raw`\b(?:info|warn|error|report)\(\s*(?:[^,()]*,\s*)?`;
 	return new RegExp(`${call}"${code}"`).test(sources);
 }
 

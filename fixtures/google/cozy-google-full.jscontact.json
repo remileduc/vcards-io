@@ -14,13 +14,13 @@
         }
       },
       "Mom": {
-        "vCardParams": {
-          "type": "x-mother"
+        "relation": {
+          "remileduc.github.io:mother": true
         }
       },
       "Dad": {
-        "vCardParams": {
-          "type": "x-father"
+        "relation": {
+          "remileduc.github.io:father": true
         }
       },
       "Step-parent": {
@@ -29,13 +29,13 @@
         }
       },
       "Big Bro": {
-        "vCardParams": {
-          "type": "x-brother"
+        "relation": {
+          "remileduc.github.io:brother": true
         }
       },
       "Lil Sis": {
-        "vCardParams": {
-          "type": "x-sister"
+        "relation": {
+          "remileduc.github.io:sister": true
         }
       },
       "Good Friend": {
@@ -49,35 +49,32 @@
         }
       },
       "Big Boss": {
-        "vCardParams": {
-          "type": "x-manager"
+        "relation": {
+          "remileduc.github.io:manager": true
         }
       },
       "Personal Assistant": {
-        "vCardParams": {
-          "type": "x-assistant"
+        "relation": {
+          "remileduc.github.io:assistant": true
         }
       },
       "Referred By": {
-        "vCardParams": {
-          "type": "x-referred-by"
+        "relation": {
+          "remileduc.github.io:referred-by": true
         }
       },
       "Partner": {
-        "vCardParams": {
-          "type": "x-partner"
+        "relation": {
+          "remileduc.github.io:partner": true
         }
       },
       "Domestic Partner": {
-        "vCardParams": {
-          "type": "x-domestic-partner"
+        "relation": {
+          "remileduc.github.io:domestic-partner": true
         }
       },
       "Custom": {
-        "vCardParams": {
-          "type": "x-custom",
-          "group": "item24"
-        }
+        "remileduc.github.io:label": "Arbitrary-string"
       }
     },
     "name": {
@@ -131,9 +128,7 @@
       },
       "email3": {
         "address": "customEmail@example.com",
-        "vCardParams": {
-          "group": "item1"
-        }
+        "label": "Arbitrary String"
       }
     },
     "onlineServices": {
@@ -223,9 +218,7 @@
       },
       "tel7": {
         "number": "+1 212 555 4567",
-        "vCardParams": {
-          "group": "item2"
-        }
+        "label": "GRAND_CENTRAL"
       },
       "tel8": {
         "number": "+1 212 555 0000",
@@ -304,23 +297,17 @@
             "kind": "country"
           }
         ],
-        "vCardParams": {
-          "group": "item3"
-        }
+        "remileduc.github.io:label": "Weekends"
       }
     },
     "links": {
       "link1": {
         "uri": "http://profile.example.com/",
-        "vCardParams": {
-          "group": "item4"
-        }
+        "label": "PROFILE"
       },
       "link2": {
         "uri": "http://blog.example.com/",
-        "vCardParams": {
-          "group": "item5"
-        }
+        "label": "BLOG"
       },
       "link3": {
         "uri": "http://home.example.com/"
@@ -333,9 +320,7 @@
       },
       "link5": {
         "uri": "http://custom.example.com/",
-        "vCardParams": {
-          "group": "item7"
-        }
+        "label": "arbitraryString"
       }
     },
     "anniversaries": {
@@ -348,6 +333,15 @@
         }
       },
       "date2": {
+        "kind": "remileduc.github.io:other",
+        "date": {
+          "year": 2014,
+          "month": 12,
+          "day": 31
+        },
+        "remileduc.github.io:label": "Died"
+      },
+      "date3": {
         "kind": "wedding",
         "date": {
           "year": 2001,
@@ -362,78 +356,6 @@
       }
     },
     "vCardProps": [
-      [
-        "x-ablabel",
-        {
-          "group": "item1"
-        },
-        "text",
-        "Arbitrary String"
-      ],
-      [
-        "x-ablabel",
-        {
-          "group": "item2"
-        },
-        "text",
-        "GRAND_CENTRAL"
-      ],
-      [
-        "x-ablabel",
-        {
-          "group": "item3"
-        },
-        "text",
-        "Weekends"
-      ],
-      [
-        "x-ablabel",
-        {
-          "group": "item4"
-        },
-        "text",
-        "PROFILE"
-      ],
-      [
-        "x-ablabel",
-        {
-          "group": "item5"
-        },
-        "text",
-        "BLOG"
-      ],
-      [
-        "x-ablabel",
-        {
-          "group": "item7"
-        },
-        "text",
-        "arbitraryString"
-      ],
-      [
-        "x-abdate",
-        {
-          "group": "item8"
-        },
-        "date-and-or-time",
-        "2014-12-31"
-      ],
-      [
-        "x-ablabel",
-        {
-          "group": "item8"
-        },
-        "text",
-        "Died"
-      ],
-      [
-        "x-ablabel",
-        {
-          "group": "item24"
-        },
-        "text",
-        "Arbitrary-string"
-      ],
       [
         "\\narbitrary_string",
         {},

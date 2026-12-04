@@ -1813,3 +1813,117 @@ of the right shape being unknown to one runtime or another anyway.
 And the base of a set is still matched to the language of the Card by
 the whole tag, `fr-CA` being no `fr`: a converter writes the same
 tag on both, and the member passed over is kept.
+
+2026-12-04 Phones and freeze: what checkpoint 4 settled
+-------------------------------------------------------
+
+Checkpoint 4 of M4 is built, the last: the labels of the phones, their
+relations, the kinds of nickname and the "other" dates are JSContact,
+46 properties have a handler and the 53 figures of RFC 9555 are green.
+Nine points were settled on the way. An X-ABLabel is kept in
+`vCardProps` where it stands, like any property without a handler, and
+read by the closing pass of the groups, which takes it out again: its
+property may follow it in the file, and one that is not read must be
+found where the file had it. It is read whole or not at all: when
+every other property of its group became an object that holds a label
+and has none, each takes it; beside an ORG, a NOTE, a value of the
+Card or a property kept as it is, it stays in `vCardProps` and the
+group ties them as before, where labelling the phone and not the note
+would have said the label twice or cut the tie. A label line with a
+parameter of its own is not read either, there being no place for the
+parameter. A word of TYPE is a label only when the group has no
+X-ABLabel, read or not: deciding it once the group is closed would
+mean putting the word back in its parameter, somewhere. The plan
+excluded the normaliser's own `x-` words from that reading on any
+property; the relation words are now excluded on RELATED alone, where
+its handler takes them, since `TEL;X-Mother` is how Android writes a
+phone labelled Mother. `x-skype` stays no label anywhere. A label of
+Apple's own list that the normaliser has no TYPE for
+(`_$!<School>!$_`, and the many relations of iOS) reads as its word:
+the converter does it and not the normaliser, which would rewrite the
+label of a property kept raw, and the pattern is exported from vcard
+in the second tier for it (`APPLE_BUILTIN_LABEL`), where the `apple`
+profile of M5 will find it to write the form back. The label
+`_$!<Other>!$_` of an X-ABDATE is dropped by the normaliser with an
+`info`: an X-ABDATE without a label says the same, and is what an
+Android "other" event becomes. The Anniversary kind is one constant,
+`ANNIVERSARY_OTHER`, and no list: there is one value. A second RELATED
+to a name still adds its kinds to the Relation of the first when it
+says nothing else, a label on the first included: "Alex" labelled Wife
+and then Child is one Relation of that label and two kinds, a Relation
+being keyed by its name. Apple's `type=other` stays in
+`vCardParams.type`: it says no context, which is what having none
+says. The cap per card is the validator's, 100 000 values, and no
+count of lines stands for it: a MEMBER is one value and an ADR kept in
+`vCardProps` twenty-five, so a cap in lines or in weighed lines either
+lets an invalid Card through or cuts a group of a few thousand
+members, and counting the values as they are written means every
+handler reporting each write. The card is converted whole instead and,
+only when the validator refuses the size, again for the longest run of
+its first properties that fits, by bisection: up to nineteen more
+conversions, most of them of the run that fits. Measured, 110 000
+MEMBER lines take 1.8 s where 99 000, which fit, take 0.2 s, and
+490 000 ADR lines 8.6 s, about twice their single conversion: seconds,
+on a card no phone writes and the reader took as long to parse. The
+Card of that run is returned with one error, `card-truncated`. A
+prefix and not the properties that fit one by one: the first is one
+conversion to check, the second a choice of what to leave out, and
+names and phones come first in what phones write. The cost is a card
+whose first property is too large by itself, which gives an empty
+Card. So `vcardToJSContact` returns a valid Card for any input, which
+the fuzz tests now hold (`import-fuzz.test.ts`), with the backup that
+reads back and the same Cards for the same input. Their timed cards
+have 10 000 rows, not the 20 000 of the plan, which the cap cuts for
+most shapes. The API is frozen at what the package exported already:
+`importVCards`, `vcardToJSContact`, `CONVERT_ISSUE_CODES`, `VERSION`
+and five types; one code is new, `card-truncated`.
+The cold review fuzzed 70 000 runs without a throw, an invalid Card,
+a backup that did not read back or a value that was in neither the
+Card nor an issue, found the normaliser pure and idempotent on the
+new rules, and found seven things, six of them changed. The label of
+a custom nickname was read before the copies of the line were counted
+and cloned for each name: a line of 430 KB ran the import out of
+memory. `X-KIND` is now counted with the other parameters and its
+strings are shared. One label of a megabyte in a group of 600 phones
+was written on each, a backup no string holds: a label is read only
+when its length times the objects of its group is within 100 000
+characters. A PersonalInfo holds a `label` in RFC 9553 and was left
+out of the table. A label on an Android event that is no custom one,
+which Android does not show, was dropped without a word, as it was
+before this checkpoint for the first row of each type: the `info` of
+the row now quotes it. `_$!<Other>!$_` was taken from a group that
+held another property beside the X-ABDATE, which lost its
+`TYPE=other`: the date rule now leaves such a group to the label
+rule. And the fuzz test of the normaliser fed its date rules words
+that were no dates, so they never ran: it now feeds dates, groups and
+labels. One is left as it is and said in the plan: the run of
+properties the bisection finds is the longest only when a longer run
+makes a larger Card, and a `KIND:group` standing after 25 000 MEMBER
+lines makes it shorter than it could be, valid all the same. Three
+remarks stand. A custom event written in a group, which Android never
+does, gives its label to what else is in the group, as a custom
+relation already did. The timed tests catch a scan that costs and not
+one lookup per row, which was timed by hand. And a backup can still
+be too large to be one string, with or without this checkpoint: the
+copies of a NICKNAME line multiply a file by about a hundred since
+checkpoint 2, so some megabytes of such lines make `serializeCards`
+throw. It has no cap by design and the converter cannot give it one;
+the store of M6 writes the backup and has to hold that.
+
+2026-12-04 Android's X-OTHER is Apple's Other
+---------------------------------------------
+
+Checkpoint 4 read `ADR;X-OTHER` as an address of the custom label
+"OTHER", by the rule of `TYPE=X-<label>`, while Apple's
+`_$!<Other>!$_` was `TYPE=other`, kept in `vCardParams.type`: one
+type of the two phones, two Cards. `X-OTHER` is how Android writes its
+Other type on an address (interop.md, and the real export has it), not
+a label the user typed, so the two are now one (decision of the user):
+a rule of the normaliser rewrites the word as `other` on any property,
+whatever its case, with an `info` (`android-other-type`), and the
+converter reads no label from it. The cost is a label the user did
+type as "other", which is no longer told from the type; it said
+nothing more. `other` itself stays a word of `vCardParams.type`: a
+Card says it by having no context. The `android` profile of M5 writes
+it back as `X-OTHER` on an ADR, where AOSP defaults to Home, and as no
+type elsewhere.

@@ -1,3 +1,4 @@
+import { VENDOR_LABEL } from "@vcards-io/jscontact";
 import { describe, expect, test } from "vitest";
 import { cardOf } from "./helpers/fixtures.js";
 
@@ -57,8 +58,9 @@ describe("the group of a converted property", () => {
 		];
 		expect(cardOf(...lines)).toEqual({
 			...CARD,
-			relatedTo: { Alex: { relation: { spouse: true, child: true }, ...GROUP } },
-			vCardProps: [["x-ablabel", { group: "item1" }, "text", "Wife"]],
+			relatedTo: {
+				Alex: { relation: { spouse: true, child: true }, [VENDOR_LABEL]: "Wife" },
+			},
 		});
 	});
 
@@ -71,9 +73,8 @@ describe("the group of a converted property", () => {
 		];
 		expect(cardOf(...lines)).toEqual({
 			...CARD,
-			relatedTo: { Alex: { relation: { spouse: true }, ...GROUP } },
+			relatedTo: { Alex: { relation: { spouse: true }, [VENDOR_LABEL]: "Wife" } },
 			vCardProps: [
-				["x-ablabel", { group: "item1" }, "text", "Wife"],
 				["related", { type: "child", group: "item2" }, "text", "Alex"],
 				["x-ablabel", { group: "item2" }, "text", "Kid"],
 			],

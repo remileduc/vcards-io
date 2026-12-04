@@ -1,12 +1,13 @@
 // BDAY, DEATHDATE and ANNIVERSARY, with the BIRTHPLACE and DEATHPLACE of the first two:
-// RFC 9555 2.5.1.
+// RFC 9555 2.5.1. And X-ABDATE, the date of a phone that is none of those.
 
-import type {
-	Address,
-	Anniversary,
-	AnniversaryKind,
-	PartialDate,
-	Timestamp,
+import {
+	type Address,
+	ANNIVERSARY_OTHER,
+	type Anniversary,
+	type AnniversaryKind,
+	type PartialDate,
+	type Timestamp,
 } from "@vcards-io/jscontact";
 import type { VProperty } from "@vcards-io/vcard";
 import type { ConvertContext, Handler } from "./context.js";
@@ -73,7 +74,10 @@ function placeFor(
 }
 
 /** Every date is an entry, in file order: vCard has one of each kind, a Card any number. */
-function anniversary(kind: AnniversaryKind, placeName?: string): Handler {
+function anniversary(
+	kind: AnniversaryKind | typeof ANNIVERSARY_OTHER,
+	placeName?: string,
+): Handler {
 	return (p, ctx) => {
 		const read = readDate(p);
 		if (read === undefined) return false;
@@ -106,4 +110,6 @@ export const ANNIVERSARY_HANDLERS: readonly (readonly [string, Handler])[] = [
 	["DEATHDATE", anniversary("death", "DEATHPLACE")],
 	["DEATHPLACE", placeOf("DEATHDATE")],
 	["ANNIVERSARY", anniversary("wedding")],
+	// Apple's own, and what the normaliser makes of an Android "other" or custom event.
+	["X-ABDATE", anniversary(ANNIVERSARY_OTHER)],
 ];

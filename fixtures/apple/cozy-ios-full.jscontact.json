@@ -5,14 +5,16 @@
     "prodId": "-//Apple Inc.//iOS 8.1.1//EN",
     "relatedTo": {
       "Mother": {
+        "relation": {
+          "remileduc.github.io:mother": true
+        },
         "vCardParams": {
-          "pref": "1",
-          "type": "x-mother"
+          "pref": "1"
         }
       },
       "Father": {
-        "vCardParams": {
-          "type": "x-father"
+        "relation": {
+          "remileduc.github.io:father": true
         }
       },
       "Parent": {
@@ -21,13 +23,13 @@
         }
       },
       "Brother": {
-        "vCardParams": {
-          "type": "x-brother"
+        "relation": {
+          "remileduc.github.io:brother": true
         }
       },
       "Sister": {
-        "vCardParams": {
-          "type": "x-sister"
+        "relation": {
+          "remileduc.github.io:sister": true
         }
       },
       "Child": {
@@ -46,26 +48,23 @@
         }
       },
       "Partner": {
-        "vCardParams": {
-          "type": "x-partner"
+        "relation": {
+          "remileduc.github.io:partner": true
         }
       },
       "Assistant": {
-        "vCardParams": {
-          "type": "x-assistant"
+        "relation": {
+          "remileduc.github.io:assistant": true
         }
       },
       "Manager": {
-        "vCardParams": {
-          "type": "x-manager"
+        "relation": {
+          "remileduc.github.io:manager": true
         }
       },
       "Other": {},
       "Custom Relation": {
-        "vCardParams": {
-          "type": "x-custom",
-          "group": "item43"
-        }
+        "remileduc.github.io:label": "Customrelation"
       }
     },
     "name": {
@@ -130,9 +129,7 @@
       },
       "email3": {
         "address": "test3@cozy.io",
-        "vCardParams": {
-          "group": "item1"
-        }
+        "label": "iCloud"
       },
       "email4": {
         "address": "test4@cozy.io",
@@ -142,9 +139,7 @@
       },
       "email5": {
         "address": "test5@cozy.io",
-        "vCardParams": {
-          "group": "item3"
-        }
+        "label": "Customemail"
       },
       "email6": {
         "address": "gelnior@free.fr",
@@ -208,10 +203,8 @@
       "os11": {
         "service": "Customim",
         "uri": "x-apple:custom%20im",
-        "vCardName": "impp",
-        "vCardParams": {
-          "group": "item27"
-        }
+        "label": "Skype",
+        "vCardName": "impp"
       },
       "os12": {
         "service": "Twitter",
@@ -327,9 +320,7 @@
       },
       "tel10": {
         "number": "0102030409",
-        "vCardParams": {
-          "group": "item4"
-        }
+        "label": "Customphone"
       },
       "tel11": {
         "number": "0867 45346",
@@ -454,9 +445,7 @@
         "contexts": {
           "private": true
         },
-        "vCardParams": {
-          "group": "item8"
-        }
+        "remileduc.github.io:label": "Customaddress"
       }
     },
     "links": {
@@ -484,9 +473,7 @@
       },
       "link5": {
         "uri": "http://custom.fr",
-        "vCardParams": {
-          "group": "item11"
-        }
+        "label": "Custom"
       }
     },
     "anniversaries": {
@@ -508,6 +495,23 @@
         "vCardParams": {
           "pref": "1"
         }
+      },
+      "date3": {
+        "kind": "remileduc.github.io:other",
+        "date": {
+          "year": 2012,
+          "month": 3,
+          "day": 12
+        }
+      },
+      "date4": {
+        "kind": "remileduc.github.io:other",
+        "date": {
+          "year": 2006,
+          "month": 3,
+          "day": 12
+        },
+        "remileduc.github.io:label": "Customdate"
       }
     },
     "notes": {
@@ -533,94 +537,6 @@
         {},
         "text",
         "Phonetic Last Name"
-      ],
-      [
-        "x-ablabel",
-        {
-          "group": "item1"
-        },
-        "text",
-        "iCloud"
-      ],
-      [
-        "x-ablabel",
-        {
-          "group": "item3"
-        },
-        "text",
-        "Customemail"
-      ],
-      [
-        "x-ablabel",
-        {
-          "group": "item4"
-        },
-        "text",
-        "Customphone"
-      ],
-      [
-        "x-ablabel",
-        {
-          "group": "item8"
-        },
-        "text",
-        "Customaddress"
-      ],
-      [
-        "x-ablabel",
-        {
-          "group": "item11"
-        },
-        "text",
-        "Custom"
-      ],
-      [
-        "x-ablabel",
-        {
-          "group": "item27"
-        },
-        "text",
-        "Skype"
-      ],
-      [
-        "x-abdate",
-        {
-          "group": "item29"
-        },
-        "date-and-or-time",
-        "2012-03-12"
-      ],
-      [
-        "x-ablabel",
-        {
-          "group": "item29"
-        },
-        "text",
-        "_$!<Other>!$_"
-      ],
-      [
-        "x-abdate",
-        {
-          "group": "item30"
-        },
-        "date-and-or-time",
-        "2006-03-12"
-      ],
-      [
-        "x-ablabel",
-        {
-          "group": "item30"
-        },
-        "text",
-        "Customdate"
-      ],
-      [
-        "x-ablabel",
-        {
-          "group": "item43"
-        },
-        "text",
-        "Customrelation"
       ],
       [
         "x-activity-alert",

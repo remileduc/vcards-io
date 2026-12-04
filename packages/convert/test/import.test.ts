@@ -1,3 +1,4 @@
+import { validateCard } from "@vcards-io/jscontact";
 import { describe, expect, test } from "vitest";
 import { importVCards } from "../src/index.js";
 
@@ -57,10 +58,18 @@ describe("importVCards", () => {
 		expect(importVCards("{ not: a vcard }\n").cards).toEqual([]);
 	});
 
-	test("keeps the path of an issue that is about the Card", () => {
+	test("cuts a card that is too large for one Card, and says which and where", () => {
 		const big = `BEGIN:VCARD\r\nVERSION:4.0\r\n${"X-A:3\r\n".repeat(20_000)}END:VCARD\r\n`;
-		const { issues } = importVCards(`${TWO_CARDS}${big}`);
-		expect(issues.at(-1)).toMatchObject({ code: "card-invalid", card: 2, path: "" });
+		const { cards, issues } = importVCards(`${TWO_CARDS}${big}`);
+		expect(cards).toHaveLength(3);
+		expect(cards[2]?.vCardProps).toHaveLength(19_999);
+		expect(issues.at(-1)).toMatchObject({
+			severity: "error",
+			code: "card-truncated",
+			card: 2,
+			property: "X-A",
+		});
+		for (const card of cards) expect(validateCard(card).issues).toEqual([]);
 	});
 
 	test("caps the issues of a code over the whole file, not per card", () => {

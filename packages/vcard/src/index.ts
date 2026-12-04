@@ -69,6 +69,7 @@ export {
 	relationMappingForAndroid,
 	relationMappingForLabel,
 } from "./upgrade/relations.js";
+export { APPLE_BUILTIN_LABEL } from "./upgrade/vendor.js";
 export {
 	declaredMediaType,
 	MEDIA_TYPE_NAMES,

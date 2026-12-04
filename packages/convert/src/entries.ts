@@ -3,6 +3,9 @@
 
 import {
 	isListed,
+	NICKNAME_KIND,
+	NICKNAME_KINDS,
+	type Nickname,
 	type OnlineService,
 	type Organization,
 	PERSONAL_INFO_LEVELS,
@@ -13,6 +16,11 @@ import {
 	type RelationType,
 	type Resource,
 	type TitleKind,
+	VENDOR_LABEL,
+	VENDOR_PREFIX,
+	VENDOR_RELATIONS,
+	type VendorKey,
+	type VendorRelation,
 } from "@vcards-io/jscontact";
 import { parseTimestamp } from "@vcards-io/vcard";
 import type { Entries, Handler } from "./context.js";
@@ -32,6 +40,19 @@ import { listOf, stringOf, utcDateTime } from "./values.js";
 /** Most copies of a parameter value one line may cost: its names times what each must keep. */
 const MAX_PARAMETER_COPIES = 10_000;
 
+type NicknameKindAndLabel = Pick<Nickname, typeof NICKNAME_KIND | typeof VENDOR_LABEL>;
+
+/** `X-KIND` is the normaliser's: the type of an Android nickname, `custom:` before its label. */
+function readNicknameKind(params: ParamReader): NicknameKindAndLabel | undefined {
+	return params.take("X-KIND", (value) => {
+		const [kind = "", ...label] = value.split(":");
+		if (!isListed(NICKNAME_KINDS, kind) || (label.length > 0 && kind !== "custom")) {
+			return undefined;
+		}
+		return defined({ [NICKNAME_KIND]: kind, [VENDOR_LABEL]: nonEmpty(label.join(":")) });
+	});
+}
+
 const nickname: Handler = (p, ctx) => {
 	const names = listOf(p);
 	if (names.length === 0) return false;
@@ -40,8 +61,12 @@ const nickname: Handler = (p, ctx) => {
 	// Kept as one line instead: a thousand names of a thousand parameter values are a million copies.
 	const kept = params.rest.values().reduce((count, values) => count + values.length, 0);
 	if (names.length * kept > MAX_PARAMETER_COPIES) return false;
+	// Read after the count, which it is part of; its strings are shared, never copied.
+	const kind = readNicknameKind(params);
 	// One Nickname per value of the list, each with its own copy of what the line says of all.
-	for (const name of names) ctx.file("nicknames", { name, ...structuredClone(shared) }, params);
+	for (const name of names) {
+		ctx.file("nicknames", { name, ...structuredClone(shared), ...kind }, params);
+	}
 	return true;
 };
 
@@ -188,9 +213,19 @@ const note: Handler = (p, ctx) => {
 	return true;
 };
 
-function relationOf(type: string): RelationType | undefined {
+/** The word the normaliser writes for a relation the phone has no name for: its label says it. */
+const CUSTOM_RELATION = "x-custom";
+
+/**
+ * The kind a word of TYPE says: one of RFC 9553, or one of the phones under the vendor key
+ * (`x-mother`). Null for the custom relation, which is of no kind.
+ */
+function relationOf(type: string): RelationType | VendorKey<VendorRelation> | null | undefined {
 	const word = type.toLowerCase();
-	return isListed(RELATION_TYPES, word) ? word : undefined;
+	if (isListed(RELATION_TYPES, word)) return word;
+	if (word === CUSTOM_RELATION) return null;
+	const name = word.startsWith("x-") ? word.slice(2) : undefined;
+	return isListed(VENDOR_RELATIONS, name) ? `${VENDOR_PREFIX}${name}` : undefined;
 }
 
 const related: Handler = (p, ctx) => {
@@ -199,10 +234,11 @@ const related: Handler = (p, ctx) => {
 	ctx.card.relatedTo ??= {};
 	const params = new ParamReader(p);
 	// No kind is the default, an empty `relation`, which the backup would not write either.
-	const relation = flags(params.takeEach("TYPE", relationOf));
+	const kinds = params.takeEach("TYPE", relationOf).filter((kind) => kind !== null);
+	const relation = flags(kinds);
 	const known = Object.hasOwn(ctx.card.relatedTo, key) ? ctx.card.relatedTo[key] : undefined;
 	if (known === undefined) {
-		ctx.card.relatedTo[key] = ctx.attach(defined({ relation }), params);
+		ctx.card.relatedTo[key] = ctx.attach(defined({ relation }), params, VENDOR_LABEL);
 		return true;
 	}
 	// The value is the key: a second line to it adds its kinds, when that is all it says.

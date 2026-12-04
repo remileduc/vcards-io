@@ -10,6 +10,7 @@ import { toJCardParams } from "./jcard.js";
 export class ParamReader {
 	private readonly left: VParams;
 	private written: VCardParams | undefined;
+	private label: string | undefined;
 
 	constructor(readonly source: VProperty) {
 		this.left = new Map(source.params);
@@ -50,6 +51,21 @@ export class ParamReader {
 		return result;
 	}
 
+	/**
+	 * Takes the custom label Android writes as `TYPE=X-<label>`, prefix removed as AOSP removes
+	 * it: the first such word, the same for each object made of the property.
+	 */
+	takeLabel(): string | undefined {
+		if (this.label !== undefined) return this.label;
+		let isTaken = false;
+		[this.label] = this.takeEach("TYPE", (type) => {
+			if (isTaken || !isCustomType(type)) return undefined;
+			isTaken = true;
+			return type.slice(CUSTOM_TYPE_PREFIX.length);
+		});
+		return this.label;
+	}
+
 	/** Takes the values of a parameter that `read` makes something of, and leaves the others. */
 	takeEach<T>(name: string, read: (value: string) => T | undefined): T[] {
 		const taken: T[] = [];
@@ -63,6 +79,14 @@ export class ParamReader {
 		else this.left.delete(name);
 		return taken;
 	}
+}
+
+const CUSTOM_TYPE_PREFIX = "x-";
+
+/** `x-skype` is the normaliser's own word, for the number of an X-SKYPE-PSTNNUMBER: no label. */
+function isCustomType(type: string): boolean {
+	const word = type.toLowerCase();
+	return word.startsWith(CUSTOM_TYPE_PREFIX) && word !== CUSTOM_TYPE_PREFIX && word !== "x-skype";
 }
 
 /** The value of a parameter that has exactly one. */

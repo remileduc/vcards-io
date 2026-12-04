@@ -486,13 +486,20 @@ This is where the "understand Android fields" requirement lives:
 | --------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `X-ANDROID-CUSTOM:vnd.android.cursor.item/nickname;`      | `NICKNAME`, plus `X-KIND=other|maiden|short|initials|custom[:<label>]`    |
 | `<name>;<type>;<label>;...`                               | for types 2-5 and 0 (convert reads it into the vendor `kind` and `label`) |
-| `.../contact_event;<date>;1;...` (anniversary)            | `ANNIVERSARY:<date>` if none yet, else kept raw                           |
-| `.../contact_event;<date>;3;...` (birthday)               | `BDAY:<date>` if no BDAY yet, else kept raw                               |
-| `.../contact_event;<date>;2|0;<label>;...`                | kept raw (→ `vCardProps`, re-emitted verbatim); unparseable date: warning |
+|                                                           | (a label on another type than 0: dropped and quoted in the `info`)        |
+| `.../contact_event;<date>;1;...` (anniversary)            | `ANNIVERSARY:<date>`, every row                                           |
+| `.../contact_event;<date>;3;...` (birthday)               | `BDAY:<date>`, every row, beside a BDAY the card has                      |
+| `.../contact_event;<date>;2|0;<label>;...`                | `X-ABDATE:<date>`, Apple's own property; type 0 with a label adds         |
+|                                                           | `itemN.X-ABLabel:<label>` in a fresh group, as a relation does; a         |
+|                                                           | label on another type, which Android does not show, is dropped and        |
+|                                                           | quoted in the `info`; unparseable date: kept raw (warning)                |
 | `.../relation;<name>;<type>;<label>;...`                  | `RELATED;VALUE=text;TYPE=<mapped>` (table below); type 0 adds             |
 |                                                           | `itemN.X-ABLabel:<label>` in a fresh group, the Apple shape, so the       |
-|                                                           | converter reads every relation label the same way                         |
+|                                                           | converter reads every relation label the same way; a label on another     |
+|                                                           | type is dropped and quoted in the `info`                                  |
 | other `X-ANDROID-CUSTOM` MIME types, unknown type numbers | kept raw (unknown type number: warning)                                   |
+| `TYPE=X-OTHER` on any property (Android's Other type,     | `TYPE=other`, the word Apple's `Other` label becomes below: no label      |
+| written on `ADR`)                                         | of the user, and both phones say it the same way                          |
 | `X-AIM/X-MSN/X-YAHOO/X-ICQ/X-JABBER/X-SKYPE-USERNAME/`    | `IMPP;SERVICE-TYPE=<Name>:<scheme>:<handle>` (aim:, msnim:, ymsgr:,       |
 | `X-SKYPE/X-GOOGLE-TALK/X-GTALK/"X-GOOGLE TALK"/X-QQ/`     | icq:, xmpp:, skype:, xmpp:, qq:, callto:), handle percent-encoded;        |
 | `X-NETMEETING/X-TWITTER`                                  | `X-TWITTER` → `SOCIALPROFILE;SERVICE-TYPE=Twitter;VALUE=text`; a legacy   |
@@ -515,7 +522,11 @@ This is where the "understand Android fields" requirement lives:
 | `itemN.X-ABADR:us`                                        | `CC=US` on grouped ADR; not two letters: kept (warning)                   |
 | `BDAY;X-APPLE-OMIT-YEAR=1604:1604-04-15` / bare 1604      | `BDAY:--0415`; also on X-ABDATE and ANNIVERSARY; a flag whose year        |
 |                                                           | does not match the value is left alone                                    |
-| `itemN.X-ABDATE` + label `Anniversary`                    | `ANNIVERSARY` (if none yet); other labels → kept raw with the label       |
+| `itemN.X-ABDATE` + label `Anniversary`                    | `ANNIVERSARY`, every one; label `Other` → dropped, an X-ABDATE without    |
+|                                                           | a label saying the same; either label stays when the group holds a        |
+|                                                           | property that is no date, being that one's label as well;                 |
+|                                                           | custom text kept with its X-ABDATE (→ the vendor Anniversary kind         |
+|                                                           | and `label` in convert)                                                   |
 | `itemN.X-ABRELATEDNAMES` + label                          | `RELATED;VALUE=text;TYPE=<mapped>` (same table as Android relations;      |
 |                                                           | Google's `RELATIVE`, `REFERRED_BY`, `DOMESTIC_PARTNER` words too);        |
 |                                                           | `Other` → no TYPE; custom text → `x-custom`, label kept                   |
@@ -552,7 +563,7 @@ Issues: every semantic rewrite is an `info` naming the source line and
 `group.NAME`, so the UI can list what changed; a `warning` means the input
 was malformed and a rule could not apply (the property is kept as written).
 Nothing is reported for what the normaliser keeps on purpose (unmapped
-vendor properties, the second BDAY), for dead transport parameters, or for
+vendor properties), for dead transport parameters, or for
 padding: those are not changes of meaning, and a Pixel export would
 otherwise drown the useful infos under one `CHARSET dropped` per line.
 The version is `card.version`, set to 4.0. The parser never leaves a
@@ -768,6 +779,9 @@ map them back:
 |                                        | Nickname,         | or relation, Apple `X-ABLabel`)                  |
 |                                        | Relation          |                                                  |
 | vendor relation keys                   | Relation.relation | the nine vendor keys in the relation table above |
+| `remileduc.github.io:other`            | Anniversary.kind  | a date that is no birth, death or wedding:       |
+|                                        |                   | Android "other" and custom events, Apple         |
+|                                        |                   | `X-ABDATE`                                       |
 
 The vendor relation names are listed here bare (`VENDOR_RELATIONS`:
 `mother`, not the whole key); the vcard relation table only knows the
@@ -778,10 +792,11 @@ not see each other). `NICKNAME_KIND` is the property name,
 `NICKNAME_KINDS` its values, `VendorKey<Name>` the type of a prefixed
 name. `VENDOR_LABEL` is the one label property of the four objects that
 have no standard `label`; the others keep theirs, so a label is `label` or
-`VENDOR_LABEL`, never both. Nothing else: Android "other/custom" events,
-`X-PHONETIC-*`, `X-MS-*` stay in `vCardProps` until fixtures show they
-matter. The fixtures did for the events: checkpoint 4 of M4 adds an
-Anniversary kind for them (decision of 2026-12-03).
+`VENDOR_LABEL`, never both. `ANNIVERSARY_OTHER` is the one Anniversary
+kind of the project (decision of 2026-12-03, built in checkpoint 4 of M4):
+the fixtures showed the "other" and custom events of the phones matter.
+Nothing else: `X-PHONETIC-*`, `X-MS-*` stay in `vCardProps` until
+fixtures show they matter.
 
 ### Validator (`validate.ts`)
 
@@ -1232,6 +1247,8 @@ packages above.
 
 ```ts
 vcardToJSContact(card: VCard /* 4.0 */): { card: Card; issues: ConvertIssue[] }   // no options: nothing needs one yet
+// The Card it returns is always one `validateCard` accepts: a card too large for one Card is cut
+// after the last property that fits, with a `card-truncated` error (step 3 of the algorithm).
 jscontactToVCard(card: Card, opts: { profile: 'android' | 'apple' | 'rfc'; prodId?: string }): { card: VCard; issues: ConvertIssue[] }
 // Convenience chain used by the app:
 importVCards(input: string | Uint8Array | ArrayBuffer, opts?: ParseOptions): { cards: Card[]; issues: ConvertIssue[] }   // parse → upgradeTo40 → convert
@@ -1265,9 +1282,22 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
    read as an Id (decision of 2026-12-02): it stays in `vCardParams` like
    any parameter without a handler, so a generated Id never meets a
    stated one and the pass that reserved them is gone. The parser caps the
-   content lines of a whole input (`maxContentLines`); whether a card
-   needs a cap of its own, reported as an issue, is decided with the
-   hostile-input tests of M4.
+   content lines of a whole input (`maxContentLines`), and a card has a
+   cap of its own (checkpoint 4 of M4, decision of 2026-12-04): the one of
+   the validator, 100 000 values in a Card, which some 20 000 lines or
+   one line of as many values go over. No count of lines tells it ahead
+   (a MEMBER is one value, an ADR kept in `vCardProps` twenty-five), so
+   the card is converted whole and, when the validator refuses the size
+   of the result, converted again for a run of its first properties
+   that fits, found by bisection: up to nineteen conversions more, of a
+   card no phone writes. It is the longest such run whenever a longer
+   run makes a larger Card, which a property read ahead can undo (a
+   `KIND:group` after 25 000 MEMBER lines makes each one value where it
+   was a property kept): the Card is then valid and shorter than it
+   could be (review of checkpoint 4). The Card of that run is returned
+   with one `error`, `card-truncated`, on the first property left out,
+   which says how many are. So a property too large by itself cuts the
+   card where it stands, and what follows it goes too.
 4. **ALTID sets**: group by `name + ALTID`; pick the base (no LANGUAGE;
    else LANGUAGE == card `LANGUAGE`; else first). `PHONETIC` members merge
    into the base object's `phonetic*` fields. The other members are not
@@ -1439,7 +1469,18 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
      `x-<relation>` words) is the label of the object, prefix removed as
      AOSP removes it: `label` where RFC 9553 has one, the vendor `label`
      on an Address. A label from X-ABLabel wins over it; a word not
-     taken stays in `vCardParams.type`.
+     taken stays in `vCardParams.type`. As built in checkpoint 4 of M4
+     (`ParamReader.takeLabel`, read where an entry is filed, decision of
+     2026-12-04): on every object that holds a label, standard or
+     vendor, and on none that does not (a Title keeps the word in its
+     parameter). `x-skype` is no label on any property, and `X-OTHER`
+     never gets here: it is Android's Other type, which the normaliser
+     writes `other` as it does Apple's Other label, and `other` stays
+     in `vCardParams.type` (decision of 2026-12-04). The relation
+     words are the RELATED handler's and nobody else's: on a TEL,
+     `X-Mother` is the label Android wrote. A property whose group has
+     an X-ABLabel reads no label from TYPE, whether that label is read
+     in the end or not. The same label goes to each Nickname of a list.
    - BDAY/DEATHDATE/ANNIVERSARY → Anniversary; full/`YYYY-MM`/`YYYY`/
      `--MMDD` → PartialDate; timestamp with zone → `Timestamp`; without
      zone → PartialDate of the date part + warning; `--MM`, `---DD`,
@@ -1462,11 +1503,12 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
      the first date of its kind that reads, wherever each stands in the
      card, and a place without that date is kept in `vCardProps`, an
      Anniversary having no place without a date.
-     `X-ABDATE` (from checkpoint 4 of M4: an Apple date that is no
+     `X-ABDATE` (checkpoint 4 of M4: an Apple date that is no
      anniversary, and what the normaliser makes of an Android "other" or
      custom event) → an Anniversary of the vendor kind
-     `remileduc.github.io:other`, its date read the same way and its
-     X-ABLabel the vendor `label`.
+     `remileduc.github.io:other` (`ANNIVERSARY_OTHER`), its date read
+     the same way and its X-ABLabel the vendor `label`. One that is no
+     date is kept in `vCardProps` with its label.
    - CREATED/REV → `created`/`updated`, a UTCDateTime: an offset is
      converted, no zone is read as UTC with a warning, and a date alone
      (RFC 2426 allows one on REV) as midnight UTC with a warning.
@@ -1481,7 +1523,8 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
      (first comp `name`, rest `units`); TITLE/ROLE → `titles` with
      `organizationId` when exactly one ORG shares the group; X-ABLabel →
      `label` on the same-group object (the vendor `label` on an Address,
-     an Anniversary, a Nickname or a Relation); IMPP/SOCIALPROFILE →
+     an Anniversary, a Nickname or a Relation; as built, see below);
+     IMPP/SOCIALPROFILE →
      `onlineServices` with `vCardName` and `service` from SERVICE-TYPE;
      PHOTO/LOGO/SOUND → `media` (`data:` or `https:` URI verbatim);
      EXPERTISE/HOBBY/INTEREST → `personalInfo`; LANG → `preferredLanguages`;
@@ -1494,6 +1537,27 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
      object has them, its other words → `vCardParams.type`;
      `MEDIATYPE` → `mediaType`; `PID` → `vCardParams.pid`; `VALUE` never
      copied; unknown params → `vCardParams`.
+   - X-ABLabel, as built (checkpoint 4 of M4, decision of 2026-12-04).
+     The label of a group is the one the normaliser's index gives it: its
+     one X-ABLabel that says something. The line is kept in `vCardProps`
+     where it stands like any property without a handler, and the
+     closing pass reads it (`ctx.closeGroups`): when every other
+     property of the group became an object that holds a label and has
+     none, each takes it, the line leaves `vCardProps` and the group
+     counts one property less, so a TEL and its label keep no group
+     name, as figure 40 of RFC 9555 has it. It is all or nothing: beside
+     an ORG, a NOTE, a value of the Card or a property kept in
+     `vCardProps`, the label stays where it is and the group ties them
+     as before. A label line with a parameter of its own is not read,
+     nor one whose copies, its length times the objects of the group,
+     are over 100 000 characters: a megabyte of label on 600 phones
+     made a backup no string can hold (review of checkpoint 4). A
+     label of Apple's list the normaliser has no TYPE for
+     (`_$!<School>!$_`) reads as its word. The objects that hold a
+     label are the entries of `emails`, `phones`, `onlineServices`,
+     `schedulingAddresses`, `personalInfo`, the five maps of resources
+     and, under the vendor name, `addresses`, `anniversaries`,
+     `nicknames` and a Relation.
    - Several FN: keep the one with the fewest params, the first of
      those; the others go to `vCardProps`. An FN that is no base of its
      ALTID set is none of those (step 4).
@@ -1510,8 +1574,15 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
      a Relation holding the group of one line. A relation of no kind
      has no `relation`: the empty one is the default, and the backup
      writes no empty map. A TYPE word that is no relation of RFC 9553
-     stays in `vCardParams.type` (the `x-` words until checkpoint 4).
-   - NICKNAME: each Nickname of a list has its own copy of the
+     stays in `vCardParams.type`, but those of the phones (checkpoint
+     4): `x-mother` and the eight others are a kind under the vendor
+     key, `x-custom` is taken and gives none, and any other `x-` word
+     is the vendor `label`, as on any object.
+   - NICKNAME: `X-KIND` is read when it is one of the five kinds, with
+     a label after `custom:` only; any other stays a parameter. That
+     label is the Nickname's own: no word of TYPE and no X-ABLabel
+     replaces it. `X-KIND` counts among the copies below, and its
+     strings are shared. Each Nickname of a list has its own copy of the
      parameters of the line. Past 10 000 copies (names times
      parameter values left) the line is kept whole in `vCardProps`: a
      line of 150 KB would otherwise cost the memory of a gigabyte. The
@@ -1576,10 +1647,9 @@ exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertI
    an `error` issue of the converter's own code (`card-invalid`), with
    the validator's `path` and its code in the message; the Card is
    returned all the same, so the contact is not lost with it. One
-   failure is no bug: a card of some 20 000 lines, or one line of as
-   many values, is over the validator's 100 000 values, which the cap
-   of step 3 is to settle in checkpoint 4. Measured in the review of
-   checkpoint 3, the first refusal comes sooner for a property kept
+   refusal is no bug and no `card-invalid`: the size of the Card, which
+   the cap of step 3 answers by cutting the card. Measured in the
+   review of checkpoint 3, it comes sooner for a property kept
    with all its components: at 4 000 `ADR` kept in `vCardProps`
    (143 KB), 8 300 `N`, 20 000 `ADR` converted, 25 000 `BDAY`, or one
    `N` of 33 000 values (67 KB). It checks types only: formats,
@@ -1678,10 +1748,9 @@ one conflict is yearless birthdays, where the profiles must differ.
   vCard lines, for the parser. The fixture stays the RFC's and the test
   (`figures.test.ts`) holds what is ours: the Ids of the RFC's Card are
   renumbered as the converter numbers them, a Card typed in the test
-  (`OWN`) replaces the RFC's where a decision departs from it, and a
-  list (`PENDING`) names the figures no handler converts yet. A pending
-  figure must differ from its expected Card, so the list cannot lag
-  behind the code.
+  (`OWN`) replaces the RFC's where a decision departs from it. The
+  list of the figures no handler converted yet (`PENDING`) went with
+  its last one, figure 40, in checkpoint 4.
 - Every `.vcf` fixture has a `.jscontact.json` beside it: the JSON
   backup (`serializeCards`) of what `importVCards` makes of the file,
   so M4.5 reads it with `parseCards`. The issues are not in it: the
@@ -1702,8 +1771,19 @@ one conflict is yearless birthdays, where the profiles must differ.
   Android phone and the `apple` export on an iPhone/Mac; compare against
   `docs/interop.md`; findings feed the profile tables. This is the only test
   that counts for the primary use case, and it should be run at M5 and M7.
-- `fast-check` generator later. (`jmapio/jscontact-tests` turned out to be
-  a Python harness without a corpus, last pushed in 2023: not used.)
+- `fast-check` (`import-fuzz.test.ts`, checkpoint 4 of M4): on arbitrary
+  text, arbitrary bytes and cards built from the shapes the handlers
+  read, `importVCards` never throws, every Card is one the validator
+  accepts and the backup gives back, and the same input gives the same
+  Cards and the same issues. A card of 10 000 rows of each shape a scan
+  per row would make quadratic (a label each, one group for all, events,
+  relations, nicknames, places) converts under a time bound: 10 000 and
+  not the 20 000 first planned, which the cap of step 3 cuts for most
+  shapes. The bound catches a scan that costs, not one lookup per row,
+  which is lost in the noise at that size: the shapes were timed by
+  hand as linear up to 400 000 lines. (`jmapio/jscontact-tests` turned
+  out to be a Python harness
+  without a corpus, last pushed in 2023: not used.)
 
 App: `apps/web`
 ---------------
@@ -2005,7 +2085,20 @@ converter on npm was read again and not taken (same decision).
    entry of `anniversaries`. `fast-check`:
    nothing throws, the result is always valid, the same file gives the
    same Card, a card of 20 000 rows stays linear. The cap per card
-   (step 3). The phone snapshots reviewed, README, API freeze.
+   (step 3). The phone snapshots reviewed, README, API freeze. Done
+   2026-12-04 (decisions.md): 46 properties have a handler, X-ABDATE
+   the last, and the 53 figures are green, figure 40 as the RFC prints
+   it. The cozy exports of Android, Apple and Google keep no label, no
+   relation word and no date in `vCardProps` or `vCardParams`: what is
+   left there is `X-PHONETIC-*` (decision of 2026-12-03), Apple's
+   `X-ABUID`, `X-ACTIVITY-ALERT` and `X-ALTBDAY`, `type=other`, the
+   TEL words that are no feature (`msg`, `car`, `isdn`, `tlx`,
+   `iphone`), one `ADR;HOME2` and a `PREF` on objects that have none.
+   The cap per card is the validator's, by cutting (step 3).
+   The API is frozen as `importVCards`, `vcardToJSContact`,
+   `CONVERT_ISSUE_CODES`, `VERSION` and their types (the package
+   README has the table); `jscontactToVCard` and `exportVCards` come
+   with M5.
 
 ### M4.5. `@vcards-io/jscontact`: match, diff, merge (medium)
 
