@@ -1,7 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { cardOf, convert } from "./helpers/fixtures.js";
-
-const CARD = { "@type": "Card", version: "2.0" } as const;
+import { CARD, cardOf, convert } from "./helpers/fixtures.js";
 
 describe("N", () => {
 	test("makes a component of each value, in the order of the line, the empty ones left out", () => {

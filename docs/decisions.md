@@ -1876,7 +1876,7 @@ reads back and the same Cards for the same input. Their timed cards
 have 10 000 rows, not the 20 000 of the plan, which the cap cuts for
 most shapes. The API is frozen at what the package exported already:
 `importVCards`, `vcardToJSContact`, `CONVERT_ISSUE_CODES`, `VERSION`
-and five types; one code is new, `card-truncated`.
+and four types; one code is new, `card-truncated`.
 The cold review fuzzed 70 000 runs without a throw, an invalid Card,
 a backup that did not read back or a value that was in neither the
 Card nor an issue, found the normaliser pure and idempotent on the

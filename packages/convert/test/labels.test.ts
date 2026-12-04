@@ -7,9 +7,8 @@ import {
 } from "@vcards-io/jscontact";
 import { describe, expect, test } from "vitest";
 import { importVCards } from "../src/index.js";
-import { cardOf } from "./helpers/fixtures.js";
+import { CARD, cardOf } from "./helpers/fixtures.js";
 
-const CARD = { "@type": "Card", version: "2.0" } as const;
 const GROUP = { vCardParams: { group: "item1" } };
 
 /** One 2.1 card as Android writes it: an AOSP row is `X-ANDROID-CUSTOM:<mime>;data1;...;data15`. */

@@ -1,8 +1,7 @@
 import { VENDOR_LABEL } from "@vcards-io/jscontact";
 import { describe, expect, test } from "vitest";
-import { cardOf } from "./helpers/fixtures.js";
+import { CARD, cardOf } from "./helpers/fixtures.js";
 
-const CARD = { "@type": "Card", version: "2.0" } as const;
 const GROUP = { vCardParams: { group: "item1" } };
 
 describe("the group of a converted property", () => {

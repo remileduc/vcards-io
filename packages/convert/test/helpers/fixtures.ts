@@ -27,6 +27,9 @@ export function readFigures(): Record<string, Figure> {
 	return JSON.parse(text) as Record<string, Figure>;
 }
 
+/** What every Card has: the one an empty vCard makes. */
+export const CARD = { "@type": "Card", version: "2.0" } as const;
+
 /** Content lines as one 4.0 card. */
 export function vcard(...lines: string[]): string {
 	return ["BEGIN:VCARD", "VERSION:4.0", ...lines, "END:VCARD", ""].join("\r\n");

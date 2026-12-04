@@ -2191,7 +2191,7 @@ converter on npm was read again and not taken (same decision).
    every X-ABDATE labelled Anniversary an ANNIVERSARY, so each is an
    entry of `anniversaries`. `fast-check`:
    nothing throws, the result is always valid, the same file gives the
-   same Card, a card of 20 000 rows stays linear. The cap per card
+   same Card, a card of 10 000 rows stays linear. The cap per card
    (step 7). The phone snapshots reviewed, README, API freeze. Done
    2026-12-04 (decisions.md): 46 properties have a handler, X-ABDATE
    the last, and the 53 figures are green, figure 40 as the RFC prints

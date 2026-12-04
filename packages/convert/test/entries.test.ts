@@ -2,9 +2,7 @@ import { PROPERTY_REGISTRY } from "@vcards-io/vcard";
 import { describe, expect, test } from "vitest";
 import { HANDLERS } from "../src/handlers.js";
 import { importVCards } from "../src/index.js";
-import { cardOf, convert } from "./helpers/fixtures.js";
-
-const CARD = { "@type": "Card", version: "2.0" } as const;
+import { CARD, cardOf, convert } from "./helpers/fixtures.js";
 
 describe("the handlers table", () => {
 	test("names properties of vCard 4.0 the reader knows, each once", () => {

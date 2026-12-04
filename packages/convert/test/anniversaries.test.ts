@@ -1,9 +1,7 @@
 import type { DateAndOrTime, VProperty } from "@vcards-io/vcard";
 import { describe, expect, test } from "vitest";
 import { vcardToJSContact } from "../src/index.js";
-import { cardOf, convert } from "./helpers/fixtures.js";
-
-const CARD = { "@type": "Card", version: "2.0" } as const;
+import { CARD, cardOf, convert } from "./helpers/fixtures.js";
 
 describe("the date of an anniversary", () => {
 	test.each([

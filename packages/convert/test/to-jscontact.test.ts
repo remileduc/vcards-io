@@ -2,7 +2,7 @@ import { type Card, parseCards, serializeCards, validateCard } from "@vcards-io/
 import { parseVCards, type VCard, type VProperty } from "@vcards-io/vcard";
 import { describe, expect, test } from "vitest";
 import { importVCards, vcardToJSContact } from "../src/index.js";
-import { vcard } from "./helpers/fixtures.js";
+import { CARD, vcard } from "./helpers/fixtures.js";
 
 function parsed(...lines: string[]): VCard {
 	const [card] = parseVCards(vcard(...lines)).cards;
@@ -10,7 +10,6 @@ function parsed(...lines: string[]): VCard {
 	return card;
 }
 
-const CARD = { "@type": "Card", version: "2.0" } as const;
 const TYPE = "type";
 
 function property(name: string, value: VProperty["value"]): VProperty {

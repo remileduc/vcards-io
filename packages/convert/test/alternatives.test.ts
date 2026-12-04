@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { cardOf, convert } from "./helpers/fixtures.js";
+import { CARD, cardOf, convert } from "./helpers/fixtures.js";
 
-const CARD = { "@type": "Card", version: "2.0" } as const;
 const PHONETIC = "phonetic";
 const ADR1 = "adr1";
 

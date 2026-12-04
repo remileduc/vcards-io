@@ -1,7 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { cardOf, convert } from "./helpers/fixtures.js";
-
-const CARD = { "@type": "Card", version: "2.0" } as const;
+import { CARD, cardOf, convert } from "./helpers/fixtures.js";
 
 describe("one value of the Card", () => {
 	test.each([
