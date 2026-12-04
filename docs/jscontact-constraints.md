@@ -57,9 +57,14 @@ What becomes of a `no` row:
   it.
 - **A format or a range** (UTCDateTime, URI, addr-spec, language tag, time
   zone, country code, `geo:` URI, `pref`, `listAs`, month and day, a day
-  the month does not have, an unpaired surrogate): the converter reports
-  the vCard value it cannot read as one, the editor's field checks stop
-  new ones, and a profile reports what it cannot write.
+  the month does not have, an unpaired surrogate): the converter keeps a
+  value as written (`docs/plan.md`) and holds none to a registry. One
+  whose shape it cannot read (a date, a `geo:` URI, a zone that is no
+  name and no offset, a country code that is not two letters, a `PREF`
+  over 100) stays in `vCardProps` or `vCardParams`; an address, a URI,
+  a zone or a country nobody registered goes into the Card without an
+  issue. The editor's field checks stop new ones, and a profile reports
+  what it cannot write.
 - **A rule between properties** ("at least one of", separators and
   `isOrdered`, `sortAs`, `members` and `kind`, phonetics, `uid` in
   "1.0", a patch whose result breaks one of these): the converter and the

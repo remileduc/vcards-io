@@ -42,7 +42,8 @@ the reader's, then those of each card in turn, each with `card`, the index
 in `cards`.
 
 `vcardToJSContact(card)` converts one card of 4.0 semantics, so one that
-went through `upgradeTo40`, and throws a `RangeError` for another version.
+went through `upgradeTo40`, and throws a `RangeError` for another version
+or a date out of range, which a hand-built model alone can hold.
 
 What a Card holds
 -----------------
@@ -140,7 +141,8 @@ The stable contract follows semver: a breaking change is a major release.
 |                 | `CONVERT_ISSUE_CODES`                                  |
 
 Adding, renaming or removing an issue code is a major release: a
-`Record<ConvertIssueCode, string>` table stops compiling when the union
-changes. Which property of a Card a vCard property becomes follows the
+`Record<ConvertIssue["code"], string>` table, the one `issue.code`
+indexes (the codes of `@vcards-io/vcard` and the converter's own), stops
+compiling when the union changes. Which property of a Card a vCard property becomes follows the
 phones and `docs/interop.md`, and may be refined in a minor release:
 `vCardProps` and `vCardParams` are where data waits for a mapping.

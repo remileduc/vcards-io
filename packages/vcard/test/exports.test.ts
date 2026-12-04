@@ -20,6 +20,7 @@ const FOR_SIBLINGS = names(`
 	RELATION_MAPPINGS relationMappingForAndroid relationMappingForLabel
 	URI_SCHEME
 	IssueCollector excerpt groupIndex APPLE_BUILTIN_LABEL
+	assertDateAndOrTimeInRange
 `);
 
 test("the package exports the pinned names, and nothing else", () => {

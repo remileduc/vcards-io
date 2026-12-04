@@ -158,6 +158,19 @@ describe("Android X-ANDROID-CUSTOM", () => {
 		]);
 	});
 
+	test("a custom event steps over a group whose number is too long to count", () => {
+		const { props } = upgrade(
+			"2.1",
+			"item999999999.TEL:1",
+			"item1000000000.EMAIL:a@b.example",
+			android("contact_event", "2015-03-07", "0", "First"),
+		);
+		expect(names(props).slice(2)).toEqual([
+			"item1000000001.X-ABDATE",
+			"item1000000001.X-ABLABEL",
+		]);
+	});
+
 	test("an event in a group keeps it, and only a custom one has a label", () => {
 		const { props, issues } = upgrade(
 			"2.1",

@@ -1927,3 +1927,42 @@ nothing more. `other` itself stays a word of `vCardParams.type`: a
 Card says it by having no context. The `android` profile of M5 writes
 it back as `X-OTHER` on an ADR, where AOSP defaults to Home, and as no
 type elsewhere.
+
+2026-12-04 A review of five: one bug, a fuzz that reached little
+----------------------------------------------------------------
+
+A cold review of M4 listed five things, all fixed, none with a new
+check on a value. The group allocator of the normaliser counted
+`itemN` up to nine digits and could hand out a ten-digit group a
+property already had (`item999999999` then `item1000000000`), giving
+its label to that property: it now steps over every group the card
+has. No phone writes such a group, and the fix is a set. The fuzz of
+the converter made no card from arbitrary text or bytes, and its
+generators never made a group Card, a phone feature, a place, a zone,
+a pronunciation or three of the resource maps (one parameter had an
+unquoted `geo:` that ended the parameters): noise is now dropped into
+a generated card, the shapes are generated, and a test of a fixed
+seed fails when a collection is no longer reached. 100 000 more runs
+over the new shapes found nothing. Three texts were wrong and are
+corrected rather than the code: the package description and the root
+README said the export half exists, the README of `convert` advised a
+`Record<ConvertIssueCode, string>` that `issue.code` cannot index
+(`ConvertIssue["code"]` is the type, and no export is added for it),
+and `jscontact-constraints.md` said the converter reports a value of
+the wrong format, where the plan keeps a value as written. The plan
+stands: files come from phones and tools, and a check of an address
+or a zone would be code for what they do not write.
+
+2026-12-04 A date out of range throws on every path
+---------------------------------------------------
+
+`utcOf` called `formatDateAndOrTime` for its throw alone, and only the
+dates read as a point in time went through it: a hand-built `BDAY` of
+month 13 became a PartialDate of month 13 without an issue, which the
+validator, checking types, let through, while the same with a time and
+a zone threw. The range check of the formatters is now a function of
+its own in the second tier of `vcard`, `assertDateAndOrTimeInRange`,
+and `convert` calls it by name on both paths. It checks ranges, not
+shapes: a full date with a second and no minute, which threw by way of
+the formatter, now reads with the minute at zero. No parser makes
+either, so no file converts differently.

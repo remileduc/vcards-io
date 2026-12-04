@@ -9,7 +9,7 @@ import {
 	type PartialDate,
 	type Timestamp,
 } from "@vcards-io/jscontact";
-import type { VProperty } from "@vcards-io/vcard";
+import { assertDateAndOrTimeInRange, type VProperty } from "@vcards-io/vcard";
 import type { ConvertContext, Handler } from "./context.js";
 import { defined, ParamReader, soleParam } from "./params.js";
 import { geoUri, stringOf, utcOf } from "./values.js";
@@ -26,12 +26,14 @@ interface DateRead {
 /**
  * The date of an anniversary: a point in time when the value names one, else the date it has.
  * Undefined for a month, a day or a time alone, a text, and a date counted in another calendar.
+ * Throws a RangeError for a field out of range, which the parser never makes.
  */
 function readDate(p: VProperty): DateRead | undefined {
 	if (p.value.kind !== "date-and-or-time" && p.value.kind !== "timestamp") return undefined;
 	const isCounted = p.params.has("CALSCALE");
 	if (isCounted && soleParam(p, "CALSCALE")?.toLowerCase() !== GREGORIAN) return undefined;
 	const value = p.value.value;
+	assertDateAndOrTimeInRange(value);
 	const { year, month, day, hour, minute, second, zone } = value;
 	const isDate = day === undefined ? year !== undefined : month !== undefined;
 	if (!isDate) return undefined;

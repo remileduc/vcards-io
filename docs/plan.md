@@ -273,9 +273,11 @@ are only in `PropertySpec.params`, the two never overlap), `isMediaProperty`,
 `declaredMediaType` (a `MEDIATYPE` value with its parameters), the
 relation table `RELATION_MAPPINGS` with its two lookups, and what
 `convert` would otherwise copy (2026-12-03): `IssueCollector`, the cap
-per code, generic on the code as `Issue` is, `excerpt`, and the group
-index of the normaliser (`groupIndex`, `Group`, `GroupIndex`). Parsers
-return
+per code, generic on the code as `Issue` is, `excerpt`, the group
+index of the normaliser (`groupIndex`, `Group`, `GroupIndex`), and
+`assertDateAndOrTimeInRange`, the range check of the formatters under
+its own name (2026-12-04): `convert` runs it on every date it reads.
+Parsers return
 `null` on bad input, including mixed basic/extended forms such as
 `1985-0412`; formatters throw `RangeError` for a field out of range or a
 shape the grammar cannot express, so hostile JSContact never reaches the
@@ -1771,11 +1773,14 @@ one conflict is yearless birthdays, where the profiles must differ.
   Android phone and the `apple` export on an iPhone/Mac; compare against
   `docs/interop.md`; findings feed the profile tables. This is the only test
   that counts for the primary use case, and it should be run at M5 and M7.
-- `fast-check` (`import-fuzz.test.ts`, checkpoint 4 of M4): on arbitrary
-  text, arbitrary bytes and cards built from the shapes the handlers
-  read, `importVCards` never throws, every Card is one the validator
+- `fast-check` (`import-fuzz.test.ts`, checkpoint 4 of M4): on cards
+  built from the shapes the handlers read, and on such cards with
+  arbitrary text or bytes dropped in (noise alone makes no card and
+  tests the reader again), `importVCards` never throws, every Card is one the validator
   accepts and the backup gives back, and the same input gives the same
-  Cards and the same issues. A card of 10 000 rows of each shape a scan
+  Cards and the same issues. A test of a fixed seed holds the
+  generators to every collection of a Card, so that a shape they stop
+  making fails instead of going untested. A card of 10 000 rows of each shape a scan
   per row would make quadratic (a label each, one group for all, events,
   relations, nicknames, places) converts under a time bound: 10 000 and
   not the 20 000 first planned, which the cap of step 3 cuts for most
