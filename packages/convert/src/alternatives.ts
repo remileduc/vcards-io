@@ -39,8 +39,8 @@ export class AlternativeSets {
 	}
 
 	private index(name: string, members: VProperty[], language: string | undefined): void {
-		const isSaid = (p: VProperty) => PRONOUNCED.has(name) && p.params.has("PHONETIC");
-		const written = members.filter((p) => !isSaid(p));
+		const isPhonetic = (p: VProperty) => PRONOUNCED.has(name) && p.params.has("PHONETIC");
+		const written = members.filter((p) => !isPhonetic(p));
 		// Without a language it is the default; else the language of the card; else the first.
 		const base =
 			written.find((p) => !p.params.has(LANGUAGE)) ??
@@ -49,7 +49,7 @@ export class AlternativeSets {
 		if (base === undefined) return;
 		for (const member of members) if (member !== base) this.bases.set(member, base);
 		// Of several written members, nothing says which one is pronounced: none is.
-		const pronunciation = written.length === 1 ? members.find(isSaid) : undefined;
+		const pronunciation = written.length === 1 ? members.find(isPhonetic) : undefined;
 		if (pronunciation !== undefined) this.pronunciations.set(base, pronunciation);
 	}
 

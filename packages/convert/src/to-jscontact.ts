@@ -6,6 +6,7 @@ import { HANDLERS } from "./handlers.js";
 import type { ConvertIssue } from "./issues.js";
 import { keepInVCardProps } from "./jcard.js";
 import { isDerived } from "./params.js";
+import { isEmptyValue } from "./values.js";
 
 export interface ConvertResult {
 	card: Card;
@@ -61,13 +62,16 @@ function convert(source: VCard, count: number): { ctx: ConvertContext; refusal?:
 			);
 			continue;
 		}
+		const handler = HANDLERS.get(p.name);
 		// What says the base of an ALTID set again in another language is kept, not read twice.
-		const handler = ctx.alternatives.isAlternative(p) ? undefined : HANDLERS.get(p.name);
-		const isConverted = handler?.(p, ctx) ?? false;
-		if (!isConverted) keepInVCardProps(p, ctx);
+		const isAlternative = ctx.alternatives.isAlternative(p);
+		if (handler !== undefined && !isAlternative && handler(p, ctx)) continue;
+		keepInVCardProps(p, ctx);
+		// Of a property the Card has no place for, or of an empty one, nothing is missing.
+		if (handler !== undefined && !isEmptyValue(p)) reportKept(p, isAlternative, ctx);
 	}
 	joinLocations(ctx);
-	ctx.closeGroups();
+	ctx.links.close(ctx.card);
 	// It checks types only; any other refusal is a fault of this converter, said rather than hidden.
 	const refused = validateCard(ctx.card).issues;
 	const tooLarge = refused.find((found) => found.code === TOO_LARGE);
@@ -77,6 +81,16 @@ function convert(source: VCard, count: number): { ctx: ConvertContext; refusal?:
 		ctx.report(found.severity, "card-invalid", message, found.path);
 	}
 	return { ctx };
+}
+
+/** Says that a property the Card has a place for is in `vCardProps` instead. */
+function reportKept(p: VProperty, isAlternative: boolean, ctx: ConvertContext): void {
+	const kept = "kept as written in vCardProps";
+	if (isAlternative) {
+		ctx.info("not-converted", `${p.name} says another of its ALTID set again: ${kept}`, p);
+		return;
+	}
+	ctx.warn("not-converted", `${p.name} could not be converted: ${kept}`, p);
 }
 
 /** A stray `BEGIN:` or `END:` the reader kept as a property: it holds no data of the contact. */

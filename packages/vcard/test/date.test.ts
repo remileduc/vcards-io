@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+	assertDateAndOrTimeInRange,
 	type DateAndOrTime,
 	formatDateAndOrTime,
 	formatTimestamp,
@@ -202,7 +203,15 @@ describe("formatDateAndOrTime", () => {
 			{ hour: 10, zone: { sign: 1, hours: 1, minutes: 60 } },
 			{ hour: 10, zone: { sign: 0 as 1, hours: 1, minutes: 0 } },
 		];
-		for (const value of bad) expect(() => formatDateAndOrTime(value)).toThrow(RangeError);
+		for (const value of bad) {
+			expect(() => formatDateAndOrTime(value)).toThrow(RangeError);
+			expect(() => assertDateAndOrTimeInRange(value)).toThrow(RangeError);
+		}
+	});
+
+	test("the range check alone says nothing of a shape", () => {
+		expect(() => assertDateAndOrTimeInRange({ year: 1985, day: 12 })).not.toThrow();
+		expect(() => assertDateAndOrTimeInRange({ year: 2024, month: 2, day: 29 })).not.toThrow();
 	});
 
 	test("every accepted value formats to text that parses back equal", () => {

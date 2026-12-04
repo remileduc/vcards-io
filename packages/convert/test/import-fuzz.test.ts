@@ -1,7 +1,8 @@
 import { parseCards, serializeCards, validateCard } from "@vcards-io/jscontact";
-import { parseVCards, upgradeTo40 } from "@vcards-io/vcard";
+import { parseVCards, upgradeTo40, type VCard, type VProperty } from "@vcards-io/vcard";
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
+import { HANDLERS } from "../src/handlers.js";
 import { type ImportResult, importVCards, vcardToJSContact } from "../src/index.js";
 
 type Input = string | Uint8Array;
@@ -29,6 +30,22 @@ function sound(input: Input): ImportResult {
 }
 
 const WORD = fc.string({ unit: "grapheme", maxLength: 12 }).filter((s) => !/[\r\n]/.test(s));
+// What a random word never is: a kind, a place, a zone, a language, a resource.
+const VALUE = fc.oneof(
+	{ weight: 2, arbitrary: WORD },
+	{
+		weight: 1,
+		arbitrary: fc.constantFrom(
+			"group",
+			"geo:46.2,6.1",
+			"Europe/Paris",
+			"+0100",
+			"fr-CA",
+			"https://example.com/a",
+			"data:image/png;base64,AAAA",
+		),
+	},
+);
 const GROUP = fc.constantFrom("", "", "item1.", "item1.", "item2.", "a.");
 const DATE = fc.constantFrom(
 	"1990-01-01",
@@ -60,6 +77,8 @@ const PARAM = fc.constantFrom(
 	";TYPE=x-skype,x-custom,x-mother,friend",
 	";TYPE=X-",
 	";TYPE=X-OTHER,x-boat",
+	";TYPE=cell,voice,fax",
+	";TYPE=pager,text;PREF=2",
 	";PREF=1",
 	";PREF=0;TYPE=pref",
 	";ALTID=1",
@@ -73,7 +92,8 @@ const PARAM = fc.constantFrom(
 	";VALUE=uri",
 	";VALUE=text",
 	";CALSCALE=gregorian",
-	";LABEL=a;GEO=geo:1,2;TZ=Europe/Paris;CC=fr",
+	';LABEL=a;GEO="geo:1,2";TZ=Europe/Paris;CC=fr',
+	";MEDIATYPE=image/png",
 	";SORT-AS=a,b",
 	";X-APPLE-OMIT-YEAR=1604",
 	";INDEX=1;LEVEL=expert",
@@ -87,6 +107,13 @@ const TEXT_PROPERTY = fc.constantFrom(
 	"IMPP",
 	"URL",
 	"PHOTO",
+	"LOGO",
+	"SOUND",
+	"KEY",
+	"SOURCE",
+	"ORG-DIRECTORY",
+	"CALURI",
+	"FBURL",
 	"NOTE",
 	"CATEGORIES",
 	"TITLE",
@@ -95,6 +122,7 @@ const TEXT_PROPERTY = fc.constantFrom(
 	"MEMBER",
 	"KIND",
 	"UID",
+	"PRODID",
 	"LANGUAGE",
 	"LANG",
 	"GEO",
@@ -112,14 +140,30 @@ const TEXT_PROPERTY = fc.constantFrom(
 	"BEGIN",
 	"END",
 );
-const DATE_PROPERTY = fc.constantFrom("BDAY", "ANNIVERSARY", "DEATHDATE", "X-ABDATE", "REV");
+const DATE_PROPERTY = fc.constantFrom(
+	"BDAY",
+	"ANNIVERSARY",
+	"DEATHDATE",
+	"X-ABDATE",
+	"REV",
+	"CREATED",
+);
 const STRUCTURED = fc.constantFrom("N", "ADR", "ORG", "GENDER");
 const ANDROID = fc.constantFrom("nickname", "contact_event", "relation", "website");
 
+// What only lines that agree make, and random ones all but never do.
+const TOGETHER = fc.constantFrom(
+	"N;ALTID=1:Doe;John;;;\r\nN;ALTID=1;PHONETIC=ipa:d\u0259\u028a;d\u0292\u0252n;;;",
+	'ADR;ALTID=1:;;1 street;Town;;;\r\nADR;ALTID=1;PHONETIC=script;SCRIPT="Latn":;;wan;taun;;;',
+	"KIND:group\r\nMEMBER:urn:uuid:03a0e51f-d1aa-4385-8a53-e29025acd8af",
+	"item2.ORG:ACME;Boats\r\nitem2.TITLE:Captain",
+	"BDAY:19900101\r\nBIRTHPLACE:Town",
+);
+
 /** Lines shaped like what the handlers and the group pass read, random where one could trip. */
-const LINE = fc
+const SHAPED = fc
 	.oneof(
-		{ weight: 6, arbitrary: fc.tuple(GROUP, TEXT_PROPERTY, PARAM, WORD) },
+		{ weight: 6, arbitrary: fc.tuple(GROUP, TEXT_PROPERTY, PARAM, VALUE) },
 		{ weight: 3, arbitrary: fc.tuple(GROUP, DATE_PROPERTY, PARAM, DATE) },
 		{ weight: 3, arbitrary: fc.tuple(GROUP, fc.constant("X-ABLabel"), PARAM, LABEL) },
 		{
@@ -144,27 +188,79 @@ const LINE = fc
 		},
 	)
 	.map(([group, name, params, value]) => `${group}${name}${params}:${value}`);
+const LINE = fc.oneof({ weight: 16, arbitrary: SHAPED }, { weight: 1, arbitrary: TOGETHER });
 
 const CARD = fc
 	.tuple(fc.constantFrom("2.1", "3.0", "4.0"), fc.array(LINE, { maxLength: 14 }))
 	.map(([version, lines]) => ["BEGIN:VCARD", `VERSION:${version}`, ...lines, "END:VCARD", ""]);
 
+/** Where in a card the noise goes: noise alone makes no card, and tests the reader again. */
+const NOISY = <Noise>(noise: fc.Arbitrary<Noise>) => fc.tuple(CARD, noise, fc.nat());
+
+/** Every name of a Card and of the objects in it, the Ids and the words of its sets among them. */
+function namesIn(value: unknown, names: Set<string>): void {
+	if (typeof value !== "object" || value === null) return;
+	for (const [name, child] of Object.entries(value)) {
+		names.add(name);
+		namesIn(child, names);
+	}
+}
+
+// `localizations` is not converted (README), and `kind` is also a name of other objects.
+const REACHED = [
+	...["created", "language", "members", "prodId", "relatedTo", "uid", "updated", "name"],
+	...["nicknames", "organizations", "speakToAs", "titles", "emails", "onlineServices", "phones"],
+	...["preferredLanguages", "calendars", "schedulingAddresses", "addresses", "cryptoKeys"],
+	...["directories", "links", "media", "anniversaries", "keywords", "notes", "personalInfo"],
+	...["vCardProps", "vCardParams", "features", "coordinates", "timeZone", "countryCode"],
+	...["organizationId", "phoneticSystem", "phoneticScript", "phonetic", "place", "label"],
+];
+
+// A word, a member or a relation said twice is in its set once, a place or a zone in its
+// Address once: the second line adds nothing.
+const SETS: ReadonlySet<string> = new Set(["CATEGORIES", "MEMBER", "RELATED", "GEO", "TZ"]);
+
+/** The properties without which the converter makes the same Card and says the same of it. */
+function silentIn(card: VCard): VProperty[] {
+	const said = JSON.stringify(vcardToJSContact(card));
+	const isSaidTwice = (p: VProperty) =>
+		SETS.has(p.name) && card.properties.some((other) => other !== p && other.name === p.name);
+	return card.properties.filter((p, index) => {
+		const without = { ...card, properties: card.properties.toSpliced(index, 1) };
+		return !isSaidTwice(p) && JSON.stringify(vcardToJSContact(without)) === said;
+	});
+}
+
 describe("importVCards fuzz", () => {
-	test("is sound on arbitrary text", () => {
+	// A shape the generators stop making is a handler the properties below stop testing.
+	test("the generated cards reach every collection of a Card", () => {
+		const names = new Set<string>();
+		for (const lines of fc.sample(CARD, { numRuns: 5000, seed: 1 })) {
+			for (const card of importVCards(lines.join("\r\n")).cards) namesIn(card, names);
+		}
+		expect(REACHED.filter((name) => !names.has(name))).toEqual([]);
+	});
+
+	test("is sound on a card with arbitrary text in it", () => {
+		const noise = fc.string({ unit: "binary", maxLength: 300 });
 		fc.assert(
-			fc.property(fc.string({ unit: "binary", maxLength: 1500 }), (text) => {
-				sound(text);
+			fc.property(NOISY(noise), ([lines, text, at]) => {
+				const card = lines.join("\r\n");
+				const cut = at % (card.length + 1);
+				sound(card.slice(0, cut) + text + card.slice(cut));
 			}),
-			{ numRuns: 200 },
+			{ numRuns: 300 },
 		);
 	});
 
-	test("is sound on arbitrary bytes", () => {
+	test("is sound on a card with arbitrary bytes in it", () => {
 		fc.assert(
-			fc.property(fc.uint8Array({ maxLength: 3000 }), (bytes) => {
-				sound(bytes);
+			fc.property(NOISY(fc.uint8Array({ maxLength: 300 })), ([lines, bytes, at]) => {
+				const card = new TextEncoder().encode(lines.join("\r\n"));
+				const cut = at % (card.length + 1);
+				sound(Uint8Array.of(...card.subarray(0, cut), ...bytes, ...card.subarray(cut)));
 			}),
-			{ numRuns: 200 },
+			{ numRuns: 300 },
 		);
 	});
 
@@ -173,6 +269,28 @@ describe("importVCards fuzz", () => {
 			fc.property(fc.array(CARD, { minLength: 1, maxLength: 3 }), (cards) => {
 				const { cards: made } = sound(cards.flat().join("\r\n"));
 				expect(made).toHaveLength(cards.length);
+			}),
+			{ numRuns: 1000 },
+		);
+	});
+
+	test("loses no property in silence: each is in the Card or in what is said of it", () => {
+		fc.assert(
+			fc.property(CARD, (lines) => {
+				for (const parsed of parseVCards(lines.join("\r\n")).cards) {
+					const { card } = upgradeTo40(parsed);
+					expect(silentIn(card)).toEqual([]);
+					// One the Card has a place for and that is kept as written is said to be,
+					// unless it is empty.
+					const { card: made, issues } = vcardToJSContact(card);
+					const kept = made.vCardProps?.filter(
+						([name, , , ...values]) =>
+							HANDLERS.has(name.toUpperCase()) &&
+							values.flat(2).some((value) => value !== ""),
+					);
+					const told = issues.filter((issue) => issue.code === "not-converted");
+					expect(told).toHaveLength(kept?.length ?? 0);
+				}
 			}),
 			{ numRuns: 1000 },
 		);

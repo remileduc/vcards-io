@@ -67,8 +67,8 @@ export function pronunciationOf(
 ): Pronunciation | undefined {
 	const source = ctx.alternatives.pronunciationOf(base);
 	const written = slotsOf(base, shape);
-	const said = source === undefined ? undefined : slotsOf(source, shape);
-	if (source === undefined || written === undefined || said === undefined) return undefined;
+	const spoken = source === undefined ? undefined : slotsOf(source, shape);
+	if (source === undefined || written === undefined || spoken === undefined) return undefined;
 	const word = soleParam(source, "PHONETIC")?.toLowerCase();
 	const phoneticSystem = isListed(PHONETIC_SYSTEMS, word) ? word : undefined;
 	const phoneticScript = nonEmpty(soleParam(source, "SCRIPT") ?? "");
@@ -78,20 +78,20 @@ export function pronunciationOf(
 	}
 	// The pronunciation of a value that is not read: merged, it would be lost in silence.
 	const places = new Set(written.map((slot) => slot.at));
-	if (said.length === 0 || !said.every((slot) => places.has(slot.at))) return undefined;
-	const at = new Map(said.map((slot) => [slot.at, slot.value]));
+	if (spoken.length === 0 || !spoken.every((slot) => places.has(slot.at))) return undefined;
+	const at = new Map(spoken.map((slot) => [slot.at, slot.value]));
 	return { at, ...defined({ phoneticSystem, phoneticScript }) };
 }
 
 /** The components the values read make, each with its pronunciation when one is said. */
 export function componentsFrom<Kind extends string>(
 	slots: readonly Slot<Kind>[],
-	said: Pronunciation | undefined,
+	pronunciation: Pronunciation | undefined,
 ): { kind: Kind; value: string; phonetic?: string }[] {
 	return slots.map(({ kind, value, at }) => ({
 		kind,
 		value,
-		...defined({ phonetic: said?.at.get(at) }),
+		...defined({ phonetic: pronunciation?.at.get(at) }),
 	}));
 }
 

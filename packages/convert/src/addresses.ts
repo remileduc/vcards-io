@@ -67,8 +67,8 @@ function wordsOf(items: readonly string[]): string[] {
 function isDetailed(values: Components, legacy: number): boolean {
 	const details = (DETAILS_OF.get(legacy) ?? []).flatMap((i) => values[i] ?? []);
 	if (!holdsText(details)) return false;
-	const said = new Set(wordsOf(details));
-	return wordsOf(values[legacy] ?? []).every((word) => said.has(word));
+	const detailWords = new Set(wordsOf(details));
+	return wordsOf(values[legacy] ?? []).every((word) => detailWords.has(word));
 }
 
 function readAddress(values: Components): Slot<AddressComponentKind>[] {
@@ -153,8 +153,8 @@ const address: Handler = (p, ctx) => {
 		reportDropped(p, values, ctx);
 		return true;
 	}
-	const said = pronunciationOf(p, ADDRESS, ctx);
-	const components: AddressComponent[] = componentsFrom(readAddress(values), said);
+	const pronunciation = pronunciationOf(p, ADDRESS, ctx);
+	const components: AddressComponent[] = componentsFrom(readAddress(values), pronunciation);
 	const params = new ParamReader(p);
 	const where = defined({
 		components: components.length > 0 ? components : undefined,
@@ -170,8 +170,8 @@ const address: Handler = (p, ctx) => {
 		...defined({
 			contexts: readAddressContexts(params),
 			pref: readPref(params),
-			phoneticSystem: said?.phoneticSystem,
-			phoneticScript: said?.phoneticScript,
+			phoneticSystem: pronunciation?.phoneticSystem,
+			phoneticScript: pronunciation?.phoneticScript,
 		}),
 	};
 	reportDropped(p, values, ctx);
@@ -179,6 +179,13 @@ const address: Handler = (p, ctx) => {
 	ctx.addressOf.set(p, entry);
 	return true;
 };
+
+/** A GEO or a TZ that was read: the member of an Address it gives, the Address still to find. */
+export interface Location {
+	readonly source: VProperty;
+	readonly member: "coordinates" | "timeZone";
+	readonly value: string;
+}
 
 /** GEO and TZ wait for `joinLocations`: the ADR they go with may follow them in the card. */
 function location(
@@ -200,18 +207,18 @@ function location(
 export function joinLocations(ctx: ConvertContext): void {
 	const made = [...ctx.addressOf];
 	const loose = made.filter(([adr]) => adr.group === null);
-	const homes = new Map<string | null, Address>();
+	const byGroup = new Map<string | null, Address>();
 	const [only, ...others] = loose.length > 0 ? loose : made;
-	if (only !== undefined && others.length === 0) homes.set(null, only[1]);
+	if (only !== undefined && others.length === 0) byGroup.set(null, only[1]);
 	for (const [adr, address] of made) {
-		if (adr.group !== null && !homes.has(adr.group)) homes.set(adr.group, address);
+		if (adr.group !== null && !byGroup.has(adr.group)) byGroup.set(adr.group, address);
 	}
-	const owns = new Map<string | null, Address>();
+	const ownByGroup = new Map<string | null, Address>();
 	for (const { source, member, value } of ctx.locations) {
 		const params = new ParamReader(source);
 		const contexts = readAddressContexts(params);
 		const pref = readPref(params);
-		const takes = (address: Address | undefined): address is Address =>
+		const accepts = (address: Address | undefined): address is Address =>
 			address !== undefined &&
 			// Not said yet, or said the same: a GEO or TZ parameter left unread says another.
 			(address[member] ?? value) === value &&
@@ -220,14 +227,14 @@ export function joinLocations(ctx: ConvertContext): void {
 			params.rest.size === 0 &&
 			(pref === undefined || pref === address.pref) &&
 			Object.keys(contexts ?? {}).every((key) => Object.hasOwn(address.contexts ?? {}, key));
-		const home = [homes.get(source.group), owns.get(source.group)].find(takes);
-		if (home !== undefined) {
-			home[member] = value;
+		const target = [byGroup.get(source.group), ownByGroup.get(source.group)].find(accepts);
+		if (target !== undefined) {
+			target[member] = value;
 			continue;
 		}
-		const own: Address = { [member]: value, ...defined({ contexts, pref }) };
-		ctx.file("addresses", own, params);
-		if (!owns.has(source.group)) owns.set(source.group, own);
+		const created: Address = { [member]: value, ...defined({ contexts, pref }) };
+		ctx.file("addresses", created, params);
+		if (!ownByGroup.has(source.group)) ownByGroup.set(source.group, created);
 	}
 }
 

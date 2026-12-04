@@ -51,6 +51,13 @@ function validUtcOffset(o: UtcOffset): boolean {
 	return (o.sign === 1 || o.sign === -1) && inRange(o.hours, 0, 23) && inRange(o.minutes, 0, 59);
 }
 
+/** Throws a RangeError for a field out of its range, a day its month has not included. */
+export function assertDateAndOrTimeInRange(value: DateAndOrTime): void {
+	if (!validDate(value) || !validTime(value)) {
+		throw new RangeError(`Date-and-or-time field out of range: ${JSON.stringify(value)}`);
+	}
+}
+
 function parseZone(s: string | undefined): UtcOffset | "utc" | null | undefined {
 	if (s === undefined) return undefined;
 	if (s === "Z" || s === "z") return "utc";
@@ -158,9 +165,7 @@ function shape(fields: readonly (number | undefined)[], letters: string): string
 export function formatDateAndOrTime(value: DateAndOrTime, options: DateFormatOptions = {}): string {
 	const { extended = false } = options;
 	const { year, month, day, hour, minute, second, zone } = value;
-	if (!validDate(value) || !validTime(value)) {
-		throw new RangeError(`Date-and-or-time field out of range: ${JSON.stringify(value)}`);
-	}
+	assertDateAndOrTimeInRange(value);
 	const Y = year === undefined ? "" : pad4(year);
 	const M = month === undefined ? "" : pad2(month);
 	const D = day === undefined ? "" : pad2(day);

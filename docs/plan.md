@@ -109,6 +109,9 @@ Decisions I am proposing (say so if you disagree)
 |                       | their Id; not JSON Patch libs (milestone 4.5)                                    |
 | Ids                   | Deterministic: `nextId(map, prefix)` gives `p1`, `p2`...; never random, so the   |
 |                       | same file always converts to the same Card and the JSON stays readable           |
+|                       | Generated Ids take the prefix of their map from `ID_PREFIXES` (`tel1`, `org2`)   |
+| Import thread         | `importVCards` runs in a Worker from M6: 20 000 contacts take over 2 s, a        |
+|                       | crafted file 16 s. One Worker per import, ended to cancel (2026-12-04)           |
 | Photos                | Stored as `data:` URIs inside the Card; resized to ≤512 px JPEG on upload        |
 |                       | (Android exports its thumbnail anyway); original kept if ≤ 256 kB                |
 | Remote photo URLs     | (Google web export) kept as `Media.uri`, flagged "not restorable" in UI; never   |
@@ -273,9 +276,14 @@ are only in `PropertySpec.params`, the two never overlap), `isMediaProperty`,
 `declaredMediaType` (a `MEDIATYPE` value with its parameters), the
 relation table `RELATION_MAPPINGS` with its two lookups, and what
 `convert` would otherwise copy (2026-12-03): `IssueCollector`, the cap
-per code, generic on the code as `Issue` is, `excerpt`, and the group
-index of the normaliser (`groupIndex`, `Group`, `GroupIndex`). Parsers
-return
+per code, generic on the code as `Issue` is, `excerpt`, the group
+index of the normaliser (`groupIndex`, `Group`, `GroupIndex`), and
+`assertDateAndOrTimeInRange`, the range check of the formatters under
+its own name (2026-12-04): `convert` runs it on every date it reads.
+The words the normaliser writes for `convert` to read are named once,
+here (2026-12-04): `NICKNAME_KIND_PARAM` (`X-KIND`),
+`CUSTOM_RELATION_TYPE` (`x-custom`) and `SKYPE_NUMBER_TYPE` (`x-skype`).
+Parsers return
 `null` on bad input, including mixed basic/extended forms such as
 `1985-0412`; formatters throw `RangeError` for a field out of range or a
 shape the grammar cannot express, so hostile JSContact never reaches the
@@ -484,8 +492,9 @@ This is where the "understand Android fields" requirement lives:
 
 | Vendor property                                           | 4.0 output                                                                |
 | --------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `X-ANDROID-CUSTOM:vnd.android.cursor.item/nickname;`      | `NICKNAME`, plus `X-KIND=other|maiden|short|initials|custom[:<label>]`    |
-| `<name>;<type>;<label>;...`                               | for types 2-5 and 0 (convert reads it into the vendor `kind` and `label`) |
+| `X-ANDROID-CUSTOM:vnd.android.cursor.item/nickname;`      | `NICKNAME`, plus `X-KIND=other|maiden|short|initials|custom` for types    |
+| `<name>;<type>;<label>;...`                               | 2-5 and 0 (convert reads it into the vendor `kind`); the label of type 0  |
+|                                                           | is the `X-ABLabel` of its group, as for a custom event or relation        |
 |                                                           | (a label on another type than 0: dropped and quoted in the `info`)        |
 | `.../contact_event;<date>;1;...` (anniversary)            | `ANNIVERSARY:<date>`, every row                                           |
 | `.../contact_event;<date>;3;...` (birthday)               | `BDAY:<date>`, every row, beside a BDAY the card has                      |
@@ -510,7 +519,7 @@ This is where the "understand Android fields" requirement lives:
 | `X-SIP:<addr>`                                            | `IMPP:sip:<addr>` (Android's 3.0 form)                                    |
 | `X-SKYPE-PSTNNUMBER`                                      | `TEL;TYPE=x-skype`                                                        |
 | `X-PHONETIC-FIRST/MIDDLE/LAST-NAME`                       | kept raw in M2 (→ `vCardProps`); mapping to N;PHONETIC needs a            |
-|                                                           | script/system we do not know; revisit                                     |
+|                                                           | script/system we do not know; to settle in M5 (decision of 2026-12-05)    |
 | `X-ADDRESSBOOKSERVER-KIND` / `-MEMBER`                    | `KIND` (if none) / `MEMBER`                                               |
 | `itemN.X-ABLabel:_$!<X>!$_`                               | built-ins → TYPE on the grouped property (`Home`→home, `Work`→work,       |
 |                                                           | `Mobile`→cell, `Main`→main as Apple's own `type=MAIN`, `Other`→other as   |
@@ -687,7 +696,7 @@ The files are meant to be opened in a text editor as much as in a phone.
 | `blankLinesBetweenCards` (0..9) opts in for a reader who  | tolerance for anything between cards is unverified, so the `apple`           |
 | wants to see where one card ends                          | profile must leave it at 0                                                   |
 | `UID`/`REV` written once, at the end, not interleaved     | Easier to skim; both phones ignore or accept them anywhere                   |
-| JSON export: `JSON.stringify(cards, null, 2)` with a      | JSContact says key order is irrelevant; a stable order diffs well in git     |
+| JSON export: `JSON.stringify(cards, null, "\t")` with a   | JSContact says key order is irrelevant; a stable order diffs well in git     |
 | stable key order (`@type`, `version`, `uid`, `name`, …,   | and reads top-down                                                           |
 | `vCardProps`, `media` last)                               |                                                                              |
 
@@ -796,7 +805,7 @@ have no standard `label`; the others keep theirs, so a label is `label` or
 kind of the project (decision of 2026-12-03, built in checkpoint 4 of M4):
 the fixtures showed the "other" and custom events of the phones matter.
 Nothing else: `X-PHONETIC-*`, `X-MS-*` stay in `vCardProps` until
-fixtures show they matter.
+fixtures show they matter (`X-PHONETIC-*` is looked at again in M5).
 
 ### Validator (`validate.ts`)
 
@@ -935,12 +944,17 @@ since it cannot import them:
   fixture snapshots are stable and the JSON export reads well. It scans
   from 1 on every call, which suits the editor and the merge (one entry
   at a time); the converter numbers a whole card with its own allocator
-  (Package 3, step 3). The prefix starts with a letter, `-` or `_` and
-  has at most 200 characters, else a `RangeError`: an object lists its
-  digit-only keys in numeric order before the others, so `1`, `2`, `10`
-  would not stay in the order the phone gave. `isId(value)` says whether
-  a string is an Id (1 to 255 of `A-Za-z0-9`, `-`, `_`): the validator
-  asks it of every key of an Id map.
+  (Package 3, step 3). All three take the prefix from `ID_PREFIXES`, one
+  short word per Id map (`phones` → `tel`, `IdCollection` the type of
+  its keys; `pronouns` is the map of `speakToAs`): the table is here and
+  not in `convert` since 2026-12-04, the merge being in this package. It
+  is exported for the siblings, without a stability promise, and no
+  code reads a map back from an Id. The prefix starts with a letter,
+  `-` or `_` and has at most 200 characters, else a `RangeError`: an
+  object lists its digit-only keys in numeric order before the others,
+  so `1`, `2`, `10` would not stay in the order the phone gave.
+  `isId(value)` says whether a string is an Id (1 to 255 of `A-Za-z0-9`,
+  `-`, `_`): the validator asks it of every key of an Id map.
 - `isListed(list, value)`: type guard, true when `value` is one of an
   `as const` list. The one way to read an enumerated property, see "A
   value outside its list is normal" above.
@@ -1199,7 +1213,9 @@ file's, which only the app knows and passes as `'a'` or `'b'`.
   then by Id. Boolean maps are sets; arrays are positional in v1;
   primitives by value; `vCardProps` entries by serialized form.
 - **Merge is two-way**: two backups have no common ancestor. Map entries
-  and sets are unioned (a colliding Id is re-keyed with `nextId`); a
+  and sets are unioned (a colliding Id is re-keyed with `nextId` and the
+  prefix of its map in `ID_PREFIXES`, never one cut from the Id: a Card
+  from elsewhere may have a `1`); a
   single-valued field present on one side is taken; one that differs is a
   conflict, resolved by `prefer` and always returned, never silent.
 - **Ids of B are renamed before anything is copied.** Ids being
@@ -1243,427 +1259,530 @@ Package 3: `@vcards-io/convert`
 -------------------------------
 
 Purpose: RFC 9555 both ways, plus the export profiles. Depends on the two
-packages above.
+packages above. The import half (vCard → JSContact) is built; the export
+half and its profiles are M5. This section says what the package does:
+why a rule is what it is, and what it replaced, is in
+`docs/decisions.md` (2026-12-02 to 2026-12-04).
 
 ```ts
-vcardToJSContact(card: VCard /* 4.0 */): { card: Card; issues: ConvertIssue[] }   // no options: nothing needs one yet
-// The Card it returns is always one `validateCard` accepts: a card too large for one Card is cut
-// after the last property that fits, with a `card-truncated` error (step 3 of the algorithm).
-jscontactToVCard(card: Card, opts: { profile: 'android' | 'apple' | 'rfc'; prodId?: string }): { card: VCard; issues: ConvertIssue[] }
-// Convenience chain used by the app:
-importVCards(input: string | Uint8Array | ArrayBuffer, opts?: ParseOptions): { cards: Card[]; issues: ConvertIssue[] }   // parse → upgradeTo40 → convert
-exportVCards(cards: Card[], opts: { profile }): { text: string; issues: ConvertIssue[] }    // convert(profile) → serialize(version)
-// ConvertIssue = Issue<IssueCode | ConvertIssueCode> & { path?: string }, Issue being the one of
-// @vcards-io/vcard: the package exports its own CONVERT_ISSUE_CODES list (profile losses, mapping
-// fallbacks) and never adds to the vcard lists. `path` is a JSON Pointer into the Card, on an issue
-// that is about the Card and not about a line: what `validateCard` refuses in a result, and from
-// M5 what a profile cannot write.
-// importVCards / exportVCards set `card` on every issue of a card, upgrade and convert ones
-// included (those stages take one card and set none); it is the index in the returned `cards`
-// on import and in the `cards` argument on export.
-// importVCards lists the reader's issues first, then those of each card in turn, and caps them
-// per code over the whole file as the reader does: a stage only caps the card it is given.
+vcardToJSContact(card: VCard /* 4.0 */): ConvertResult   // { card: Card; issues: ConvertIssue[] }; no options: nothing needs one yet
+importVCards(input: string | Uint8Array | ArrayBuffer, opts?: ParseOptions): ImportResult   // { cards: Card[]; issues: ConvertIssue[] }; parse → upgradeTo40 → convert
+// M5:
+jscontactToVCard(card: Card, opts: { profile: 'android' | 'apple' | 'rfc'; prodId?: string }): ConvertResult<VCard>
+exportVCards(cards: Card[], opts: { profile }): ExportResult   // { text: string; issues: ConvertIssue[] }; convert(profile) → serialize(version)
 ```
+
+- The Card `vcardToJSContact` returns is always one `validateCard`
+  accepts: a card too large for one Card is cut (step 7).
+- `ConvertResult` becomes `ConvertResult<T = Card>` in M5, when
+  `jscontactToVCard` returns `ConvertResult<VCard>`. `ExportResult` is
+  to `exportVCards` what `ImportResult` is to `importVCards`.
+- `ConvertIssue` is `Issue<IssueCode | ConvertIssueCode> & { path?:
+  string }`, `Issue` being the one of `@vcards-io/vcard`. `path` is a
+  JSON Pointer into the Card, on an issue that is about the Card and not
+  about a line: what `validateCard` refuses in a result, and from M5
+  what a profile cannot write. From M6 an issue about a line has one too
+  when its property became one entry of the Card ("Issues per field",
+  M6).
+- `importVCards` and `exportVCards` set `card` on every issue of a card,
+  upgrade and convert ones included (those stages take one card and set
+  none): the index in the returned `cards` on import, in the `cards`
+  argument on export.
+- `importVCards` lists the reader's issues first, then those of each
+  card in turn, and caps them per code over the whole file as the reader
+  does: a stage only caps the card it is given.
+- The package exports its own list of codes, `CONVERT_ISSUE_CODES`, and
+  never adds to the lists of `@vcards-io/vcard`. M5 adds the losses of
+  the profiles to it.
+
+| Code                | Severity | Raised when                                      |
+| ------------------- | -------- | ------------------------------------------------ |
+| `begin-end-dropped` | info     | a stray `BEGIN` or `END` is dropped (step 6)     |
+| `derived-skipped`   | info     | a `DERIVED=true` property is left out (step 5)   |
+| `not-converted`     | warning  | a handler did not read a value (step 6)          |
+|                     | info     | a member of an ALTID set is not its base         |
+| `parameter-dropped` | info     | a parameter or a group has no place in the Card  |
+|                     | warning  | a parameter name cannot be a key of the Card     |
+| `component-dropped` | info     | an ADR component is not read beside its details  |
+| `utc-assumed`       | warning  | a timestamp has no zone or no time: read as UTC  |
+| `time-dropped`      | warning  | an anniversary keeps its date and not its time   |
+| `card-truncated`    | error    | a card too large for one Card is cut (step 7)    |
+| `card-invalid`      | error    | the validator refuses the result (step 7)        |
 
 ### vCard → JSContact algorithm
 
-1. Guard: `card.version === '4.0'` else throw (callers must `upgradeTo40`).
-2. Start `{ "@type": "Card", "version": "2.0" }`. `UID` → `uid` verbatim;
-   never generate one (RFC 9982 §5).
-3. **Ids**: an allocator per collection, numbering the properties in
-   order from a counter that only moves forward: linear, where calling
-   `nextId` per property rescans from 1 and is quadratic on a card of a
-   million `TEL` lines. One prefix per collection, a short word that
-   reads in a path (`titles/title1/organizationId` is `org1`): `adr`,
-   `date` (anniversaries), `cal`, `key`, `dir`, `email`, `link`,
-   `media`, `nick`, `note`, `os`, `org`, `info` (personalInfo), `tel`,
-   `lang`, `pron`, `sched`, `title`. A test holds the table to the Id
-   maps of the registry fixture. A `PROP-ID` is not
-   read as an Id (decision of 2026-12-02): it stays in `vCardParams` like
-   any parameter without a handler, so a generated Id never meets a
-   stated one and the pass that reserved them is gone. The parser caps the
-   content lines of a whole input (`maxContentLines`), and a card has a
-   cap of its own (checkpoint 4 of M4, decision of 2026-12-04): the one of
-   the validator, 100 000 values in a Card, which some 20 000 lines or
-   one line of as many values go over. No count of lines tells it ahead
-   (a MEMBER is one value, an ADR kept in `vCardProps` twenty-five), so
-   the card is converted whole and, when the validator refuses the size
-   of the result, converted again for a run of its first properties
-   that fits, found by bisection: up to nineteen conversions more, of a
-   card no phone writes. It is the longest such run whenever a longer
-   run makes a larger Card, which a property read ahead can undo (a
-   `KIND:group` after 25 000 MEMBER lines makes each one value where it
-   was a property kept): the Card is then valid and shorter than it
-   could be (review of checkpoint 4). The Card of that run is returned
-   with one `error`, `card-truncated`, on the first property left out,
-   which says how many are. So a property too large by itself cuts the
-   card where it stands, and what follows it goes too.
-4. **ALTID sets**: group by `name + ALTID`; pick the base (no LANGUAGE;
-   else LANGUAGE == card `LANGUAGE`; else first). `PHONETIC` members merge
-   into the base object's `phonetic*` fields. The other members are not
-   made `localizations` patches (decision of 2026-12-02): each falls to
-   `vCardProps` (step 6) with its `ALTID` and `LANGUAGE`, so a second
-   language is neither lost nor read as a second organization. The base
-   keeps its own `ALTID` in `vCardParams`, so `rfc` writes the set back
-   as it came. As built in checkpoint 3 of M4 (`alternatives.ts`,
-   decision of 2026-12-04): the sets are indexed once per card, a set
-   being the properties of one name that have one and the same `ALTID`,
-   a derived property left out; the main loop keeps a member that is no
-   base in `vCardProps` before any handler sees it, and `ctx.pick` does
-   not offer it, so the FN, the KIND and the N a Card takes are bases.
-   `PHONETIC` is read on N and ADR, the two properties RFC 9554 defines
-   it for, where the property that has it is never the base and never a
-   name or an address by itself. The first one of a set is the
-   pronunciation of its base when the base is the only member written
-   (of a name in two languages nothing says which one is pronounced:
-   code review of checkpoint 3), and it names `ipa`, `jyut` or `piny`, or
-   `script` with a `SCRIPT`, and says no value but at a position where
-   the base has one that is read (RFC 9554 4.6): each value is then the
-   `phonetic` of its component, the system and the script those of the
-   Name or the Address, and what else the line says (its `LANGUAGE`, a
-   `SCRIPT` of several values) is reported lost, the Card having one
-   pronunciation and no language for it. Any other one is kept whole in
-   `vCardProps`, never merged in part. The two lines are read by the
-   same rules (review of checkpoint 3): the pronunciation of a surname
-   the base reads as its secondary surname, or of a street it reads in
-   detail, is merged only when it is written the same way again. The
-   language of the Card, for the choice of a base, is the one the Card
-   takes: the first LANGUAGE that reads and is the base of its own set.
-   The base is chosen before anything is read, so a set whose base does
-   not read (a BDAY given as text) converts no member; all are kept.
-   No `language` is made up for the Card from the languages of its sets
-   (figure 3 of RFC 9555 does).
-   FN is the exception (decision of 2026-12-03): its base
-   is `name.full`, a value of the Card with no `vCardParams` of its own
-   (`name.vCardParams` is N's), so its `ALTID` and `LANGUAGE` are
-   reported lost like any parameter of such a value (step 5), and the
-   other members keep theirs in `vCardProps`. `rfc` then writes an FN
-   and, beside it, the FN of the other language with its `ALTID`: a
-   valid card, the set no longer one. No phone writes an ALTID and the
-   phone profiles leave out a `vCardProps` entry that has one, so only
-   the round trip of a 4.0 file through `rfc` shows it. A possible
-   improvement, not planned: `rfc` could take an `fn` entry of
-   `vCardProps` that has an `altid` as the sign that `name.full` is the
-   base of its set, and write the set back, the Card unchanged.
-   LANGUAGE without ALTID → a standalone object with
-   `vCardParams.language`.
+1. **Guard**: `card.version === '4.0'`, else throw a `RangeError`
+   (callers must `upgradeTo40`). A date out of range, which the parser
+   never makes, throws one too.
+2. **Start** with `{ "@type": "Card", "version": "2.0" }`. `UID` → `uid`
+   verbatim; never generate one (RFC 9982 §5).
+3. **Ids**: a counter per collection that only moves forward numbers
+   the entries in file order: linear, where calling `nextId` per
+   property rescans from 1 and is quadratic on a card of a million
+   `TEL` lines. One prefix per collection, a short word that reads in a path
+   (`titles/title1/organizationId` is `org1`): `adr`, `date`
+   (anniversaries), `cal`, `key`, `dir`, `email`, `link`, `media`,
+   `nick`, `note`, `os`, `org`, `info` (personalInfo), `tel`, `lang`,
+   `pron`, `sched`, `title`. The table is `ID_PREFIXES` of
+   `@vcards-io/jscontact`, where a test holds it to the Id maps of the
+   registry fixture. A `PROP-ID` is not read as an Id: it stays in
+   `vCardParams` like any parameter without a handler, so a generated Id
+   never meets a stated one.
+4. **ALTID sets** are indexed once per card. One member of each, its
+   base, is read, an N or an ADR with its pronunciation; the others are
+   kept in `vCardProps` before any handler sees them ("ALTID sets and
+   pronunciations").
 5. **Handlers**: one function per property name in a `Map`
-   (`handlers.ts`), each taking `(prop, ctx)`, writing into the card and
-   answering whether it converted the property: one it cannot read (a
-   value of another type, an empty value, a second `KIND`, a key no Card
-   can hold) is kept whole in `vCardProps` (step 6), where it stood in
-   the file. A handler reads the parameters through a `ParamReader`:
-   what it takes is gone, and what is left when it is done goes to
-   `vCardParams` as jCard writes parameters. Two files hold the simple
-   ones (checkpoint 2 of M4): `card-values.ts` for a property whose
-   value the Card holds bare or as the key of a set, `entries.ts` for
-   one that becomes an object of a map. The rules they share:
-   - An entry of an Id map is filed by the context (`ctx.file`), which
-     numbers it, gives it its `vCardParams` and notes its group.
-   - A value of the Card (`uid`, `kind`, `prodId`, `language`,
-     `created`, `updated`, `name.full`, a keyword, a member) has no
-     object to keep parameters in: the value converts and each parameter
-     is reported lost, an `info` of code `parameter-dropped` (decision
-     of 2026-12-03). `VALUE` is no loss. GRAMGENDER is no such value:
-     SpeakToAs is its object, each PRONOUNS having its own.
-   - The first property that gives such a value wins and a later one is
-     kept in `vCardProps`. Two handlers must know of a property after
-     their own, which the context picks once (`ctx.pick`): FN, for the
-     one with the fewest parameters, and MEMBER, which is a member only
-     in a Card whose `KIND` is `group` (RFC 9553 2.1.6), a `KIND` that
-     may follow it.
-   - Groups (decision of 2026-12-03). A closing pass
-     (`ctx.closeGroups`) reads what the properties of each group
-     became. A TITLE or ROLE takes the `organizationId` of the one ORG
-     of its group, wherever the ORG stands in the file. The group name
-     is kept, as `vCardParams.group` on each object made in the group,
-     only where it still ties two properties together: not for a
-     property alone in its group, which is what an Apple or Google
-     export leaves once the normaliser has read the label, and not when
-     the titles and their organization are all the group holds. A
-     property kept in `vCardProps` always has its `group`. The group of
-     a value of the Card is not kept: when it holds another property
-     (`ctx.isTied`, read off the group index), the loss is reported
-     like that of a parameter.
-   - `DERIVED=true` on any property: the property is not converted and
-     not kept, with an `info` (`derived-skipped`).
-   - A value is kept as written: a URI is not checked for a scheme
-     (Android writes `URL:www.example.com`), nor a language tag or an
-     address for its syntax. A resource (PHOTO, URL, KEY and the like)
-     is a value of type URI; one given as text is kept in `vCardProps`.
+   (`handlers.ts`), each taking `(prop, ctx)`, writing into the Card and
+   answering whether it converted the property ("Rules the handlers
+   share", "Parameters and labels", "Properties"). A property with
+   `DERIVED=true` is not converted and not kept, with an `info`
+   (`derived-skipped`). Once every property is read, two passes close
+   the card: each GEO and TZ joins its Address (`joinLocations`), then
+   the groups are closed (`ctx.links.close`).
+6. **Fallback**: a property without a handler, or one its handler did
+   not convert, is kept in `vCardProps` as jCard, where it stood in the
+   file ("Fallback: `vCardProps`"). One that has a handler and a value
+   is then said (`not-converted`): the Card has a place for it and shows
+   none.
+7. **Validation**: `validateCard` on the result, and a card that makes
+   more than a Card holds is cut ("Validation and the cap per card").
 
-   The non-obvious ones:
-   - N → `name.components` (7 comps, kinds `surname, given, given2, title,
-     credential, surname2, generation`); drop family values duplicated in
-     surname2 and suffix values duplicated in generation; `SORT-AS` →
-     `sortAs[kind]`; `isOrdered` never set. `JSCOMPS` is not read
-     (decision of 2026-12-02) and stays in `vCardParams`, on N and ADR.
-     As built (`names.ts`, decision of 2026-12-04): a Card has one name,
-     the first N that holds one, picked ahead (`ctx.pick`), and a later
-     N is kept in `vCardProps`; the components come in the order of the
-     value, an empty one left out; FN and N write the same Name object,
-     whichever comes first, and `name.vCardParams` is N's. `SORT-AS` is
-     taken as ORG takes it: only when each key has a component of its
-     kind, else the parameter stays whole. A key is trimmed, on N and
-     on ORG: `SORT-STRING:Harten, Rene` of a 3.0 card is two keys. A
-     value past the seventh component is no N of RFC 9554: the property
-     is kept as it is.
-   - ADR → 18 components; `LABEL`→`full`, `GEO`→`coordinates`,
-     `TZ`→`timeZone`, `CC`→`countryCode`; TYPE
-     `home|work|billing|delivery` → contexts. As built (`addresses.ts`,
-     decision of 2026-12-04): the order is that of the seven components
-     of RFC 6350, and the components RFC 9554 added stand where the one
-     they detail stood, the extended address for room, apartment, floor
-     and building, the street for number, name, block, subdistrict,
-     district, landmark and direction (table 2 of RFC 9555). The
-     extended address or the street is not read when its own details
-     are set and say every word of it (a run of letters or of digits,
-     in any order), and this is said with an `info` that quotes the
-     value (`component-dropped`). One that says more is read beside
-     its details, said twice and not lost (code review of checkpoint
-     3). The plan first dropped both as soon as any of the eleven was
-     set, which lost a street beside a lone room. A parameter is taken
-     when it is what the Address holds: a `geo:` URI that is more than
-     its scheme, two letters for `CC` (in capitals, as ISO 3166-1 has
-     them), a zone for `TZ`, read as the property is; else it stays in
-     `vCardParams`. An ADR that says nowhere (no component, none of the
-     four parameters) is kept in `vCardProps`: a `TYPE` alone is no
-     Address.
-   - GEO / TZ properties: attach to the same-group ADR (the first, if
-     the group has several); without a group, to the one ADR that has
-     none, or failing any to the one ADR of the card; else a standalone
-     Address. utc-offset whole hours −12..+14 → `Etc/GMT∓n`, `+0000` →
-     `Etc/UTC`; text must look like `Area/Location` else `vCardProps`.
-     As built (decision of 2026-12-04): the ADR may follow in the card,
-     so a GEO or a TZ that reads waits (`ctx.locations`) and is placed
-     once every property is read (`joinLocations`, before the groups
-     are closed). It joins its Address when that one has no such member
-     yet or the same one, no `GEO` or `TZ` parameter left unread in
-     `vCardParams`, and the line says nothing more than the Address
-     does (no parameter left, a context or a `PREF` the Address has
-     too). Else it makes an Address of its own, numbered after those of
-     the ADR. The first such Address of a group, or of the properties
-     of no group, is the one a later GEO or TZ of that group joins the
-     same way when the Address of the ADR does not take it or there is
-     none: RFC 9555 2.8.3 wants one Address for a GEO and a TZ that go
-     together, and for the ADR, GEO and TZ of no group when the others
-     have one (the plan first asked for a single ADR in the whole card,
-     review of checkpoint 3; and a GEO and a TZ their ADR refused were
-     two Addresses, code review of checkpoint 3). A property that
-     joined is not counted in its group, so an ADR with its GEO and TZ
-     keeps no group name. A zone
-     is told by its shape (`Area/Location`, no space), not looked up in
-     the runtime's database: the same file converts the same in every
-     browser. A text that is an offset (`TZ:-0500`, as RFC 6350 itself
-     writes) is read as one. A GEO of another scheme than `geo:` is
-     kept in `vCardProps`.
-   - TEL → `number` verbatim (text or `tel:`); features only when a
-     TEL-specific TYPE is present (`cell`→`mobile`, `fax`, `main-number`,
-     `pager`, `text`, `textphone`, `video`, `voice`); `home|work` →
-     contexts; other TYPE values (`msg`, `x-skype`, Apple `iphone`,
-     `main`→`main-number`, `other`) → features/`vCardParams.type`.
-   - Custom labels in TYPE (decision of 2026-12-03): Android writes a
-     label of the user as `TYPE=X-<label>`, and the parser keeps every
-     `x-` word as written. On any property, the first such word that is
-     no word of the normaliser's own tables (`x-skype`, the
-     `x-<relation>` words) is the label of the object, prefix removed as
-     AOSP removes it: `label` where RFC 9553 has one, the vendor `label`
-     on an Address. A label from X-ABLabel wins over it; a word not
-     taken stays in `vCardParams.type`. As built in checkpoint 4 of M4
-     (`ParamReader.takeLabel`, read where an entry is filed, decision of
-     2026-12-04): on every object that holds a label, standard or
-     vendor, and on none that does not (a Title keeps the word in its
-     parameter). `x-skype` is no label on any property, and `X-OTHER`
-     never gets here: it is Android's Other type, which the normaliser
-     writes `other` as it does Apple's Other label, and `other` stays
-     in `vCardParams.type` (decision of 2026-12-04). The relation
-     words are the RELATED handler's and nobody else's: on a TEL,
-     `X-Mother` is the label Android wrote. A property whose group has
-     an X-ABLabel reads no label from TYPE, whether that label is read
-     in the end or not. The same label goes to each Nickname of a list.
-   - BDAY/DEATHDATE/ANNIVERSARY → Anniversary; full/`YYYY-MM`/`YYYY`/
-     `--MMDD` → PartialDate; timestamp with zone → `Timestamp`; without
-     zone → PartialDate of the date part + warning; `--MM`, `---DD`,
-     time-only, text → `vCardProps`. BIRTHPLACE/DEATHPLACE → `place`.
-     Every one of them is an entry, in file order (decision of
-     2026-12-03): vCard allows one BDAY and one ANNIVERSARY, the
-     `anniversaries` map any number, and the first stays the one a phone
-     profile writes as `BDAY`.
-     As built (`anniversaries.ts`, decision of 2026-12-04): a time is a
-     Timestamp only with a whole date and a zone, and when it is on
-     the same day in UTC (`19900101T000000+0100` would read as the 31st
-     of December; code review of checkpoint 3); any other time is
-     dropped with a warning (`time-dropped`) and the date kept, a day
-     of a month included. `CALSCALE=gregorian` → `calendarScale` on a
-     PartialDate; a date counted in another calendar is kept in
-     `vCardProps`, RFC 9553 wanting Gregorian numbers whatever the
-     scale and no conversion being done here. A place is a text
-     (`full`) or a `geo:` URI (`coordinates`), an Address with the
-     parameters of its own line: the first place that reads goes with
-     the first date of its kind that reads, wherever each stands in the
-     card, and a place without that date is kept in `vCardProps`, an
-     Anniversary having no place without a date.
-     `X-ABDATE` (checkpoint 4 of M4: an Apple date that is no
-     anniversary, and what the normaliser makes of an Android "other" or
-     custom event) → an Anniversary of the vendor kind
-     `remileduc.github.io:other` (`ANNIVERSARY_OTHER`), its date read
-     the same way and its X-ABLabel the vendor `label`. One that is no
-     date is kept in `vCardProps` with its label.
-   - CREATED/REV → `created`/`updated`, a UTCDateTime: an offset is
-     converted, no zone is read as UTC with a warning, and a date alone
-     (RFC 2426 allows one on REV) as midnight UTC with a warning.
-   - GENDER → `vCardProps` only.
-   - RELATED → `relatedTo[value].relation` with TYPE keys mapped through the
-     relation table (standard keys as-is, `x-mother` → vendor key,
-     `x-custom` → `{}`), vendor `label` from X-ABLabel/Android label.
-   - NICKNAME → one Nickname per list value; `X-KIND` param (from the
-     normaliser) → vendor `kind`, the text after `custom:` → vendor
-     `label`.
-   - CATEGORIES → `keywords`; MEMBER → `members`; ORG → `organizations`
-     (first comp `name`, rest `units`); TITLE/ROLE → `titles` with
-     `organizationId` when exactly one ORG shares the group; X-ABLabel →
-     `label` on the same-group object (the vendor `label` on an Address,
-     an Anniversary, a Nickname or a Relation; as built, see below);
-     IMPP/SOCIALPROFILE →
-     `onlineServices` with `vCardName` and `service` from SERVICE-TYPE;
-     PHOTO/LOGO/SOUND → `media` (`data:` or `https:` URI verbatim);
-     EXPERTISE/HOBBY/INTEREST → `personalInfo`; LANG → `preferredLanguages`;
-     CREATED/REV → `created`/`updated`; PRODID, KIND, LANGUAGE, GRAMGENDER,
-     PRONOUNS, NOTE (+AUTHOR, AUTHOR-NAME, CREATED params), KEY, SOURCE,
-     ORG-DIRECTORY, CALURI, FBURL, CALADRURI, CONTACT-URI, URL.
-   - `PREF` → `pref` when it is 1 to 100 and the object has one (not a
-     Title, a Note, a PersonalInfo, an Organization or a Relation), else
-     `vCardParams.pref`; `TYPE` `home|work` → `contexts` where the
-     object has them, its other words → `vCardParams.type`;
-     `MEDIATYPE` → `mediaType`; `PID` → `vCardParams.pid`; `VALUE` never
-     copied; unknown params → `vCardParams`.
-   - X-ABLabel, as built (checkpoint 4 of M4, decision of 2026-12-04).
-     The label of a group is the one the normaliser's index gives it: its
-     one X-ABLabel that says something. The line is kept in `vCardProps`
-     where it stands like any property without a handler, and the
-     closing pass reads it (`ctx.closeGroups`): when every other
-     property of the group became an object that holds a label and has
-     none, each takes it, the line leaves `vCardProps` and the group
-     counts one property less, so a TEL and its label keep no group
-     name, as figure 40 of RFC 9555 has it. It is all or nothing: beside
-     an ORG, a NOTE, a value of the Card or a property kept in
-     `vCardProps`, the label stays where it is and the group ties them
-     as before. A label line with a parameter of its own is not read,
-     nor one whose copies, its length times the objects of the group,
-     are over 100 000 characters: a megabyte of label on 600 phones
-     made a backup no string can hold (review of checkpoint 4). A
-     label of Apple's list the normaliser has no TYPE for
-     (`_$!<School>!$_`) reads as its word. The objects that hold a
-     label are the entries of `emails`, `phones`, `onlineServices`,
-     `schedulingAddresses`, `personalInfo`, the five maps of resources
-     and, under the vendor name, `addresses`, `anniversaries`,
-     `nicknames` and a Relation.
-   - Several FN: keep the one with the fewest params, the first of
-     those; the others go to `vCardProps`. An FN that is no base of its
-     ALTID set is none of those (step 4).
-   - ORG `SORT-AS`: one list whatever its quoting (`"ABC,NAD"` and
-     `ABC,NAD`), an item per component; taken only when each item has
-     its component, else the parameter stays whole in `vCardParams`. An
-     empty unit is left out.
-   - RELATED: the value is the key, so a second one with the same
-     value adds its kinds to the Relation of the first (Android holds
-     one row per kind: "Alex" as spouse and as child), when that is all
-     it says; with a parameter left it is kept in `vCardProps`, a
-     Relation holding the parameters of one line, and so is one whose
-     group holds another property (`ctx.isTied`: a custom X-ABLabel),
-     a Relation holding the group of one line. A relation of no kind
-     has no `relation`: the empty one is the default, and the backup
-     writes no empty map. A TYPE word that is no relation of RFC 9553
-     stays in `vCardParams.type`, but those of the phones (checkpoint
-     4): `x-mother` and the eight others are a kind under the vendor
-     key, `x-custom` is taken and gives none, and any other `x-` word
-     is the vendor `label`, as on any object.
-   - NICKNAME: `X-KIND` is read when it is one of the five kinds, with
-     a label after `custom:` only; any other stays a parameter. That
-     label is the Nickname's own: no word of TYPE and no X-ABLabel
-     replaces it. `X-KIND` counts among the copies below, and its
-     strings are shared. Each Nickname of a list has its own copy of the
-     parameters of the line. Past 10 000 copies (names times
-     parameter values left) the line is kept whole in `vCardProps`: a
-     line of 150 KB would otherwise cost the memory of a gigabyte. The
-     copies share their strings, so a long value weighs once.
-   - IMPP sets `vCardName: "impp"`, SOCIALPROFILE sets none; a
-     SOCIALPROFILE given as text is the `user`, and its `USERNAME` then
-     stays a parameter. `INDEX` → `listAs` on a PersonalInfo and on a
-     Directory (ORG-DIRECTORY, and SOURCE should one carry it), from 1;
-     `LEVEL` → `level` when it is one of the three levels,
-     `beginner|average|expert` being those of EXPERTISE.
-   - NOTE: `AUTHOR` → `author.uri`, `AUTHOR-NAME` → `author.name`,
-     `CREATED` → `created` when it is a timestamp, one without a zone
-     read as UTC with the warning of the property; a date alone stays a
-     parameter.
-   - Keys that come from the input (decision of 2026-12-03): a
-     parameter name in `vCardParams` and in the parameters of a
-     `vCardProps` entry, a CATEGORIES value in `keywords`, a RELATED
-     value in `relatedTo`, a MEMBER value in `members`. `__proto__`
-     cannot be one: assigning it sets no key, and `validateCard` refuses
-     an own one. A property with such a value goes to `vCardProps`,
-     where it is a value and no key; such a parameter is dropped with a
-     warning. The reader keeps `TEL;__PROTO__=1:3` without an issue, so
-     this is input the converter does get. A key longer than 255
-     characters is refused the same way (review of checkpoint 1): the
-     reader takes a parameter name as long as a line, and the validator
-     refuses a Card whose path to a member is over 1024 characters. The
-     length is the one a path gives the key, `~` and `/` counting twice
-     (review of checkpoint 2): one path can hold two such keys, a
-     RELATED value and a parameter name under it, and two of 255 fit.
-6. **Fallback**: anything unmapped (XML, CLIENTPIDMAP, GENDER, JSPROP,
-   the members of an ALTID set that are not its base, X-ANDROID-CUSTOM
-   leftovers, X-PHONETIC-_, X-MS-_, X-*, cardinality overflow such as a
-   second KIND, never the dates of step 5) →
-   `vCardProps` as jCard with group kept in the `group` param. A JSPROP
-   is a patch another converter wrote for itself: it is kept, not applied
-   (decision of 2026-12-02). A property whose name the parser flagged
-   invalid is kept here like any other: the validator accepts the entry,
-   and on export the writer leaves it out and says so. A stray `BEGIN`
-   or `END` kept as a property with an empty value is no data: it is
-   dropped with an `info` (decision of 2026-12-03). One with a value
-   (`BEGIN:VCALENDAR`) is kept like any other.
-   The jCard of a property (RFC 7095): name and parameter names in
-   lowercase; a parameter with one value is a string, with several a
-   list; `VALUE` is no parameter, the type says it; the group is the
-   last parameter, `group`. The type is the kind of the value in the
-   model: text is unescaped, a list is several values, a structured
-   value one array with `""` for an empty component and a list for a
-   component of several; numbers and booleans are JSON ones; dates,
-   timestamps and offsets are written in extended form
-   (`1996-04-15`, `T10:22:00Z`, `-05:00`), from the typed value as the
-   writer does; a truncated time has the basic form only, its zone
-   included (`T-2050+0530`). So a stated `VALUE=date` is `date-and-or-time` here, as
-   it is in the model and in what the writer gives back. A value the
-   reader could not type is `unknown`, or the type its `VALUE` states
-   (`unknown` again when it states `text`), with its text as written,
-   escapes kept: M5 reads a string under a type that is not text as
-   that raw text. Parameter names that cannot
-   be kept are dropped with a warning (`parameter-dropped`): the keys
-   of step 5 (`__proto__`, over 255 characters) and `GROUP`, which
-   would be read back as the group.
-7. `validateCard` on the result; a failure is a converter bug surfaced as
-   an `error` issue of the converter's own code (`card-invalid`), with
-   the validator's `path` and its code in the message; the Card is
-   returned all the same, so the contact is not lost with it. One
-   refusal is no bug and no `card-invalid`: the size of the Card, which
-   the cap of step 3 answers by cutting the card. Measured in the
-   review of checkpoint 3, it comes sooner for a property kept
-   with all its components: at 4 000 `ADR` kept in `vCardProps`
-   (143 KB), 8 300 `N`, 20 000 `ADR` converted, 25 000 `BDAY`, or one
-   `N` of 33 000 values (67 KB). It checks types only: formats,
-   ranges and the rules between properties (the `no` rows of
-   `docs/jscontact-constraints.md`) are the converter's own to get
-   right, held by its tests.
+### ALTID sets and pronunciations
+
+A set is the properties of one name that have one and the same `ALTID`,
+a derived property left out (`alternatives.ts`). Its base is the member
+without `LANGUAGE`, else the one whose `LANGUAGE` is the Card's, else
+the first. The language of the Card, for that choice, is the one the
+Card takes: the first LANGUAGE that reads and is the base of its own
+set.
+
+- Only the base is read, an N or an ADR with its pronunciation (below).
+  The other members are not made `localizations` patches: each is kept
+  in `vCardProps` with its `ALTID` and `LANGUAGE`, so a second language
+  is neither lost nor read as a second organization. `ctx.pick` does
+  not offer them, so the FN, the KIND and the N a Card takes are bases.
+- The base keeps its own `ALTID` in `vCardParams`, so `rfc` writes the
+  set back as it came.
+- The base is chosen before anything is read, so a set whose base does
+  not read (a BDAY given as text) converts no member; all are kept.
+- No `language` is made up for the Card from the languages of its sets
+  (figure 3 of RFC 9555 does).
+- `LANGUAGE` without `ALTID` → a standalone object with
+  `vCardParams.language`.
+- FN is the exception: its base is `name.full`, a value of the Card with
+  no `vCardParams` of its own (`name.vCardParams` is N's), so its
+  `ALTID` and `LANGUAGE` are reported lost like any parameter of such a
+  value, and the other members keep theirs in `vCardProps`. `rfc` then
+  writes an FN and, beside it, the FN of the other language with its
+  `ALTID`: a valid card, the set no longer one. No phone writes an ALTID
+  and the phone profiles leave out a `vCardProps` entry that has one, so
+  only the round trip of a 4.0 file through `rfc` shows it. A possible
+  improvement, not planned: `rfc` could take an `fn` entry of
+  `vCardProps` that has an `altid` as the sign that `name.full` is the
+  base of its set, and write the set back, the Card unchanged.
+
+`PHONETIC` is read on N and ADR, the two properties RFC 9554 defines it
+for (`phonetics.ts`). There a member that has it is never the base, and
+never a name or an address by itself. The first one of a set is the
+pronunciation of its base when all of this holds:
+
+- the base is the only member without `PHONETIC`: of a name in two
+  languages nothing says which one is pronounced;
+- it names `ipa`, `jyut` or `piny`, or `script` with a `SCRIPT`;
+- it says no value but at a position where the base has one that is
+  read (RFC 9554 4.6). The two lines are read by the same rules: the
+  pronunciation of a surname the base reads as its secondary surname,
+  or of a street it reads in detail, is merged only when it is written
+  the same way again.
+
+Each value is then the `phonetic` of its component, the system and the
+script those of the Name or the Address, and what else the line says
+(its `LANGUAGE`, a `SCRIPT` of several values) is reported lost
+(`parameter-dropped`), the Card having one pronunciation and no
+language for it. Any other
+`PHONETIC` member is kept whole in `vCardProps`, never merged in part.
+
+### Rules the handlers share
+
+A property its handler cannot read (a value of another type, an empty
+value, a second `KIND`, a key no Card can hold) is kept whole in
+`vCardProps`. Two files hold the simple handlers: `card-values.ts` for a
+property whose value the Card holds bare or as the key of a set,
+`entries.ts` for one that becomes an object of a map.
+
+- **Entries.** An entry of an Id map is filed by the context
+  (`ctx.file`), which numbers it, gives it its label and its
+  `vCardParams` and notes its group.
+- **Values of the Card** (`uid`, `kind`, `prodId`, `language`,
+  `created`, `updated`, `name.full`, a keyword, a member) have no object
+  to keep parameters in: the value converts and each parameter is
+  reported lost, an `info` of code `parameter-dropped`. `VALUE` is no
+  loss. GRAMGENDER is no such value: SpeakToAs is its object, each
+  PRONOUNS having its own. The first property that gives one of the
+  single values wins and a later one is kept in `vCardProps`; every
+  CATEGORIES and MEMBER adds its keys.
+- **Picked ahead.** A handler that must know of a property after its
+  own asks the context, which chooses once per card among the
+  properties that are read (`ctx.pick`): the FN with the fewest
+  parameters; the first KIND that names a kind, which MEMBER asks for
+  too, being a member only in a Card whose `KIND` is `group` (RFC 9553
+  2.1.6), a `KIND` that may follow it; the first N that holds a name;
+  the first BDAY or DEATHDATE that reads, and the first place of each.
+- **Groups.** The closing pass (`ctx.links.close`, in `groups.ts`) reads
+  what the properties of each group became. A TITLE or ROLE takes the
+  `organizationId` of the ORG of its group when exactly one ORG shares
+  the group, wherever the ORG stands in the file. The group name is
+  kept, as `vCardParams.group` on each object made in the group, only
+  where it still ties two properties together: not for a property alone
+  in its group, which is what an Apple or Google export leaves once the
+  normaliser has read the label, and not when the titles and their
+  organization are all the group holds. A phone writes no group for the
+  two, its title being a column of the organization (interop.md): so
+  where no group of the card links a title, every TITLE and ROLE takes
+  the organization of a Card that holds exactly one (decision of
+  2026-12-05). A card that links one title by a group has said which
+  are linked, and the rule leaves it alone, as it does a card with two
+  TITLEs or two ROLEs: a row of a phone holds one title. A property kept
+  in `vCardProps`
+  always has its `group`. The group of a value of the Card is not kept:
+  when it holds another property (`ctx.links.isTied`, read off the
+  group index), the loss is reported like that of a parameter.
+- **Values are kept as written**: a URI is not checked for a scheme
+  (Android writes `URL:www.example.com`), nor a language tag or an
+  address for its syntax. A resource (PHOTO, URL, KEY and the like) is
+  a value of type URI; one given as text is kept in `vCardProps`.
+- **Keys that come from the input**: a parameter name in `vCardParams`
+  and in the parameters of a `vCardProps` entry, a CATEGORIES value in
+  `keywords`, a RELATED value in `relatedTo`, a MEMBER value in
+  `members`. `__proto__` cannot be one: assigning it sets no key, and
+  `validateCard` refuses an own one. A property with such a value goes
+  to `vCardProps`, where it is a value and no key; such a parameter is
+  dropped with a warning (`parameter-dropped`). The reader keeps
+  `TEL;__PROTO__=1:3` without an issue, so this is input the converter
+  does get. A key longer than 255 characters is refused the same way:
+  the reader takes a parameter name as long as a line, and the validator
+  refuses a Card whose path to a member is over 1024 characters. The
+  length is the one a path gives the key, `~` and `/` counting twice:
+  one path can hold two such keys, a RELATED value and a parameter name
+  under it, and two of 255 fit.
+
+### Parameters and labels
+
+A handler reads the parameters through a `ParamReader`: what it takes is
+gone, and what is left when it is done goes to `vCardParams` as jCard
+writes parameters.
+
+- `PREF` → `pref` when it is 1 to 100 and the object has one (not a
+  Title, a Note, a PersonalInfo, an Organization or a Relation), else
+  `vCardParams.pref`.
+- `TYPE` `home|work` → `contexts` where the object has them, its other
+  words → `vCardParams.type`.
+- `MEDIATYPE` → `mediaType`; `PID` → `vCardParams.pid`; `VALUE` never
+  copied; unknown parameters → `vCardParams`.
+
+**The objects that hold a label** are the entries of `emails`, `phones`,
+`onlineServices`, `schedulingAddresses`, `personalInfo`, the five maps
+of resources and, under the vendor name (`remileduc.github.io:label`),
+`addresses`, `anniversaries`, `nicknames` and a Relation. A label comes
+from the X-ABLabel of the group, else from a word of TYPE.
+
+**A label in TYPE.** Android writes a label of the user as
+`TYPE=X-<label>`, and the parser keeps every `x-` word as written
+(`ParamReader.takeLabel`, read where an entry is filed).
+
+- The first such word that is no word of the normaliser's own tables
+  (`x-skype`, the `x-<relation>` words) is the label of an object that
+  holds one, prefix removed as AOSP removes it. An object that holds
+  none keeps the word in its parameter (a Title), and so does a word
+  not taken (`vCardParams.type`).
+- `x-skype` is no label on any property. `X-OTHER` never gets here: it
+  is Android's Other type, which the normaliser writes `other` as it
+  does Apple's Other label, and `other` stays in `vCardParams.type`.
+- The relation words are the RELATED handler's and nobody else's: on a
+  TEL, `X-Mother` is the label Android wrote.
+- A label from X-ABLabel wins: a property whose group has an X-ABLabel
+  reads no label from TYPE, whether that label is read in the end or
+  not.
+- The same label goes to each Nickname of a list.
+
+**X-ABLabel.** The label of a group is the one the normaliser's index
+gives it: its one X-ABLabel that says something. The line is kept in
+`vCardProps` where it stands like any property without a handler, and
+the closing pass reads it.
+
+- When every other property of the group became an object that holds a
+  label and has none, each takes it, the line leaves `vCardProps` and
+  the group counts one property less, so a TEL and its label keep no
+  group name, as figure 40 of RFC 9555 has it.
+- It is all or nothing: beside an ORG, a NOTE, a value of the Card or a
+  property kept in `vCardProps`, the label stays where it is and the
+  group ties them as before.
+- A label line with a parameter of its own is not read, nor one whose
+  copies, its length times the objects of the group, are over 100 000
+  characters: a megabyte of label on 600 phones made a backup no string
+  can hold.
+- A label of Apple's list the normaliser has no TYPE for
+  (`_$!<School>!$_`) reads as its word.
+
+### Properties
+
+The 46 properties that have a handler; any other goes to the fallback.
+
+| Property                               | Becomes                             |
+| -------------------------------------- | ----------------------------------- |
+| UID, KIND, PRODID, LANGUAGE            | `uid`, `kind`, `prodId`, `language` |
+| CREATED, REV                           | `created`, `updated`                |
+| FN, N                                  | `name.full`, `name.components`      |
+| GRAMGENDER, PRONOUNS                   | `speakToAs`                         |
+| CATEGORIES, MEMBER                     | `keywords`, `members`               |
+| NICKNAME                               | `nicknames`                         |
+| ADR, GEO, TZ                           | `addresses`                         |
+| BDAY, DEATHDATE, ANNIVERSARY, X-ABDATE | `anniversaries`                     |
+| BIRTHPLACE, DEATHPLACE                 | the `place` of an Anniversary       |
+| TEL, EMAIL                             | `phones`, `emails`                  |
+| IMPP, SOCIALPROFILE                    | `onlineServices`                    |
+| LANG                                   | `preferredLanguages`                |
+| ORG, TITLE, ROLE                       | `organizations`, `titles`           |
+| RELATED                                | `relatedTo`                         |
+| EXPERTISE, HOBBY, INTEREST             | `personalInfo`                      |
+| NOTE                                   | `notes`                             |
+| PHOTO, LOGO, SOUND                     | `media`                             |
+| URL, CONTACT-URI                       | `links`                             |
+| SOURCE, ORG-DIRECTORY                  | `directories`                       |
+| KEY                                    | `cryptoKeys`                        |
+| CALURI, FBURL                          | `calendars`                         |
+| CALADRURI                              | `schedulingAddresses`               |
+
+The non-obvious ones:
+
+- **FN.** Of several, the one with the fewest parameters, the first of
+  those; the others go to `vCardProps`. An FN that is no base of its
+  ALTID set is none of those.
+- **N** (`names.ts`) → `name.components`: 7 components, of kinds
+  `surname, given, given2, title, credential, surname2, generation`,
+  in the order of the value, an empty one left out. A family name said
+  again as a secondary surname, or a suffix said again as a generation,
+  is read once, as the latter. A Card has one name, the first N that
+  holds one, and a later N is kept in `vCardProps`. FN and N write the
+  same Name object, whichever comes first, and `name.vCardParams` is
+  N's. `SORT-AS` → `sortAs[kind]`, taken as ORG takes it: only when
+  each key has a component of its kind, else the parameter stays whole.
+  A key is trimmed, on N and on ORG: `SORT-STRING:Harten, Rene` of a 3.0
+  card is two keys. `isOrdered` is never set. `JSCOMPS` is not read and
+  stays in `vCardParams`, on N and ADR. A value past the seventh
+  component is no N of RFC 9554: the property is kept as it is.
+- **ADR** (`addresses.ts`) → 18 components; `LABEL` → `full`, `GEO` →
+  `coordinates`, `TZ` → `timeZone`, `CC` → `countryCode`; TYPE
+  `home|work|billing|delivery` → contexts.
+  - The order is that of the seven components of RFC 6350, and the
+    components RFC 9554 added stand where the one they detail stood:
+    the extended address for room, apartment, floor and building, the
+    street for number, name, block, subdistrict, district, landmark and
+    direction (table 2 of RFC 9555).
+  - The extended address or the street is not read when its own details
+    are set and say every word of it (a run of letters or of digits, in
+    any order), and this is said with an `info` that quotes the value
+    (`component-dropped`). One that says more is read beside its
+    details, said twice and not lost.
+  - A parameter is taken when it is what the Address holds: a `geo:`
+    URI that is more than its scheme, two letters for `CC` (in
+    capitals, as ISO 3166-1 has them), a zone for `TZ`, read as the
+    property is; else it stays in `vCardParams`.
+  - An ADR that says nowhere (no component, none of the four
+    parameters) is kept in `vCardProps`: a `TYPE` alone is no Address.
+- **GEO, TZ.** A GEO is a `geo:` URI; one of another scheme is kept in
+  `vCardProps`. A TZ is a utc-offset of whole hours −12..+14 →
+  `Etc/GMT∓n`, `+0000` → `Etc/UTC`, or a text that looks like
+  `Area/Location`, without a space, else `vCardProps`. A zone is told
+  by its shape, not looked up in the runtime's database: the same file
+  converts the same in every browser. A text that is an offset
+  (`TZ:-0500`, as RFC 6350 itself writes) is read as one.
+  - The ADR may follow in the card, so a GEO or a TZ that reads waits
+    (`ctx.locations`) and is placed by `joinLocations`.
+  - Its Address is that of the ADR of its group (the first, if the
+    group has several); without a group, that of the one ADR that has
+    none, or failing any of the one ADR of the card.
+  - It joins that Address when the Address has no such member yet or
+    the same one, no `GEO` or `TZ` parameter left unread in
+    `vCardParams`, and the line says nothing more than the Address does
+    (no parameter left, a context or a `PREF` the Address has too).
+  - Else it makes an Address of its own, numbered after those of the
+    ADR. The first such Address of a group, or of the properties of no
+    group, is the one a later GEO or TZ of that group joins the same
+    way when the Address of the ADR does not take it or there is none:
+    RFC 9555 2.8.3 wants one Address for a GEO and a TZ that go
+    together, and for the ADR, GEO and TZ of no group when the others
+    have one.
+  - A property that joined is not counted in its group, so an ADR with
+    its GEO and TZ keeps no group name.
+- **TEL** → `number` verbatim (text or `tel:`). Features only when a
+  TEL word of TYPE is present, none made up without one: `cell` →
+  `mobile`, `fax`, `main-number`, `pager`, `text`, `textphone`,
+  `video`, `voice`, and Apple's `main` → `main-number`. `home|work`
+  → contexts. Any other word (`msg`, `x-skype`, Apple's `iphone`,
+  `other`) stays in `vCardParams.type`, but for an `x-` word that is
+  the label.
+- **BDAY, DEATHDATE, ANNIVERSARY** (`anniversaries.ts`) → an
+  Anniversary of kind `birth`, `death` or `wedding`. Every one of them
+  is an entry, in file order: vCard allows one BDAY and one
+  ANNIVERSARY, the `anniversaries` map any number, and the first stays
+  the one a phone profile writes as `BDAY`.
+  - A full date, `YYYY-MM`, `YYYY` or `--MMDD` → PartialDate. `--MM`,
+    `---DD`, a time alone and a text → `vCardProps`.
+  - A time is a Timestamp only with a whole date and a zone, and when
+    it is on the same day in UTC (`19900101T000000+0100` would read as
+    the 31st of December). Any other time is dropped with a warning
+    (`time-dropped`) and the date kept, a day of a month included.
+  - `CALSCALE=gregorian` → `calendarScale` on a PartialDate. A date
+    counted in another calendar is kept in `vCardProps`, RFC 9553
+    wanting Gregorian numbers whatever the scale and no conversion
+    being done here.
+  - BIRTHPLACE, DEATHPLACE → `place`: a text (`full`) or a `geo:` URI
+    (`coordinates`), an Address with the parameters of its own line.
+    The first place that reads goes with the first date of its kind
+    that reads, wherever each stands in the card, and a place without
+    that date is kept in `vCardProps`, an Anniversary having no place
+    without a date.
+- **X-ABDATE** (an Apple date that is no anniversary, and what the
+  normaliser makes of an Android "other" or custom event) → an
+  Anniversary of the vendor kind `remileduc.github.io:other`
+  (`ANNIVERSARY_OTHER`), its date read the same way and its X-ABLabel
+  the vendor `label`. One that is no date is kept in `vCardProps` with
+  its label.
+- **CREATED, REV** → `created`, `updated`, a UTCDateTime: an offset is
+  converted, no zone is read as UTC, and a date alone (RFC 2426 allows
+  one on REV) as midnight UTC, each of the two with a warning
+  (`utc-assumed`).
+- **RELATED** → `relatedTo[value].relation`. A TYPE word of RFC 9553 is
+  a kind as it is; `x-mother` and the eight other words of the phones
+  are a kind under the vendor key; `x-custom` is taken and gives none;
+  any other `x-` word is the vendor `label`, as on any object, and any
+  other word stays in `vCardParams.type`. A relation of no kind has no
+  `relation`: the empty one is the default, and the backup writes no
+  empty map. The value is the key, so a second RELATED with the same
+  value adds its kinds to the Relation of the first (Android holds one
+  row per kind: "Alex" as spouse and as child), when that is all it
+  says. With a parameter left it is kept in `vCardProps`, a Relation
+  holding the parameters of one line, and so is one whose group holds
+  another property (`ctx.links.isTied`: a custom X-ABLabel), a Relation
+  holding the group of one line.
+- **NICKNAME** → one Nickname per list value. `X-KIND` (from the
+  normaliser) → the vendor `kind` when it is one of the five kinds; any
+  other stays a parameter, and once read it is no parameter left to
+  copy. Its label is that of any object: the
+  normaliser writes the label of an Android custom nickname as it does
+  that of a custom event or relation. Each Nickname of a list has its
+  own copy of the parameters of the line. Past 10 000 copies (names
+  times parameter values left) the line is kept whole in `vCardProps`:
+  a line of 150 KB would otherwise cost the memory of a gigabyte. The
+  copies share their strings, so a long value weighs once.
+- **ORG** → first component `name`, the rest `units`, an empty unit
+  left out. `SORT-AS` is one list whatever its quoting (`"ABC,NAD"` and
+  `ABC,NAD`), an item per component; taken only when each item has its
+  component, else the parameter stays whole in `vCardParams`.
+- **IMPP, SOCIALPROFILE** → `service` from `SERVICE-TYPE`. IMPP sets
+  `vCardName: "impp"`, SOCIALPROFILE sets none; a SOCIALPROFILE given
+  as text is the `user`, and its `USERNAME` then stays a parameter.
+- **EXPERTISE, HOBBY, INTEREST; SOURCE, ORG-DIRECTORY.** `INDEX` →
+  `listAs` on a PersonalInfo and on a Directory (ORG-DIRECTORY, and
+  SOURCE should one carry it), from 1; `LEVEL` → `level` when it is one
+  of the three levels, `beginner|average|expert` being those of
+  EXPERTISE.
+- **PHOTO, LOGO, SOUND** → a `data:` or `https:` URI verbatim.
+- **NOTE.** `AUTHOR` → `author.uri`, `AUTHOR-NAME` → `author.name`,
+  `CREATED` → `created` when it is a timestamp, one without a zone read
+  as UTC with the warning of the property; a date alone stays a
+  parameter.
+- **GENDER** has no handler: `vCardProps` only.
+
+### Fallback: `vCardProps`
+
+Anything unmapped → `vCardProps` as jCard, with the group kept in the
+`group` parameter: XML, CLIENTPIDMAP, GENDER, JSPROP, the members of an
+ALTID set that are not its base, X-ANDROID-CUSTOM leftovers,
+`X-PHONETIC-*`, `X-MS-*`, `X-*`, and cardinality overflow such as a second
+KIND, never the dates of step 5.
+
+- A JSPROP is a patch another converter wrote for itself: it is kept,
+  not applied.
+- A property whose name the parser flagged invalid is kept here like
+  any other: the validator accepts the entry, and on export the writer
+  leaves it out and says so.
+- A stray `BEGIN` or `END` kept as a property with an empty value is no
+  data: it is dropped with an `info` (`begin-end-dropped`). One with a
+  value (`BEGIN:VCALENDAR`) is kept like any other.
+- A property that has a handler and is kept here is missing from where
+  the user looks for it, so it is said, `not-converted`: a `warning`
+  when its handler did not read it (`BDAY:circa 1800`, a second UID, a
+  MEMBER without `KIND:group`), an `info` for the member of an ALTID
+  set that is not its base. The message names the property and not the
+  reason, which each handler would have to give. A property without a
+  handler is kept without a word: nothing of the Card is missing. So is
+  an empty one (`N:;;;;`, `ORG:`), which phones write in every export.
+
+The jCard of a property (RFC 7095, `jcard.ts`):
+
+- Name and parameter names in lowercase; a parameter with one value is
+  a string, with several a list; `VALUE` is no parameter, the type says
+  it; the group is the last parameter, `group`.
+- The type is the kind of the value in the model: text is unescaped, a
+  list is several values, a structured value one array with `""` for an
+  empty component and a list for a component of several; numbers and
+  booleans are JSON ones.
+- Dates, timestamps and offsets are written in extended form
+  (`1996-04-15`, `T10:22:00Z`, `-05:00`), from the typed value as the
+  writer does; a truncated time has the basic form only, its zone
+  included (`T-2050+0530`). So a stated `VALUE=date` is
+  `date-and-or-time` here, as it is in the model and in what the writer
+  gives back.
+- A value the reader could not type is `unknown`, or the type its
+  `VALUE` states (`unknown` again when it states `text`), with its text
+  as written, escapes kept: M5 reads a string under a type that is not
+  text as that raw text.
+- Parameter names that cannot be kept are dropped with a warning
+  (`parameter-dropped`): the keys no Card can hold (`__proto__`, over
+  255 characters) and `GROUP`, which would be read back as the group.
+
+### Validation and the cap per card
+
+`validateCard` runs on the result. It checks types only: formats, ranges
+and the rules between properties (the `no` rows of
+`docs/jscontact-constraints.md`) are the converter's own to get right,
+held by its tests. A refusal is a converter bug, surfaced as an `error`
+issue of the converter's own code (`card-invalid`), with the validator's
+`path` and its code in the message; the Card is returned all the same,
+so the contact is not lost with it.
+
+One refusal is no bug and no `card-invalid`: the size of the Card. The
+parser caps the content lines of a whole input (`maxContentLines`), and
+a card has the cap of the validator, 100 000 values in a Card, which
+some 20 000 lines or one line of as many values go over. It comes
+sooner for a property kept with all its components: at 4 000 `ADR` kept
+in `vCardProps` (143 KB), 8 300 `N`, 20 000 `ADR` converted, 25 000
+`BDAY`, or one `N` of 33 000 values (67 KB).
+
+- No count of lines tells it ahead (a MEMBER is one value, an ADR kept
+  in `vCardProps` twenty-five), so the card is converted whole and,
+  when the validator refuses the size of the result, converted again
+  for a run of its first properties that fits, found by bisection: up
+  to nineteen conversions more, of a card no phone writes.
+- The Card of that run is returned with one `error`, `card-truncated`,
+  on the first property left out, which says how many are. So a
+  property too large by itself cuts the card where it stands, and what
+  follows it goes too.
+- It is the longest such run whenever a longer run makes a larger Card,
+  which a property read ahead can undo (a `KIND:group` after 25 000
+  MEMBER lines makes each one value where it was a property kept): the
+  Card is then valid and shorter than it could be.
 
 ### JSContact → vCard: profiles
 
 Each profile is a table of _property emitters_ over the Card (shared code,
 profile-specific choices). The `rfc` profile is RFC 9555 Appendix A in
 reverse, less what the import leaves out: no JSPROP, JSCOMPS, PROP-ID or
-ALTID sets (decision of 2026-12-02). The phone profiles emit what the
-device importer actually reads.
+ALTID sets. The phone profiles emit what the device importer actually
+reads.
 
 | Card data                | `android` (3.0)                                    | `apple` (3.0)                                      | `rfc` (4.0)                     |
 | ------------------------ | -------------------------------------------------- | -------------------------------------------------- | ------------------------------- |
@@ -1672,14 +1791,16 @@ device importer actually reads.
 | nicknames                | `NICKNAME` one per line (AOSP does not split       | `NICKNAME`                                         | `NICKNAME` list                 |
 |                          | lists) + for non-default vendor kinds              |                                                    |                                 |
 |                          | `X-ANDROID-CUSTOM:.../nickname;n;<type>;<label>`   |                                                    |                                 |
-| phones                   | `TEL;TYPE=CELL                                     | HOME                                               | WORK                            | FAX                                                | PAGER                           | PREF`; custom | `TEL;type=CELL;type=VOICE;type=pref`, `IPHONE`, | `TEL;VALUE=uri:tel:` + `PREF=n` |
-|                          | label → `TYPE=X-<label>` (AOSP strips `X-`); never | `MAIN`; custom label → `itemN.` + `X-ABLabel`      | + TYPE                          |
-|                          | `VOICE` alone (→ OTHER) nor `INTERNET`; warn when  |                                                    |                                 |
-|                          | number has letters/`#`/`*`/extension (AOSP strips) |                                                    |                                 |
-| emails                   | `EMAIL;TYPE=HOME                                   | WORK                                               | PREF`; never `INTERNET`         | `EMAIL;type=INTERNET;type=HOME;type=pref`          | `EMAIL;PREF=n;TYPE=`            |
+| phones                   | `TEL;TYPE=` CELL, HOME, WORK, FAX, PAGER, PREF;    | `TEL;type=CELL;type=VOICE;type=pref`, `IPHONE`,    | `TEL;VALUE=uri:tel:` + `PREF=n` |
+|                          | custom label → `TYPE=X-<label>` (AOSP strips       | `MAIN`; custom label → `itemN.` + `X-ABLabel`      | + TYPE                          |
+|                          | `X-`); never `VOICE` alone (→ OTHER) nor           |                                                    |                                 |
+|                          | `INTERNET`; warn when number has letters/`#`/`*`/  |                                                    |                                 |
+|                          | extension (AOSP strips)                            |                                                    |                                 |
+| emails                   | `EMAIL;TYPE=` HOME, WORK, PREF; never `INTERNET`   | `EMAIL;type=INTERNET;type=HOME;type=pref`          | `EMAIL;PREF=n;TYPE=`            |
 |                          | (becomes custom label "INTERNET" on Android)       |                                                    |                                 |
-| addresses                | `ADR;TYPE=HOME                                     | WORK                                               | X-<label>` 7 comps; street =    | `itemN.ADR;type=HOME` 7 comps + `itemN.X-ABADR:cc` | `ADR` 18 comps + `LABEL`, `CC`, |
-|                          | number+name…; `full` dropped (AOSP rebuilds it)    | + optional `X-ABLabel`                             | `GEO`, `TZ`                     |
+| addresses                | `ADR;TYPE=` HOME, WORK, `X-<label>`; 7 comps;      | `itemN.ADR;type=HOME` 7 comps + `itemN.X-ABADR:cc` | `ADR` 18 comps + `LABEL`, `CC`, |
+|                          | street = number+name…; `full` dropped (AOSP        | + optional `X-ABLabel`                             | `GEO`, `TZ`                     |
+|                          | rebuilds it)                                       |                                                    |                                 |
 | organizations / titles   | `ORG:company;dept` + `TITLE`                       | same                                               | `ORG`, `TITLE`, `ROLE`, groups  |
 | anniversaries            | one `BDAY` (yearless as `--MM-DD`), wedding →      | `BDAY` (yearless as `1604-MM-DD;X-APPLE-OMIT-YEAR` | `BDAY`, `ANNIVERSARY`,          |
 |                          | `X-ANDROID-CUSTOM:.../contact_event;d;1;;…`        | `=1604`), wedding → `itemN.X-ABDATE` +             | `DEATHDATE` + places            |
@@ -1707,28 +1828,26 @@ device importer actually reads.
 Shared rules: emitters produce the canonical readable property order (see
 "Human-readable output rules"), never QP or CHARSET; FN derivation
 (`name.full`, else ordered join, else `cardDisplayName`, with
-`DERIVED=TRUE` in `rfc`). No profile is lossless, `rfc` included
-(decision of 2026-12-02): `localizations` and whatever else of a Card has
-no vCard property are a reported loss, and JSPROP, JSCOMPS, PROP-ID and
-ALTID are written from the `vCardProps` and `vCardParams` an import kept
-and from nowhere else. The JSON backup is the lossless format. Each
-profile returns the list of _losses_ as `info` issues so the export
-dialog can show "what this phone will not get back" before the file is
-written. A `vCardProps`
-entry named BEGIN, END or VERSION, or any other entry no line can hold
-(the JSON is hostile input), needs no check here: the writer leaves the
+`DERIVED=TRUE` in `rfc`). No profile is lossless, `rfc` included:
+`localizations` and whatever else of a Card has no vCard property are a
+reported loss, and JSPROP, JSCOMPS, PROP-ID and ALTID are written from
+the `vCardProps` and `vCardParams` an import kept and from nowhere else.
+The JSON backup is the lossless format. Each profile returns the list of
+_losses_ as `info` issues so the export dialog can show "what this phone
+will not get back" before the file is written. A `vCardProps` entry
+named BEGIN, END or VERSION, or any other entry no line can hold (the
+JSON is hostile input), needs no check here: the writer leaves the
 property out and reports it (`property-not-written`), so one entry never
 aborts the export of every card.
 
-Dates (decision of 2026-12-03): a Card holds any number of anniversaries
-and a profile writes back what the import read. `android` writes what
-AOSP exports itself: the first `birth` as `BDAY`, each later one as a
-`contact_event` row of type 3, each `wedding` as a row of type 1, and
-the vendor kind `other` as a row of type 2, or of type 0 with its label
-when it has one. So a second birthday is restored, where this table
-first reported it lost. `apple` writes `other` as `itemN.X-ABDATE` with
-its label, as it does a `wedding`. What `apple` and `rfc`, which have
-one `BDAY`, do with a second `birth` is settled in M5.
+Dates: a Card holds any number of anniversaries and a profile writes
+back what the import read. `android` writes what AOSP exports itself:
+the first `birth` as `BDAY`, each later one as a `contact_event` row of
+type 3, each `wedding` as a row of type 1, and the vendor kind `other`
+as a row of type 2, or of type 0 with its label when it has one. So a
+second birthday is restored. `apple` writes `other` as `itemN.X-ABDATE`
+with its label, as it does a `wedding`. What `apple` and `rfc`, which
+have one `BDAY`, do with a second `birth` is settled in M5.
 
 The Android and Apple emitters are compatible with each other's importers
 in practice (each ignores the other's `X-` properties), so a later
@@ -1738,19 +1857,17 @@ one conflict is yearless birthdays, where the profiles must differ.
 ### Tests
 
 - RFC 9555 figures as golden pairs with the known example bugs corrected
-  (Fig. 9 `day`, Fig. 53 indexes, Table 2 country). A figure about
-  JSPROP, JSCOMPS, PROP-ID or an ALTID set is golden for what this
-  converter makes of it (`vCardProps`, `vCardParams`), not for the RFC's
-  Card. The 53 pairs are `fixtures/jscontact/rfc9555-figures.json`, cut
-  from the RFC text in checkpoint 1 of M4: the lines and the Card each
+  (Fig. 9 `day`, Fig. 53 indexes, Table 2 country). The 53 pairs are
+  `fixtures/jscontact/rfc9555-figures.json`: the lines and the Card each
   figure prints, misprints corrected (fixtures/README.md).
   `fixtures/rfc/rfc9555-figures.vcf` is one card made of some of their
   vCard lines, for the parser. The fixture stays the RFC's and the test
   (`figures.test.ts`) holds what is ours: the Ids of the RFC's Card are
-  renumbered as the converter numbers them, a Card typed in the test
-  (`OWN`) replaces the RFC's where a decision departs from it. The
-  list of the figures no handler converted yet (`PENDING`) went with
-  its last one, figure 40, in checkpoint 4.
+  renumbered as the converter numbers them, and a Card typed in the test
+  (`OWN`) replaces the RFC's where a decision departs from it. So a
+  figure about JSPROP, JSCOMPS, PROP-ID or an ALTID set is golden for
+  what this converter makes of it (`vCardProps`, `vCardParams`), not
+  for the RFC's Card.
 - Every `.vcf` fixture has a `.jscontact.json` beside it: the JSON
   backup (`serializeCards`) of what `importVCards` makes of the file,
   so M4.5 reads it with `parseCards`. The issues are not in it: the
@@ -1771,19 +1888,26 @@ one conflict is yearless birthdays, where the profiles must differ.
   Android phone and the `apple` export on an iPhone/Mac; compare against
   `docs/interop.md`; findings feed the profile tables. This is the only test
   that counts for the primary use case, and it should be run at M5 and M7.
-- `fast-check` (`import-fuzz.test.ts`, checkpoint 4 of M4): on arbitrary
-  text, arbitrary bytes and cards built from the shapes the handlers
-  read, `importVCards` never throws, every Card is one the validator
-  accepts and the backup gives back, and the same input gives the same
-  Cards and the same issues. A card of 10 000 rows of each shape a scan
-  per row would make quadratic (a label each, one group for all, events,
-  relations, nicknames, places) converts under a time bound: 10 000 and
-  not the 20 000 first planned, which the cap of step 3 cuts for most
-  shapes. The bound catches a scan that costs, not one lookup per row,
-  which is lost in the noise at that size: the shapes were timed by
-  hand as linear up to 400 000 lines. (`jmapio/jscontact-tests` turned
-  out to be a Python harness
-  without a corpus, last pushed in 2023: not used.)
+- `fast-check` (`import-fuzz.test.ts`): on cards built from the shapes
+  the handlers read, and on such cards with arbitrary text or bytes
+  dropped in (noise alone makes no card and tests the reader again),
+  `importVCards` never throws, every Card is one the validator accepts
+  and the backup gives back, and the same input gives the same Cards
+  and the same issues. A test of a fixed seed holds the generators to
+  every collection of a Card, so that a shape they stop making fails
+  instead of going untested. Nothing is lost in silence: the Card or
+  the issues differ once any one property is taken out of the card
+  (a second CATEGORIES, MEMBER, RELATED, GEO or TZ aside: a word said
+  twice is in its set once, a place in its Address once), and a card
+  has as many `not-converted` issues as `vCardProps` entries that have
+  a handler and a value.
+- Linear time (`import-fuzz.test.ts`): a card of 10 000 rows of each
+  shape a scan per row would make quadratic (a label each, one group
+  for all, events, relations, nicknames, places) converts under a time
+  bound; at 20 000 the cap of step 7 cuts most shapes. The bound
+  catches a scan that costs, not one lookup per row, which is lost in
+  the noise at that size: the shapes were timed by hand as linear up to
+  400 000 lines.
 
 App: `apps/web`
 ---------------
@@ -1819,7 +1943,8 @@ apps/web/src/
   store/db.ts             IndexedDB wrapper: open with versioned upgrade, get/put/delete/getAll, tx helper
   store/contacts.ts       ContactsStore: in-memory Map<uid, Card> mirror, EventTarget 'change', persist-through
   store/store-controller.ts  Lit ReactiveController subscribing a component to the store
-  services/import.ts      File/Blob → importVCards → assign uid if missing → duplicate check → store; returns issues
+  services/import.ts      File/Blob → import.worker → assign uid if missing → duplicate check → store; returns issues
+  services/import.worker.ts  one message each way: the bytes in (transferred), importVCards, its result out; no logic
   services/export.ts      Card[] → exportVCards(profile) / JSON; download via <a download> + showSaveFilePicker when present
   services/photo.ts       File → createImageBitmap(resize, orientation) → canvas → JPEG data: URI
   fields/registry.ts      field descriptors: collection, labels, widget per field, enum source (incl. vendor), validation
@@ -1846,7 +1971,12 @@ apps/web/src/
 
 ### Behaviours
 
-- **Import**: multiple files; each parsed independently; a card
+- **Import**: multiple files; each parsed independently, in a Worker
+  made for it (`new Worker(new URL(...), { type: 'module' })`, a file
+  Vite emits) and ended when it answers: the page stays live, "Cancel"
+  is `terminate()`, and no file can hold the tab. Uids, the duplicate
+  check and the store stay on the main thread. The cut of an oversized
+  card is not changed for it: its cost is capped by the reader. A card
   `matchCardSets` pairs with a stored one prompts "replace / keep both /
   skip / merge" (`mergeCards`, milestone 4.5). The dialog says what each
   pair was matched on: one policy for the strong pairs, `exact` ones
@@ -1972,8 +2102,9 @@ test + build green, docs updated, then stop for review and commit.
    type tests. Done 2026-11-18. Left to checkpoint 3 by the checklist:
    the severity and code of each row, and the points listed under "Where
    the RFC leaves room". Left to M4 then, settled on 2026-11-24: the
-   label of an Android custom nickname (the normaliser writes
-   `X-KIND=custom:<label>`) and the one of a custom relation (the
+   label of an Android custom nickname (the normaliser wrote
+   `X-KIND=custom:<label>` until 2026-12-04) and the one of a custom
+   relation (the
    relation table above said `{}` + `label`) go to the vendor `label`
    property, since neither Nickname nor Relation has a `label` in RFC
    9553.
@@ -2084,8 +2215,8 @@ converter on npm was read again and not taken (same decision).
    every X-ABDATE labelled Anniversary an ANNIVERSARY, so each is an
    entry of `anniversaries`. `fast-check`:
    nothing throws, the result is always valid, the same file gives the
-   same Card, a card of 20 000 rows stays linear. The cap per card
-   (step 3). The phone snapshots reviewed, README, API freeze. Done
+   same Card, a card of 10 000 rows stays linear. The cap per card
+   (step 7). The phone snapshots reviewed, README, API freeze. Done
    2026-12-04 (decisions.md): 46 properties have a handler, X-ABDATE
    the last, and the 53 figures are green, figure 40 as the RFC prints
    it. The cozy exports of Android, Apple and Google keep no label, no
@@ -2094,11 +2225,17 @@ converter on npm was read again and not taken (same decision).
    `X-ABUID`, `X-ACTIVITY-ALERT` and `X-ALTBDAY`, `type=other`, the
    TEL words that are no feature (`msg`, `car`, `isdn`, `tlx`,
    `iphone`), one `ADR;HOME2` and a `PREF` on objects that have none.
-   The cap per card is the validator's, by cutting (step 3).
+   The cap per card is the validator's, by cutting (step 7).
    The API is frozen as `importVCards`, `vcardToJSContact`,
    `CONVERT_ISSUE_CODES`, `VERSION` and their types (the package
    README has the table); `jscontactToVCard` and `exportVCards` come
    with M5.
+
+Follow-up of 2026-12-05 (decisions.md), from the first real export: a
+title takes the only organization of its card, a property that has a
+handler and is kept in `vCardProps` is said (`not-converted`, the one
+code added since the freeze), and the fuzz holds that no property is
+lost in silence.
 
 ### M4.5. `@vcards-io/jscontact`: match, diff, merge (medium)
 
@@ -2107,6 +2244,8 @@ converter on npm was read again and not taken (same decision).
   M4 produced.
 - The matching passes are tested on Cards the test edits itself (see
   "Match, diff, merge", Tests): no second export of the phone is needed.
+- `ID_PREFIXES` is already in this package (2026-12-04), for the Ids
+  the merge re-keys.
 - Placed here, not in M8, because M5's round-trip tests read far better
   as a structured diff than as a deep-equal failure, and M6's import
   dialog needs card matching and offers merge as a duplicate policy.
@@ -2116,11 +2255,21 @@ converter on npm was read again and not taken (same decision).
 - Shared emitters, `rfc` profile (FN derivation, labels → groups,
   vCardProps writer), then `android`, then `apple` profile tables, all
   three with loss reporting. Trimmed on 2026-12-02 as M4 was.
+- `rfc` writes a Title and the Organization it names in one group,
+  also where the import made the link itself (2026-12-05): the file
+  then has a group its source had not. The phone profiles write none.
+- To settle first (2026-12-05): whether the phonetic names of the
+  phones are read. `X-PHONETIC-*` and the 2.1 `SOUND;X-IRMC-N` stay in
+  `vCardProps`, and a phone profile must write `X-PHONETIC-*` for a
+  Name that has `phonetic` values anyway, so the import is its mirror.
+  A Name needs `phoneticScript` or `phoneticSystem`: the script can be
+  read off the text (`\p{Script=...}`), a value of mixed scripts kept
+  as it is.
 - The vendor tables a profile reads backwards leave `upgrade/vendor.ts`
   as shared rows, one with the emitter that first needs it (M2 hand-offs).
 - Round-trip suites; phone round-trip snapshots.
 - `exportVCards`, the other half of the chain (`importVCards` came with
-  M4).
+  M4). Results: `ConvertResult<VCard>` and `ExportResult` (Package 3).
 - **Device checklist run #1** (you): export an `android` file from a real
   Android backup fixture, import on a phone, check every field; same on
   Apple if available. Fix profiles, update `docs/interop.md`.
@@ -2132,9 +2281,26 @@ converter on npm was read again and not taken (same decision).
   read-only card view with "unmapped data", export dialog with profiles and
   loss preview, delete, duplicate, copy. Deployed to Pages at the end of M6.
 - Store: `meta.formatVersion` checked on open, one level of undo.
+- **Import in a Worker** (decision of 2026-12-04, "Behaviours"). To
+  check on the built site: the CSP lets the Worker load with no
+  `worker-src` (it falls back to `default-src 'self'`), which holds
+  only while Vite emits it as a file and not as a `blob:`.
+- **Issues per field.** An issue names a line and a property, an entry
+  of a Card neither, so the panel can say which card and not which
+  phone. `convert` fills `path`, which `ConvertIssue` already has, on
+  the issues of a property filed as one entry (`/phones/tel2`,
+  `/vCardProps/3`): no source map beside the result, nothing shows the
+  source file. Built here, with the panel that reads it, and additive
+  to the frozen API. To settle then: a handler reports before it files,
+  so the path is known when the card closes; a line that made no entry
+  or several (N, a GEO joined to its ADR) has none; whether the issues
+  of the normaliser follow by `line`; and the paths are those of the
+  Card as imported, so the dialog shows them before a merge renames
+  the Ids of B.
 - To measure here, with an Apple export that holds full-size photos:
-  memory and quota, since the store mirrors every Card in memory. Photos
-  stay inline as `data:` URIs unless the numbers say otherwise.
+  memory and quota, since the store mirrors every Card in memory, and
+  the copy of the Cards out of the Worker. Photos stay inline as `data:`
+  URIs unless the numbers say otherwise.
 
 ### M7. App v2: editor (large)
 

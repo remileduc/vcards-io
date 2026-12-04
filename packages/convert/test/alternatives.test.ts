@@ -1,7 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { cardOf, convert } from "./helpers/fixtures.js";
+import { CARD, cardOf, convert } from "./helpers/fixtures.js";
 
-const CARD = { "@type": "Card", version: "2.0" } as const;
 const PHONETIC = "phonetic";
 const ADR1 = "adr1";
 
@@ -29,7 +28,16 @@ describe("an ALTID set", () => {
 				},
 				vCardProps: [kept("fr", "Patron")],
 			},
-			issues: [],
+			issues: [
+				{
+					severity: "info",
+					code: "not-converted",
+					message:
+						"TITLE says another of its ALTID set again: kept as written in vCardProps",
+					line: 4,
+					property: "TITLE",
+				},
+			],
 		});
 	});
 
@@ -121,6 +129,7 @@ describe("the ALTID set of a value of the Card", () => {
 			"parameter-dropped",
 			"parameter-dropped",
 			"parameter-dropped",
+			"not-converted",
 		]);
 	});
 

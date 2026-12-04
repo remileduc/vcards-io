@@ -11,6 +11,9 @@ export interface RelationMapping {
 	readonly label?: string;
 }
 
+/** The RELATED type of a relation the phone has no name for: its label says what it is. */
+export const CUSTOM_RELATION_TYPE = "x-custom";
+
 export const RELATION_MAPPINGS: readonly RelationMapping[] = [
 	{ type: "x-assistant", android: 1, label: "Assistant" },
 	{ type: "x-brother", android: 2, label: "Brother" },
@@ -27,7 +30,7 @@ export const RELATION_MAPPINGS: readonly RelationMapping[] = [
 	{ type: "x-sister", android: 13, label: "Sister" },
 	{ type: "spouse", android: 14, label: "Spouse" },
 	/** Android type 0 and any label the table does not know; the label text is kept beside it. */
-	{ type: "x-custom", android: 0 },
+	{ type: CUSTOM_RELATION_TYPE, android: 0 },
 ];
 
 export function relationMappingForAndroid(type: number): RelationMapping | undefined {

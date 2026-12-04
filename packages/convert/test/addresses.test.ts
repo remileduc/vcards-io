@@ -1,8 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { importVCards } from "../src/index.js";
-import { cardOf, convert } from "./helpers/fixtures.js";
+import { CARD, cardOf, convert } from "./helpers/fixtures.js";
 
-const CARD = { "@type": "Card", version: "2.0" } as const;
 const STREET = { kind: "name", value: "1 Main St" };
 const ADR1 = "adr1";
 

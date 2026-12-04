@@ -85,11 +85,31 @@ describe("Android X-ANDROID-CUSTOM", () => {
 		expect(params(only("2.1", android("nickname", "Bob", "5")))).toEqual({
 			"X-KIND": ["initials"],
 		});
-		expect(params(only("2.1", android("nickname", "Bob", "0", "Gamer tag")))).toEqual({
-			"X-KIND": ["custom:Gamer tag"],
-		});
 		expect(codes(upgrade("2.1", android("nickname", "Bob", "1")).issues)).toEqual([
 			"android-nickname",
+		]);
+	});
+
+	test("the label of a custom nickname is the X-ABLabel of its group, as Apple writes one", () => {
+		const { props, issues } = upgrade(
+			"2.1",
+			"item1.TEL:1",
+			android("nickname", "Bob", "0", "Gamer tag"),
+			android("nickname", "Rob", "0", " "),
+		);
+		expect(names(props)).toEqual([
+			"item1.TEL",
+			"item2.NICKNAME",
+			"item2.X-ABLABEL",
+			"NICKNAME",
+		]);
+		expect(params(props[1])).toEqual({ "X-KIND": ["custom"] });
+		expect(props[2]?.value).toEqual({ kind: "text", value: "Gamer tag" });
+		expect(params(props[2])).toEqual({});
+		expect(params(props[3])).toEqual({ "X-KIND": ["custom"] });
+		expect(issues.map((issue) => issue.message)).toEqual([
+			'Android nickname rewritten as NICKNAME;X-KIND="custom"',
+			'Android nickname rewritten as NICKNAME;X-KIND="custom"',
 		]);
 	});
 
@@ -158,17 +178,33 @@ describe("Android X-ANDROID-CUSTOM", () => {
 		]);
 	});
 
-	test("an event in a group keeps it, and only a custom one has a label", () => {
+	test("a custom event steps over a group whose number is too long to count", () => {
+		const { props } = upgrade(
+			"2.1",
+			"item999999999.TEL:1",
+			"item1000000000.EMAIL:a@b.example",
+			android("contact_event", "2015-03-07", "0", "First"),
+		);
+		expect(names(props).slice(2)).toEqual([
+			"item1000000001.X-ABDATE",
+			"item1000000001.X-ABLABEL",
+		]);
+	});
+
+	test("a custom event leaves its group for its label, and only a custom one has a label", () => {
 		const { props, issues } = upgrade(
 			"2.1",
+			"item4.TEL:1",
 			`item4.${android("contact_event", "2015-03-07", "0", "First")}`,
 			android("contact_event", "2015-03-04", "1", "Stale"),
 			android("contact_event", "2015-03-05", "2", "Stale"),
 			android("contact_event", "2015-03-06", "3", "Stale"),
 		);
+		// In `item4` the label would be that of the phone too.
 		expect(names(props)).toEqual([
-			"item4.X-ABDATE",
-			"item4.X-ABLABEL",
+			"item4.TEL",
+			"item5.X-ABDATE",
+			"item5.X-ABLABEL",
 			"ANNIVERSARY",
 			"X-ABDATE",
 			"BDAY",

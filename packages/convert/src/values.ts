@@ -1,8 +1,8 @@
 import type { UTCDateTime } from "@vcards-io/jscontact";
-import { type DateAndOrTime, formatDateAndOrTime, type VProperty } from "@vcards-io/vcard";
+import { assertDateAndOrTimeInRange, type DateAndOrTime, type VProperty } from "@vcards-io/vcard";
 import type { ConvertContext } from "./context.js";
 
-type StringKind = "text" | "uri" | "language-tag";
+export type StringKind = "text" | "uri" | "language-tag";
 
 /** The value of a property when it is of one of `kinds` and holds something: no entry is empty. */
 export function stringOf(p: VProperty, ...kinds: StringKind[]): string | undefined {
@@ -11,6 +11,25 @@ export function stringOf(p: VProperty, ...kinds: StringKind[]): string | undefin
 		return undefined;
 	}
 	return kinds.includes(value.kind) && value.value !== "" ? value.value : undefined;
+}
+
+/** Whether a property holds no value at all, as the `N:;;;;` a phone writes for a company. */
+export function isEmptyValue(p: VProperty): boolean {
+	const { value } = p;
+	switch (value.kind) {
+		case "text":
+		case "uri":
+		case "language-tag":
+			return value.value === "";
+		case "text-list":
+			return value.values.every((item) => item === "");
+		case "structured":
+			return value.components.every((component) => component.every((item) => item === ""));
+		case "unknown":
+			return value.raw === "";
+		default:
+			return false;
+	}
 }
 
 /** The values of a list that hold something. */
@@ -32,8 +51,8 @@ const MINUTE = 60_000;
 export function utcOf(value: DateAndOrTime): UTCDateTime | undefined {
 	const { year, month, day, hour, minute = 0, second = 0, zone } = value;
 	if (year === undefined || month === undefined || day === undefined) return undefined;
-	// For its check alone: a Date would roll a 30th of February over into March without a word.
-	formatDateAndOrTime(value);
+	// A Date would roll a 30th of February over into March without a word.
+	assertDateAndOrTimeInRange(value);
 	// Not Date.UTC, which reads a year under 100 as one of the 1900s.
 	const date = new Date(0);
 	date.setUTCFullYear(year, month - 1, day);

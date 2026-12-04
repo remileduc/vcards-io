@@ -9,7 +9,7 @@ import {
 	type PartialDate,
 	type Timestamp,
 } from "@vcards-io/jscontact";
-import type { VProperty } from "@vcards-io/vcard";
+import { assertDateAndOrTimeInRange, type VProperty } from "@vcards-io/vcard";
 import type { ConvertContext, Handler } from "./context.js";
 import { defined, ParamReader, soleParam } from "./params.js";
 import { geoUri, stringOf, utcOf } from "./values.js";
@@ -32,6 +32,7 @@ function readDate(p: VProperty): DateRead | undefined {
 	const isCounted = p.params.has("CALSCALE");
 	if (isCounted && soleParam(p, "CALSCALE")?.toLowerCase() !== GREGORIAN) return undefined;
 	const value = p.value.value;
+	assertDateAndOrTimeInRange(value);
 	const { year, month, day, hour, minute, second, zone } = value;
 	const isDate = day === undefined ? year !== undefined : month !== undefined;
 	if (!isDate) return undefined;

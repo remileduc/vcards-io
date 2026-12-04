@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import type { Card, JCardProp } from "@vcards-io/jscontact";
 import { parseVCards, upgradeTo40, type VCard } from "@vcards-io/vcard";
 import { ConvertContext } from "../../src/context.js";
-import { type ConvertResult, vcardToJSContact } from "../../src/index.js";
+import { type ConvertIssue, type ConvertResult, vcardToJSContact } from "../../src/index.js";
 import { keepInVCardProps } from "../../src/jcard.js";
 
 export const fixtureRoot = fileURLToPath(new URL("../../../../fixtures/", import.meta.url));
@@ -27,6 +27,9 @@ export function readFigures(): Record<string, Figure> {
 	return JSON.parse(text) as Record<string, Figure>;
 }
 
+/** What every Card has: the one an empty vCard makes. */
+export const CARD = { "@type": "Card", version: "2.0" } as const;
+
 /** Content lines as one 4.0 card. */
 export function vcard(...lines: string[]): string {
 	return ["BEGIN:VCARD", "VERSION:4.0", ...lines, "END:VCARD", ""].join("\r\n");
@@ -42,6 +45,12 @@ export function sourceOf(...lines: string[]): VCard {
 /** What the converter makes of content lines, with what it says of them. */
 export function convert(...lines: string[]): ConvertResult {
 	return vcardToJSContact(sourceOf(...lines));
+}
+
+/** What the converter says of a property its handler did not read; `line` counts from BEGIN. */
+export function declined(property: string, line: number): ConvertIssue {
+	const message = `${property} could not be converted: kept as written in vCardProps`;
+	return { severity: "warning", code: "not-converted", message, line, property };
 }
 
 /** The Card of `convert`, as a record: a test reads any property of it. */

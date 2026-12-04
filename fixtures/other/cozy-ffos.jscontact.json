@@ -1,28 +1,28 @@
 [
-  {
-    "@type": "Card",
-    "version": "2.0",
-    "name": {
-      "components": [
-        {
-          "value": "Firefox",
-          "kind": "surname"
-        },
-        {
-          "value": "Barbara",
-          "kind": "given"
-        }
-      ],
-      "full": "Barbara Firefox"
-    },
-    "phones": {
-      "tel1": {
-        "number": "+966238347324",
-        "features": {
-          "mobile": true
-        }
-      }
-    },
-    "remileduc.github.io:formatVersion": 1
-  }
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Firefox",
+					"kind": "surname"
+				},
+				{
+					"value": "Barbara",
+					"kind": "given"
+				}
+			],
+			"full": "Barbara Firefox"
+		},
+		"phones": {
+			"tel1": {
+				"number": "+966238347324",
+				"features": {
+					"mobile": true
+				}
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	}
 ]

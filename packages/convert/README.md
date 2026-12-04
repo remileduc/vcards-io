@@ -42,7 +42,8 @@ the reader's, then those of each card in turn, each with `card`, the index
 in `cards`.
 
 `vcardToJSContact(card)` converts one card of 4.0 semantics, so one that
-went through `upgradeTo40`, and throws a `RangeError` for another version.
+went through `upgradeTo40`, and throws a `RangeError` for another version
+or a date out of range, which a hand-built model alone can hold.
 
 What a Card holds
 -----------------
@@ -77,6 +78,9 @@ to one shape:
   `relation` under the same prefix: `remileduc.github.io:mother`.
 - The type of an Android nickname (maiden name, short name, initials,
   other, custom) is `remileduc.github.io:kind`.
+- A title is the title at the one organization of its card
+  (`organizationId`), as a phone has it, unless a group of the card says
+  which title goes with which organization or the card has two titles.
 - Every birthday and wedding date is an entry of `anniversaries`, however
   many a card has. A date that is neither (Android "other" and custom
   events, Apple `X-ABDATE`) is one of kind `remileduc.github.io:other`.
@@ -86,8 +90,10 @@ JSContact form, or one whose value cannot be read, is kept whole in
 `vCardProps`, and a parameter in `vCardParams`. Four things of RFC 9555
 are left out on purpose and kept the same way: JSPROP, JSCOMPS, PROP-ID
 and `localizations` (of an ALTID set the base is read, the other languages
-kept). A `uid` is never made up: a card without `UID` gives a Card without
-one.
+kept). A property of the table above that is kept in `vCardProps` is
+reported, `not-converted`: its field is empty where the user looks for it.
+An empty one (`N:;;;;`, `ORG:`) is kept without a word.
+A `uid` is never made up: a card without `UID` gives a Card without one.
 
 Issues
 ------
@@ -109,6 +115,11 @@ interface ConvertIssue { severity; code; message: string; line?: number; propert
 |                     | warning  | a parameter no Card can name (`__proto__`,  |
 |                     |          | `GROUP`, over 255 characters)               |
 | `derived-skipped`   | info     | a property that says `DERIVED=true`         |
+| `not-converted`     | warning  | a property the Card has a place for, kept   |
+|                     |          | in `vCardProps`: its value cannot be read,  |
+|                     |          | or the Card already holds its one value     |
+|                     | info     | the same, for the other languages of an     |
+|                     |          | ALTID set                                   |
 | `begin-end-dropped` | info     | a stray `BEGIN:` or `END:` line             |
 | `component-dropped` | info     | a street the RFC 9554 components say again  |
 | `utc-assumed`       | warning  | a timestamp without a zone, or a date alone |
@@ -140,7 +151,8 @@ The stable contract follows semver: a breaking change is a major release.
 |                 | `CONVERT_ISSUE_CODES`                                  |
 
 Adding, renaming or removing an issue code is a major release: a
-`Record<ConvertIssueCode, string>` table stops compiling when the union
-changes. Which property of a Card a vCard property becomes follows the
+`Record<ConvertIssue["code"], string>` table, the one `issue.code`
+indexes (the codes of `@vcards-io/vcard` and the converter's own), stops
+compiling when the union changes. Which property of a Card a vCard property becomes follows the
 phones and `docs/interop.md`, and may be refined in a minor release:
 `vCardProps` and `vCardParams` are where data waits for a mapping.

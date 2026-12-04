@@ -8,25 +8,42 @@ import { vcardFixtures as files, fixtureRoot as root } from "./helpers/fixtures.
 
 const ownCodes: readonly string[] = CONVERT_ISSUE_CODES;
 
+/** A list of examples says a name, a date or a zone several times: all but one are kept as written. */
+const notConverted = (count: number) => Array.from({ length: count }, () => "not-converted");
+
 // What the converter itself says of a fixture. A fixture not listed here converts without
 // a word.
 const EXPECTED_ISSUES: Record<string, string[]> = {
 	// A bare `END:` line right after VERSION.
 	"other/cozy-contactA-davdroid.vcf": ["begin-end-dropped"],
+	// Three places of a birth that has no date, two more of the death, a date that is a text.
+	"rfc/rfc-extensions.vcf": notConverted(6),
+	"rfc/rfc2426-properties.vcf": notConverted(7),
+	"rfc/rfc6350-properties.vcf": notConverted(6),
 	// `FN;PID=1.1`, once in each of its four cards: a name has no place for a PID.
 	"rfc/rfc6350-sync.vcf": Array.from({ length: 4 }, () => "parameter-dropped"),
 	// The street of the ADR of section 2.1, written again as a number and a name.
-	"rfc/rfc9554-properties.vcf": ["component-dropped", "derived-skipped"],
+	"rfc/rfc9554-properties.vcf": [
+		"component-dropped",
+		...notConverted(3),
+		"derived-skipped",
+		...notConverted(2),
+	],
 	// `FN;LANGUAGE=EN` of figure 3, the `LANGUAGE=yue` of the pronunciation of figure 5, which
 	// the Name has no place for, the derived FN of figure 51 and the street of figure 15.
 	"rfc/rfc9555-figures.vcf": [
 		"parameter-dropped",
+		"not-converted",
 		"parameter-dropped",
+		"not-converted",
 		"derived-skipped",
+		"not-converted",
 		"component-dropped",
 	],
+	// A PHOTO that names a part of the message it came in.
+	"rfc/versit21-examples.vcf": ["not-converted"],
 	// `REV:19951031T222710`, the form versit prints.
-	"rfc/versit21-properties.vcf": ["utc-assumed"],
+	"rfc/versit21-properties.vcf": ["not-converted", "utc-assumed", ...notConverted(2)],
 };
 
 /** The folders of what a phone or an address book wrote, where no file is a list of examples. */

@@ -1,351 +1,351 @@
 [
-  {
-    "@type": "Card",
-    "version": "2.0",
-    "uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
-    "name": {
-      "components": [
-        {
-          "value": "Doe",
-          "kind": "surname"
-        },
-        {
-          "value": "J.",
-          "kind": "given"
-        }
-      ],
-      "full": "J. Doe"
-    },
-    "emails": {
-      "email1": {
-        "address": "jdoe@example.com",
-        "vCardParams": {
-          "pid": "1.1"
-        }
-      }
-    },
-    "vCardProps": [
-      [
-        "clientpidmap",
-        {},
-        "text",
-        [
-          "1",
-          "urn:uuid:53e374d9-337e-4727-8803-a1e9c14e0556"
-        ]
-      ]
-    ],
-    "remileduc.github.io:formatVersion": 1
-  },
-  {
-    "@type": "Card",
-    "version": "2.0",
-    "uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
-    "name": {
-      "components": [
-        {
-          "value": "Doe",
-          "kind": "surname"
-        },
-        {
-          "value": "J.",
-          "kind": "given"
-        }
-      ],
-      "full": "J. Doe"
-    },
-    "emails": {
-      "email1": {
-        "address": "jdoe@example.com",
-        "vCardParams": {
-          "pid": "1.1"
-        }
-      }
-    },
-    "phones": {
-      "tel1": {
-        "number": "tel:+1-555-555-5555",
-        "vCardParams": {
-          "pid": "1.1"
-        }
-      }
-    },
-    "vCardProps": [
-      [
-        "clientpidmap",
-        {},
-        "text",
-        [
-          "1",
-          "urn:uuid:53e374d9-337e-4727-8803-a1e9c14e0556"
-        ]
-      ]
-    ],
-    "remileduc.github.io:formatVersion": 1
-  },
-  {
-    "@type": "Card",
-    "version": "2.0",
-    "uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
-    "name": {
-      "components": [
-        {
-          "value": "Doe",
-          "kind": "surname"
-        },
-        {
-          "value": "J.",
-          "kind": "given"
-        }
-      ],
-      "full": "J. Doe"
-    },
-    "emails": {
-      "email1": {
-        "address": "jdoe@example.com",
-        "vCardParams": {
-          "pid": "1.1"
-        }
-      },
-      "email2": {
-        "address": "boss@example.com",
-        "vCardParams": {
-          "pid": "2.1"
-        }
-      }
-    },
-    "phones": {
-      "tel1": {
-        "number": "tel:+1-555-555-5555",
-        "vCardParams": {
-          "pid": "1.1"
-        }
-      },
-      "tel2": {
-        "number": "tel:+1-666-666-6666",
-        "vCardParams": {
-          "pid": "2.1"
-        }
-      }
-    },
-    "vCardProps": [
-      [
-        "clientpidmap",
-        {},
-        "text",
-        [
-          "1",
-          "urn:uuid:53e374d9-337e-4727-8803-a1e9c14e0556"
-        ]
-      ]
-    ],
-    "remileduc.github.io:formatVersion": 1
-  },
-  {
-    "@type": "Card",
-    "version": "2.0",
-    "uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
-    "name": {
-      "components": [
-        {
-          "value": "Doe",
-          "kind": "surname"
-        },
-        {
-          "value": "J.",
-          "kind": "given"
-        }
-      ],
-      "full": "J. Doe"
-    },
-    "emails": {
-      "email1": {
-        "address": "jdoe@example.com",
-        "vCardParams": {
-          "pid": "1.1"
-        }
-      },
-      "email2": {
-        "address": "ceo@example.com",
-        "vCardParams": {
-          "pid": "2.2"
-        }
-      }
-    },
-    "phones": {
-      "tel1": {
-        "number": "tel:+1-555-555-5555",
-        "vCardParams": {
-          "pid": "1.1"
-        }
-      },
-      "tel2": {
-        "number": "tel:+1-666-666-6666",
-        "vCardParams": {
-          "pid": "2.2"
-        }
-      }
-    },
-    "vCardProps": [
-      [
-        "clientpidmap",
-        {},
-        "text",
-        [
-          "1",
-          "urn:uuid:53e374d9-337e-4727-8803-a1e9c14e0556"
-        ]
-      ],
-      [
-        "clientpidmap",
-        {},
-        "text",
-        [
-          "2",
-          "urn:uuid:1f762d2b-03c4-4a83-9a03-75ff658a6eee"
-        ]
-      ]
-    ],
-    "remileduc.github.io:formatVersion": 1
-  },
-  {
-    "@type": "Card",
-    "version": "2.0",
-    "uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
-    "name": {
-      "components": [
-        {
-          "value": "Doe",
-          "kind": "surname"
-        },
-        {
-          "value": "J.",
-          "kind": "given"
-        }
-      ],
-      "full": "J. Doe"
-    },
-    "emails": {
-      "email1": {
-        "address": "jdoe@example.com",
-        "vCardParams": {
-          "pid": "1.1"
-        }
-      },
-      "email2": {
-        "address": "boss@example.com",
-        "vCardParams": {
-          "pid": "2.1"
-        }
-      },
-      "email3": {
-        "address": "ceo@example.com",
-        "vCardParams": {
-          "pid": "2.2"
-        }
-      }
-    },
-    "phones": {
-      "tel1": {
-        "number": "tel:+1-555-555-5555",
-        "vCardParams": {
-          "pid": "1.1"
-        }
-      },
-      "tel2": {
-        "number": "tel:+1-666-666-6666",
-        "vCardParams": {
-          "pid": [
-            "2.1",
-            "2.2"
-          ]
-        }
-      }
-    },
-    "vCardProps": [
-      [
-        "clientpidmap",
-        {},
-        "text",
-        [
-          "1",
-          "urn:uuid:53e374d9-337e-4727-8803-a1e9c14e0556"
-        ]
-      ],
-      [
-        "clientpidmap",
-        {},
-        "text",
-        [
-          "2",
-          "urn:uuid:1f762d2b-03c4-4a83-9a03-75ff658a6eee"
-        ]
-      ]
-    ],
-    "remileduc.github.io:formatVersion": 1
-  },
-  {
-    "@type": "Card",
-    "version": "2.0",
-    "uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
-    "name": {
-      "components": [
-        {
-          "value": "Doe",
-          "kind": "surname"
-        },
-        {
-          "value": "J.",
-          "kind": "given"
-        }
-      ],
-      "full": "J. Doe"
-    },
-    "emails": {
-      "email1": {
-        "address": "jdoe@example.com",
-        "vCardParams": {
-          "pid": "1.1"
-        }
-      },
-      "email2": {
-        "address": "boss@example.com",
-        "vCardParams": {
-          "pid": "2.1"
-        }
-      },
-      "email3": {
-        "address": "ceo@example.com",
-        "vCardParams": {
-          "pid": "3.1"
-        }
-      }
-    },
-    "phones": {
-      "tel1": {
-        "number": "tel:+1-555-555-5555",
-        "vCardParams": {
-          "pid": "1.1"
-        }
-      },
-      "tel2": {
-        "number": "tel:+1-666-666-6666",
-        "vCardParams": {
-          "pid": "2.1"
-        }
-      }
-    },
-    "vCardProps": [
-      [
-        "clientpidmap",
-        {},
-        "text",
-        [
-          "1",
-          "urn:uuid:53e374d9-337e-4727-8803-a1e9c14e0556"
-        ]
-      ]
-    ],
-    "remileduc.github.io:formatVersion": 1
-  }
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
+		"name": {
+			"components": [
+				{
+					"value": "Doe",
+					"kind": "surname"
+				},
+				{
+					"value": "J.",
+					"kind": "given"
+				}
+			],
+			"full": "J. Doe"
+		},
+		"emails": {
+			"email1": {
+				"address": "jdoe@example.com",
+				"vCardParams": {
+					"pid": "1.1"
+				}
+			}
+		},
+		"vCardProps": [
+			[
+				"clientpidmap",
+				{},
+				"text",
+				[
+					"1",
+					"urn:uuid:53e374d9-337e-4727-8803-a1e9c14e0556"
+				]
+			]
+		],
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
+		"name": {
+			"components": [
+				{
+					"value": "Doe",
+					"kind": "surname"
+				},
+				{
+					"value": "J.",
+					"kind": "given"
+				}
+			],
+			"full": "J. Doe"
+		},
+		"emails": {
+			"email1": {
+				"address": "jdoe@example.com",
+				"vCardParams": {
+					"pid": "1.1"
+				}
+			}
+		},
+		"phones": {
+			"tel1": {
+				"number": "tel:+1-555-555-5555",
+				"vCardParams": {
+					"pid": "1.1"
+				}
+			}
+		},
+		"vCardProps": [
+			[
+				"clientpidmap",
+				{},
+				"text",
+				[
+					"1",
+					"urn:uuid:53e374d9-337e-4727-8803-a1e9c14e0556"
+				]
+			]
+		],
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
+		"name": {
+			"components": [
+				{
+					"value": "Doe",
+					"kind": "surname"
+				},
+				{
+					"value": "J.",
+					"kind": "given"
+				}
+			],
+			"full": "J. Doe"
+		},
+		"emails": {
+			"email1": {
+				"address": "jdoe@example.com",
+				"vCardParams": {
+					"pid": "1.1"
+				}
+			},
+			"email2": {
+				"address": "boss@example.com",
+				"vCardParams": {
+					"pid": "2.1"
+				}
+			}
+		},
+		"phones": {
+			"tel1": {
+				"number": "tel:+1-555-555-5555",
+				"vCardParams": {
+					"pid": "1.1"
+				}
+			},
+			"tel2": {
+				"number": "tel:+1-666-666-6666",
+				"vCardParams": {
+					"pid": "2.1"
+				}
+			}
+		},
+		"vCardProps": [
+			[
+				"clientpidmap",
+				{},
+				"text",
+				[
+					"1",
+					"urn:uuid:53e374d9-337e-4727-8803-a1e9c14e0556"
+				]
+			]
+		],
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
+		"name": {
+			"components": [
+				{
+					"value": "Doe",
+					"kind": "surname"
+				},
+				{
+					"value": "J.",
+					"kind": "given"
+				}
+			],
+			"full": "J. Doe"
+		},
+		"emails": {
+			"email1": {
+				"address": "jdoe@example.com",
+				"vCardParams": {
+					"pid": "1.1"
+				}
+			},
+			"email2": {
+				"address": "ceo@example.com",
+				"vCardParams": {
+					"pid": "2.2"
+				}
+			}
+		},
+		"phones": {
+			"tel1": {
+				"number": "tel:+1-555-555-5555",
+				"vCardParams": {
+					"pid": "1.1"
+				}
+			},
+			"tel2": {
+				"number": "tel:+1-666-666-6666",
+				"vCardParams": {
+					"pid": "2.2"
+				}
+			}
+		},
+		"vCardProps": [
+			[
+				"clientpidmap",
+				{},
+				"text",
+				[
+					"1",
+					"urn:uuid:53e374d9-337e-4727-8803-a1e9c14e0556"
+				]
+			],
+			[
+				"clientpidmap",
+				{},
+				"text",
+				[
+					"2",
+					"urn:uuid:1f762d2b-03c4-4a83-9a03-75ff658a6eee"
+				]
+			]
+		],
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
+		"name": {
+			"components": [
+				{
+					"value": "Doe",
+					"kind": "surname"
+				},
+				{
+					"value": "J.",
+					"kind": "given"
+				}
+			],
+			"full": "J. Doe"
+		},
+		"emails": {
+			"email1": {
+				"address": "jdoe@example.com",
+				"vCardParams": {
+					"pid": "1.1"
+				}
+			},
+			"email2": {
+				"address": "boss@example.com",
+				"vCardParams": {
+					"pid": "2.1"
+				}
+			},
+			"email3": {
+				"address": "ceo@example.com",
+				"vCardParams": {
+					"pid": "2.2"
+				}
+			}
+		},
+		"phones": {
+			"tel1": {
+				"number": "tel:+1-555-555-5555",
+				"vCardParams": {
+					"pid": "1.1"
+				}
+			},
+			"tel2": {
+				"number": "tel:+1-666-666-6666",
+				"vCardParams": {
+					"pid": [
+						"2.1",
+						"2.2"
+					]
+				}
+			}
+		},
+		"vCardProps": [
+			[
+				"clientpidmap",
+				{},
+				"text",
+				[
+					"1",
+					"urn:uuid:53e374d9-337e-4727-8803-a1e9c14e0556"
+				]
+			],
+			[
+				"clientpidmap",
+				{},
+				"text",
+				[
+					"2",
+					"urn:uuid:1f762d2b-03c4-4a83-9a03-75ff658a6eee"
+				]
+			]
+		],
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"uid": "urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
+		"name": {
+			"components": [
+				{
+					"value": "Doe",
+					"kind": "surname"
+				},
+				{
+					"value": "J.",
+					"kind": "given"
+				}
+			],
+			"full": "J. Doe"
+		},
+		"emails": {
+			"email1": {
+				"address": "jdoe@example.com",
+				"vCardParams": {
+					"pid": "1.1"
+				}
+			},
+			"email2": {
+				"address": "boss@example.com",
+				"vCardParams": {
+					"pid": "2.1"
+				}
+			},
+			"email3": {
+				"address": "ceo@example.com",
+				"vCardParams": {
+					"pid": "3.1"
+				}
+			}
+		},
+		"phones": {
+			"tel1": {
+				"number": "tel:+1-555-555-5555",
+				"vCardParams": {
+					"pid": "1.1"
+				}
+			},
+			"tel2": {
+				"number": "tel:+1-666-666-6666",
+				"vCardParams": {
+					"pid": "2.1"
+				}
+			}
+		},
+		"vCardProps": [
+			[
+				"clientpidmap",
+				{},
+				"text",
+				[
+					"1",
+					"urn:uuid:53e374d9-337e-4727-8803-a1e9c14e0556"
+				]
+			]
+		],
+		"remileduc.github.io:formatVersion": 1
+	}
 ]

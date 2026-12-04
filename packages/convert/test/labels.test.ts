@@ -7,9 +7,8 @@ import {
 } from "@vcards-io/jscontact";
 import { describe, expect, test } from "vitest";
 import { importVCards } from "../src/index.js";
-import { cardOf } from "./helpers/fixtures.js";
+import { CARD, cardOf } from "./helpers/fixtures.js";
 
-const CARD = { "@type": "Card", version: "2.0" } as const;
 const GROUP = { vCardParams: { group: "item1" } };
 
 /** One 2.1 card as Android writes it: an AOSP row is `X-ANDROID-CUSTOM:<mime>;data1;...;data15`. */
@@ -260,9 +259,9 @@ describe("a custom label in TYPE", () => {
 });
 
 describe("the kind of a nickname", () => {
-	test("is read from the X-KIND the normaliser writes, with the label of a custom one", () => {
-		const lines = ["maiden", "short", "initials", "other", "custom", "custom:Pet: old"].map(
-			(kind, index) => `NICKNAME;X-KIND="${kind}":N${index}`,
+	test("is read from the X-KIND the normaliser writes", () => {
+		const lines = ["maiden", "short", "initials", "other", "custom"].map(
+			(kind, index) => `NICKNAME;X-KIND=${kind}:N${index}`,
 		);
 		expect(cardOf(...lines).nicknames).toEqual({
 			nick1: { name: "N0", [NICKNAME_KIND]: "maiden" },
@@ -270,7 +269,6 @@ describe("the kind of a nickname", () => {
 			nick3: { name: "N2", [NICKNAME_KIND]: "initials" },
 			nick4: { name: "N3", [NICKNAME_KIND]: "other" },
 			nick5: { name: "N4", [NICKNAME_KIND]: "custom" },
-			nick6: { name: "N5", [NICKNAME_KIND]: "custom", [VENDOR_LABEL]: "Pet: old" },
 		});
 	});
 
@@ -290,39 +288,36 @@ describe("the kind of a nickname", () => {
 		});
 	});
 
-	test("counts among what a list copies, and its label is one string for all", () => {
-		const names = (count: number) => Array.from({ length: count }, () => "a").join(",");
-		const over = cardOf(`NICKNAME;X-KIND=maiden:${names(10_001)}`);
-		expect(over.nicknames).toBeUndefined();
-		expect(over.vCardProps).toHaveLength(1);
-		const start = performance.now();
-		const long = cardOf(`NICKNAME;X-KIND="custom:${"x".repeat(400_000)}":${names(9999)}`);
-		expect(Object.keys(long.nicknames ?? {})).toHaveLength(9999);
-		expect(performance.now() - start).toBeLessThan(2000);
+	test("is no parameter left to copy: a list is read however long, each name with the kind", () => {
+		const names = Array.from({ length: 10_001 }, () => "a").join(",");
+		const { nicknames = {}, vCardProps } = cardOf(`NICKNAME;X-KIND=maiden:${names}`);
+		expect(Object.keys(nicknames)).toHaveLength(10_001);
+		expect(Object.values(nicknames).at(-1)).toEqual({ name: "a", [NICKNAME_KIND]: "maiden" });
+		expect(vCardProps).toBeUndefined();
 	});
 
-	test("stays a parameter when it is no kind, or a label on a kind that has none", () => {
-		const lines = ["NICKNAME;X-KIND=pet:Bob", 'NICKNAME;X-KIND="maiden:x":Smith'];
+	test("stays a parameter when it is no kind, the label the normaliser once wrote in it too", () => {
+		const lines = ["NICKNAME;X-KIND=pet:Bob", 'NICKNAME;X-KIND="custom:Pet":Rob'];
 		expect(cardOf(...lines).nicknames).toEqual({
 			nick1: { name: "Bob", vCardParams: { "x-kind": "pet" } },
-			nick2: { name: "Smith", vCardParams: { "x-kind": "maiden:x" } },
+			nick2: { name: "Rob", vCardParams: { "x-kind": "custom:Pet" } },
 		});
 	});
 
-	test("its own label is kept, against a word of TYPE and against an X-ABLabel", () => {
-		expect(cardOf('NICKNAME;X-KIND="custom:Pet";TYPE=x-a:Bob').nicknames).toEqual({
+	test("has its label as any object has one: an X-ABLabel of the group, else a word of TYPE", () => {
+		expect(cardOf("NICKNAME;X-KIND=custom;TYPE=x-a:Bob").nicknames).toEqual({
+			nick1: { name: "Bob", [NICKNAME_KIND]: "custom", [VENDOR_LABEL]: "a" },
+		});
+		const tied = cardOf("item1.NICKNAME;X-KIND=custom;TYPE=x-a:Bob", "item1.X-ABLabel:Boat");
+		expect(tied.nicknames).toEqual({
 			nick1: {
 				name: "Bob",
 				[NICKNAME_KIND]: "custom",
-				[VENDOR_LABEL]: "Pet",
+				[VENDOR_LABEL]: "Boat",
 				vCardParams: { type: "x-a" },
 			},
 		});
-		const tied = cardOf('item1.NICKNAME;X-KIND="custom:Pet":Bob', "item1.X-ABLabel:Boat");
-		expect(tied.nicknames).toEqual({
-			nick1: { name: "Bob", [NICKNAME_KIND]: "custom", [VENDOR_LABEL]: "Pet", ...GROUP },
-		});
-		expect(tied.vCardProps).toEqual([["x-ablabel", { group: "item1" }, "text", "Boat"]]);
+		expect(tied.vCardProps).toBeUndefined();
 	});
 });
 

@@ -1,5 +1,5 @@
 import type { Context, Contexts, VCardParams } from "@vcards-io/jscontact";
-import { excerpt, type VParams, type VProperty } from "@vcards-io/vcard";
+import { excerpt, SKYPE_NUMBER_TYPE, type VParams, type VProperty } from "@vcards-io/vcard";
 import type { ConvertContext } from "./context.js";
 import { toJCardParams } from "./jcard.js";
 
@@ -83,10 +83,11 @@ export class ParamReader {
 
 const CUSTOM_TYPE_PREFIX = "x-";
 
-/** `x-skype` is the normaliser's own word, for the number of an X-SKYPE-PSTNNUMBER: no label. */
+/** A word a user wrote: the prefix alone is none, nor is the normaliser's own for a Skype number. */
 function isCustomType(type: string): boolean {
 	const word = type.toLowerCase();
-	return word.startsWith(CUSTOM_TYPE_PREFIX) && word !== CUSTOM_TYPE_PREFIX && word !== "x-skype";
+	if (word === CUSTOM_TYPE_PREFIX || word === SKYPE_NUMBER_TYPE) return false;
+	return word.startsWith(CUSTOM_TYPE_PREFIX);
 }
 
 /** The value of a parameter that has exactly one. */
@@ -103,7 +104,7 @@ export function isDerived(p: VProperty): boolean {
 /** Says which parameters are lost, and the group, when the Card has no object to keep them in. */
 export function loseParams(params: ParamReader, ctx: ConvertContext): void {
 	const p = params.source;
-	if (ctx.isTied(p)) {
+	if (ctx.links.isTied(p)) {
 		const message = `Group ${excerpt(p.group ?? "")} of ${p.name} dropped: the Card holds the value of ${p.name} and no group of it`;
 		ctx.info("parameter-dropped", message, p);
 	}

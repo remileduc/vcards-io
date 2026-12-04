@@ -2,7 +2,7 @@ import { type Card, parseCards, serializeCards, validateCard } from "@vcards-io/
 import { parseVCards, type VCard, type VProperty } from "@vcards-io/vcard";
 import { describe, expect, test } from "vitest";
 import { importVCards, vcardToJSContact } from "../src/index.js";
-import { vcard } from "./helpers/fixtures.js";
+import { CARD, declined, vcard } from "./helpers/fixtures.js";
 
 function parsed(...lines: string[]): VCard {
 	const [card] = parseVCards(vcard(...lines)).cards;
@@ -10,7 +10,6 @@ function parsed(...lines: string[]): VCard {
 	return card;
 }
 
-const CARD = { "@type": "Card", version: "2.0" } as const;
 const TYPE = "type";
 
 function property(name: string, value: VProperty["value"]): VProperty {
@@ -48,21 +47,42 @@ describe("vcardToJSContact", () => {
 	});
 
 	test("keeps a property its handler cannot read, where it stood in the file", () => {
-		const lines = ["X-A:1", "EMAIL:", "KIND:thing", "TEL;VALUE=uri:", "X-B:2"];
+		const lines = [
+			"X-A:1",
+			"EMAIL;VALUE=uri:a",
+			"KIND:thing",
+			"TEL;VALUE=boolean:true",
+			"X-B:2",
+		];
 		expect(vcardToJSContact(parsed(...lines))).toEqual({
 			card: {
 				"@type": "Card",
 				version: "2.0",
 				vCardProps: [
 					["x-a", {}, "unknown", "1"],
-					["email", {}, "text", ""],
+					["email", {}, "uri", "a"],
 					["kind", {}, "text", "thing"],
-					["tel", {}, "uri", ""],
+					["tel", {}, "boolean", true],
 					["x-b", {}, "unknown", "2"],
 				],
 			},
-			issues: [],
+			issues: [declined("EMAIL", 4), declined("KIND", 5), declined("TEL", 6)],
 		});
+	});
+
+	test("keeps an empty property without a word: the Card misses nothing of it", () => {
+		// What a phone writes for a company, or a field left blank.
+		const lines = ["N:;;;;", "FN:", "ORG:", "ADR;TYPE=home:;;;;;;", "CATEGORIES:", "BDAY:"];
+		const { card, issues } = vcardToJSContact(parsed(...lines));
+		expect(card.vCardProps?.map(([name]) => name)).toEqual([
+			"n",
+			"fn",
+			"org",
+			"adr",
+			"categories",
+			"bday",
+		]);
+		expect(issues).toEqual([]);
 	});
 
 	test("does not convert a property that says it is derived, with an info", () => {
@@ -212,7 +232,10 @@ describe("vcardToJSContact", () => {
 		const longer = importVCards(vcard(`RELATED;${name}~=1;VALUE=text:${value}/`));
 		expect(longer.cards[0]?.relatedTo).toBeUndefined();
 		expect(longer.cards[0]?.vCardProps).toEqual([["related", {}, "text", `${value}/`]]);
-		expect(longer.issues.map((issue) => issue.code)).toEqual(["parameter-dropped"]);
+		expect(longer.issues.map((issue) => issue.code)).toEqual([
+			"parameter-dropped",
+			"not-converted",
+		]);
 	});
 
 	test("a name the reader accepts and no Card can hold costs the parameter, not the Card", () => {

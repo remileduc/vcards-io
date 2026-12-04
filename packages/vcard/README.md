@@ -203,6 +203,9 @@ change in any release; pin an exact version if you depend on them.
 |                      | `excerpt` (a value quoted for a message)                   |
 | Groups               | `groupIndex`, `Group`, `GroupIndex`,                       |
 |                      | `APPLE_BUILTIN_LABEL` (the `_$!<Word>!$_` form of a label) |
+| Dates                | `assertDateAndOrTimeInRange` (the formatters' range check) |
+| Normaliser's words   | `NICKNAME_KIND_PARAM` (`X-KIND`), `CUSTOM_RELATION_TYPE`   |
+|                      | (`x-custom`), `SKYPE_NUMBER_TYPE` (`x-skype`)              |
 
 There is no public unfolder and no quoted-printable encoder: unfolding is
 the parser's job (a plain RFC 6350 unfolder would disagree with it on 2.1

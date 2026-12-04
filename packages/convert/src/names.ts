@@ -30,7 +30,7 @@ const NAME_KINDS = [
  * RFC 9554 2.2: a secondary surname is written among the family names too, and a generation
  * among the suffixes, for the readers that know five components. It is read where it is said best.
  */
-const SAID_AGAIN_IN: ReadonlyMap<number, number> = new Map([
+const REPEATED_IN: ReadonlyMap<number, number> = new Map([
 	[0, 5],
 	[4, 6],
 ]);
@@ -39,9 +39,9 @@ function readName(values: Components): Slot<NameComponentKind>[] {
 	const slots: Slot<NameComponentKind>[] = [];
 	for (const [i, items] of values.entries()) {
 		const kind = NAME_KINDS[i];
-		const again = new Set(values[SAID_AGAIN_IN.get(i) ?? -1]);
+		const repeated = new Set(values[REPEATED_IN.get(i) ?? -1]);
 		for (const [j, value] of items.entries()) {
-			if (kind === undefined || value === "" || again.has(value)) continue;
+			if (kind === undefined || value === "" || repeated.has(value)) continue;
 			slots.push({ kind, value, at: position(i, j) });
 		}
 	}
@@ -82,8 +82,8 @@ const name: Handler = (p, ctx) => {
 	const picked = ctx.pick("N", pickName);
 	if (picked === undefined) return false;
 	if (p !== picked) return isPronunciationOf(picked, p, NAME, ctx);
-	const said = pronunciationOf(p, NAME, ctx);
-	const components: NameComponent[] = componentsFrom(slotsOf(p, NAME) ?? [], said);
+	const pronunciation = pronunciationOf(p, NAME, ctx);
+	const components: NameComponent[] = componentsFrom(slotsOf(p, NAME) ?? [], pronunciation);
 	const params = new ParamReader(p);
 	const sortAs = params.takeList("SORT-AS", (keys) => sortAsOf(keys, components));
 	// FN may have made the Name already: `isOrdered` stays unset, JSCOMPS not being read.
@@ -93,8 +93,8 @@ const name: Handler = (p, ctx) => {
 		defined({
 			components,
 			sortAs,
-			phoneticSystem: said?.phoneticSystem,
-			phoneticScript: said?.phoneticScript,
+			phoneticSystem: pronunciation?.phoneticSystem,
+			phoneticScript: pronunciation?.phoneticScript,
 		}),
 	);
 	ctx.attach(ctx.card.name, params);

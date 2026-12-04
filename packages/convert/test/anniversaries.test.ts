@@ -1,7 +1,7 @@
+import type { DateAndOrTime, VProperty } from "@vcards-io/vcard";
 import { describe, expect, test } from "vitest";
-import { cardOf, convert } from "./helpers/fixtures.js";
-
-const CARD = { "@type": "Card", version: "2.0" } as const;
+import { vcardToJSContact } from "../src/index.js";
+import { CARD, cardOf, convert, declined } from "./helpers/fixtures.js";
 
 describe("the date of an anniversary", () => {
 	test.each([
@@ -69,12 +69,26 @@ describe("the date of an anniversary", () => {
 		["a time alone", "BDAY:T102200Z"],
 		["a text", "BDAY;VALUE=text:circa 1800"],
 		["what is no date", "BDAY:soon"],
-		["nothing", "BDAY:"],
 	])("%s is no date of an anniversary and is kept as it is", (_what, line) => {
 		const { card, issues } = convert(line);
 		expect(card.anniversaries).toBeUndefined();
 		expect(card.vCardProps).toHaveLength(1);
-		expect(issues).toEqual([]);
+		expect(issues).toEqual([declined("BDAY", 3)]);
+	});
+
+	test.each<[string, DateAndOrTime]>([
+		["a date alone", { year: 1990, month: 13, day: 1 }],
+		["a day its month has not", { year: 1990, month: 2, day: 30 }],
+		["a point in time", { year: 1990, month: 13, day: 1, hour: 1, zone: "utc" }],
+		["a date whose time is not read", { year: 1990, month: 1, day: 1, hour: 25 }],
+	])("%s out of range is a fault of the caller's model", (_what, value) => {
+		const bday: VProperty = {
+			group: null,
+			name: "BDAY",
+			params: new Map(),
+			value: { kind: "date-and-or-time", value, raw: "" },
+		};
+		expect(() => vcardToJSContact({ version: "4.0", properties: [bday] })).toThrow(RangeError);
 	});
 });
 

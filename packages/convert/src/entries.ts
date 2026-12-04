@@ -2,10 +2,12 @@
 // its property has no JSContact word for: RFC 9555 sections 2.4.3 and 2.5.4 to 2.13.
 
 import {
+	type IdCollection,
 	isListed,
 	NICKNAME_KIND,
 	NICKNAME_KINDS,
 	type Nickname,
+	type NicknameKind,
 	type OnlineService,
 	type Organization,
 	PERSONAL_INFO_LEVELS,
@@ -22,8 +24,13 @@ import {
 	type VendorKey,
 	type VendorRelation,
 } from "@vcards-io/jscontact";
-import { parseTimestamp } from "@vcards-io/vcard";
-import type { Entries, Handler } from "./context.js";
+import {
+	CUSTOM_RELATION_TYPE,
+	NICKNAME_KIND_PARAM,
+	parseTimestamp,
+	type VProperty,
+} from "@vcards-io/vcard";
+import type { ConvertContext, Entries, Handler } from "./context.js";
 import { isUnsafeKey } from "./keys.js";
 import {
 	defined,
@@ -35,38 +42,48 @@ import {
 	readContextsAndPref,
 	sortKeys,
 } from "./params.js";
-import { listOf, stringOf, utcDateTime } from "./values.js";
+import { listOf, type StringKind, stringOf, utcDateTime } from "./values.js";
 
 /** Most copies of a parameter value one line may cost: its names times what each must keep. */
 const MAX_PARAMETER_COPIES = 10_000;
 
-type NicknameKindAndLabel = Pick<Nickname, typeof NICKNAME_KIND | typeof VENDOR_LABEL>;
+/**
+ * The handler of an entry made of one string of `kinds`: `build` reads the parameters it has
+ * a word for, and the entry is filed with those left.
+ */
+function stringEntry<C extends IdCollection>(
+	collection: C,
+	kinds: readonly StringKind[],
+	build: (value: string, params: ParamReader, p: VProperty, ctx: ConvertContext) => Entries[C],
+): Handler {
+	return (p, ctx) => {
+		const value = stringOf(p, ...kinds);
+		if (value === undefined) return false;
+		const params = new ParamReader(p);
+		ctx.file(collection, build(value, params, p, ctx), params);
+		return true;
+	};
+}
 
-/** `X-KIND` is the normaliser's: the type of an Android nickname, `custom:` before its label. */
-function readNicknameKind(params: ParamReader): NicknameKindAndLabel | undefined {
-	return params.take("X-KIND", (value) => {
-		const [kind = "", ...label] = value.split(":");
-		if (!isListed(NICKNAME_KINDS, kind) || (label.length > 0 && kind !== "custom")) {
-			return undefined;
-		}
-		return defined({ [NICKNAME_KIND]: kind, [VENDOR_LABEL]: nonEmpty(label.join(":")) });
-	});
+/** The parameter is the normaliser's: the type of an Android nickname. */
+function readNicknameKind(params: ParamReader): NicknameKind | undefined {
+	const kindOf = (word: string) => (isListed(NICKNAME_KINDS, word) ? word : undefined);
+	return params.take(NICKNAME_KIND_PARAM, kindOf);
 }
 
 const nickname: Handler = (p, ctx) => {
 	const names = listOf(p);
 	if (names.length === 0) return false;
 	const params = new ParamReader(p);
-	const shared = readContextsAndPref(params);
+	const shared: Omit<Nickname, "name"> = defined({
+		...readContextsAndPref(params),
+		[NICKNAME_KIND]: readNicknameKind(params),
+	});
 	// Kept as one line instead: a thousand names of a thousand parameter values are a million copies.
 	const kept = params.rest.values().reduce((count, values) => count + values.length, 0);
 	if (names.length * kept > MAX_PARAMETER_COPIES) return false;
-	// Read after the count, which it is part of; its strings are shared, never copied.
-	const kind = readNicknameKind(params);
 	// One Nickname per value of the list, each with its own copy of what the line says of all.
-	for (const name of names) {
-		ctx.file("nicknames", { name, ...structuredClone(shared), ...kind }, params);
-	}
+	for (const name of names) ctx.file("nicknames", { name, ...structuredClone(shared) }, params);
 	return true;
 };
 
@@ -94,21 +111,13 @@ const organization: Handler = (p, ctx) => {
 };
 
 function title(kind: TitleKind): Handler {
-	return (p, ctx) => {
-		const name = stringOf(p, "text");
-		if (name === undefined) return false;
-		ctx.file("titles", { name, kind }, new ParamReader(p));
-		return true;
-	};
+	return stringEntry("titles", ["text"], (name) => ({ name, kind }));
 }
 
-const email: Handler = (p, ctx) => {
-	const address = stringOf(p, "text");
-	if (address === undefined) return false;
-	const params = new ParamReader(p);
-	ctx.file("emails", { address, ...readContextsAndPref(params) }, params);
-	return true;
-};
+const email = stringEntry("emails", ["text"], (address, params) => ({
+	address,
+	...readContextsAndPref(params),
+}));
 
 /** RFC 9555 table 3, and `main`, the word Apple writes for a main number. */
 const FEATURE_OF_TYPE: ReadonlyMap<string, PhoneFeature> = new Map([
@@ -123,17 +132,12 @@ const FEATURE_OF_TYPE: ReadonlyMap<string, PhoneFeature> = new Map([
 	["voice", "voice"],
 ]);
 
-const phone: Handler = (p, ctx) => {
-	const number = stringOf(p, "text", "uri");
-	if (number === undefined) return false;
-	const params = new ParamReader(p);
+const phone = stringEntry("phones", ["text", "uri"], (number, params) => {
 	const features = flags(
 		params.takeEach("TYPE", (type) => FEATURE_OF_TYPE.get(type.toLowerCase())),
 	);
-	const entry = { number, ...defined({ features }), ...readContextsAndPref(params) };
-	ctx.file("phones", entry, params);
-	return true;
-};
+	return { number, ...defined({ features }), ...readContextsAndPref(params) };
+});
 
 /** IMPP is told apart by `vCardName`; SOCIALPROFILE is what an OnlineService is without one. */
 function onlineService(vCardName?: "impp"): Handler {
@@ -155,22 +159,16 @@ function onlineService(vCardName?: "impp"): Handler {
 	};
 }
 
-const language: Handler = (p, ctx) => {
-	const tag = stringOf(p, "language-tag");
-	if (tag === undefined) return false;
-	const params = new ParamReader(p);
-	ctx.file("preferredLanguages", { language: tag, ...readContextsAndPref(params) }, params);
-	return true;
-};
+const language = stringEntry("preferredLanguages", ["language-tag"], (tag, params) => ({
+	language: tag,
+	...readContextsAndPref(params),
+}));
 
 type ResourceCollection = "calendars" | "cryptoKeys" | "directories" | "links" | "media";
 
 /** A URI with the parameters every resource has; the kind is what tells two properties apart. */
 function resource<C extends ResourceCollection>(collection: C, kind?: Entries[C]["kind"]): Handler {
-	return (p, ctx) => {
-		const uri = stringOf(p, "uri");
-		if (uri === undefined) return false;
-		const params = new ParamReader(p);
+	return stringEntry<ResourceCollection>(collection, ["uri"], (uri, params) => {
 		const entry: Resource & { listAs?: number } = {
 			...defined({ kind }),
 			uri,
@@ -181,23 +179,16 @@ function resource<C extends ResourceCollection>(collection: C, kind?: Entries[C]
 		const listAs =
 			collection === "directories" ? params.take("INDEX", positiveInteger) : undefined;
 		if (listAs !== undefined) entry.listAs = listAs;
-		ctx.file<ResourceCollection>(collection, entry as Entries[C], params);
-		return true;
-	};
+		return entry as Entries[C];
+	});
 }
 
-const schedulingAddress: Handler = (p, ctx) => {
-	const uri = stringOf(p, "uri");
-	if (uri === undefined) return false;
-	const params = new ParamReader(p);
-	ctx.file("schedulingAddresses", { uri, ...readContextsAndPref(params) }, params);
-	return true;
-};
+const schedulingAddress = stringEntry("schedulingAddresses", ["uri"], (uri, params) => ({
+	uri,
+	...readContextsAndPref(params),
+}));
 
-const note: Handler = (p, ctx) => {
-	const text = stringOf(p, "text");
-	if (text === undefined) return false;
-	const params = new ParamReader(p);
+const note = stringEntry("notes", ["text"], (text, params, p, ctx) => {
 	const created = params.take("CREATED", (value) => {
 		const timestamp = parseTimestamp(value);
 		if (timestamp === null) return undefined;
@@ -208,13 +199,8 @@ const note: Handler = (p, ctx) => {
 		uri: params.take("AUTHOR", nonEmpty),
 	});
 	const hasAuthor = Object.keys(author).length > 0;
-	const entry = { note: text, ...defined({ created, author: hasAuthor ? author : undefined }) };
-	ctx.file("notes", entry, params);
-	return true;
-};
-
-/** The word the normaliser writes for a relation the phone has no name for: its label says it. */
-const CUSTOM_RELATION = "x-custom";
+	return { note: text, ...defined({ created, author: hasAuthor ? author : undefined }) };
+});
 
 /**
  * The kind a word of TYPE says: one of RFC 9553, or one of the phones under the vendor key
@@ -223,7 +209,7 @@ const CUSTOM_RELATION = "x-custom";
 function relationOf(type: string): RelationType | VendorKey<VendorRelation> | null | undefined {
 	const word = type.toLowerCase();
 	if (isListed(RELATION_TYPES, word)) return word;
-	if (word === CUSTOM_RELATION) return null;
+	if (word === CUSTOM_RELATION_TYPE) return null;
 	const name = word.startsWith("x-") ? word.slice(2) : undefined;
 	return isListed(VENDOR_RELATIONS, name) ? `${VENDOR_PREFIX}${name}` : undefined;
 }
@@ -242,7 +228,7 @@ const related: Handler = (p, ctx) => {
 		return true;
 	}
 	// The value is the key: a second line to it adds its kinds, when that is all it says.
-	if (params.rest.size > 0 || ctx.isTied(p)) return false;
+	if (params.rest.size > 0 || ctx.links.isTied(p)) return false;
 	if (relation !== undefined) known.relation = { ...known.relation, ...relation };
 	ctx.attach(known, params);
 	return true;
@@ -261,24 +247,17 @@ function personalInfo(kind: PersonalInfoKind): Handler {
 		const level = kind === "expertise" ? (EXPERTISE_LEVELS.get(word) ?? word) : word;
 		return isListed(PERSONAL_INFO_LEVELS, level) ? level : undefined;
 	};
-	return (p, ctx) => {
-		const value = stringOf(p, "text");
-		if (value === undefined) return false;
-		const params = new ParamReader(p);
+	return stringEntry("personalInfo", ["text"], (value, params) => {
 		const level = params.take("LEVEL", levelOf);
 		const listAs = params.take("INDEX", positiveInteger);
-		ctx.file("personalInfo", { kind, value, ...defined({ level, listAs }) }, params);
-		return true;
-	};
+		return { kind, value, ...defined({ level, listAs }) };
+	});
 }
 
-const pronouns: Handler = (p, ctx) => {
-	const text = stringOf(p, "text");
-	if (text === undefined) return false;
-	const params = new ParamReader(p);
-	ctx.file("pronouns", { pronouns: text, ...readContextsAndPref(params) }, params);
-	return true;
-};
+const pronouns = stringEntry("pronouns", ["text"], (text, params) => ({
+	pronouns: text,
+	...readContextsAndPref(params),
+}));
 
 export const ENTRY_HANDLERS: readonly (readonly [string, Handler])[] = [
 	["SOURCE", resource("directories", "entry")],

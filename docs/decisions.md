@@ -1876,7 +1876,7 @@ reads back and the same Cards for the same input. Their timed cards
 have 10 000 rows, not the 20 000 of the plan, which the cap cuts for
 most shapes. The API is frozen at what the package exported already:
 `importVCards`, `vcardToJSContact`, `CONVERT_ISSUE_CODES`, `VERSION`
-and five types; one code is new, `card-truncated`.
+and four types; one code is new, `card-truncated`.
 The cold review fuzzed 70 000 runs without a throw, an invalid Card,
 a backup that did not read back or a value that was in neither the
 Card nor an issue, found the normaliser pure and idempotent on the
@@ -1927,3 +1927,217 @@ nothing more. `other` itself stays a word of `vCardParams.type`: a
 Card says it by having no context. The `android` profile of M5 writes
 it back as `X-OTHER` on an ADR, where AOSP defaults to Home, and as no
 type elsewhere.
+
+2026-12-04 A review of five: one bug, a fuzz that reached little
+----------------------------------------------------------------
+
+A cold review of M4 listed five things, all fixed, none with a new
+check on a value. The group allocator of the normaliser counted
+`itemN` up to nine digits and could hand out a ten-digit group a
+property already had (`item999999999` then `item1000000000`), giving
+its label to that property: it now steps over every group the card
+has. No phone writes such a group, and the fix is a set. The fuzz of
+the converter made no card from arbitrary text or bytes, and its
+generators never made a group Card, a phone feature, a place, a zone,
+a pronunciation or three of the resource maps (one parameter had an
+unquoted `geo:` that ended the parameters): noise is now dropped into
+a generated card, the shapes are generated, and a test of a fixed
+seed fails when a collection is no longer reached. 100 000 more runs
+over the new shapes found nothing. Three texts were wrong and are
+corrected rather than the code: the package description and the root
+README said the export half exists, the README of `convert` advised a
+`Record<ConvertIssueCode, string>` that `issue.code` cannot index
+(`ConvertIssue["code"]` is the type, and no export is added for it),
+and `jscontact-constraints.md` said the converter reports a value of
+the wrong format, where the plan keeps a value as written. The plan
+stands: files come from phones and tools, and a check of an address
+or a zone would be code for what they do not write.
+
+2026-12-04 A date out of range throws on every path
+---------------------------------------------------
+
+`utcOf` called `formatDateAndOrTime` for its throw alone, and only the
+dates read as a point in time went through it: a hand-built `BDAY` of
+month 13 became a PartialDate of month 13 without an issue, which the
+validator, checking types, let through, while the same with a time and
+a zone threw. The range check of the formatters is now a function of
+its own in the second tier of `vcard`, `assertDateAndOrTimeInRange`,
+and `convert` calls it by name on both paths. It checks ranges, not
+shapes: a full date with a second and no minute, which threw by way of
+the formatter, now reads with the minute at zero. No parser makes
+either, so no file converts differently.
+
+2026-12-04 The label of a custom nickname takes Apple's shape
+-------------------------------------------------------------
+
+The normaliser wrote the label of an Android custom nickname inside
+`X-KIND` (`custom:<label>`), and the converter had a reader for that
+one form, while the label of a custom event or relation was a group
+and its X-ABLabel, which the converter reads for every object. The
+nickname now takes the same shape: `X-KIND=custom`, and the label in
+the X-ABLabel of a group the card does not have. Three things follow.
+The rule that no X-ABLabel replaces the label of a nickname is gone
+with the second place a label could stand. The label passes the
+Apple label rule like any other, so one typed as `_$!<Work>!$_`
+reads as Apple's own word, as it already did on a relation. And
+`X-KIND`, a word of a closed list once read, no longer counts among
+the parameters a list of nicknames copies: the cap on the copies of
+a label covers the label where it now stands.
+
+2026-12-04 The converter tidied: shared words, groups, string entries
+---------------------------------------------------------------------
+
+Four changes of structure, none of behaviour. The words the
+normaliser writes for the converter to read were literals in both
+packages; they are constants of the second tier of `vcard`
+(`NICKNAME_KIND_PARAM`, `CUSTOM_RELATION_TYPE`, `SKYPE_NUMBER_TYPE`),
+so a change on one side cannot leave the other reading a word nobody
+writes. The bookkeeping of groups left the context for `groups.ts`
+(`GroupLinks`, reached as `ctx.links`), as the ALTID sets have
+`alternatives.ts`; the `Location` type went to `addresses.ts`, the
+two maps of addresses stay on the context, being state of one
+conversion. Nine handlers that read one string, made an entry and
+filed it are one factory, `stringEntry`, each giving only what it
+makes of the value and the parameters. And locals whose names said
+little (`isSaid` with two meanings, `said`, `again`, `homes`, `owns`,
+`takes`) are named for what they hold. The cache of `ctx.pick` keeps
+its key on the chooser: flat, a second chooser for a name would be
+given the answer of the first.
+
+2026-12-04 The Id prefixes are a table of `jscontact`
+-----------------------------------------------------
+
+`ID_PREFIXES` (`phones` → `tel`, one word per Id map) was private to
+`convert`. The merge of M4.5 re-keys a colliding Id with `nextId` and
+the editor of M7 numbers the entries it adds: both want the prefix the
+converter used, and `jscontact`, where the merge is, cannot import
+`convert`. Cutting the prefix from the colliding Id (`tel2` → `tel`)
+needs no table and fails on a Card from elsewhere, whose Id may be `1`:
+an empty prefix, which `nextId` refuses. The table and its type
+`IdCollection` are now in `ids.ts` of `jscontact`, next to the schema
+that already lists the same maps, exported in the tier for siblings: a
+prefix is a choice of this project and may change. The converter keeps
+its own counter and reads the table. A prefix only makes an Id
+readable: nothing reads a map back from an Id.
+
+2026-12-04 `ConvertResult` takes a parameter in M5
+--------------------------------------------------
+
+`ConvertResult`, frozen with M4, is `{ card: Card; issues }`, and M5
+returns the same pair around a `VCard`. No second name: it becomes
+`ConvertResult<T = Card>`, which every use written today still
+compiles against, and `jscontactToVCard` returns `ConvertResult<VCard>`.
+`exportVCards` returns an `ExportResult`, as `importVCards` an
+`ImportResult`. Nothing is changed before M5: the name is settled so
+the freeze of M4 is not reopened then.
+
+2026-12-04 The import runs in a Worker
+--------------------------------------
+
+Measured on the M4 converter: 20 000 ordinary contacts (4.3 MB) import
+in 2.3 s, and a file made for it (3.3 MB, nine cards of 52 000 `TEL`
+lines, each cut by bisection) in 16 s, on the main thread a tab that
+answers nothing for as long. The second cost is capped, the file being
+just under the 500 000 lines the reader accepts, so the cut of an
+oversized card stays as it is; the first is the ordinary case and is
+reason enough. From M6 the app runs `importVCards` in a Worker made for
+one import and ended when it answers: the bytes are transferred in, the
+Cards copied out, and "Cancel" ends the Worker, the only time limit a
+browser offers. The Worker holds no logic, so the tests stay those of
+`convert`; uids, the duplicate check and the store stay on the main
+thread. The CSP should need no `worker-src`, which falls back to
+`default-src 'self'` for a Worker served as a file: to check on the
+built site.
+
+2026-12-04 An issue points at its entry by `path`, not by a source map
+----------------------------------------------------------------------
+
+An issue carries `line` and `property`, an entry of a Card neither, and
+`path` was set for `card-invalid` alone: the panel of M6 can say which
+card an issue is about and not which of its five phones. A source map
+beside the result (Card path to line) was the first idea. `ConvertIssue`
+already has `path`, and what the panel asks is the entry of an issue,
+never the line of an entry, nothing showing the source file: so `convert`
+will fill `path` for the issues of a property filed as one entry. It
+adds to the frozen API and breaks nothing, and is built in M6 with the
+panel that reads it. Left to settle there (plan, M6): issues raised
+before the entry is filed, lines that make no entry or several, the
+issues of the normaliser, and paths that a merge renaming Ids outdates.
+
+2026-12-05 A title takes the only organization of its card
+----------------------------------------------------------
+
+The first real export (a Pixel 7a, 138 contacts) has seven cards with a
+title, each with one ORG, and none linked: RFC 9555 links a TITLE to
+an ORG by a group, and Android writes none, its title being a column of
+the organization row. Every phone fixture has that shape, Apple's and
+Google's too. So once the groups are read, where no title of the card
+has an `organizationId`, each takes the organization of a Card that
+holds exactly one; ROLE follows TITLE, both being Titles. A card that
+links one title by a group has said which are linked, and is left as it
+is: figure 27 of RFC 9555 (a TITLE alone, a ROLE and an ORG in a group)
+stays as the RFC prints it, which is why the rule asks for no link at
+all and not only for one organization. Two organizations are not paired
+by their order, though AOSP writes each title after its ORG: no fixture
+has two. Nor is a card with two TITLEs, or two ROLEs, linked at all: a
+row holds one title, so the second is of another row, whose ORG a phone
+writes empty or not at all (`cozy-google.vcf` has a second TITLE alone,
+and AOSP is believed to write `ORG:` for a row with a title only, which
+is not checked). Nothing is reported, no value being rewritten. `rfc`
+will write the pair in a group the source did not have (M5).
+
+2026-12-05 A known property kept as written is said
+---------------------------------------------------
+
+`BDAY:circa 1800`, a second UID, a MEMBER without `KIND:group`: the
+handler does not convert, the property goes to `vCardProps`, and the
+user sees an empty birthday with nothing to say why, or at most the
+reader's word on the value. The converter now says it, `not-converted`,
+for every property that has a handler and is kept: a warning when the
+handler did not read it, an info for the member of an ALTID set that is
+not its base, kept by design. Not for an empty one (`N:;;;;` of a
+company, `ORG:` of a row with a title only): phones write those in every
+export, nothing of the Card is missing, and a warning per card would
+use up the cap per code ahead of the ones that matter. One message for
+all, without the reason:
+giving it means a word from each of some 25 refusals in the handlers,
+left until the panel of M6 shows it is missed. No export fixture raises
+it; the lists of examples of the RFCs do, for a name or a date said
+several times. It is a code added to a frozen list, which the README
+calls a major release: the package is not published, so the freeze is
+reopened this once. With it the fuzz gained the property it lacked,
+that nothing is lost in silence: taking any one property out of a card
+changes the Card or the issues, a repeated CATEGORIES, MEMBER, RELATED,
+GEO or TZ aside (a GEO said twice joins its Address once), and the
+`not-converted` issues of a card are as many as its `vCardProps` entries
+that have a handler and a value. 20 000 generated cards
+hold it, and it fails on a handler made to swallow a property and on
+the issue left out.
+
+2026-12-05 The phonetic names of the phones wait for M5
+-------------------------------------------------------
+
+The decision of 2026-12-03 left `X-PHONETIC-*` in `vCardProps` because
+no real export has one, and the Pixel export confirms it: none, and no
+`SOUND` either. Reading them was proposed again and is not done now.
+They are to go back to a phone as written with the `vCardProps` writer
+of M5, so a restore does not need the mapping; it serves the editor of
+M7 and a user with Japanese or Chinese contacts. M5 meets the question
+anyway, a phone profile having to write `X-PHONETIC-*` for a Name with
+`phonetic` values, and settles both directions at once. Noted for it: a
+script read off the text (`\p{Script=...}`) gives the `phoneticScript`
+RFC 9553 asks for, so no rule needs relaxing; and whether AOSP reads
+`SOUND;X-IRMC-N` in a 3.0 file is not verified.
+
+2026-12-05 The JSON backup is indented with tabs
+------------------------------------------------
+
+`serializeCards` wrote two-space JSON while the rest of the repo is
+indented with tabs, its other JSON and the `.model.json` snapshots
+included: the `.jscontact.json` snapshots, which are the backup byte
+for byte, were the one exception and needed a rule of their own in
+`.editorconfig`. The backup is now written with one tab per level, and
+the hand-made `fixtures/jscontact/*.json` are re-indented to match.
+Nothing else of the format moves and `formatVersion` stays 1:
+`parseCards` reads any indentation, so a backup written before loads
+as it did.

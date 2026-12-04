@@ -1,1161 +1,1161 @@
 {
-  "figure-01": {
-    "title": "Example of How to Preserve the Group Name in vCardParams during Conversion",
-    "vcard": [
-      "item1.TEL;VALUE=uri:tel:+1-555-555-5555"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "phones": {
-        "p1": {
-          "number": "tel:+1-555-555-5555",
-          "vCardParams": {
-            "group": "item1"
-          }
-        }
-      }
-    }
-  },
-  "figure-02": {
-    "title": "Example of How to Preserve the Group Name in vCardProps during Conversion",
-    "vcard": [
-      "item2.X-FOO:bar"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "vCardProps": [
-        [
-          "x-foo",
-          {
-            "group": "item2"
-          },
-          "unknown",
-          "bar"
-        ]
-      ]
-    }
-  },
-  "figure-03": {
-    "title": "LANGUAGE Conversion Example: One Dominant Language",
-    "vcard": [
-      "FN;LANGUAGE=EN:John Doe",
-      "TITLE;ALTID=1;LANGUAGE=EN:Boss",
-      "TITLE;ALTID=1;LANGUAGE=fr:Patron"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "language": "en",
-      "name": {
-        "full": "John Doe"
-      },
-      "titles": {
-        "t1": {
-          "name": "Boss"
-        }
-      },
-      "localizations": {
-        "fr": {
-          "titles/t1/name": "Patron"
-        }
-      }
-    }
-  },
-  "figure-04": {
-    "title": "LANGUAGE Conversion Example: Property without Language",
-    "vcard": [
-      "FN:John Doe",
-      "TITLE;ALTID=1:Boss",
-      "TITLE;ALTID=1;LANGUAGE=fr:Patron"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "name": {
-        "full": "John Doe"
-      },
-      "titles": {
-        "t1": {
-          "name": "Boss"
-        }
-      },
-      "localizations": {
-        "fr": {
-          "titles/t1/name": "Patron"
-        }
-      }
-    }
-  },
-  "figure-05": {
-    "title": "PHONETIC Conversion Example",
-    "vcard": [
-      "LANGUAGE:zh-Hant",
-      "N;ALTID=1;LANGUAGE=zh-Hant:孫;中山;文,逸仙;;",
-      "N;ALTID=1;PHONETIC=jyut;SCRIPT=Latn;LANGUAGE=yue:syun1;zung1saan1;man4,jat6sin1;;"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "language": "zh-Hant",
-      "name": {
-        "components": [
-          {
-            "kind": "surname",
-            "value": "孫"
-          },
-          {
-            "kind": "given",
-            "value": "中山"
-          },
-          {
-            "kind": "given2",
-            "value": "文"
-          },
-          {
-            "kind": "given2",
-            "value": "逸仙"
-          }
-        ]
-      },
-      "localizations": {
-        "yue": {
-          "name/phoneticSystem": "jyut",
-          "name/phoneticScript": "Latn",
-          "name/components/0/phonetic": "syun1",
-          "name/components/1/phonetic": "zung1saan1",
-          "name/components/2/phonetic": "man4",
-          "name/components/3/phonetic": "jat6sin1"
-        }
-      }
-    }
-  },
-  "figure-06": {
-    "title": "PROP-ID Conversion Example",
-    "vcard": [
-      "TEL;PROP-ID=PHONE-A;VALUE=uri;PREF=1;TYPE=\"voice,home\":tel:+1-555-555-5555;ext=5555",
-      "TEL;PROP-ID=PHONE-B;VALUE=uri;TYPE=home:tel:+33-01-23-45-67"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "phones": {
-        "PHONE-A": {
-          "contexts": {
-            "private": true
-          },
-          "features": {
-            "voice": true
-          },
-          "number": "tel:+1-555-555-5555;ext=5555",
-          "pref": 1
-        },
-        "PHONE-B": {
-          "contexts": {
-            "private": true
-          },
-          "number": "tel:+33-01-23-45-67"
-        }
-      }
-    }
-  },
-  "figure-07": {
-    "title": "KIND Conversion Example",
-    "vcard": [
-      "KIND:individual"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "kind": "individual"
-    }
-  },
-  "figure-08": {
-    "title": "SOURCE Conversion Example",
-    "vcard": [
-      "SOURCE:https://dir.example.com/addrbook/jdoe/Jean%20Dupont.vcf"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "directories": {
-        "ENTRY-1": {
-          "kind": "entry",
-          "uri": "https://dir.example.com/addrbook/jdoe/Jean%20Dupont.vcf"
-        }
-      }
-    }
-  },
-  "figure-09": {
-    "title": "ANNIVERSARY, BDAY, BIRTHPLACE, DEATHDATE, and DEATHPLACE Conversion Example",
-    "vcard": [
-      "BDAY:19531015T231000Z",
-      "BIRTHPLACE:123 Main Street\\nAny Town, CA 91921-1234\\nU.S.A.",
-      "DEATHDATE:19960415",
-      "DEATHPLACE:5 Court Street\\nNew England, ND 58647\\nU.S.A.",
-      "ANNIVERSARY:19860201"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "anniversaries": {
-        "ANNIVERSARY-1": {
-          "kind": "birth",
-          "date": {
-            "@type": "Timestamp",
-            "utc": "1953-10-15T23:10:00Z"
-          },
-          "place": {
-            "full": "123 Main Street\nAny Town, CA 91921-1234\nU.S.A."
-          }
-        },
-        "ANNIVERSARY-2": {
-          "kind": "death",
-          "date": {
-            "year": 1996,
-            "month": 4,
-            "day": 15
-          },
-          "place": {
-            "full": "5 Court Street\nNew England, ND 58647\nU.S.A."
-          }
-        },
-        "ANNIVERSARY-3": {
-          "kind": "wedding",
-          "date": {
-            "year": 1986,
-            "month": 2,
-            "day": 1
-          }
-        }
-      }
-    }
-  },
-  "figure-10": {
-    "title": "FN Conversion Example",
-    "vcard": [
-      "FN:John Q. Public, Esq."
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "name": {
-        "full": "John Q. Public, Esq."
-      }
-    }
-  },
-  "figure-11": {
-    "title": "GRAMGENDER and PRONOUNS Conversion Example",
-    "vcard": [
-      "GRAMGENDER:NEUTER",
-      "PRONOUNS;PREF=2:they/them",
-      "PRONOUNS;PREF=1:xe/xir"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "speakToAs": {
-        "grammaticalGender": "neuter",
-        "pronouns": {
-          "PRONOUNS-1": {
-            "pronouns": "they/them",
-            "pref": 2
-          },
-          "PRONOUNS-2": {
-            "pronouns": "xe/xir",
-            "pref": 1
-          }
-        }
-      }
-    }
-  },
-  "figure-12": {
-    "title": "N Conversion Example",
-    "vcard": [
-      "N;SORT-AS=\"Stevenson,John Philip\":Stevenson;John;Philip,Paul;Dr.;Jr.,M.D.,A.C.P.;;Jr."
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "name": {
-        "components": [
-          {
-            "kind": "surname",
-            "value": "Stevenson"
-          },
-          {
-            "kind": "given",
-            "value": "John"
-          },
-          {
-            "kind": "given2",
-            "value": "Philip"
-          },
-          {
-            "kind": "given2",
-            "value": "Paul"
-          },
-          {
-            "kind": "title",
-            "value": "Dr."
-          },
-          {
-            "kind": "credential",
-            "value": "M.D."
-          },
-          {
-            "kind": "credential",
-            "value": "A.C.P."
-          },
-          {
-            "kind": "generation",
-            "value": "Jr."
-          }
-        ],
-        "sortAs": {
-          "surname": "Stevenson",
-          "given": "John Philip"
-        }
-      }
-    }
-  },
-  "figure-13": {
-    "title": "NICKNAME Conversion Example",
-    "vcard": [
-      "NICKNAME:Johnny"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "nicknames": {
-        "NICK-1": {
-          "name": "Johnny"
-        }
-      }
-    }
-  },
-  "figure-14": {
-    "title": "PHOTO Conversion Example",
-    "vcard": [
-      "PHOTO:https://www.example.com/pub/photos/jqpublic.gif"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "media": {
-        "PHOTO-1": {
-          "kind": "photo",
-          "uri": "https://www.example.com/pub/photos/jqpublic.gif"
-        }
-      }
-    }
-  },
-  "figure-15": {
-    "title": "ADR Conversion Example",
-    "vcard": [
-      "ADR;TYPE=work;CC=US:;;54321 Oak St;Reston;VA;20190;USA;;;;54321;Oak St;;;;;;"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "addresses": {
-        "ADDR-1": {
-          "contexts": {
-            "work": true
-          },
-          "components": [
-            {
-              "kind": "number",
-              "value": "54321"
-            },
-            {
-              "kind": "name",
-              "value": "Oak St"
-            },
-            {
-              "kind": "locality",
-              "value": "Reston"
-            },
-            {
-              "kind": "region",
-              "value": "VA"
-            },
-            {
-              "kind": "postcode",
-              "value": "20190"
-            },
-            {
-              "kind": "country",
-              "value": "USA"
-            }
-          ],
-          "countryCode": "US"
-        }
-      }
-    }
-  },
-  "figure-16": {
-    "title": "EMAIL Conversion Example",
-    "vcard": [
-      "EMAIL;TYPE=work:jqpublic@xyz.example.com",
-      "EMAIL;PREF=1:jane_doe@example.com"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "emails": {
-        "EMAIL-1": {
-          "contexts": {
-            "work": true
-          },
-          "address": "jqpublic@xyz.example.com"
-        },
-        "EMAIL-2": {
-          "address": "jane_doe@example.com",
-          "pref": 1
-        }
-      }
-    }
-  },
-  "figure-17": {
-    "title": "IMPP Conversion Example",
-    "vcard": [
-      "IMPP;PREF=1:xmpp:alice@example.com"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "onlineServices": {
-        "OS-1": {
-          "uri": "xmpp:alice@example.com",
-          "pref": 1,
-          "vCardName": "impp"
-        }
-      }
-    }
-  },
-  "figure-18": {
-    "title": "LANG Conversion Example",
-    "vcard": [
-      "LANG;TYPE=work;PREF=1:en",
-      "LANG;TYPE=work;PREF=2:fr",
-      "LANG;TYPE=home:fr"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "preferredLanguages": {
-        "LANG-1": {
-          "language": "en",
-          "contexts": {
-            "work": true
-          },
-          "pref": 1
-        },
-        "LANG-2": {
-          "language": "fr",
-          "contexts": {
-            "work": true
-          },
-          "pref": 2
-        },
-        "LANG-3": {
-          "language": "fr",
-          "contexts": {
-            "private": true
-          }
-        }
-      }
-    }
-  },
-  "figure-19": {
-    "title": "LANGUAGE Conversion Example",
-    "vcard": [
-      "LANGUAGE:de-AT"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "language": "de-AT"
-    }
-  },
-  "figure-20": {
-    "title": "SOCIALPROFILE Conversion Example",
-    "vcard": [
-      "SOCIALPROFILE;SERVICE-TYPE=Mastodon:https://example.com/@foo"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "onlineServices": {
-        "OS-1": {
-          "service": "Mastodon",
-          "uri": "https://example.com/@foo"
-        }
-      }
-    }
-  },
-  "figure-21": {
-    "title": "TEL Conversion Example",
-    "vcard": [
-      "TEL;VALUE=uri;PREF=1;TYPE=\"voice,home\":tel:+1-555-555-5555;ext=5555",
-      "TEL;VALUE=uri;TYPE=home:tel:+33-01-23-45-67"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "phones": {
-        "PHONE-1": {
-          "contexts": {
-            "private": true
-          },
-          "features": {
-            "voice": true
-          },
-          "number": "tel:+1-555-555-5555;ext=5555",
-          "pref": 1
-        },
-        "PHONE-2": {
-          "contexts": {
-            "private": true
-          },
-          "number": "tel:+33-01-23-45-67"
-        }
-      }
-    }
-  },
-  "figure-22": {
-    "title": "CONTACT-URI Conversion Example",
-    "vcard": [
-      "CONTACT-URI;PREF=1:mailto:contact@example.com"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "links": {
-        "CONTACT-1": {
-          "kind": "contact",
-          "uri": "mailto:contact@example.com",
-          "pref": 1
-        }
-      }
-    }
-  },
-  "figure-23": {
-    "title": "LOGO Conversion Example",
-    "vcard": [
-      "LOGO:https://www.example.com/pub/logos/abccorp.jpg"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "media": {
-        "LOGO-1": {
-          "kind": "logo",
-          "uri": "https://www.example.com/pub/logos/abccorp.jpg"
-        }
-      }
-    }
-  },
-  "figure-24": {
-    "title": "Group Example",
-    "vcard": [
-      "KIND:group",
-      "FN:The Doe family",
-      "MEMBER:urn:uuid:03a0e51f-d1aa-4385-8a53-e29025acd8af",
-      "MEMBER:urn:uuid:b8767877-b4a1-4c70-9acc-505d3819e519"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "kind": "group",
-      "name": {
-        "full": "The Doe family"
-      },
-      "uid": "urn:uuid:ab4310aa-fa43-11e9-8f0b-362b9e155667",
-      "members": {
-        "urn:uuid:03a0e51f-d1aa-4385-8a53-e29025acd8af": true,
-        "urn:uuid:b8767877-b4a1-4c70-9acc-505d3819e519": true
-      }
-    }
-  },
-  "figure-25": {
-    "title": "ORG Conversion Example",
-    "vcard": [
-      "ORG;SORT-AS=\"ABC\":ABC\\, Inc.;North American Division;Marketing"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "organizations": {
-        "ORG-1": {
-          "name": "ABC, Inc.",
-          "units": [
-            {
-              "name": "North American Division"
-            },
-            {
-              "name": "Marketing"
-            }
-          ],
-          "sortAs": "ABC"
-        }
-      }
-    }
-  },
-  "figure-26": {
-    "title": "RELATED Conversion Example",
-    "vcard": [
-      "RELATED;TYPE=friend:urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6",
-      "RELATED;TYPE=contact:https://example.com/directory/john.vcf",
-      "RELATED;VALUE=text:Please contact my deputy John for any inquiries."
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "relatedTo": {
-        "urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6": {
-          "relation": {
-            "friend": true
-          }
-        },
-        "https://example.com/directory/john.vcf": {
-          "relation": {
-            "contact": true
-          }
-        },
-        "Please contact my deputy John for any inquiries.": {
-          "relation": {}
-        }
-      }
-    }
-  },
-  "figure-27": {
-    "title": "TITLE and ROLE Conversion Example",
-    "vcard": [
-      "TITLE:Research Scientist",
-      "group1.ROLE:Project Leader",
-      "group1.ORG:ABC, Inc."
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "titles": {
-        "TITLE-1": {
-          "kind": "title",
-          "name": "Research Scientist"
-        },
-        "TITLE-2": {
-          "kind": "role",
-          "name": "Project Leader",
-          "organizationId": "ORG-1"
-        }
-      },
-      "organizations": {
-        "ORG-1": {
-          "name": "ABC, Inc."
-        }
-      }
-    }
-  },
-  "figure-28": {
-    "title": "EXPERTISE Conversion Example",
-    "vcard": [
-      "EXPERTISE;LEVEL=beginner;INDEX=2:Chinese literature",
-      "EXPERTISE;INDEX=1;LEVEL=expert:chemistry"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "personalInfo": {
-        "PERSINFO-1": {
-          "kind": "expertise",
-          "value": "Chinese literature",
-          "level": "low",
-          "listAs": 2
-        },
-        "PERSINFO-2": {
-          "kind": "expertise",
-          "value": "chemistry",
-          "level": "high",
-          "listAs": 1
-        }
-      }
-    }
-  },
-  "figure-29": {
-    "title": "HOBBY Conversion Example",
-    "vcard": [
-      "HOBBY;INDEX=1;LEVEL=high:reading",
-      "HOBBY;INDEX=2;LEVEL=high:sewing"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "personalInfo": {
-        "PERSINFO-1": {
-          "kind": "hobby",
-          "value": "reading",
-          "level": "high",
-          "listAs": 1
-        },
-        "PERSINFO-2": {
-          "kind": "hobby",
-          "value": "sewing",
-          "level": "high",
-          "listAs": 2
-        }
-      }
-    }
-  },
-  "figure-30": {
-    "title": "INTEREST Conversion Example",
-    "vcard": [
-      "INTEREST;INDEX=1;LEVEL=medium:r&b music",
-      "INTEREST;INDEX=2;LEVEL=high:rock&roll music"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "personalInfo": {
-        "PERSINFO-1": {
-          "kind": "interest",
-          "value": "r&b music",
-          "level": "medium",
-          "listAs": 1
-        },
-        "PERSINFO-2": {
-          "kind": "interest",
-          "value": "rock&roll music",
-          "level": "high",
-          "listAs": 2
-        }
-      }
-    }
-  },
-  "figure-31": {
-    "title": "ORG-DIRECTORY Conversion Example",
-    "vcard": [
-      "ORG-DIRECTORY;INDEX=1:https://directory.mycompany.example.com",
-      "ORG-DIRECTORY;PREF=1:ldap://ldap.tech.example/o=Tech,ou=Engineering"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "directories": {
-        "DIRECTORY-1": {
-          "kind": "directory",
-          "uri": "https://directory.mycompany.example.com",
-          "listAs": 1
-        },
-        "DIRECTORY-2": {
-          "kind": "directory",
-          "uri": "ldap://ldap.tech.example/o=Tech,ou=Engineering",
-          "pref": 1
-        }
-      }
-    }
-  },
-  "figure-32": {
-    "title": "CATEGORIES Conversion Example",
-    "vcard": [
-      "CATEGORIES:internet,IETF,Industry,Information Technology"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "keywords": {
-        "internet": true,
-        "IETF": true,
-        "Industry": true,
-        "Information Technology": true
-      }
-    }
-  },
-  "figure-33": {
-    "title": "CREATED Conversion Example",
-    "vcard": [
-      "CREATED:19940930T143510Z"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "created": "1994-09-30T14:35:10Z"
-    }
-  },
-  "figure-34": {
-    "title": "NOTE Conversion Example",
-    "vcard": [
-      "NOTE;CREATED=20221123T150132Z;AUTHOR-NAME=\"John\":Office hours are from 0800 to 1715 EST\\, Mon-Fri."
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "notes": {
-        "NOTE-1": {
-          "note": "Office hours are from 0800 to 1715 EST, Mon-Fri.",
-          "created": "2022-11-23T15:01:32Z",
-          "author": {
-            "name": "John"
-          }
-        }
-      }
-    }
-  },
-  "figure-35": {
-    "title": "PRODID Conversion Example",
-    "vcard": [
-      "PRODID:ACME Contacts App version 1.23.5"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "prodId": "ACME Contacts App version 1.23.5"
-    }
-  },
-  "figure-36": {
-    "title": "REV Conversion Example",
-    "vcard": [
-      "REV:19951031T222710Z"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "updated": "1995-10-31T22:27:10Z"
-    }
-  },
-  "figure-37": {
-    "title": "SOUND Conversion Example",
-    "vcard": [
-      "SOUND:CID:JOHNQPUBLIC.19960229T080000.xyzMail@example.com"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "media": {
-        "SOUND-1": {
-          "kind": "sound",
-          "uri": "CID:JOHNQPUBLIC.19960229T080000.xyzMail@example.com"
-        }
-      }
-    }
-  },
-  "figure-38": {
-    "title": "UID Conversion Example",
-    "vcard": [
-      "UID:urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "uid": "urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
-    }
-  },
-  "figure-39": {
-    "title": "URL Conversion Example",
-    "vcard": [
-      "URL:https://example.org/restaurant.french/~chezchic.html"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "links": {
-        "LINK-1": {
-          "uri": "https://example.org/restaurant.french/~chezchic.html"
-        }
-      }
-    }
-  },
-  "figure-40": {
-    "title": "X-ABLabel Conversion Example",
-    "vcard": [
-      "item1.TEL;VALUE=uri:tel:+1-555-555-5555",
-      "item1.X-ABLabel:foo"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "phones": {
-        "p1": {
-          "number": "tel:+1-555-555-5555",
-          "label": "foo"
-        }
-      }
-    }
-  },
-  "figure-41": {
-    "title": "KEY Conversion Example",
-    "vcard": [
-      "KEY:https://www.example.com/keys/jdoe.cer"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "cryptoKeys": {
-        "KEY-1": {
-          "uri": "https://www.example.com/keys/jdoe.cer"
-        }
-      }
-    }
-  },
-  "figure-42": {
-    "title": "CALADRURI Conversion Example",
-    "vcard": [
-      "CALADRURI;PREF=1:mailto:janedoe@example.com",
-      "CALADRURI:https://example.com/calendar/jdoe"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "schedulingAddresses": {
-        "SCHEDULING-1": {
-          "uri": "mailto:janedoe@example.com",
-          "pref": 1
-        },
-        "SCHEDULING-2": {
-          "uri": "https://example.com/calendar/jdoe"
-        }
-      }
-    }
-  },
-  "figure-43": {
-    "title": "CALURI Conversion Example",
-    "vcard": [
-      "CALURI;PREF=1:https://cal.example.com/calA",
-      "CALURI;MEDIATYPE=text/calendar:https://ftp.example.com/calA.ics"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "calendars": {
-        "CAL-1": {
-          "kind": "calendar",
-          "uri": "https://cal.example.com/calA",
-          "pref": 1
-        },
-        "CAL-2": {
-          "kind": "calendar",
-          "uri": "https://ftp.example.com/calA.ics",
-          "mediaType": "text/calendar"
-        }
-      }
-    }
-  },
-  "figure-44": {
-    "title": "FBURL Conversion Example",
-    "vcard": [
-      "FBURL;PREF=1:https://www.example.com/busy/janedoe",
-      "FBURL;MEDIATYPE=text/calendar:https://example.com/busy/project-a.ifb"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "calendars": {
-        "FBURL-1": {
-          "kind": "freeBusy",
-          "uri": "https://www.example.com/busy/janedoe",
-          "pref": 1
-        },
-        "FBURL-2": {
-          "kind": "freeBusy",
-          "uri": "https://example.com/busy/project-a.ifb",
-          "mediaType": "text/calendar"
-        }
-      }
-    }
-  },
-  "figure-45": {
-    "title": "JSContact vCardProps Example",
-    "vcard": [
-      "item1.X-FOO;X-BAR=Hello:World!"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "vCardProps": [
-        [
-          "x-foo",
-          {
-            "x-bar": "Hello",
-            "group": "item1"
-          },
-          "unknown",
-          "World!"
-        ]
-      ]
-    }
-  },
-  "figure-46": {
-    "title": "JSContact vCardParams Example",
-    "vcard": [
-      "EMAIL;X-FOO=Bar:jane_doe@example.com"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "emails": {
-        "email1": {
-          "address": "jane_doe@example.com",
-          "vCardParams": {
-            "x-foo": "Bar"
-          }
-        }
-      }
-    }
-  },
-  "figure-47": {
-    "title": "JSContact vCardName Example",
-    "vcard": [
-      "IMPP:xmpp:alice@example.com"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "onlineServices": {
-        "os1": {
-          "uri": "xmpp:alice@example.com",
-          "vCardName": "impp"
-        }
-      }
-    }
-  },
-  "figure-48": {
-    "title": "Unknown Property Example",
-    "vcard": [
-      "JSPROP;JSPTR=\"someUnknownProperty\":true"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "someUnknownProperty": true
-    }
-  },
-  "figure-49": {
-    "title": "Vendor-Specific Property Conversion Example",
-    "vcard": [
-      "JSPROP;JSPTR=\"example.com:foo\":{\"bar\":1234}"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "example.com:foo": {
-        "bar": 1234
-      }
-    }
-  },
-  "figure-50": {
-    "title": "Nested Vendor-Specific Property Example with a Path Relative to Card",
-    "vcard": [
-      "TEL:tel:+33-01-23-45-67",
-      "JSPROP;JSPTR=\"phones/phone1/example.com:foo~1bar\":\"tux hux\""
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "phones": {
-        "phone1": {
-          "number": "tel:+33-01-23-45-67",
-          "example.com:foo/bar": "tux hux"
-        }
-      }
-    }
-  },
-  "figure-51": {
-    "title": "Example of a Secondary Positional Index",
-    "vcard": [
-      "N;JSCOMPS=\";1;0\":Doe;Jane;;;;;;",
-      "FN;DERIVED=TRUE:Jane Doe"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "name": {
-        "components": [
-          {
-            "kind": "given",
-            "value": "Jane"
-          },
-          {
-            "kind": "surname",
-            "value": "Doe"
-          }
-        ],
-        "isOrdered": true
-      }
-    }
-  },
-  "figure-52": {
-    "title": "Example of Positional Entries",
-    "vcard": [
-      "N;JSCOMPS=\";1;2;2,1;0;6;4,1\":Stevenson;John;Philip,Paul;;Jr.,M.D.;;Jr."
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "name": {
-        "components": [
-          {
-            "kind": "given",
-            "value": "John"
-          },
-          {
-            "kind": "given2",
-            "value": "Philip"
-          },
-          {
-            "kind": "given2",
-            "value": "Paul"
-          },
-          {
-            "kind": "surname",
-            "value": "Stevenson"
-          },
-          {
-            "kind": "generation",
-            "value": "Jr."
-          },
-          {
-            "kind": "credential",
-            "value": "M.D."
-          }
-        ],
-        "isOrdered": true
-      }
-    }
-  },
-  "figure-53": {
-    "title": "Example of Separator Entries",
-    "vcard": [
-      "ADR;JSCOMPS=\"s,\\, ;10;s, ;11;3\":;;54321 Oak St;Reston;;;;;;;54321;Oak St;;;;;;"
-    ],
-    "card": {
-      "@type": "Card",
-      "version": "2.0",
-      "addresses": {
-        "a1": {
-          "components": [
-            {
-              "kind": "number",
-              "value": "54321"
-            },
-            {
-              "kind": "separator",
-              "value": " "
-            },
-            {
-              "kind": "name",
-              "value": "Oak St"
-            },
-            {
-              "kind": "locality",
-              "value": "Reston"
-            }
-          ],
-          "defaultSeparator": ", ",
-          "isOrdered": true
-        }
-      }
-    }
-  }
+	"figure-01": {
+		"title": "Example of How to Preserve the Group Name in vCardParams during Conversion",
+		"vcard": [
+			"item1.TEL;VALUE=uri:tel:+1-555-555-5555"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"phones": {
+				"p1": {
+					"number": "tel:+1-555-555-5555",
+					"vCardParams": {
+						"group": "item1"
+					}
+				}
+			}
+		}
+	},
+	"figure-02": {
+		"title": "Example of How to Preserve the Group Name in vCardProps during Conversion",
+		"vcard": [
+			"item2.X-FOO:bar"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"vCardProps": [
+				[
+					"x-foo",
+					{
+						"group": "item2"
+					},
+					"unknown",
+					"bar"
+				]
+			]
+		}
+	},
+	"figure-03": {
+		"title": "LANGUAGE Conversion Example: One Dominant Language",
+		"vcard": [
+			"FN;LANGUAGE=EN:John Doe",
+			"TITLE;ALTID=1;LANGUAGE=EN:Boss",
+			"TITLE;ALTID=1;LANGUAGE=fr:Patron"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"language": "en",
+			"name": {
+				"full": "John Doe"
+			},
+			"titles": {
+				"t1": {
+					"name": "Boss"
+				}
+			},
+			"localizations": {
+				"fr": {
+					"titles/t1/name": "Patron"
+				}
+			}
+		}
+	},
+	"figure-04": {
+		"title": "LANGUAGE Conversion Example: Property without Language",
+		"vcard": [
+			"FN:John Doe",
+			"TITLE;ALTID=1:Boss",
+			"TITLE;ALTID=1;LANGUAGE=fr:Patron"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"name": {
+				"full": "John Doe"
+			},
+			"titles": {
+				"t1": {
+					"name": "Boss"
+				}
+			},
+			"localizations": {
+				"fr": {
+					"titles/t1/name": "Patron"
+				}
+			}
+		}
+	},
+	"figure-05": {
+		"title": "PHONETIC Conversion Example",
+		"vcard": [
+			"LANGUAGE:zh-Hant",
+			"N;ALTID=1;LANGUAGE=zh-Hant:孫;中山;文,逸仙;;",
+			"N;ALTID=1;PHONETIC=jyut;SCRIPT=Latn;LANGUAGE=yue:syun1;zung1saan1;man4,jat6sin1;;"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"language": "zh-Hant",
+			"name": {
+				"components": [
+					{
+						"kind": "surname",
+						"value": "孫"
+					},
+					{
+						"kind": "given",
+						"value": "中山"
+					},
+					{
+						"kind": "given2",
+						"value": "文"
+					},
+					{
+						"kind": "given2",
+						"value": "逸仙"
+					}
+				]
+			},
+			"localizations": {
+				"yue": {
+					"name/phoneticSystem": "jyut",
+					"name/phoneticScript": "Latn",
+					"name/components/0/phonetic": "syun1",
+					"name/components/1/phonetic": "zung1saan1",
+					"name/components/2/phonetic": "man4",
+					"name/components/3/phonetic": "jat6sin1"
+				}
+			}
+		}
+	},
+	"figure-06": {
+		"title": "PROP-ID Conversion Example",
+		"vcard": [
+			"TEL;PROP-ID=PHONE-A;VALUE=uri;PREF=1;TYPE=\"voice,home\":tel:+1-555-555-5555;ext=5555",
+			"TEL;PROP-ID=PHONE-B;VALUE=uri;TYPE=home:tel:+33-01-23-45-67"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"phones": {
+				"PHONE-A": {
+					"contexts": {
+						"private": true
+					},
+					"features": {
+						"voice": true
+					},
+					"number": "tel:+1-555-555-5555;ext=5555",
+					"pref": 1
+				},
+				"PHONE-B": {
+					"contexts": {
+						"private": true
+					},
+					"number": "tel:+33-01-23-45-67"
+				}
+			}
+		}
+	},
+	"figure-07": {
+		"title": "KIND Conversion Example",
+		"vcard": [
+			"KIND:individual"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"kind": "individual"
+		}
+	},
+	"figure-08": {
+		"title": "SOURCE Conversion Example",
+		"vcard": [
+			"SOURCE:https://dir.example.com/addrbook/jdoe/Jean%20Dupont.vcf"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"directories": {
+				"ENTRY-1": {
+					"kind": "entry",
+					"uri": "https://dir.example.com/addrbook/jdoe/Jean%20Dupont.vcf"
+				}
+			}
+		}
+	},
+	"figure-09": {
+		"title": "ANNIVERSARY, BDAY, BIRTHPLACE, DEATHDATE, and DEATHPLACE Conversion Example",
+		"vcard": [
+			"BDAY:19531015T231000Z",
+			"BIRTHPLACE:123 Main Street\\nAny Town, CA 91921-1234\\nU.S.A.",
+			"DEATHDATE:19960415",
+			"DEATHPLACE:5 Court Street\\nNew England, ND 58647\\nU.S.A.",
+			"ANNIVERSARY:19860201"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"anniversaries": {
+				"ANNIVERSARY-1": {
+					"kind": "birth",
+					"date": {
+						"@type": "Timestamp",
+						"utc": "1953-10-15T23:10:00Z"
+					},
+					"place": {
+						"full": "123 Main Street\nAny Town, CA 91921-1234\nU.S.A."
+					}
+				},
+				"ANNIVERSARY-2": {
+					"kind": "death",
+					"date": {
+						"year": 1996,
+						"month": 4,
+						"day": 15
+					},
+					"place": {
+						"full": "5 Court Street\nNew England, ND 58647\nU.S.A."
+					}
+				},
+				"ANNIVERSARY-3": {
+					"kind": "wedding",
+					"date": {
+						"year": 1986,
+						"month": 2,
+						"day": 1
+					}
+				}
+			}
+		}
+	},
+	"figure-10": {
+		"title": "FN Conversion Example",
+		"vcard": [
+			"FN:John Q. Public, Esq."
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"name": {
+				"full": "John Q. Public, Esq."
+			}
+		}
+	},
+	"figure-11": {
+		"title": "GRAMGENDER and PRONOUNS Conversion Example",
+		"vcard": [
+			"GRAMGENDER:NEUTER",
+			"PRONOUNS;PREF=2:they/them",
+			"PRONOUNS;PREF=1:xe/xir"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"speakToAs": {
+				"grammaticalGender": "neuter",
+				"pronouns": {
+					"PRONOUNS-1": {
+						"pronouns": "they/them",
+						"pref": 2
+					},
+					"PRONOUNS-2": {
+						"pronouns": "xe/xir",
+						"pref": 1
+					}
+				}
+			}
+		}
+	},
+	"figure-12": {
+		"title": "N Conversion Example",
+		"vcard": [
+			"N;SORT-AS=\"Stevenson,John Philip\":Stevenson;John;Philip,Paul;Dr.;Jr.,M.D.,A.C.P.;;Jr."
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"name": {
+				"components": [
+					{
+						"kind": "surname",
+						"value": "Stevenson"
+					},
+					{
+						"kind": "given",
+						"value": "John"
+					},
+					{
+						"kind": "given2",
+						"value": "Philip"
+					},
+					{
+						"kind": "given2",
+						"value": "Paul"
+					},
+					{
+						"kind": "title",
+						"value": "Dr."
+					},
+					{
+						"kind": "credential",
+						"value": "M.D."
+					},
+					{
+						"kind": "credential",
+						"value": "A.C.P."
+					},
+					{
+						"kind": "generation",
+						"value": "Jr."
+					}
+				],
+				"sortAs": {
+					"surname": "Stevenson",
+					"given": "John Philip"
+				}
+			}
+		}
+	},
+	"figure-13": {
+		"title": "NICKNAME Conversion Example",
+		"vcard": [
+			"NICKNAME:Johnny"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"nicknames": {
+				"NICK-1": {
+					"name": "Johnny"
+				}
+			}
+		}
+	},
+	"figure-14": {
+		"title": "PHOTO Conversion Example",
+		"vcard": [
+			"PHOTO:https://www.example.com/pub/photos/jqpublic.gif"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"media": {
+				"PHOTO-1": {
+					"kind": "photo",
+					"uri": "https://www.example.com/pub/photos/jqpublic.gif"
+				}
+			}
+		}
+	},
+	"figure-15": {
+		"title": "ADR Conversion Example",
+		"vcard": [
+			"ADR;TYPE=work;CC=US:;;54321 Oak St;Reston;VA;20190;USA;;;;54321;Oak St;;;;;;"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"addresses": {
+				"ADDR-1": {
+					"contexts": {
+						"work": true
+					},
+					"components": [
+						{
+							"kind": "number",
+							"value": "54321"
+						},
+						{
+							"kind": "name",
+							"value": "Oak St"
+						},
+						{
+							"kind": "locality",
+							"value": "Reston"
+						},
+						{
+							"kind": "region",
+							"value": "VA"
+						},
+						{
+							"kind": "postcode",
+							"value": "20190"
+						},
+						{
+							"kind": "country",
+							"value": "USA"
+						}
+					],
+					"countryCode": "US"
+				}
+			}
+		}
+	},
+	"figure-16": {
+		"title": "EMAIL Conversion Example",
+		"vcard": [
+			"EMAIL;TYPE=work:jqpublic@xyz.example.com",
+			"EMAIL;PREF=1:jane_doe@example.com"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"emails": {
+				"EMAIL-1": {
+					"contexts": {
+						"work": true
+					},
+					"address": "jqpublic@xyz.example.com"
+				},
+				"EMAIL-2": {
+					"address": "jane_doe@example.com",
+					"pref": 1
+				}
+			}
+		}
+	},
+	"figure-17": {
+		"title": "IMPP Conversion Example",
+		"vcard": [
+			"IMPP;PREF=1:xmpp:alice@example.com"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"onlineServices": {
+				"OS-1": {
+					"uri": "xmpp:alice@example.com",
+					"pref": 1,
+					"vCardName": "impp"
+				}
+			}
+		}
+	},
+	"figure-18": {
+		"title": "LANG Conversion Example",
+		"vcard": [
+			"LANG;TYPE=work;PREF=1:en",
+			"LANG;TYPE=work;PREF=2:fr",
+			"LANG;TYPE=home:fr"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"preferredLanguages": {
+				"LANG-1": {
+					"language": "en",
+					"contexts": {
+						"work": true
+					},
+					"pref": 1
+				},
+				"LANG-2": {
+					"language": "fr",
+					"contexts": {
+						"work": true
+					},
+					"pref": 2
+				},
+				"LANG-3": {
+					"language": "fr",
+					"contexts": {
+						"private": true
+					}
+				}
+			}
+		}
+	},
+	"figure-19": {
+		"title": "LANGUAGE Conversion Example",
+		"vcard": [
+			"LANGUAGE:de-AT"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"language": "de-AT"
+		}
+	},
+	"figure-20": {
+		"title": "SOCIALPROFILE Conversion Example",
+		"vcard": [
+			"SOCIALPROFILE;SERVICE-TYPE=Mastodon:https://example.com/@foo"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"onlineServices": {
+				"OS-1": {
+					"service": "Mastodon",
+					"uri": "https://example.com/@foo"
+				}
+			}
+		}
+	},
+	"figure-21": {
+		"title": "TEL Conversion Example",
+		"vcard": [
+			"TEL;VALUE=uri;PREF=1;TYPE=\"voice,home\":tel:+1-555-555-5555;ext=5555",
+			"TEL;VALUE=uri;TYPE=home:tel:+33-01-23-45-67"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"phones": {
+				"PHONE-1": {
+					"contexts": {
+						"private": true
+					},
+					"features": {
+						"voice": true
+					},
+					"number": "tel:+1-555-555-5555;ext=5555",
+					"pref": 1
+				},
+				"PHONE-2": {
+					"contexts": {
+						"private": true
+					},
+					"number": "tel:+33-01-23-45-67"
+				}
+			}
+		}
+	},
+	"figure-22": {
+		"title": "CONTACT-URI Conversion Example",
+		"vcard": [
+			"CONTACT-URI;PREF=1:mailto:contact@example.com"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"links": {
+				"CONTACT-1": {
+					"kind": "contact",
+					"uri": "mailto:contact@example.com",
+					"pref": 1
+				}
+			}
+		}
+	},
+	"figure-23": {
+		"title": "LOGO Conversion Example",
+		"vcard": [
+			"LOGO:https://www.example.com/pub/logos/abccorp.jpg"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"media": {
+				"LOGO-1": {
+					"kind": "logo",
+					"uri": "https://www.example.com/pub/logos/abccorp.jpg"
+				}
+			}
+		}
+	},
+	"figure-24": {
+		"title": "Group Example",
+		"vcard": [
+			"KIND:group",
+			"FN:The Doe family",
+			"MEMBER:urn:uuid:03a0e51f-d1aa-4385-8a53-e29025acd8af",
+			"MEMBER:urn:uuid:b8767877-b4a1-4c70-9acc-505d3819e519"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"kind": "group",
+			"name": {
+				"full": "The Doe family"
+			},
+			"uid": "urn:uuid:ab4310aa-fa43-11e9-8f0b-362b9e155667",
+			"members": {
+				"urn:uuid:03a0e51f-d1aa-4385-8a53-e29025acd8af": true,
+				"urn:uuid:b8767877-b4a1-4c70-9acc-505d3819e519": true
+			}
+		}
+	},
+	"figure-25": {
+		"title": "ORG Conversion Example",
+		"vcard": [
+			"ORG;SORT-AS=\"ABC\":ABC\\, Inc.;North American Division;Marketing"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"organizations": {
+				"ORG-1": {
+					"name": "ABC, Inc.",
+					"units": [
+						{
+							"name": "North American Division"
+						},
+						{
+							"name": "Marketing"
+						}
+					],
+					"sortAs": "ABC"
+				}
+			}
+		}
+	},
+	"figure-26": {
+		"title": "RELATED Conversion Example",
+		"vcard": [
+			"RELATED;TYPE=friend:urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6",
+			"RELATED;TYPE=contact:https://example.com/directory/john.vcf",
+			"RELATED;VALUE=text:Please contact my deputy John for any inquiries."
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"relatedTo": {
+				"urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6": {
+					"relation": {
+						"friend": true
+					}
+				},
+				"https://example.com/directory/john.vcf": {
+					"relation": {
+						"contact": true
+					}
+				},
+				"Please contact my deputy John for any inquiries.": {
+					"relation": {}
+				}
+			}
+		}
+	},
+	"figure-27": {
+		"title": "TITLE and ROLE Conversion Example",
+		"vcard": [
+			"TITLE:Research Scientist",
+			"group1.ROLE:Project Leader",
+			"group1.ORG:ABC, Inc."
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"titles": {
+				"TITLE-1": {
+					"kind": "title",
+					"name": "Research Scientist"
+				},
+				"TITLE-2": {
+					"kind": "role",
+					"name": "Project Leader",
+					"organizationId": "ORG-1"
+				}
+			},
+			"organizations": {
+				"ORG-1": {
+					"name": "ABC, Inc."
+				}
+			}
+		}
+	},
+	"figure-28": {
+		"title": "EXPERTISE Conversion Example",
+		"vcard": [
+			"EXPERTISE;LEVEL=beginner;INDEX=2:Chinese literature",
+			"EXPERTISE;INDEX=1;LEVEL=expert:chemistry"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"personalInfo": {
+				"PERSINFO-1": {
+					"kind": "expertise",
+					"value": "Chinese literature",
+					"level": "low",
+					"listAs": 2
+				},
+				"PERSINFO-2": {
+					"kind": "expertise",
+					"value": "chemistry",
+					"level": "high",
+					"listAs": 1
+				}
+			}
+		}
+	},
+	"figure-29": {
+		"title": "HOBBY Conversion Example",
+		"vcard": [
+			"HOBBY;INDEX=1;LEVEL=high:reading",
+			"HOBBY;INDEX=2;LEVEL=high:sewing"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"personalInfo": {
+				"PERSINFO-1": {
+					"kind": "hobby",
+					"value": "reading",
+					"level": "high",
+					"listAs": 1
+				},
+				"PERSINFO-2": {
+					"kind": "hobby",
+					"value": "sewing",
+					"level": "high",
+					"listAs": 2
+				}
+			}
+		}
+	},
+	"figure-30": {
+		"title": "INTEREST Conversion Example",
+		"vcard": [
+			"INTEREST;INDEX=1;LEVEL=medium:r&b music",
+			"INTEREST;INDEX=2;LEVEL=high:rock&roll music"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"personalInfo": {
+				"PERSINFO-1": {
+					"kind": "interest",
+					"value": "r&b music",
+					"level": "medium",
+					"listAs": 1
+				},
+				"PERSINFO-2": {
+					"kind": "interest",
+					"value": "rock&roll music",
+					"level": "high",
+					"listAs": 2
+				}
+			}
+		}
+	},
+	"figure-31": {
+		"title": "ORG-DIRECTORY Conversion Example",
+		"vcard": [
+			"ORG-DIRECTORY;INDEX=1:https://directory.mycompany.example.com",
+			"ORG-DIRECTORY;PREF=1:ldap://ldap.tech.example/o=Tech,ou=Engineering"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"directories": {
+				"DIRECTORY-1": {
+					"kind": "directory",
+					"uri": "https://directory.mycompany.example.com",
+					"listAs": 1
+				},
+				"DIRECTORY-2": {
+					"kind": "directory",
+					"uri": "ldap://ldap.tech.example/o=Tech,ou=Engineering",
+					"pref": 1
+				}
+			}
+		}
+	},
+	"figure-32": {
+		"title": "CATEGORIES Conversion Example",
+		"vcard": [
+			"CATEGORIES:internet,IETF,Industry,Information Technology"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"keywords": {
+				"internet": true,
+				"IETF": true,
+				"Industry": true,
+				"Information Technology": true
+			}
+		}
+	},
+	"figure-33": {
+		"title": "CREATED Conversion Example",
+		"vcard": [
+			"CREATED:19940930T143510Z"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"created": "1994-09-30T14:35:10Z"
+		}
+	},
+	"figure-34": {
+		"title": "NOTE Conversion Example",
+		"vcard": [
+			"NOTE;CREATED=20221123T150132Z;AUTHOR-NAME=\"John\":Office hours are from 0800 to 1715 EST\\, Mon-Fri."
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"notes": {
+				"NOTE-1": {
+					"note": "Office hours are from 0800 to 1715 EST, Mon-Fri.",
+					"created": "2022-11-23T15:01:32Z",
+					"author": {
+						"name": "John"
+					}
+				}
+			}
+		}
+	},
+	"figure-35": {
+		"title": "PRODID Conversion Example",
+		"vcard": [
+			"PRODID:ACME Contacts App version 1.23.5"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"prodId": "ACME Contacts App version 1.23.5"
+		}
+	},
+	"figure-36": {
+		"title": "REV Conversion Example",
+		"vcard": [
+			"REV:19951031T222710Z"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"updated": "1995-10-31T22:27:10Z"
+		}
+	},
+	"figure-37": {
+		"title": "SOUND Conversion Example",
+		"vcard": [
+			"SOUND:CID:JOHNQPUBLIC.19960229T080000.xyzMail@example.com"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"media": {
+				"SOUND-1": {
+					"kind": "sound",
+					"uri": "CID:JOHNQPUBLIC.19960229T080000.xyzMail@example.com"
+				}
+			}
+		}
+	},
+	"figure-38": {
+		"title": "UID Conversion Example",
+		"vcard": [
+			"UID:urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"uid": "urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6"
+		}
+	},
+	"figure-39": {
+		"title": "URL Conversion Example",
+		"vcard": [
+			"URL:https://example.org/restaurant.french/~chezchic.html"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"links": {
+				"LINK-1": {
+					"uri": "https://example.org/restaurant.french/~chezchic.html"
+				}
+			}
+		}
+	},
+	"figure-40": {
+		"title": "X-ABLabel Conversion Example",
+		"vcard": [
+			"item1.TEL;VALUE=uri:tel:+1-555-555-5555",
+			"item1.X-ABLabel:foo"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"phones": {
+				"p1": {
+					"number": "tel:+1-555-555-5555",
+					"label": "foo"
+				}
+			}
+		}
+	},
+	"figure-41": {
+		"title": "KEY Conversion Example",
+		"vcard": [
+			"KEY:https://www.example.com/keys/jdoe.cer"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"cryptoKeys": {
+				"KEY-1": {
+					"uri": "https://www.example.com/keys/jdoe.cer"
+				}
+			}
+		}
+	},
+	"figure-42": {
+		"title": "CALADRURI Conversion Example",
+		"vcard": [
+			"CALADRURI;PREF=1:mailto:janedoe@example.com",
+			"CALADRURI:https://example.com/calendar/jdoe"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"schedulingAddresses": {
+				"SCHEDULING-1": {
+					"uri": "mailto:janedoe@example.com",
+					"pref": 1
+				},
+				"SCHEDULING-2": {
+					"uri": "https://example.com/calendar/jdoe"
+				}
+			}
+		}
+	},
+	"figure-43": {
+		"title": "CALURI Conversion Example",
+		"vcard": [
+			"CALURI;PREF=1:https://cal.example.com/calA",
+			"CALURI;MEDIATYPE=text/calendar:https://ftp.example.com/calA.ics"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"calendars": {
+				"CAL-1": {
+					"kind": "calendar",
+					"uri": "https://cal.example.com/calA",
+					"pref": 1
+				},
+				"CAL-2": {
+					"kind": "calendar",
+					"uri": "https://ftp.example.com/calA.ics",
+					"mediaType": "text/calendar"
+				}
+			}
+		}
+	},
+	"figure-44": {
+		"title": "FBURL Conversion Example",
+		"vcard": [
+			"FBURL;PREF=1:https://www.example.com/busy/janedoe",
+			"FBURL;MEDIATYPE=text/calendar:https://example.com/busy/project-a.ifb"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"calendars": {
+				"FBURL-1": {
+					"kind": "freeBusy",
+					"uri": "https://www.example.com/busy/janedoe",
+					"pref": 1
+				},
+				"FBURL-2": {
+					"kind": "freeBusy",
+					"uri": "https://example.com/busy/project-a.ifb",
+					"mediaType": "text/calendar"
+				}
+			}
+		}
+	},
+	"figure-45": {
+		"title": "JSContact vCardProps Example",
+		"vcard": [
+			"item1.X-FOO;X-BAR=Hello:World!"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"vCardProps": [
+				[
+					"x-foo",
+					{
+						"x-bar": "Hello",
+						"group": "item1"
+					},
+					"unknown",
+					"World!"
+				]
+			]
+		}
+	},
+	"figure-46": {
+		"title": "JSContact vCardParams Example",
+		"vcard": [
+			"EMAIL;X-FOO=Bar:jane_doe@example.com"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"emails": {
+				"email1": {
+					"address": "jane_doe@example.com",
+					"vCardParams": {
+						"x-foo": "Bar"
+					}
+				}
+			}
+		}
+	},
+	"figure-47": {
+		"title": "JSContact vCardName Example",
+		"vcard": [
+			"IMPP:xmpp:alice@example.com"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"onlineServices": {
+				"os1": {
+					"uri": "xmpp:alice@example.com",
+					"vCardName": "impp"
+				}
+			}
+		}
+	},
+	"figure-48": {
+		"title": "Unknown Property Example",
+		"vcard": [
+			"JSPROP;JSPTR=\"someUnknownProperty\":true"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"someUnknownProperty": true
+		}
+	},
+	"figure-49": {
+		"title": "Vendor-Specific Property Conversion Example",
+		"vcard": [
+			"JSPROP;JSPTR=\"example.com:foo\":{\"bar\":1234}"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"example.com:foo": {
+				"bar": 1234
+			}
+		}
+	},
+	"figure-50": {
+		"title": "Nested Vendor-Specific Property Example with a Path Relative to Card",
+		"vcard": [
+			"TEL:tel:+33-01-23-45-67",
+			"JSPROP;JSPTR=\"phones/phone1/example.com:foo~1bar\":\"tux hux\""
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"phones": {
+				"phone1": {
+					"number": "tel:+33-01-23-45-67",
+					"example.com:foo/bar": "tux hux"
+				}
+			}
+		}
+	},
+	"figure-51": {
+		"title": "Example of a Secondary Positional Index",
+		"vcard": [
+			"N;JSCOMPS=\";1;0\":Doe;Jane;;;;;;",
+			"FN;DERIVED=TRUE:Jane Doe"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"name": {
+				"components": [
+					{
+						"kind": "given",
+						"value": "Jane"
+					},
+					{
+						"kind": "surname",
+						"value": "Doe"
+					}
+				],
+				"isOrdered": true
+			}
+		}
+	},
+	"figure-52": {
+		"title": "Example of Positional Entries",
+		"vcard": [
+			"N;JSCOMPS=\";1;2;2,1;0;6;4,1\":Stevenson;John;Philip,Paul;;Jr.,M.D.;;Jr."
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"name": {
+				"components": [
+					{
+						"kind": "given",
+						"value": "John"
+					},
+					{
+						"kind": "given2",
+						"value": "Philip"
+					},
+					{
+						"kind": "given2",
+						"value": "Paul"
+					},
+					{
+						"kind": "surname",
+						"value": "Stevenson"
+					},
+					{
+						"kind": "generation",
+						"value": "Jr."
+					},
+					{
+						"kind": "credential",
+						"value": "M.D."
+					}
+				],
+				"isOrdered": true
+			}
+		}
+	},
+	"figure-53": {
+		"title": "Example of Separator Entries",
+		"vcard": [
+			"ADR;JSCOMPS=\"s,\\, ;10;s, ;11;3\":;;54321 Oak St;Reston;;;;;;;54321;Oak St;;;;;;"
+		],
+		"card": {
+			"@type": "Card",
+			"version": "2.0",
+			"addresses": {
+				"a1": {
+					"components": [
+						{
+							"kind": "number",
+							"value": "54321"
+						},
+						{
+							"kind": "separator",
+							"value": " "
+						},
+						{
+							"kind": "name",
+							"value": "Oak St"
+						},
+						{
+							"kind": "locality",
+							"value": "Reston"
+						}
+					],
+					"defaultSeparator": ", ",
+					"isOrdered": true
+				}
+			}
+		}
+	}
 }
