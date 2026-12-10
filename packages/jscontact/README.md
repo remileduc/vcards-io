@@ -4,12 +4,13 @@
 JSContact 2.0 (RFC 9553 as updated by RFC 9982) in TypeScript: the types
 of a Card, a validator that is the runtime form of those types, JSON
 Pointer, PatchObject and localizations, the reader and writer of a JSON
-backup of Cards, and a structured diff of two Cards. Vanilla TypeScript,
-ES2025, no runtime dependency.
+backup of Cards, a structured diff of two Cards and their merge. Vanilla
+TypeScript, ES2025, no runtime dependency.
 Part of [vcards-io](https://github.com/remileduc/vcards-io); the full
 specification is `docs/plan.md` at the repository root.
 
-Card matching and merge are planned (milestone 4.5) and not there yet.
+Matching the Cards of two backups is planned (milestone 4.5) and not
+there yet.
 
 Install
 -------
@@ -223,6 +224,73 @@ then names the new Id.
 under one is left out. It is `["/updated"]` by default; pass `[]` to
 compare everything.
 
+Merge
+-----
+
+`mergeCards(a, b, options?)` makes one Card of two that are the same
+contact. Two backups have no common ancestor, so it is a union: it
+starts from a copy of `a` and takes what `b` has, the entries of the Id
+maps paired as in the diff. Neither Card is changed, and the merged one
+shares nothing with them.
+
+```ts
+const { card, conflicts, preferred, issues } = mergeCards(stored, imported);
+```
+
+| What both Cards hold           | In the merged Card                       |
+| ------------------------------ | ---------------------------------------- |
+| an Id map, `relatedTo`         | a pair of entries member by member; an   |
+|                                | entry only `b` has after those of `a`    |
+| an object (`name`, an author)  | member by member                         |
+| a set, `sortAs`, `vCardParams` | key by key                               |
+| `localizations`                | language by language, a PatchObject as   |
+|                                | one value                                |
+| `vCardProps`                   | an entry of `b` is added unless `a` has  |
+|                                | an equal one                             |
+| a string, a number, a boolean, | one value: a conflict when the two       |
+| a list, one this version does  | differ                                   |
+| not know                       |                                          |
+
+A value only one Card has is taken. A value the two disagree on is a
+conflict: the merged Card keeps the one of `a`, of `b` with
+`prefer: "b"`, and `prefer: "newer"` keeps the side whose `updated` is
+the later, `a` when either has none, when one is not a date and time
+with `Z` or an offset, or when they are equal. `preferred` says
+which side it was. A list is never merged by element: half the
+components of each Card are a name nobody wrote.
+
+Every conflict is returned, as a `Change` from `a` to `b` whichever side
+was kept: `before` is a copy of the value of `a`, not that value itself
+as in a diff, `after` the value of `b` under the Ids of the merged
+Card. It is a `replace` at a path the merged Card has, with one
+exception. When the `components` of a name or an address
+differ, `isOrdered`, `defaultSeparator`, `phoneticScript` and
+`phoneticSystem` come from the side kept and no other, and each that
+differs is a conflict too: a `remove` when only `a` has it, an `add`
+when only `b` has it. To take the other side of a conflict, apply the
+change when `preferred` is `"a"`, undo it when it is `"b"`
+(`jsonPointer.set` or `jsonPointer.remove`), and take those of one
+name or address together.
+
+`version`, `uid`, `created`, `updated` and `prodId` are the record of
+the Card, not of the contact: the merged Card has those of `a`, of `b`
+where `a` has none, and they are never a conflict.
+
+The merged Card is validated. Two Cards under the cap of 100 000 values
+can make one over it: `card` is then `null` and `issues` has the errors
+of the validator; it is empty otherwise.
+
+Not reconciled: `pref` (the merged Card may have two phones of `pref`
+1), the group names of `vCardParams` and `vCardProps`, the keys of
+`members` and `relatedTo`, which are uids of other Cards, and a
+localization patch that points into a list, at a `vCardProps` entry or
+into a property this version does not know: the value kept may be the
+one of the other Card. Two language tags that differ by case
+(`fr-FR`, `fr-fr`) are kept as two languages, and `localize` reads the
+first. When `a` has several entries of one identity (the same number
+twice) and the entry of `b` equals none of them, what `b` adds goes to
+the first.
+
 Exports
 -------
 
@@ -257,7 +325,9 @@ and is a minor release.
 
 The rest is exported for the sibling `@vcards-io` packages and carries no
 stability promise. It is the vocabulary of the phone importers, which may
-change in any release; pin an exact version if you depend on it.
+change in any release, and the merge, whose result may still change
+until the application has used it; pin an exact version if you depend
+on it.
 
 | For sibling packages | Exports                                             |
 | -------------------- | --------------------------------------------------- |
@@ -266,6 +336,7 @@ change in any release; pin an exact version if you depend on it.
 | Dates                | `ANNIVERSARY_OTHER`                                 |
 | Relations            | `VENDOR_RELATIONS`, `VendorRelation`                |
 | Generated Ids        | `ID_PREFIXES`, `IdCollection`                       |
+| Merge                | `mergeCards`, `MergeOptions`, `MergeResult`         |
 
 Ids are never random: `nextId(map, prefix)` gives the smallest unused
 `<prefix><n>`, so the same input gives the same Card; the prefix starts

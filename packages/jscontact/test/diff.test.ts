@@ -2,7 +2,6 @@ import { describe, expect, test } from "vitest";
 import { alignCards, canonical } from "../src/align.js";
 import {
 	type Card,
-	type Change,
 	diffCards,
 	ID_PREFIXES,
 	type IdCollection,
@@ -12,23 +11,13 @@ import {
 } from "../src/index.js";
 import { emailKey, phoneKey, textKey } from "../src/keys.js";
 import { PROPERTIES } from "../src/schema.js";
+import { card, frozen, told } from "./helpers/card-cases.js";
 import { pathOf, pointer } from "./helpers/id-cases.js";
-
-const CARD = { "@type": "Card", version: "2.0" } as const;
-const card = (properties: Partial<Card> = {}): Card => ({ ...CARD, ...properties });
 
 /** A Card with entries of one Id map, of any collection: the test says what each entry is. */
 function holding(collection: IdCollection, entries: Record<string, unknown>): Card {
 	const held = collection === "pronouns" ? { pronouns: entries } : entries;
-	return { ...CARD, [pathOf(collection)[0] ?? collection]: held } as Card;
-}
-
-/** Each change as one line, where the values do not matter. */
-const told = (changes: Change[]): string[] => changes.map(({ op, path }) => `${op} ${path}`);
-
-function frozen<T>(value: T): T {
-	if (typeof value === "object" && value !== null) Object.values(value).forEach(frozen);
-	return Object.freeze(value);
+	return { ...card(), [pathOf(collection)[0] ?? collection]: held } as Card;
 }
 
 describe("the keys values are compared by", () => {

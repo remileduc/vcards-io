@@ -1214,7 +1214,8 @@ removeEntry(card: Card, collection: IdCollection, id: Id): boolean
 diffCards(a: Card, b: Card, opts?: DiffOptions): Change[]
 // DiffOptions = { ignore?: readonly string[] }   JSON Pointers, each with what is under it; default ['/updated']
 // Change = { path: string; op: 'add' | 'remove' | 'replace'; before?: unknown; after?: unknown }
-mergeCards(a: Card, b: Card, opts?: { prefer?: 'a' | 'b' | 'newer' }): MergeResult
+mergeCards(a: Card, b: Card, opts?: MergeOptions): MergeResult
+// MergeOptions = { prefer?: 'a' | 'b' | 'newer' }
 // MergeResult = { card: Card | null; conflicts: Change[]; preferred: 'a' | 'b'; issues: CardIssue[] }
 
 // One backup against another
@@ -1488,7 +1489,7 @@ taken back with one `jsonPointer.set(card, path, after)`.
   the Card under. The app stamps `updated` when it stores the result.
 - **`prefer`.** `'a'` by default. `'newer'` compares `updated` as dates
   (`Date.parse`); when either Card has none (every Android export), when
-  one does not read or when both are equal it is `'a'`. `preferred` says
+  one does not read (As built, below) or when both are equal it is `'a'`. `preferred` says
   which side it was. For two Android backups the date that means
   something is the file's, which only the app knows and passes as `'a'`
   or `'b'`.
@@ -1497,6 +1498,102 @@ taken back with one `jsonPointer.set(card, path, after)`.
   would not read back. `mergeCards` validates what it made: on an error
   `card` is `null`, `issues` holds the validator's errors and the caller
   keeps both Cards. No code of its own: `issues` is empty otherwise.
+
+  As built (checkpoint 3, `merge.ts`):
+  - **The walk.** A copy of A is filled from `alignCards(a, b)`, read by
+    the property table as the diff reads it, with two differences: a
+    list is one value at any length, and a property A lacks is taken
+    whole, not member by member. The properties of A keep their order;
+    those only B has follow in the order of RFC 9553, the unknown ones
+    by name. The record of the Card is taken out of the copy of B,
+    where A has it, before the walk.
+  - **A conflict is a difference the diff tells.** Two single values
+    are compared by their canonical string, so two lists that differ by
+    an implied `@type` or the order of their keys are no conflict. The
+    conflicts come in the order of the diff, and are the same whichever
+    side is preferred. `before` is a copy of A's value and `after` the
+    value of the copy of B: neither is an object of the merged Card,
+    which shares nothing with `a` or `b` either.
+  - **Components settle what describes them, and a conflict is then
+    not always a `replace`.** When both sides have `components` and they
+    differ, the merged Name or Address has `isOrdered`,
+    `defaultSeparator`, `phoneticScript` and `phoneticSystem` as the
+    side kept has them, and no other: a describer only the other side
+    has is not taken. Each of the four that differs is a conflict, told
+    as the diff tells it: `replace`, `remove` when only A has it, `add`
+    when only B has it. Such a path is in the merged Card when the side
+    preferred has the value. So the caller that takes the other side of
+    a conflict applies the change when A was preferred (`set` to
+    `after`, `remove` for a `remove`) and undoes it when B was (`set`
+    to `before`, `remove` for an `add`); `set` with no value removes
+    nothing. The conflicts of one such object go together: taken one
+    at a time they make the name nobody wrote. When the components
+    agree, or one side alone has them, a describer is a value like
+    another. `full` and `sortAs` are not describers: where one side
+    has none, the other's is taken beside components that may not be
+    its own (open, see M4.5 item 3).
+  - **An empty map or object of B is taken as B wrote it** where A has
+    none (left by checkpoint 2): a patch of B that lands in it still
+    applies in the merged Card. Nothing looks for such a patch first;
+    a backup leaves the empty maps of a Card without patches out
+    anyway (`normalizeCard`).
+  - **No rule for a date.** The date of an Anniversary is in its
+    identity, so two entries that pair have the same one, and merging
+    it member by member changes nothing. Two anniversaries of the same
+    kind and another date are two entries of the merged Card.
+  - **`prefer`.** The dates are compared as instants: an `updated`
+    with an offset is read as such. One that reads is a date, `T`, a
+    time, and `Z` or an offset, checked before `Date.parse`: the
+    validator takes any string, and V8 finds a date in `backup 2030`
+    where another engine may find none. One without `Z` or offset
+    does not read either, since `Date.parse` takes it in the time zone
+    of the machine. A `prefer` that is none of the three throws a
+    `RangeError`.
+  - **The order of B.** An entry only B has goes after those of A,
+    unless its Id is of digits only: an object lists those first, as
+    in the diff.
+  - **A Title that names no organization.** The alignment gives the Id
+    such a Title of B names another one than an entry of A has
+    (checkpoint 2): nothing says it is that organization. Paired with a
+    Title of A that names one, it is a conflict on `organizationId`, and
+    `prefer: 'b'` keeps the name of nothing, as B had it. Only a Card
+    edited by hand has one: `removeEntry` takes the references along.
+  - **No Card.** When the validator refuses the result, `conflicts` is
+    still what the two Cards disagree on; `issues` is the validator's
+    list as it is. The cap of 1024 characters on a path does it too:
+    an Id of A of 255 characters over a long member of B.
+  - **A patch is not followed into a value the other side won.** The
+    PatchObject of a language is kept whole from the Card that has it,
+    while a list it points into may be the other Card's: a patch
+    `name/components/1/value` of B then changes a component of A, or
+    is refused by `localize` when A's list is shorter. So does
+    `vCardProps/0` of B, whose entries stand after those of A. And an
+    empty map inside an element of a list is not taken when the two
+    lists are otherwise equal. A property this version does not know
+    is one value too: a patch of B into B's object no longer applies
+    (`patch-parent-missing`) when A's value, which is no object, was
+    kept; the conflict on the property tells it. All four need a Card
+    with localizations that patch into a list or an unknown property,
+    which `convert` never writes: it joins `jscomps` in "Not followed"
+    below.
+  - **A language written two ways is two languages.** `localizations`
+    are united by the tag as written, and `localize` reads a tag
+    without case and takes the first: of `fr-FR` in A and `fr-fr` in
+    B, both are kept, with no conflict, and B's is never read, even
+    preferred. The diff reads the tags as written too. Left until a
+    backup has the case: `convert` writes no `localizations`.
+  - **Several entries of one identity.** The pairing is the
+    alignment's, first with first. When A has one number twice and
+    the entry of B equals neither, the members of B go to the first,
+    which may not be the entry they are about, and the only conflict
+    is one on the number if it is written another way. Merged again
+    with A, such a Card may change: a merged entry that now equals
+    another entry of A pairs with that one. Choosing the entry that
+    shares the most members compares each with each, which the linear
+    pairing rules out, and taking them in the order of A still fails
+    the case that showed it (code review of 2026-12-10). Left for a
+    real pair of backups to ask; the fuzz edits one entry at a time
+    and makes no such pair.
 - **Not followed** (decision of 2026-12-04). A Card names things by more
   than Ids, and the rename leaves these alone: the group of
   `vCardParams.group` and of a `vCardProps` entry (`item1` in both
@@ -2625,6 +2722,30 @@ needs the first two only.
    the Card, the result validated. Exit: the merged Card is valid or
    `null` on every pair of fixture Cards; `diffCards(a, merged)` removes
    nothing; `mergeCards(a, a)` equals `a`.
+   Done 2026-12-10 ("Match, diff, merge", "As built (checkpoint 3)";
+   decisions.md). `merge.ts`; `mergeCards`, `MergeOptions` and
+   `MergeResult` are exported, in the second tier. What the spec did
+   not say: that a conflict over components carries its describers and
+   may then be an `add` or a `remove`, that a conflict is judged by the
+   canonical string, and what a Title naming no organization becomes.
+   The exit holds on the 181 Cards on disk, every pair once: all valid,
+   nothing of the side preferred lost. Each rule fails a test when
+   taken out of the code, 50 of them.
+   The cold review found no fault in the union, the conflicts, the
+   Ids, what is shared or the validation, on 60 000 pairs of Cards, and
+   a linear cost. It found the patches that are not followed (above),
+   four rules no test held and a fuzz that could not fail for the side
+   not preferred: all tested since, the fuzz by switching every
+   conflict of one merged Card and finding the other.
+   Open, for the user: whether `full` and `sortAs` of a Name are
+   settled with its components as the four describers are. Today B's
+   `full` is taken beside A's components when A has no `full`, without
+   a conflict. No phone export lacks FN, so it waits for the answer.
+   The same question holds for a describer when one side alone has
+   components: B's `isOrdered` is taken beside A's components today.
+   Left to M6: the import dialog shows the conflicts and takes the
+   other side of one as said above; it rewrites the `members` and
+   `relatedTo` keys that named the `uid` dropped, and stamps `updated`.
 4. **Matching and freeze.** The line of `display-name.ts` with its
    source, the three keys, the five passes, the ambiguous cards,
    `diffCardSets`. Exit: the table of edits and the invariant on every

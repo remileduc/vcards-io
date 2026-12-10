@@ -1,16 +1,15 @@
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { alignCards } from "../src/align.js";
-import { renameIds } from "../src/ids.js";
+import { type Change, diffCards, jsonEqual, jsonPointer, validateCard } from "../src/index.js";
+import { assertHarmless } from "./helpers/arbitraries.js";
 import {
-	type Card,
-	type Change,
-	diffCards,
-	jsonEqual,
-	jsonPointer,
-	validateCard,
-} from "../src/index.js";
-import { assertHarmless, memberPaths } from "./helpers/arbitraries.js";
+	anyRewriting,
+	editedCase as edits,
+	hasTwins,
+	hostileCard,
+	rotated,
+} from "./helpers/card-cases.js";
 import {
 	COLLECTIONS,
 	fixtureCards,
@@ -23,67 +22,6 @@ import {
 
 /** Every change, `updated` included. */
 const ALL = { ignore: [] };
-
-const idsOf = (card: Card): string[][] =>
-	COLLECTIONS.map((collection) => Object.keys(mapOf(card, collection) ?? {}));
-
-/**
- * A copy of the Card written another way: each Id map listed as `orders` says, each entry under
- * the Id `names` gives it, collection by collection.
- */
-function rewritten(card: Card, orders: string[][], names: string[][]): Card {
-	const copy = structuredClone(card);
-	for (const [index, collection] of COLLECTIONS.entries()) {
-		const map = mapOf(copy, collection);
-		const ids = Object.keys(map ?? {});
-		if (map === undefined) continue;
-		const entries = (orders[index] ?? []).map((id) => [id, map[id]] as const);
-		for (const id of ids) delete map[id];
-		for (const [id, entry] of entries) map[id] = entry;
-		const renamed = new Map(ids.map((id, at) => [id, names[index]?.[at] ?? id]));
-		expect(renameIds(copy, collection, renamed)).toBe(true);
-	}
-	return copy;
-}
-
-/** The copy that changes the most: maps listed backwards, each entry with the Id of the next. */
-function rotated(card: Card): Card {
-	const ids = idsOf(card);
-	return rewritten(
-		card,
-		ids.map((map) => map.toReversed()),
-		ids.map((map) => [...map.slice(1), ...map.slice(0, 1)]),
-	);
-}
-
-/** Any such copy: the Ids of a map dealt again among its entries, some replaced by new ones. */
-function anyRewriting(card: Card): fc.Arbitrary<Card> {
-	const plans = idsOf(card).map((ids) => {
-		const dealt = fc.shuffledSubarray(ids, { minLength: ids.length });
-		const isNew = fc.array(fc.boolean(), { minLength: ids.length, maxLength: ids.length });
-		return fc.record({
-			order: dealt,
-			names: fc
-				.tuple(dealt, isNew)
-				.map(([own, flags]) => own.map((id, at) => (flags[at] ? `new-${at}` : id))),
-		});
-	});
-	return fc.tuple(...plans).map((maps) =>
-		rewritten(
-			card,
-			maps.map(({ order }) => order),
-			maps.map(({ names }) => names),
-		),
-	);
-}
-
-/** Two entries of one map that nothing tells apart: which one a patch is about is not known. */
-function hasTwins(card: Card): boolean {
-	return COLLECTIONS.some((collection) => {
-		const entries = Object.values(mapOf(card, collection) ?? {});
-		return entries.some((entry, at) => entries.slice(0, at).some((o) => jsonEqual(o, entry)));
-	});
-}
 
 const counted = (changes: Change[], op: Change["op"]): number =>
 	changes.filter((change) => change.op === op).length;
@@ -125,40 +63,6 @@ describe("a fixture Card against itself written another way", () => {
 });
 
 describe("a fixture Card against a copy with one edit", () => {
-	// An `@type` the schema implies may go without a change, and no Card has another version.
-	const editable = (card: Card): string[][] =>
-		memberPaths(card).filter((tokens) => tokens.at(-1) !== "@type" && tokens[0] !== "version");
-
-	/** The member replaced by another value of its type; false for what has no other. */
-	function replace(card: Card, path: string): boolean {
-		const value = jsonPointer.get(card, path);
-		if (typeof value === "string") return jsonPointer.set(card, path, `${value}~`);
-		if (typeof value === "number") return jsonPointer.set(card, path, value + 1);
-		return typeof value === "boolean" && jsonPointer.set(card, path, !value);
-	}
-
-	const edits = fc
-		.constantFrom(...fixtureCards.filter((card) => editable(card).length > 0))
-		.chain((card) =>
-			fc.record({
-				card: fc.constant(card),
-				path: fc.constantFrom(...editable(card)).map(pointer),
-				isRemoval: fc.boolean(),
-			}),
-		)
-		.map(({ card, path, isRemoval }) => {
-			const edited = structuredClone(card);
-			const removed = jsonPointer.get(edited, path);
-			const isDone = isRemoval ? jsonPointer.remove(edited, path) : replace(edited, path);
-			// An empty map or object is the same as none: taking one out is no change.
-			const isNothing = isRemoval && jsonEqual(removed, {});
-			return { card, edited, path, isEdit: isDone && !isNothing };
-		})
-		.filter(({ edited, isEdit }) => isEdit && validateCard(edited).card !== null)
-		.chain(({ card, edited, path }) =>
-			anyRewriting(edited).map((copy) => ({ card, copy, path })),
-		);
-
 	test("the edit is told, each change with the value of the Card it points into", () => {
 		fc.assert(
 			fc.property(edits, ({ card, copy }) => {
@@ -216,58 +120,6 @@ describe("a fixture Card against a copy with one edit", () => {
 });
 
 describe("valid Cards whose Ids are the names a prototype answers to", () => {
-	const NAMES = ["a", "b", "1", "tel1", "org1", "constructor", "toString", "valueOf", "length"];
-	const name = fc.constantFrom(...NAMES);
-	const map = <T>(entry: fc.Arbitrary<T>) => fc.dictionary(name, entry, { maxKeys: 4 });
-	const phone = fc.record(
-		{ number: fc.constantFrom("1", "2", "x"), label: fc.constantFrom("l", "m") },
-		{ requiredKeys: ["number"] },
-	);
-	// A name of "" has no identity.
-	const organization = fc.record({ name: fc.constantFrom("ACME", "Other", "") });
-	const title = fc.record(
-		{ name: fc.constantFrom("Boss", "Writer"), organizationId: name },
-		{ requiredKeys: ["name"] },
-	);
-	const pronouns = fc.record({ pronouns: fc.constantFrom("they", "xe") });
-	const maps = ["phones", "organizations", "titles", "speakToAs/pronouns"];
-	const patchKey = fc.oneof(
-		fc.constantFrom(...maps, "speakToAs"),
-		fc
-			.tuple(fc.constantFrom(...maps), fc.oneof(name, fc.constant("__proto__")))
-			.map((tokens) => tokens.join("/")),
-		name.map((id) => `titles/${id}/organizationId`),
-		fc.tuple(name, name).map(([id, last]) => `phones/${id}/${last}`),
-	);
-	const patchValue = fc.oneof(
-		map(phone),
-		map(title),
-		phone,
-		title,
-		name,
-		fc.record({ pronouns: map(pronouns) }),
-		fc.constant(null),
-	);
-	const hostileCard: fc.Arbitrary<Card> = fc
-		.record(
-			{
-				phones: map(phone),
-				organizations: map(organization),
-				titles: map(title),
-				speakToAs: fc.record({ pronouns: map(pronouns) }),
-				keywords: fc.dictionary(name, fc.constant(true), { maxKeys: 3 }),
-				localizations: fc.dictionary(
-					fc.constantFrom("fr", "ja"),
-					fc.dictionary(patchKey, patchValue, { maxKeys: 5 }),
-				),
-			},
-			{ requiredKeys: [] },
-		)
-		// JSON.parse makes plain objects, where fast-check may make some without a prototype.
-		.map((properties) =>
-			JSON.parse(JSON.stringify({ "@type": "Card", version: "2.0", ...properties })),
-		);
-
 	test("the Ids of B are always renamed, nothing throws or reaches a prototype", () => {
 		assertHarmless(
 			fc.property(hostileCard, hostileCard, (a, b) => {

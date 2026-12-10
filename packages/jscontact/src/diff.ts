@@ -11,7 +11,7 @@ export interface Change {
 	/** JSON Pointer from the root of the Card: into A, or for what only B has into their merge. */
 	path: string;
 	op: "add" | "remove" | "replace";
-	/** The value of A, itself and no copy; an `add` has none. */
+	/** The value of A: itself in a diff, a copy in a conflict of a merge; an `add` has none. */
 	before?: unknown;
 	/** The value of B, in a copy of B that has the Ids of A; a `remove` has none. */
 	after?: unknown;
@@ -24,7 +24,7 @@ export interface DiffOptions {
 
 const DEFAULT_IGNORE: readonly string[] = ["/updated"];
 
-type ObjectTypes = readonly [ObjectType, ...ObjectType[]];
+export type ObjectTypes = readonly [ObjectType, ...ObjectType[]];
 type Side = Readonly<Record<string, unknown>>;
 
 /**
@@ -74,7 +74,8 @@ function diffValue(
 	}
 }
 
-function diffSingle(a: unknown, b: unknown, path: string, changes: Change[]): void {
+/** One value against another: the change that tells them apart, when one does. */
+export function diffSingle(a: unknown, b: unknown, path: string, changes: Change[]): void {
 	if (jsonEqual(a, b)) return;
 	if (a === undefined) changes.push({ path, op: "add", after: b });
 	else if (b === undefined) changes.push({ path, op: "remove", before: a });
@@ -93,15 +94,20 @@ function diffEntry(
 	else diffSingle(a, b, path, changes);
 }
 
-/** Member by member: the properties of the table in its order, then the others by name. */
-function diffObject(a: Side, b: Side, types: ObjectTypes, path: string, changes: Change[]): void {
-	// One type for both: entries are paired with their date, the one object of several types.
-	const shapes = PROPERTIES[typeOf(a, types)];
+/** The properties two objects hold: those of the table in its order, then the others by name. */
+export function heldNames(shapes: Readonly<Record<string, Shape>>, a: Side, b: Side): string[] {
 	const isHeld = (name: string) => Object.hasOwn(a, name) || Object.hasOwn(b, name);
 	const unknown = [...new Set([...Object.keys(a), ...Object.keys(b)])]
 		.filter((name) => !Object.hasOwn(shapes, name))
 		.sort();
-	for (const name of [...Object.keys(shapes).filter(isHeld), ...unknown]) {
+	return [...Object.keys(shapes).filter(isHeld), ...unknown];
+}
+
+/** Member by member, in the order of `heldNames`. */
+function diffObject(a: Side, b: Side, types: ObjectTypes, path: string, changes: Change[]): void {
+	// One type for both: entries are paired with their date, the one object of several types.
+	const shapes = PROPERTIES[typeOf(a, types)];
+	for (const name of heldNames(shapes, a, b)) {
 		// An `@type` that repeats what the schema says is none.
 		const read = (side: Side): unknown => {
 			const value = member(side, name);
@@ -131,14 +137,14 @@ function diffMap(
 	}
 }
 
-function tally(keys: readonly string[]): Map<string, number> {
+export function tally(keys: readonly string[]): Map<string, number> {
 	const counts = new Map<string, number>();
 	for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1);
 	return counts;
 }
 
 /** Takes one of `key` out of the tally; false when none is left. */
-function take(counts: Map<string, number>, key: string): boolean {
+export function take(counts: Map<string, number>, key: string): boolean {
 	const count = counts.get(key) ?? 0;
 	if (count > 0) counts.set(key, count - 1);
 	return count > 0;

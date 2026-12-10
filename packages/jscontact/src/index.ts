@@ -75,6 +75,7 @@ export {
 } from "./issue-codes.js";
 export type { CardIssue, CardIssueSeverity } from "./issues.js";
 export { jsonEqual } from "./json.js";
+export { type MergeOptions, type MergeResult, mergeCards } from "./merge.js";
 export { normalizeCard } from "./normalize.js";
 export { applyPatchObject, type LocalizeResult, localize, type PatchResult } from "./patch.js";
 export * as jsonPointer from "./pointer.js";

@@ -18,6 +18,8 @@ export default defineConfig({
 	// Workspace packages resolve from source through `paths` in tsconfig.base.json: no build first.
 	resolve: { tsconfigPaths: true },
 	test: {
+		// A fuzz test takes 2 to 4 s under coverage here and over the default 5 s on a CI runner.
+		testTimeout: 30_000,
 		projects: [
 			"apps/web",
 			...libraries.map((name) => ({
