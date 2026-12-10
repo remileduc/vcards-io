@@ -124,8 +124,11 @@ function findSites(card: Card, collection: IdCollection): IdSites | undefined {
 	const references = reference === undefined ? [] : descend(root, reference);
 	const patchPaths: PatchPath[] = [];
 	const patches = patchObjects(card);
+	const heads = [path[0], reference?.[0]].filter((head) => head !== undefined);
 	for (const patch of patches) {
 		for (const key of Object.keys(patch)) {
+			// Parsing is the cost of a Card of many patches: no other key can say an Id.
+			if (!heads.some((head) => key.startsWith(head))) continue;
 			const tokens = parse(`/${key}`);
 			if (tokens === undefined) continue;
 			for (const map of written([patch, key], tokens, path).map(held)) {
@@ -152,18 +155,40 @@ function rekey(record: Record<string, unknown>, renamed: (key: string) => string
 	for (const [key, value] of entries) define(record, renamed(key), value);
 }
 
+/** The Ids the places found say, those of the entries of the Card first, in map order. */
+function saidIds(sites: IdSites, named: readonly unknown[]): Set<Id> {
+	const ids = new Set([...sites.maps].flatMap((map) => Object.keys(map)));
+	for (const { id } of sites.patchPaths) ids.add(id);
+	// A reference to no entry is in use too: an entry given its Id would be bound to it.
+	for (const id of named) {
+		if (typeof id === "string") ids.add(id);
+	}
+	return ids;
+}
+
+/** The Id map of a collection, which a Card may not have. */
+export function idMapOf(
+	card: Card,
+	collection: IdCollection,
+): Readonly<Record<Id, unknown>> | undefined {
+	return collection === "pronouns" ? card.speakToAs?.pronouns : card[collection];
+}
+
+/**
+ * Every Id of a collection in use in a Card: those of its entries first, in map order, then the
+ * ones only a localization patch or an `organizationId` names.
+ */
+export function idsInUse(card: Card, collection: IdCollection): Set<Id> {
+	const sites = findSites(card, collection);
+	return sites === undefined ? new Set() : saidIds(sites, sites.references.map(held));
+}
+
 function renameSites(sites: IdSites, ids: ReadonlyMap<Id, Id>): boolean {
 	const renamed = (id: string): string => ids.get(id) ?? id;
 	// Read before any is written: a Title the Card holds twice is found twice, renamed once.
 	const named = sites.references.map(held);
-	const inUse = new Set([...sites.maps].flatMap((map) => Object.keys(map)));
-	for (const { id } of sites.patchPaths) inUse.add(id);
-	// A reference to no entry is in use too: an entry given its Id would be bound to it.
-	for (const id of named) {
-		if (typeof id === "string") inUse.add(id);
-	}
 	const taken = new Set<Id>();
-	for (const id of inUse) {
+	for (const id of saidIds(sites, named)) {
 		const to = renamed(id);
 		if (to !== id && (!isId(to) || to === "__proto__")) return false;
 		if (taken.has(to)) return false;

@@ -2316,3 +2316,107 @@ of the two fuzz files is now one helper, the third file needing it.
 takes with the entry: the rule is for what a reader or a profile
 rewrites, and this is an edit the user asked for. The editor shows what
 else went with `diffCards` of the Card before and after.
+
+2026-12-10 Aligning and `diffCards`: what checkpoint 2 settled
+--------------------------------------------------------------
+
+Checkpoint 2 of M4.5 is built: `alignCards`, internal, the copy of B
+that has the Ids of A, and `diffCards` over it, exported with `Change`
+and `DiffOptions`. Four things go past the spec of 2026-12-04.
+
+The Ids of B that are no entry. Checkpoint 1 left them to this one: the
+rename of a whole map is refused when an entry takes an Id a patch of B
+names, so the map from B's Ids says where those go too. The first rule
+written, "an Id in use in B changes when A says it", made a Card whose
+patch adds an entry differ from itself: the patch of the copy was
+renamed away from the patch of A. What binds is an entry meeting a
+name. So an entry only B has must not be what a patch or a Title of A
+names, and an Id only a patch or a Title of B names must not be an
+entry of A; two names that meet bind nothing, the patches of two
+languages being applied apart, and both stay.
+
+Nothing is none. "Equal value reads an entry as `normalizeCard` writes
+it" leaves out an empty map, but not in a Card that has patches, and
+never an empty object. The diff cannot follow that: read key by key, an
+empty set and no set have no key that differs, whatever else the Card
+holds. So an empty map, an empty `vCardProps` and an object with
+nothing in it are none in the canonical string and in the diff alike,
+which keeps the one rule that makes the pairing checkable: two entries
+have one string when, and only when, their diff is empty. An empty list
+is still a value, and an empty object that is an entry of a map
+(`relatedTo`) still an entry.
+
+An object one side lacks is told member by member, not as one `add`.
+The table says "member by member" and no more. What decides is M5: a
+profile that loses `speakToAs/grammaticalGender`, the only member of
+that object in most Cards, reports that pointer, the Card comes back
+without `speakToAs`, and a change `remove /speakToAs` is not at or
+under the pointer the round trip ignores. An entry of an Id map one
+side lacks stays one change, as the spec says, and so does a list.
+
+The identities, where the table left a choice. Blank is judged on the
+text once normalised, and on the text alone: a Title of no name has no
+identity whatever its kind. "Else" does not cross: an organization
+known by its name is not the one known by units of that name. A Title
+without `kind` is a `title`; the components of an Address are read
+without its separators; the date of an Anniversary is its canonical
+string, so the same day as a PartialDate and as a Timestamp are two.
+
+The key of a phone is no longer its digits alone (decision of
+2026-12-02): it keeps the letters, without case, `*` and `#`, and drops
+a leading `tel:`. Digits alone made one number of `sip:alice1@…` and
+`sip:bob1@…`, of two vanity numbers, of `*100#` and `#100#`, and the
+diff told a number replaced where one was removed and one added. A
+number without a digit still has no key.
+
+Two consequences nobody had written down. An entry whose identity
+changes is one removed and one added, so an organization renamed takes
+a new Id in the copy of B, and the Title that names it is a third
+change: the fuzz found it, against a test that expected two at most.
+And twins, two entries of one map that nothing tells apart, pair first
+with first; a patch on one of them, or two Titles that each name one of
+two equal organizations, do tell them apart, and listed the other way
+in B they show as changed. Pairing never looks at what names an entry.
+No fixture has the case and none of the three Cards that have twins
+has a patch or a Title on them.
+
+Not measured: the canonical string of a Media entry holds its `data:`
+picture whole, once per side and per diff. Left to M6, which measures
+an Apple export with full-size photos anyway.
+
+The tests. Every fixture Card against itself, against a copy with its
+maps listed backwards and each entry under the Id of the next, and with
+`fast-check` against any such copy with localizations generated for it
+(the generator of checkpoint 1, moved to a helper): no change, both
+ways. One edit, anywhere in a fixture Card, is told; each change holds
+the value of the Card it points into; read the other way, what was
+added is removed. Cards whose Ids are `constructor` or `toString`, with
+patches and Titles naming any of them, are always renamed, differ from
+themselves by nothing and reach no prototype. The figures test of
+`convert` no longer renumbers the Ids of the RFC's Cards: it asks
+`diffCards` for no change, and keeps the strict comparison, Ids
+included, for the Cards typed in the test. For the other figures it no
+longer holds the Ids the converter gives, the order of `vCardProps` or
+an empty map: the tests of each handler and the snapshots do.
+
+The cold review found no fault in the code: nothing throws, loops,
+changes an argument or reaches a prototype, the cost doubles when the
+Cards do, and 160 000 pairs of hostile valid Cards never had a rename
+refused, an Id shared by two entries or an entry bound to what it is
+not paired with. It found seven rules that no test held (a list read
+by the table in the canonical string, `vCardProps` of B as a multiset,
+the name of a property escaped in a path, four blanks of the
+identities): each now fails a test when taken out, 24 rules in all. It
+found three tests whose name said more than they asserted, renamed or
+completed. And it showed what two of the choices above cost, which is
+now said in plan.md: with "nothing is none", a Card with `phones: {}`
+and a patch `phones/tel1` has no difference from the same Card without
+`phones`, though only the first reads in that language; and two Cards
+`jsonEqual` calls equal differ when twins a Title or a patch tells
+apart are listed the other way. Both stay. The first needs a Card with
+localizations, which no phone makes and `convert` never writes, and
+the strict reading costs a flag through the canonical string and the
+walk; the merge, which keeps patches, must keep the empty map they
+land in. The second would take pairing equal values by Id first, a use
+of the Id the decision of 2026-12-04 ruled out: it is left for a real
+case to ask.

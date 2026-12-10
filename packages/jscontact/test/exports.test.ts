@@ -12,7 +12,7 @@ const STABLE = names(`
 	validateCard
 	parseCards serializeCards normalizeCard FORMAT_STAMP FORMAT_VERSION DEFAULT_MAX_TEXT_LENGTH
 	jsonPointer applyPatchObject localize
-	jsonEqual cardDisplayName isId nextId newUid renameId removeEntry VERSION
+	jsonEqual cardDisplayName isId nextId newUid renameId removeEntry diffCards VERSION
 	COMMON_ISSUE_CODES VALIDATION_ISSUE_CODES PATCH_ISSUE_CODES BACKUP_ISSUE_CODES
 	VENDOR_PREFIX
 `);

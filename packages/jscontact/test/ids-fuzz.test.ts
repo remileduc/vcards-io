@@ -3,36 +3,25 @@ import { describe, expect, test } from "vitest";
 import { renameIds } from "../src/ids.js";
 import {
 	type Card,
-	ID_PREFIXES,
 	type IdCollection,
 	jsonEqual,
 	jsonPointer,
 	localize,
-	type PatchObject,
 	removeEntry,
 	renameId,
 } from "../src/index.js";
 import { assertHarmless, hostileTree } from "./helpers/arbitraries.js";
-import { readFixtureCards } from "./helpers/fixtures.js";
+import {
+	fixtureCards as cards,
+	fixtureCase,
+	LANGUAGES,
+	mapOf,
+	pathOf,
+	pointer,
+} from "./helpers/id-cases.js";
 
-type Tree = Record<string, unknown>;
-
-const COLLECTIONS = Object.keys(ID_PREFIXES) as IdCollection[];
-const LANGUAGES = ["fr", "ja"];
-/** Ids no fixture has: one to rename to, one for the entry a patch adds. */
+/** An Id no fixture has, to rename to. */
 const FRESH = "fresh-0";
-const ADDED = "added-0";
-
-const pathOf = (collection: IdCollection): string[] =>
-	collection === "pronouns" ? ["speakToAs", "pronouns"] : [collection];
-const pointer = (tokens: string[]): string =>
-	tokens.map((token) => `/${jsonPointer.escape(token)}`).join("");
-function mapOf(card: unknown, collection: IdCollection): Tree | undefined {
-	const map = jsonPointer.get(card, pointer(pathOf(collection)));
-	return typeof map === "object" && map !== null && !Array.isArray(map)
-		? (map as Tree)
-		: undefined;
-}
 
 /** The titles of a value, whatever they are: only the Id each may hold is read. */
 const titlesOf = (card: unknown): { organizationId?: unknown }[] =>
@@ -41,102 +30,6 @@ const titlesOf = (card: unknown): { organizationId?: unknown }[] =>
 	) as {
 		organizationId?: unknown;
 	}[];
-
-/** A fixture Card that has an entry, the map and the Id of one, and localizations made for it. */
-interface Case {
-	card: Card;
-	collection: IdCollection;
-	id: string;
-}
-
-/** What no tracked fixture has: two organizations, titles that name each, pronouns. */
-const TWO_ORGANIZATIONS: Card = {
-	"@type": "Card",
-	version: "2.0",
-	organizations: { org1: { name: "ACME" }, org2: { name: "Other" } },
-	speakToAs: { pronouns: { pron1: { pronouns: "they/them" }, pron2: { pronouns: "xe/xir" } } },
-	titles: {
-		title1: { name: "Writer", organizationId: "org1" },
-		title2: { name: "Reader", organizationId: "org2" },
-		title3: { name: "Walker" },
-	},
-};
-
-const cards = readFixtureCards();
-
-/** Paths a patch may write so that it meets the entry: its map, itself, what names it. */
-function patchPaths(card: Card, collection: IdCollection, id: string): string[][] {
-	const path = pathOf(collection);
-	const members = (at: string[]): string[][] =>
-		Object.keys((jsonPointer.get(card, pointer(at)) as Tree | undefined) ?? {}).map((key) => [
-			...at,
-			key,
-		]);
-	const entries = [[...path, id], ...members(path).slice(0, 3)];
-	const titles = collection === "organizations" ? members(["titles"]).slice(0, 4) : [];
-	return [
-		path,
-		// The map of the pronouns is written with `speakToAs` too.
-		path.slice(0, 1),
-		...entries,
-		...entries.flatMap(members),
-		[...path, ADDED],
-		...(collection === "organizations" ? [["titles"]] : []),
-		...titles,
-		...titles.map((title) => [...title, "organizationId"]),
-	];
-}
-
-/** A PatchObject over some of the paths: no path inside another, as section 1.4.3 asks. */
-function patchFor(card: Card, collection: IdCollection, id: string): fc.Arbitrary<PatchObject> {
-	const written = fc.record({
-		tokens: fc.constantFrom(...patchPaths(card, collection, id)),
-		// What the Card has there, nothing, or where an Id goes the one under test or another.
-		value: fc.constantFrom("same", "null", "id", "other"),
-	});
-	const other = Object.keys(mapOf(card, collection) ?? {}).find((key) => key !== id) ?? id;
-	return fc.array(written, { maxLength: 6 }).map((patches) => {
-		const kept: string[][] = [];
-		const patch: PatchObject = {};
-		for (const { tokens, value } of patches) {
-			const isInside = (a: string[], b: string[]) => a.every((token, i) => b[i] === token);
-			if (kept.some((other) => isInside(other, tokens) || isInside(tokens, other))) continue;
-			kept.push(tokens);
-			const current = structuredClone(jsonPointer.get(card, pointer(tokens)));
-			const fallback = tokens.at(-1) === ADDED ? { added: true } : null;
-			const written = value === "null" ? null : (current ?? fallback);
-			const ids = new Map([
-				["id", id],
-				["other", other],
-			]);
-			const named = tokens.at(-1) === "organizationId" ? ids.get(value) : undefined;
-			patch[pointer(tokens).slice(1)] = named ?? written;
-		}
-		return patch;
-	});
-}
-
-const entriesOf = (card: Card): { collection: IdCollection; id: string }[] =>
-	COLLECTIONS.flatMap((collection) =>
-		Object.keys(mapOf(card, collection) ?? {}).map((id) => ({ collection, id })),
-	);
-
-const fixtureCase: fc.Arbitrary<Case> = fc
-	.oneof(
-		{ weight: 2, arbitrary: fc.constantFrom(...cards.filter((c) => entriesOf(c).length > 0)) },
-		{ weight: 1, arbitrary: fc.constant(TWO_ORGANIZATIONS) },
-	)
-	.chain((card) => fc.constantFrom(...entriesOf(card)).map((entry) => ({ card, ...entry })))
-	.chain(({ card, collection, id }) =>
-		fc
-			.dictionary(fc.constantFrom(...LANGUAGES), patchFor(card, collection, id))
-			// A copy each time: the tests change the Card, and shrinking makes it again.
-			.map((localizations) => ({
-				card: structuredClone({ ...card, localizations }),
-				collection,
-				id,
-			})),
-	);
 
 /** The Card as it reads in each of its languages, and with none. */
 function views(card: Card): unknown[] {

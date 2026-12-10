@@ -3,13 +3,13 @@
 
 JSContact 2.0 (RFC 9553 as updated by RFC 9982) in TypeScript: the types
 of a Card, a validator that is the runtime form of those types, JSON
-Pointer, PatchObject and localizations, and the reader and writer of a
-JSON backup of Cards. Vanilla TypeScript, ES2025, no runtime dependency.
+Pointer, PatchObject and localizations, the reader and writer of a JSON
+backup of Cards, and a structured diff of two Cards. Vanilla TypeScript,
+ES2025, no runtime dependency.
 Part of [vcards-io](https://github.com/remileduc/vcards-io); the full
 specification is `docs/plan.md` at the repository root.
 
-Card matching, structured diff and merge are planned (milestone 4.5) and
-not there yet.
+Card matching and merge are planned (milestone 4.5) and not there yet.
 
 Install
 -------
@@ -52,8 +52,8 @@ if (card !== null) {
 `validateCard`, `parseCards`, `applyPatchObject`, `localize` and the
 `jsonPointer` functions take any value, hostile JSON included, and
 report through `CardIssue` objects instead of throwing. `cardDisplayName`,
-`normalizeCard` and `serializeCards` expect a Card the validator
-accepted.
+`normalizeCard`, `serializeCards` and `diffCards` expect a Card the
+validator accepted.
 
 ```ts
 interface CardIssue { severity: "error" | "warning" | "info"; code: CardIssueCode; message: string; path: string; card?: number; input?: number }
@@ -168,6 +168,61 @@ parsed, unless `maxTextLength` says otherwise: a positive integer, or
 `serializeCards` has no such cap: to read back a backup that may be
 larger, pass a `maxTextLength` that fits it.
 
+Diff
+----
+
+`diffCards(a, b, options?)` lists what `b` adds to, removes from and
+replaces in `a`. Two backups carry independent Ids (both have a `tel1`,
+the first number of each), so the entries of an Id map are paired by
+what they hold, never by their Id: first those of equal value, then
+those of the same identity (a phone number without its separators, an
+email address without case, the `uri` of a link, the name and kind of a
+title...). What neither pairs is an entry removed and an entry added.
+
+```ts
+const changes = diffCards(old, recent);
+// [{ path: "/emails/email2", op: "add", after: { address: "j@example.com" } },
+//  { path: "/phones/tel1/label", op: "replace", before: "home", after: "work" },
+//  { path: "/phones/tel2", op: "remove", before: { number: "+33 1 23 45 67 89" } }]
+```
+
+```ts
+interface Change { path: string; op: "add" | "remove" | "replace"; before?: unknown; after?: unknown }
+```
+
+`path` is a JSON Pointer into `a`. For what only `b` has, it says where
+a merge would put it: an entry keeps its Id when `a` leaves it free and
+takes a new one otherwise, a `vCardProps` entry goes after those of `a`.
+The changes come in the order of RFC 9553. `before` is the value of `a`
+itself, not a copy; `after` is a value of an internal copy of `b` that
+has the Ids of `a`, so it is never `b`'s own object and an Id in it may
+be one `b` does not have. Read them, do not change them. Neither Card is
+changed.
+
+| Property                       | Compared                                 |
+| ------------------------------ | ---------------------------------------- |
+| a string, a number, a boolean, | as one value                             |
+| one this version does not know |                                          |
+| an object (`name`, a date)     | member by member                         |
+| a set, `sortAs`, `vCardParams` | key by key                               |
+| an Id map                      | entry by entry once paired               |
+| `relatedTo`                    | uid by uid, then as an object            |
+| a list (`components`, `units`) | element by element when both have as     |
+|                                | many, else as one value                  |
+| `localizations`                | language by language, a PatchObject as   |
+|                                | one value                                |
+| `vCardProps`                   | as a multiset of entries of equal value  |
+
+No difference: the order of keys, an `@type` that only says what the
+property implies, an empty map, an object with nothing in it. An entry
+whose identity changes (a phone number, the name of an organization) is
+an entry removed and another added; a Title that named the organization
+then names the new Id.
+
+`options.ignore` is a list of JSON Pointers into `a`: a change at or
+under one is left out. It is `["/updated"]` by default; pass `[]` to
+compare everything.
+
 Exports
 -------
 
@@ -190,6 +245,7 @@ major release.
 |                 | `LocalizeResult`                                              |
 | Utilities       | `jsonEqual`, `cardDisplayName`, `isId`, `nextId`, `newUid`,   |
 |                 | `renameId`, `removeEntry`, `VERSION`                          |
+| Diff            | `diffCards`, `Change`, `DiffOptions`                          |
 | Issues          | `CardIssue`, `CardIssueSeverity`, `CardIssueCode`, the four   |
 |                 | `*_ISSUE_CODES` lists and their types                         |
 | Vendor          | `VENDOR_PREFIX`, `VendorKey`                                  |

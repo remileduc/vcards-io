@@ -1,5 +1,5 @@
 import { cloneJson, isRecord } from "./json.js";
-import { type ObjectType, PROPERTIES, type Shape } from "./schema.js";
+import { type ObjectType, PROPERTIES, type Shape, typeOf } from "./schema.js";
 import type { Card } from "./types.js";
 
 /**
@@ -38,7 +38,8 @@ function normalizeObject<T extends object>(source: T, type: ObjectType, strip: b
 
 const VALUE_MAPS: readonly unknown[] = ["set", "strings", "params", "patches"];
 
-function isMap(shape: Shape | undefined): boolean {
+/** Whether a property holds a map, of values or of objects: an empty one says nothing. */
+export function isMap(shape: Shape | undefined): boolean {
 	return VALUE_MAPS.includes(shape) || (typeof shape === "object" && "map" in shape);
 }
 
@@ -47,8 +48,7 @@ function normalizeValue(value: unknown, shape: Shape | undefined, strip: boolean
 	const member = (item: unknown, type: ObjectType): unknown =>
 		isRecord(item) ? normalizeObject(item, type, strip) : cloneJson(item);
 	if ("object" in shape) {
-		const type = shape.object.find((name) => isRecord(value) && value["@type"] === name);
-		return member(value, type ?? shape.object[0]);
+		return member(value, isRecord(value) ? typeOf(value, shape.object) : shape.object[0]);
 	}
 	if ("list" in shape && Array.isArray(value)) {
 		return value.map((item) => member(item, shape.list));
