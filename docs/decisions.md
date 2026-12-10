@@ -2271,3 +2271,48 @@ the hand-made `fixtures/jscontact/*.json` are re-indented to match.
 Nothing else of the format moves and `formatVersion` stays 1:
 `parseCards` reads any indentation, so a backup written before loads
 as it did.
+
+2026-12-10 Ids and what names them: what checkpoint 1 settled
+-------------------------------------------------------------
+
+Checkpoint 1 of M4.5 is built: `renameId` and `removeEntry`, exported,
+and `renameIds`, the rename of a whole map at once, internal. One search
+finds every place a Card says an Id of a collection, and the three
+functions work on what it found. Three things go past the spec of
+2026-12-04. It had the paths of the patches follow, and the
+`organizationId` a patch writes: but a patch above an entry holds Ids in
+its value, `phones` being the whole map and `titles/t1` a whole Title,
+and the test the spec asked for, "after `removeEntry` nothing names the
+Id", cannot hold if those stay. They follow, the keys of a map as the
+`organizationId` of a Title. Second, an Id is in use also when a Title
+names it and no organization has it: the fuzz renamed an entry to such
+an Id and back, and the Title came back naming the entry. Third, "where
+it stands in its map" has one exception no code can lift: an object
+lists a key of digits only before the others, so an entry renamed `7`
+moves to the front. Left as they are: a map that lost its last entry
+(a patch may add to it, and `removeEntry` taking the map with it would
+make that patch one `localize` refuses) and a PatchObject that lost its
+last patch. `renameId` answers `false` for `from` renamed to itself, the
+Id being in use; `renameIds` takes an entry mapped to its own Id as one
+that stays. The tests do not check the patches by reading them the way
+the code does: each changed Card is read in every language with
+`localize` and compared with the same change made the plain way on what
+that language read before, on every fixture Card with patches generated
+for it. No tracked fixture has two organizations, so one Card written
+for it is among them. The cold review found what that Card now shows:
+a patch `titles/t1/organizationId` naming the organization removed,
+over a Title of the Card that names another, was deleted, and the
+language then read the other one. Such a patch becomes `null`. It also
+found that an object the Card holds twice (one PatchObject for two
+languages) was renamed twice, a swap so undone and a chain losing an
+entry: the maps are a set and the references are read before any is
+written. And that `collection` was believed: `*`, the wildcard of the
+search, or `name` renamed a property of the Card; what is no key of
+`ID_PREFIXES` is now `false`. Not done: a `to` that is no string, which
+only a caller without types can pass. Each of these, and each rule of
+"in use", fails a test when taken out of the code. The prototype check
+of the two fuzz files is now one helper, the third file needing it.
+`removeEntry` reports no `Issue` for the references and patches it
+takes with the entry: the rule is for what a reader or a profile
+rewrites, and this is an edit the user asked for. The editor shows what
+else went with `diffCards` of the Card before and after.

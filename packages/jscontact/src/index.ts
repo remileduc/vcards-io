@@ -52,7 +52,15 @@ export {
 	TITLE_KINDS,
 	type TitleKind,
 } from "./enums.js";
-export { ID_PREFIXES, type IdCollection, isId, newUid, nextId } from "./ids.js";
+export {
+	ID_PREFIXES,
+	type IdCollection,
+	isId,
+	newUid,
+	nextId,
+	removeEntry,
+	renameId,
+} from "./ids.js";
 export {
 	BACKUP_ISSUE_CODES,
 	type BackupIssueCode,

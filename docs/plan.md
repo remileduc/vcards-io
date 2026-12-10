@@ -959,26 +959,57 @@ since it cannot import them:
 - `isListed(list, value)`: type guard, true when `value` is one of an
   `as const` list. The one way to read an enumerated property, see "A
   value outside its list is normal" above.
-- **Id references** (milestone 4.5, with the merge that needs them). An
-  Id is named from two places: `Title.organizationId`, and the paths of
-  `localizations` patches (`phones/tel1/label`,
-  `speakToAs/pronouns/pron1`). `renameId(card, collection, from, to)`
-  gives an entry another Id, where it stands in its map, and rewrites
-  both: the `organizationId` of every Title, one a patch writes
-  included, and the patch paths at or under the entry.
+- **Id references** (milestone 4.5, with the merge that needs them;
+  built 2026-12-10). An Id is named from two places:
+  `Title.organizationId`, and the paths of `localizations` patches
+  (`phones/tel1/label`, `speakToAs/pronouns/pron1`).
+  `renameId(card, collection, from, to)` gives an entry another Id,
+  where it stands in its map, and rewrites both: the `organizationId`
+  of every Title, one a patch writes included, and the patch paths at
+  or under the entry.
   `removeEntry(card, collection, id)` deletes an entry, each
   `organizationId` naming it and the patches at or under its path. Both
   change the Card in place and answer `false`, nothing changed, when
-  they cannot, as `jsonPointer.set` does: no entry of that Id, or for a
-  rename a `to` that is no Id, is `__proto__`, or is in use. An Id is in
-  use when the map has it or a patch names it (a patch may add an entry
-  the Card does not have). `collection` is a key of `ID_PREFIXES`: the
-  seventeen Id maps of a Card and `pronouns`, which is
-  `speakToAs.pronouns`. The editor deletes through `removeEntry` only:
-  the validator does not look for a dangling reference, and since
+  they cannot, as `jsonPointer.set` does: no entry of that Id in the map
+  of the Card, or for a rename a `to` that is no Id, is `__proto__`, or
+  is in use, `from` itself included. `collection` is a key of
+  `ID_PREFIXES`: the seventeen Id maps of a Card and `pronouns`, which
+  is `speakToAs.pronouns`; any other string is `false` too, a caller may
+  have read it off a path. The editor deletes through `removeEntry`
+  only: the validator does not look for a dangling reference, and since
   `nextId` gives a freed Id to the next entry added, it would then bind
   to an unrelated one. What else a Card names things by (groups,
   `ALTID`, `PID`) is not followed: "Match, diff, merge", Not followed.
+  - **What a patch writes.** A patch above an entry holds Ids in its
+    value: `phones` or `speakToAs` writes the map whole, `titles/t1` a
+    Title, `titles` all of them. The keys of such a map and the
+    `organizationId` of such a Title are Ids of the Card and follow as
+    its own do, else a Card would read in French with the Ids it had
+    before the rename, or with the entry `removeEntry` took out. One
+    case is not a deletion: a patch `titles/t1/organizationId` that
+    says the Id removed becomes `null`, since without it the language
+    would read the organization the Title of the Card names.
+  - **In use.** An Id is in use when the map of the Card or one a patch
+    writes has it, when a patch path names it (a patch may add an entry
+    the Card does not have), or when an `organizationId` says it, with
+    no such organization: the entry renamed to it would be bound to
+    that Title.
+  - **Where it stands**, but for an Id of digits only: an object lists
+    such keys first, in numeric order, wherever they are added. It is
+    why `nextId` wants a prefix; a Card from elsewhere may have a `1`.
+  - **What is left as it is.** A map that lost its last entry stays,
+    empty: a patch may still add to it. So does a PatchObject that lost
+    its last patch: the Card still has that language. `normalizeCard`
+    leaves an empty map out of a backup only when the Card has no
+    language at all, so one such PatchObject keeps them in. A patch key
+    that is no JSON Pointer is not read.
+  - **`renameIds(card, collection, ids)`**, internal (`ids.ts`, not in
+    `index.ts`), is the rename of a whole map at once, `ids` giving the
+    new Id of each entry renamed: all or nothing, `false` when two Ids
+    in use would be one. It also renames an Id only a patch or a Title
+    names. `renameId` is its case of one entry of the map. An object
+    the Card holds twice (one PatchObject for two languages, which
+    `structuredClone` and IndexedDB keep) is renamed once.
 - `jsonPointer.parse/escape/get/set/remove`: RFC 6901 over JSON values.
   `parse` gives the tokens, or `undefined` for a string that is no
   pointer; `get` gives `undefined` for what is not there; `set` and
@@ -1161,11 +1192,12 @@ importers write, is there for `convert` and the app, and carries no
 stability promise. `PROPERTIES` and `MANDATORY` are not exported: nothing
 outside the package reads them yet. Of milestone 4.5, `renameId`,
 `removeEntry` and `diffCards` with `Change` join the stable contract
-when it ends. `matchCardSets`, `diffCardSets` and `mergeCards` stay in
-the second tier until the import dialog of M6 has used them: their
-result shapes are the part a first caller may still change.
-`ID_PREFIXES` stays there too (2026-12-04): a prefix is a choice of
-this project and may change.
+when it ends; the first two are exported since its checkpoint 1 and
+listed there in the README already. `matchCardSets`, `diffCardSets` and
+`mergeCards` stay in the second tier until the import dialog of M6 has
+used them: their result shapes are the part a first caller may still
+change. `ID_PREFIXES` stays there too (2026-12-04): a prefix is a
+choice of this project and may change.
 
 ### Match, diff, merge (milestone 4.5)
 
@@ -2474,6 +2506,17 @@ needs the first two only.
    Exit: `organizationId` and the patch paths follow in both, a patch
    that writes a Title included; a rename there and back changes
    nothing; an Id of `constructor` or `__proto__` reaches no prototype.
+   Done 2026-12-10 ("Utilities", Id references; decisions.md). Three
+   things the spec did not say: a map or a Title a patch writes whole
+   follows too, an Id a Title names without an entry is in use, and an
+   Id of digits does not stay where it stood. The tests read each
+   changed Card in every language with `localize` and compare it with
+   the same change made the plain way. The cold review found one fault
+   on a valid Card, fixed: a patch naming the organization removed,
+   over a Title that names another. Left to checkpoint 2: the Ids
+   only a patch or a dangling `organizationId` of B names take part in
+   the map from B's Ids to the merged ones, or the rename of a
+   collection is refused.
 2. **Aligning and `diffCards`.** The identity of each entry, the
    canonical string of a value, the pairing in two steps, B renamed to
    A's Ids, the walk of the property table, `ignore`. Exit: every

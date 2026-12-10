@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { type Card, parseCards } from "../../src/index.js";
 
 const repoRoot = new URL("../../../../", import.meta.url);
 
@@ -27,4 +28,24 @@ export function readFixture<T>(name: string): T {
 
 export function readDoc(name: string): string {
 	return readFileSync(new URL(`docs/${name}`, repoRoot), "utf-8");
+}
+
+/**
+ * The Cards of every `*.jscontact.json` present, the backup `convert` writes beside a fixture:
+ * an untracked local export is read too, without being named here.
+ */
+export function readFixtureCards(): Card[] {
+	return readdirSync(new URL("fixtures/", repoRoot), { withFileTypes: true, recursive: true })
+		.filter((entry) => entry.isFile() && entry.name.endsWith(".jscontact.json"))
+		.map((entry) => `${entry.parentPath}/${entry.name}`)
+		.sort()
+		.flatMap(readBackup);
+}
+
+// A backup that stopped parsing would otherwise leave the fuzz on fewer Cards, still passing.
+function readBackup(file: string): Card[] {
+	const { cards, issues } = parseCards(readFileSync(file, "utf-8"));
+	const errors = issues.filter((issue) => issue.severity === "error");
+	if (errors.length > 0) throw new Error(`${file}: ${JSON.stringify(errors)}`);
+	return cards;
 }

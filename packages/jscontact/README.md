@@ -189,7 +189,7 @@ major release.
 | Patches         | `jsonPointer`, `applyPatchObject`, `PatchResult`, `localize`, |
 |                 | `LocalizeResult`                                              |
 | Utilities       | `jsonEqual`, `cardDisplayName`, `isId`, `nextId`, `newUid`,   |
-|                 | `VERSION`                                                     |
+|                 | `renameId`, `removeEntry`, `VERSION`                          |
 | Issues          | `CardIssue`, `CardIssueSeverity`, `CardIssueCode`, the four   |
 |                 | `*_ISSUE_CODES` lists and their types                         |
 | Vendor          | `VENDOR_PREFIX`, `VendorKey`                                  |
@@ -217,3 +217,21 @@ with a letter, `-` or `_`. `ID_PREFIXES` has the one this project gives
 each Id map (`phones` → `tel`); it only makes an Id readable, and no
 code should tell a map from an Id. No function of this package
 generates a `uid`; `newUid` is there for the application to call.
+
+An Id is named from elsewhere in the Card: by `Title.organizationId`
+and by the paths of the `localizations` patches. Two functions change
+a Card in place and keep those in step; `collection` is a key of
+`ID_PREFIXES`, `pronouns` being the map of `speakToAs`.
+
+| Function                                | What it does                               |
+| --------------------------------------- | ------------------------------------------ |
+| `renameId(card, collection, from, to)`  | gives an entry another Id, where it stands |
+| `removeEntry(card, collection, id)`     | deletes an entry and what names it         |
+
+Both answer `false`, with nothing changed, when they cannot: the map
+has no such entry, or `to` is no Id, is `__proto__` or is in use, by a
+patch or a Title included. A patch that writes a whole map or a whole
+Title follows too. An entry renamed to an Id of digits only moves to
+the front of its map: an object lists such keys first. Delete an entry
+with `removeEntry`, not with `delete`: a Title left naming a freed Id
+is bound to the next entry `nextId` gives it to.

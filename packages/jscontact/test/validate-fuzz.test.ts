@@ -11,18 +11,8 @@ import {
 	serializeCards,
 	validateCard,
 } from "../src/index.js";
-import { hostileTree, jsonTree, memberPaths } from "./helpers/arbitraries.js";
+import { assertHarmless, hostileTree, jsonTree, memberPaths } from "./helpers/arbitraries.js";
 import { type ConstraintCase, readFixture } from "./helpers/fixtures.js";
-
-const PROTOTYPES = [Object.prototype, Array.prototype, Function.prototype];
-const prototypeKeys = (): string[][] => PROTOTYPES.map((p) => Object.getOwnPropertyNames(p));
-const cleanPrototypes = prototypeKeys();
-
-/** Runs the property, then checks that nothing was added to a shared prototype. */
-function assertHarmless<T extends unknown[]>(property: fc.IProperty<T>, numRuns: number): void {
-	fc.assert(property, { numRuns });
-	expect(prototypeKeys()).toEqual(cleanPrototypes);
-}
 
 const hasError = (issues: { severity: string }[]): boolean =>
 	issues.some(({ severity }) => severity === "error");
