@@ -553,6 +553,23 @@ describe("the copy of B that takes the Ids of A", () => {
 		expect(ids.at(-1)).toBe(`tel${2 * count}`);
 		expect(diffCards(a, b)).toHaveLength(2 * count);
 	});
+
+	// A `Map` keyed by such texts is one chain: V8 hashes them by their length alone.
+	test("3 000 notes and as many vCardProps of one length past 16 383 characters, in time", () => {
+		const texts = Array.from(
+			{ length: 3000 },
+			(_, at) => `${"x".repeat(17_000)}${String(at).padStart(6, "0")}`,
+		);
+		const holding = (listed: readonly string[]): Card =>
+			card({
+				notes: Object.fromEntries(listed.map((note, at) => [`note${at + 1}`, { note }])),
+				vCardProps: listed.map((text): JCardProp => ["x-long", {}, "text", text]),
+			});
+		const [a, b] = [holding(texts), holding(texts.toReversed())];
+		const start = performance.now();
+		expect(diffCards(a, b)).toEqual([]);
+		expect(performance.now() - start).toBeLessThan(10_000);
+	});
 });
 
 describe("the walk of the property table", () => {

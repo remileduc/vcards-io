@@ -191,6 +191,24 @@ describe("the union of two Cards", () => {
 		expect(merged(b, card())).toEqual(b);
 	});
 
+	// A `Map` keyed by such texts is one chain: V8 hashes them by their length alone.
+	test("3 000 vCardProps of one length past 16 383 characters are united in time", () => {
+		const props = Array.from(
+			{ length: 3000 },
+			(_, at): JCardProp => [
+				"x-long",
+				{},
+				"text",
+				`${"x".repeat(17_000)}${String(at).padStart(6, "0")}`,
+			],
+		);
+		const [a, b] = [card({ vCardProps: props }), card({ vCardProps: props.toReversed() })];
+		const start = performance.now();
+		const { card: united } = mergeCards(a, b);
+		expect(performance.now() - start).toBeLessThan(10_000);
+		expect(united?.vCardProps).toHaveLength(3000);
+	});
+
 	test("languages are united, the PatchObject of one is a single value", () => {
 		const a = card({
 			localizations: {
@@ -400,17 +418,76 @@ describe("components and what describes them", () => {
 		{ path: "/name/components", op: "replace", before: [given("John")], after: [given("Jon")] },
 		{ path: "/name/isOrdered", op: "remove", before: true },
 		{ path: "/name/defaultSeparator", op: "replace", before: " ", after: "-" },
+		{ path: "/name/full", op: "remove", before: "John" },
+		{ path: "/name/sortAs", op: "add", after: { given: "J" } },
 		{ path: "/name/phoneticScript", op: "add", after: "Latn" },
 		{ path: "/name/phoneticSystem", op: "remove", before: "ipa" },
 	];
 
 	test("components that differ come with the describers of their side, and no other", () => {
-		expect(mergeCards(a, b)).toEqual(
-			outcome(card({ name: { ...a.name, sortAs: { given: "J" } } }), conflicts),
+		expect(mergeCards(a, b)).toEqual(outcome(a, conflicts));
+		expect(mergeCards(a, b, B)).toEqual(outcome(b, conflicts, "b"));
+	});
+
+	test("the `full` and the `sortAs` of a Name go with its components, each as one value", () => {
+		const john = card({
+			name: {
+				components: [given("John"), { kind: "surname", value: "Doe" }],
+				full: "John Doe",
+				sortAs: { surname: "Doe", given: "John" },
+				vCardParams: { x: "1" },
+			},
+		});
+		const jon = card({
+			name: {
+				components: [given("Jon"), { kind: "surname", value: "Doe" }],
+				full: "Jon Doe",
+				sortAs: { given: "Jon", surname: "Doe" },
+				vCardParams: { y: "2" },
+			},
+		});
+		const told = [
+			{
+				path: "/name/components",
+				op: "replace",
+				before: john.name?.components,
+				after: jon.name?.components,
+			},
+			{ path: "/name/full", op: "replace", before: "John Doe", after: "Jon Doe" },
+			{
+				path: "/name/sortAs",
+				op: "replace",
+				before: { surname: "Doe", given: "John" },
+				after: { given: "Jon", surname: "Doe" },
+			},
+		];
+		// What does not say the components is still united.
+		const params = { x: "1", y: "2" };
+		expect(mergeCards(john, jon)).toEqual(
+			outcome(card({ name: { ...john.name, vCardParams: params } }), told),
 		);
-		expect(mergeCards(a, b, B)).toEqual(
-			outcome(card({ name: { ...b.name, full: "John" } }), conflicts, "b"),
+		expect(mergeCards(john, jon, B)).toEqual(
+			outcome(card({ name: { ...jon.name, vCardParams: params } }), told, "b"),
 		);
+	});
+
+	test("a `sortAs` that says the same, or nothing on both sides, is no conflict", () => {
+		const first = card({
+			name: { components: [given("John")], sortAs: { given: "J", surname: "D" } },
+		});
+		const second = card({
+			name: { components: [given("Jon")], sortAs: { surname: "D", given: "J" } },
+		});
+		expect(told(mergeCards(first, second).conflicts)).toEqual(["replace /name/components"]);
+		const empty = card({ name: { components: [given("John")], sortAs: {} } });
+		const none = card({ name: { components: [given("Jon")] } });
+		for (const [x, y] of [
+			[empty, none],
+			[none, empty],
+		] as const) {
+			expect(told(mergeCards(x, y).conflicts)).toEqual(["replace /name/components"]);
+			expect(told(mergeCards(x, y, B).conflicts)).toEqual(["replace /name/components"]);
+		}
 	});
 
 	test("an Address is settled the same way, its other members still united", () => {
@@ -424,6 +501,7 @@ describe("components and what describes them", () => {
 					components: [paris, { kind: "separator", value: ", " }],
 					defaultSeparator: ", ",
 					countryCode: "FR",
+					full: "Paris",
 				},
 			},
 		});
@@ -447,6 +525,8 @@ describe("components and what describes them", () => {
 							isOrdered: true,
 							timeZone: "Europe/Paris",
 							countryCode: "FR",
+							// Not a describer here: two addresses that pair say one place.
+							full: "Paris",
 						},
 					},
 				}),
@@ -461,6 +541,7 @@ describe("components and what describes them", () => {
 						defaultSeparator: ", ",
 						timeZone: "Europe/Paris",
 						countryCode: "FR",
+						full: "Paris",
 					},
 				},
 			}),

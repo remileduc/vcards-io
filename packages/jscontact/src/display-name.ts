@@ -20,6 +20,19 @@ const NO_PREF = Number.MAX_VALUE;
  * nickname, an organization, a job title, a phone number, an email address, "(no name)".
  */
 export function cardDisplayName(card: Card): string {
+	return (
+		nameLine(card) ??
+		firstText(byPreference(card.phones).map((phone) => phone.number)) ??
+		firstText(byPreference(card.emails).map((email) => email.address)) ??
+		"(no name)"
+	);
+}
+
+/**
+ * The line when it names the contact: undefined when the Card has no name, nickname,
+ * organization or job title. The text alone does not say: a card may be named "(no name)".
+ */
+export function nameLine(card: Card): string | undefined {
 	// Android reads the job title only: its importer drops ROLE.
 	const titles = Object.values(card.titles ?? {}).filter(
 		(title) => (title.kind ?? "title") === "title",
@@ -30,10 +43,7 @@ export function cardDisplayName(card: Card): string {
 		firstText(
 			Object.values(card.organizations ?? {}).map((organization) => organization.name),
 		) ??
-		firstText(titles.map((title) => title.name)) ??
-		firstText(byPreference(card.phones).map((phone) => phone.number)) ??
-		firstText(byPreference(card.emails).map((email) => email.address)) ??
-		"(no name)"
+		firstText(titles.map((title) => title.name))
 	);
 }
 

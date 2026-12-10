@@ -1194,13 +1194,14 @@ vocabulary of the phones (`NICKNAME_KIND`, `NICKNAME_KINDS`,
 importers write, is there for `convert` and the app, and carries no
 stability promise. `PROPERTIES` and `MANDATORY` are not exported: nothing
 outside the package reads them yet. Of milestone 4.5, `renameId`,
-`removeEntry` and `diffCards` with `Change` and `DiffOptions` join the
-stable contract when it ends; they are exported since its checkpoints 1
-and 2 and listed there in the README already. `matchCardSets`,
-`diffCardSets` and `mergeCards` stay in the second tier until the
-import dialog of M6 has used them: their result shapes are the part a
-first caller may still change. `ID_PREFIXES` stays there too
-(2026-12-04): a prefix is a choice of this project and may change.
+`removeEntry` and `diffCards` with `Change` and `DiffOptions` are in the
+stable contract, as the README lists them since its checkpoints 1 and
+2. `matchCardSets`, `diffCardSets` and `mergeCards`, with their types
+and `MATCH_EVIDENCE`, stay in the second tier until the import dialog
+of M6 has used them: their result shapes are the part a first caller
+may still change. `exports.test.ts` pins both tiers by name.
+`ID_PREFIXES` stays there too (2026-12-04): a prefix is a choice of this
+project and may change.
 
 ### Match, diff, merge (milestone 4.5)
 
@@ -1225,7 +1226,7 @@ matchCardSets(a: readonly Card[], b: readonly Card[]): MatchResult
 // AmbiguousCard = { side: 'a' | 'b'; card: number; by: MatchEvidence; candidates: number[]; more: number }
 // MatchResult = { pairs: CardPair[]; onlyA: number[]; onlyB: number[]; ambiguous: AmbiguousCard[] }
 diffCardSets(a: readonly Card[], b: readonly Card[], opts?: DiffOptions): CardSetDiff
-// CardSetDiff = a MatchResult whose pairs each have their `changes: Change[]`
+// CardSetDiff = a MatchResult whose pairs are CardPairDiff: a CardPair with its `changes: Change[]`
 ```
 
 Settled on 2026-12-04, before any of it is written, against the Cards M4
@@ -1251,13 +1252,13 @@ taken back with one `jsonPointer.set(card, path, after)`.
   when that line is read from the name, a nickname, an organization or a
   title; a card whose line is a phone number, an email address or
   "(no name)" has no name key. The text alone does not say which it is
-  (a card may be named "(no name)"), so `display-name.ts` answers the
-  line with its source, internally, and `cardDisplayName` returns the
-  line. Its phones: the digits, the letters without case, `*` and `#`,
-  without a leading `tel:` (AOSP exports digits and `+`, so separators
-  are the only noise; the letters keep two SIP addresses, two vanity
-  numbers or `*100#` and `#100#` apart), a number without a digit being
-  no key. Its emails: trimmed and lowercased.
+  (a card may be named "(no name)"), so `display-name.ts` has
+  `nameLine`, internal: the line when it is read from one of those
+  four, none otherwise. Its phones: the digits, the letters without
+  case, `*` and `#`, without a leading `tel:` (AOSP exports digits and
+  `+`, so separators are the only noise; the letters keep two SIP
+  addresses, two vanity numbers or `*100#` and `#100#` apart), a number
+  without a digit being no key. Its emails: trimmed and lowercased.
 
   | Pass | `by`      | Evidence                                 | Covers                       |
   | ---- | --------- | ---------------------------------------- | ---------------------------- |
@@ -1265,7 +1266,7 @@ taken back with one `jsonPointer.set(card, path, after)`.
   | 2    | `exact`   | same name or none on both sides, same    | a contact left as it was     |
   |      |           | phones and emails                        |                              |
   | 3    | `name+id` | same name, a phone or an email in common | a number added or removed    |
-  | 4    | `name`    | same name, nothing in common             | the only number replaced     |
+  | 4    | `name`    | same name                                | the only number replaced     |
   | 5    | `id`      | a phone or an email in common            | a contact renamed            |
 
   A pass pairs two cards only when each is the other's one candidate in
@@ -1276,11 +1277,12 @@ taken back with one `jsonPointer.set(card, path, after)`.
   One exception, in pass 2: several cards of a side with the same name,
   phones and emails are one contact imported twice (Android does not
   de-duplicate) and are paired as many as both sides have, each first
-  with a Card equal to it (`jsonEqual`), then the rest, in input order
-  both times. Equal Cards first is what keeps a twin that differs
-  elsewhere (a photo, a note) with its own copy, whatever the order of
-  the two sets. The rule is what makes names usable at all: in a real
-  Android export 32 of 106 names are on two cards.
+  with a Card equal to it (one canonical string, `uid` and `updated`
+  left out), then the rest, in input order both times. Equal Cards
+  first is what keeps a twin that differs elsewhere (a photo, a note)
+  with its own copy, whatever the order of the two sets. The rule is
+  what makes names usable at all: in a real Android export 32 of 106
+  names are on two cards.
 - **Ambiguous cards.** A card left with candidates after the last pass is
   `ambiguous`, never paired or merged automatically. It is listed with
   its side, the strongest pass that has candidates for it among the cards
@@ -1303,6 +1305,88 @@ taken back with one `jsonPointer.set(card, path, after)`.
   enumerated, and the candidates an ambiguous card lists are capped. The
   entries of a Card are paired the same way (below): one `Map` from a
   string to entries, never each entry against each other.
+
+  As built (checkpoint 4, `match.ts`):
+  - **The line that is a name.** `display-name.ts` has `nameLine`,
+    internal: the line when it is read from the name, a nickname, an
+    organization or a job title, none otherwise, and `cardDisplayName`
+    goes on from it to the phones and the emails. Nothing reads which
+    of the four it was, so no source is answered.
+  - **The keys are tokens.** Each card is read once: its `uid`, its
+    name, each phone and each email become a short token, the rank of
+    the text among those met (`tokenizer`, in `keys.ts`), and so does
+    the `exact` key, made of the name and every phone and email,
+    sorted. No text of a Card is the key of a `Map`, for three
+    reasons. V8 hashes a string of more than 16 383 characters by its
+    length alone, so a `Map` keyed by long texts of one length is one
+    chain: 2 000 uids of 17 000 characters took 41 s (cold review).
+    A text is cut in chunks of 8 192 for that, each filed under the
+    token of what precedes it. A key made of a name and a number put
+    end to end can be met by another name and another number, where
+    two tokens cannot. And a card with a name of a megabyte and ten
+    thousand numbers would hold the name ten thousand times.
+  - **The keys of a pass.** `uid`: the `uid`, none when it is absent
+    or empty. `exact`: its one key, none for a card that has no name,
+    phone or email. `name+id` and `id`: one key per phone and per
+    email. `name`: the name. A phone and an email of the same text are
+    two (each has its scheme before it is a token), a number written
+    twice in a card is one, a blank address is none.
+  - **One candidate.** The candidates of a card in a pass are the cards
+    of the other set that hold one of its keys, among the cards left.
+    A pass keeps, per key and side, the one card that holds it, or the
+    first ten of several and their count: "counted and not
+    enumerated", and a fifth of the memory of two lists per key
+    (2 000 cards a side that share 500 numbers: 330 MB of heap where
+    the lists took 1.5 GB). A pass runs once: when a later pass pairs
+    the rival of a card, no earlier pass is run again, and the card
+    ends ambiguous with one candidate.
+  - **`name` needs no "nothing in common".** Two cards of one name that
+    share a number and are each other's one candidate are paired by
+    `name+id` before. And `name` goes before `id`: a card of the same
+    name with another number wins over a card of another name with the
+    same number.
+  - **Twins.** Equal Cards are those of one canonical string, the one
+    of `align.ts`: the order of keys, an `@type` the schema implies and
+    an empty map do not count, and the Ids do. One `Map` from the token
+    of that string, where `jsonEqual` compares each twin with each. The
+    string of a Card, pictures included, is made only for a key several
+    cards of one set hold. The twins a set has more of than the other
+    go on to the later passes.
+    The string leaves out `uid` and `updated` (review of 2026-12-11).
+    No pair of twins shares a `uid`, or pass 1 had paired it, and a
+    store has both where a file from a phone has neither: with them in
+    the string no stored twin was equal to its copy, and all went by
+    input order. The Ids still count: a text without them has to follow
+    the Titles and the patches that name an Id, and `convert` numbers
+    the entries by their place, so two imports of one contact agree.
+    Twins under other Ids go by input order, as before.
+  - **Ambiguous cards.** After the last pass, pass by pass over the
+    cards left, each of these is given the first pass that has a
+    candidate for it. They are listed the cards of A first, then those
+    of B, each in input order. The candidates are the first ten in the
+    order of their set, whatever key each was found by.
+  - **`more` is exact up to ten holders a key.** It is the candidates
+    found and not listed, plus, for each key that more than ten cards
+    hold, those past the tenth, which are a count and not cards: one
+    that holds two such keys counts twice. Never more than the cards
+    left on the other side. Counting each once takes each card against
+    each, which is what a hostile backup is made of.
+  - **The same from either side.** `matchCardSets(b, a)` is the mirror
+    of `matchCardSets(a, b)`.
+  - **`diffCardSets`** passes its options to `diffCards` as they are;
+    its pairs are `CardPairDiff`.
+  - **Measured.** The local Android export against itself, 138 cards:
+    7 ms. Two sets of 50 000 cards that all share two numbers under
+    100 000 names: 1.0 s, all ambiguous. 50 000 equal cards against
+    49 995 of them, diffed: 3.0 s. 1 000 cards a side with a uid, a
+    name or an address of 17 000 characters: 0.1 s. 600 cards a side
+    of 3 000 numbers each: 1.6 s.
+  - **The same long keys in the diff: tokens too (2026-12-11).**
+    `pairEntries` of `align.ts` and the tallies of `vCardProps` in
+    `diff.ts` and `merge.ts` keyed a `Map` by the canonical string of
+    an entry: one Card of 3 000 notes and 3 000 `vCardProps` of 17 000
+    characters was diffed in 45 s and merged in 20 s. Each key is now
+    its token: 0.7 s and 0.4 s.
 - **Not in v1**: a number written `06…` in one backup and `+336…` in the
   other is two numbers. Telling them from one takes the country; comparing
   trailing digits is the refinement if a real pair of backups asks for it
@@ -1340,8 +1424,8 @@ taken back with one `jsonPointer.set(card, path, after)`.
   home and as work, in an Apple export): equal identities pair first
   with first. "Equal value" reads an entry as `normalizeCard` writes it,
   and an `@type` that only repeats what the schema says is no
-  difference; each entry gives one canonical string (keys sorted), the
-  key of the `Map`.
+  difference; each entry gives one canonical string (keys sorted),
+  whose token (`tokenizer`) is the key of the `Map`.
 
   As built (checkpoint 2, `align.ts`; the keys of a text, a phone and an
   email are `keys.ts`, which the matching shares):
@@ -1479,7 +1563,8 @@ taken back with one `jsonPointer.set(card, path, after)`.
   a date, a PatchObject and a property the table does not know are
   single values: a year of A with a day of B is a date nobody wrote. The
   components of a Name or an Address go with what describes them
-  (`isOrdered`, `defaultSeparator`, the phonetic system and script).
+  (`isOrdered`, `defaultSeparator`, the phonetic system and script,
+  and for a Name its `full` and `sortAs`, since 2026-12-11).
 - **What a merge never asks.** `version`, `uid`, `created`, `updated`
   and `prodId` are the record of the Card, not the contact: the merged
   Card keeps A's, or B's where A has none, and none of them is a
@@ -1529,9 +1614,16 @@ taken back with one `jsonPointer.set(card, path, after)`.
     nothing. The conflicts of one such object go together: taken one
     at a time they make the name nobody wrote. When the components
     agree, or one side alone has them, a describer is a value like
-    another. `full` and `sortAs` are not describers: where one side
-    has none, the other's is taken beside components that may not be
-    its own (open, see M4.5 item 3).
+    another.
+  - **The `full` and the `sortAs` of a Name are settled the same way**
+    (2026-12-11; they were united like any member). They say the
+    components another way: `full` is the name written out, `sortAs`
+    is keyed by the kind of a component. `sortAs` is then one value,
+    told at `/name/sortAs` and not key by key, so the conflict is
+    taken back with one `set` or `remove` even where a side has none;
+    one with nothing in it is none, as in the diff. The `full` of an
+    Address stays a member like another: two addresses pair by the
+    values of their components, so the `full` of either says them.
   - **An empty map or object of B is taken as B wrote it** where A has
     none (left by checkpoint 2): a patch of B that lands in it still
     applies in the merged Card. Nothing looks for such a patch first;
@@ -1645,6 +1737,36 @@ and that export, anonymised again, has 32 numbers on two cards each and
 14 pairs of cards of the same name, phones and emails, 11 of them equal
 Cards. It is not tracked, so it covers the twins where it is on disk and
 not in CI: there they are hand-written Cards.
+
+As built (checkpoint 4, `match.test.ts` and `match-fuzz.test.ts`):
+- The table is one test a row. The fuzz of the fixtures runs each
+  backup on disk and all of them as one set, which is the tracked ones
+  in CI. Its edit is a member replaced or removed, the card renamed, a
+  phone or an email added, every number changed, the card deleted or
+  the card listed twice; the copy is then listed in another order.
+- The invariant is read with "equal" on both sides: an edit may make
+  the copy equal to another card of its set (a note removed from one of
+  two cards that differed by it), and nothing tells which of the two
+  stands for which.
+- What the fixtures cannot say is asked of small Cards made of three
+  names, five numbers and four addresses, two sets of seven at most:
+  the result is the one of the passes written the plain way in the
+  test, each card against each and reading the Cards itself; it is the
+  same from either side; `diffCardSets` is that result with the diff
+  of each pair. Sets of ten to twenty-four cards of eight names over
+  two numbers and an address reach the cap: the candidates are the
+  first ten of the plain way, and `more` is between the rest and the
+  cards left.
+- "Linear on any input" is four tests with a time limit of their own:
+  100 000 cards that share a number, 40 000 equal cards, 2 000 uids,
+  names or addresses of 17 000 characters, 3 000 twins that differ by
+  a note of that length. Two more since 2026-12-11, in `diff.test.ts`
+  and `merge.test.ts`: one Card of 3 000 notes and 3 000 `vCardProps`
+  of that length, diffed and merged.
+- Each rule of `match.ts` and of `tokenizer` fails a test when taken
+  out of the code, 46 of 47. The one left is the token of the `exact`
+  key: without it the result is the same, and slow only for cards of
+  thousands of numbers each, which is a test of a minute.
 
 Tests of the rest, with `fast-check` on the same fixtures and on
 hostile trees (`test/helpers/arbitraries.ts`): a Card against itself, or
@@ -2737,20 +2859,44 @@ needs the first two only.
    four rules no test held and a fuzz that could not fail for the side
    not preferred: all tested since, the fuzz by switching every
    conflict of one merged Card and finding the other.
-   Open, for the user: whether `full` and `sortAs` of a Name are
-   settled with its components as the four describers are. Today B's
-   `full` is taken beside A's components when A has no `full`, without
-   a conflict. No phone export lacks FN, so it waits for the answer.
-   The same question holds for a describer when one side alone has
-   components: B's `isOrdered` is taken beside A's components today.
+   Settled on 2026-12-11 (decisions.md): the `full` and the `sortAs`
+   of a Name go with its components as the four describers do, where
+   B's `full` was taken beside A's components when A had none, without
+   a conflict. Left as it is: when one side alone has components, a
+   describer, a `full` or a `sortAs` of the other is taken beside
+   them, since nothing says the two disagree.
    Left to M6: the import dialog shows the conflicts and takes the
    other side of one as said above; it rewrites the `members` and
    `relatedTo` keys that named the `uid` dropped, and stamps `updated`.
-4. **Matching and freeze.** The line of `display-name.ts` with its
-   source, the three keys, the five passes, the ambiguous cards,
+4. **Matching and freeze.** The name line of `display-name.ts`, the
+   three keys, the five passes, the ambiguous cards,
    `diffCardSets`. Exit: the table of edits and the invariant on every
    fixture. README of the package, `exports.test.ts`, the two tiers,
    the root README and `CLAUDE.md`.
+   Done 2026-12-10 ("Match, diff, merge", "As built (checkpoint 4)";
+   decisions.md). `match.ts`; `matchCardSets`, `diffCardSets`,
+   `MATCH_EVIDENCE` and their types are exported, in the second tier.
+   What the spec did not say: that `more` cannot be exact and linear at
+   once, that equal Cards are those of one canonical string, that a
+   pass runs once, and that the invariant holds up to equal Cards on
+   both sides.
+   The cold review found no wrong pair, `by`, list or asymmetry on
+   102 000 pairs of sets read by an oracle of its own, and nothing a
+   name of `__proto__` or odd Unicode breaks. It found one fault: a
+   `Map` keyed by texts of more than 16 383 characters is quadratic in
+   V8, so the keys are tokens now. It found the lists of holders heavy
+   (1.5 GB for 2 000 cards that share 500 numbers), now one card or a
+   count per key; `more` saying ten more where there were none, now
+   exact up to ten holders a key; five rules no test held and no test
+   of the time, all tested since.
+   The same long keys in `align.ts`, `diff.ts` and `merge.ts` are
+   tokens since the review of 2026-12-11, which also took `uid` and
+   `updated` out of the text twins are compared by (decisions.md).
+   The freeze: the README of the package has "Match" and both tiers,
+   `exports.test.ts` pins them, the root README says the milestone
+   done. Vitest gives a test 30 s (`vitest.config.ts`): a fuzz of
+   checkpoint 3 took 2.4 s here under coverage and passed the default
+   5 s on the CI runner.
 
 ### M5. `@vcards-io/convert`: profiles + round trips + device test (large)
 

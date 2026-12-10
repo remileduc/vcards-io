@@ -12,6 +12,10 @@ export const card = (properties: Partial<Card> = {}): Card => ({
 	...properties,
 });
 
+/** An Id map of the values, each under the Id of its place: `tel1`, `tel2`... */
+export const numbered = <T>(prefix: string, values: readonly T[]): Record<string, T> =>
+	Object.fromEntries(values.map((value, at) => [`${prefix}${at + 1}`, value]));
+
 /** Each change as one line, where the values do not matter. */
 export const told = (changes: Change[]): string[] => changes.map(({ op, path }) => `${op} ${path}`);
 
@@ -99,25 +103,34 @@ function replace(card: Card, path: string): boolean {
 	return typeof value === "boolean" && jsonPointer.set(card, path, !value);
 }
 
+/** A copy with the member replaced or removed; undefined when that is no change or no valid Card. */
+function edit(card: Card, path: string, isRemoval: boolean): Card | undefined {
+	const edited = structuredClone(card);
+	const removed = jsonPointer.get(edited, path);
+	const isDone = isRemoval ? jsonPointer.remove(edited, path) : replace(edited, path);
+	// An empty map or object is the same as none: taking one out is no change.
+	const isNothing = isRemoval && jsonEqual(removed, {});
+	return isDone && !isNothing && validateCard(edited).card !== null ? edited : undefined;
+}
+
+/** Copies of the Card with one member replaced or removed: each valid, none the same Card. */
+export function anyEdit(card: Card): fc.Arbitrary<{ edited: Card; path: string }> {
+	return fc
+		.record({ path: fc.constantFrom(...editable(card)).map(pointer), isRemoval: fc.boolean() })
+		.map(({ path, isRemoval }) => ({ edited: edit(card, path, isRemoval), path }))
+		.filter((each): each is { edited: Card; path: string } => each.edited !== undefined);
+}
+
+// A Card without one edit is left out: `anyEdit` would draw for it without end.
+export const isEditable = (card: Card): boolean =>
+	editable(card).some((tokens) =>
+		[true, false].some((isRemoval) => edit(card, pointer(tokens), isRemoval) !== undefined),
+	);
+
 /** A fixture Card and a copy with one member replaced or removed, written another way. */
 export const editedCase = fc
-	.constantFrom(...fixtureCards.filter((card) => editable(card).length > 0))
-	.chain((card) =>
-		fc.record({
-			card: fc.constant(card),
-			path: fc.constantFrom(...editable(card)).map(pointer),
-			isRemoval: fc.boolean(),
-		}),
-	)
-	.map(({ card, path, isRemoval }) => {
-		const edited = structuredClone(card);
-		const removed = jsonPointer.get(edited, path);
-		const isDone = isRemoval ? jsonPointer.remove(edited, path) : replace(edited, path);
-		// An empty map or object is the same as none: taking one out is no change.
-		const isNothing = isRemoval && jsonEqual(removed, {});
-		return { card, edited, path, isEdit: isDone && !isNothing };
-	})
-	.filter(({ edited, isEdit }) => isEdit && validateCard(edited).card !== null)
+	.constantFrom(...fixtureCards.filter(isEditable))
+	.chain((card) => anyEdit(card).map(({ edited, path }) => ({ card, edited, path })))
 	.chain(({ card, edited, path }) => anyRewriting(edited).map((copy) => ({ card, copy, path })));
 
 const NAMES = ["a", "b", "1", "tel1", "org1", "constructor", "toString", "valueOf", "length"];

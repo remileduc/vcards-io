@@ -3,7 +3,7 @@
 
 import { ID_PREFIXES, type IdCollection, idMapOf, idsInUse, renameIds } from "./ids.js";
 import { cloneJson, isRecord } from "./json.js";
-import { emailKey, phoneKey, textKey } from "./keys.js";
+import { emailKey, phoneKey, textKey, tokenizer } from "./keys.js";
 import { isMap } from "./normalize.js";
 import { type ObjectType, PROPERTIES, type Shape, typeOf } from "./schema.js";
 import type { Card, Id, Pronouns } from "./types.js";
@@ -138,10 +138,12 @@ function pairEntries(a: IdMap, b: IdMap, collection: IdCollection): Map<Id, Id> 
 	const identity = IDENTITIES[collection] as Identity<unknown>;
 	const paired = new Set<Id>();
 	for (const keyOf of [(entry: unknown) => canonical(entry, shape), identity]) {
+		// A note or a picture may be long: no `Map` is keyed by it (`tokenizer`).
+		const tokenOf = tokenizer();
 		const keyed = (map: IdMap, isPaired: (id: Id) => boolean): [Id, string][] =>
 			Object.entries(map).flatMap(([id, entry]): [Id, string][] => {
 				const key = isPaired(id) ? undefined : keyOf(entry);
-				return key === undefined ? [] : [[id, key]];
+				return key === undefined ? [] : [[id, tokenOf(key)]];
 			});
 		// Last first: `pop` then gives the entries of one key in map order, at no cost.
 		const waiting = Map.groupBy(keyed(b, (id) => pairs.has(id)).reverse(), ([, key]) => key);

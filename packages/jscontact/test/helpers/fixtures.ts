@@ -31,16 +31,18 @@ export function readDoc(name: string): string {
 }
 
 /**
- * The Cards of every `*.jscontact.json` present, the backup `convert` writes beside a fixture:
- * an untracked local export is read too, without being named here.
+ * The Cards of every `*.jscontact.json` present, the backup `convert` writes beside a fixture,
+ * one set per file: an untracked local export is read too, without being named here.
  */
-export function readFixtureCards(): Card[] {
+export function readFixtureSets(): Card[][] {
 	return readdirSync(new URL("fixtures/", repoRoot), { withFileTypes: true, recursive: true })
 		.filter((entry) => entry.isFile() && entry.name.endsWith(".jscontact.json"))
 		.map((entry) => `${entry.parentPath}/${entry.name}`)
 		.sort()
-		.flatMap(readBackup);
+		.map(readBackup);
 }
+
+export const readFixtureCards = (): Card[] => readFixtureSets().flat();
 
 // A backup that stopped parsing would otherwise leave the fuzz on fewer Cards, still passing.
 function readBackup(file: string): Card[] {

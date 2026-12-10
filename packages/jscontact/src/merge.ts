@@ -5,6 +5,7 @@ import { alignCards, canonical } from "./align.js";
 import { type Change, diffSingle, heldNames, type ObjectTypes, take, tally } from "./diff.js";
 import type { CardIssue } from "./issues.js";
 import { cloneJson, define, escapeToken, isRecord, member } from "./json.js";
+import { tokenizer } from "./keys.js";
 import { isMap } from "./normalize.js";
 import { PROPERTIES, type Shape, typeOf } from "./schema.js";
 import type { Card } from "./types.js";
@@ -35,6 +36,13 @@ const DESCRIBERS: readonly string[] = [
 	"phoneticScript",
 	"phoneticSystem",
 ];
+
+/** What says the components of a Name another way: settled with them too, each as one value. */
+const NAME_DESCRIBERS: readonly string[] = [...DESCRIBERS, "full", "sortAs"];
+
+/** No value, or a map with nothing in it: the same to the diff. */
+const isNone = (value: unknown): boolean =>
+	value === undefined || (isRecord(value) && Object.keys(value).length === 0);
 
 /** A UTCDateTime, or one with an offset: the only `updated` that `"newer"` reads as a date. */
 const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
@@ -84,7 +92,10 @@ function mergeObject(
 	path: string,
 	merge: Merge,
 ): void {
-	const shapes = PROPERTIES[typeOf(ours, types)];
+	const type = typeOf(ours, types);
+	const shapes = PROPERTIES[type];
+	// Two addresses that pair have the same components: the `full` of either says them.
+	const describers = type === "Name" ? NAME_DESCRIBERS : DESCRIBERS;
 	const { components } = shapes;
 	const [mine, other] = [member(ours, "components"), member(theirs, "components")];
 	const isSplit =
@@ -95,7 +106,7 @@ function mergeObject(
 	for (const name of heldNames(shapes, ours, theirs)) {
 		const value = member(theirs, name);
 		const at = `${path}/${escapeToken(name)}`;
-		if (isSplit && DESCRIBERS.includes(name)) {
+		if (isSplit && describers.includes(name) && !(isNone(ours[name]) && isNone(value))) {
 			// Components read by what describes those of the other side are a name nobody wrote.
 			settle(ours, name, value, at, merge);
 		} else if (value === undefined || (name === "@type" && value === types[0])) {
@@ -160,9 +171,10 @@ function mergeMap(
 
 /** `vCardProps` as a multiset: an entry of B is added unless one of A, not yet counted, equals it. */
 function mergeProps(ours: unknown[], theirs: readonly unknown[]): void {
-	const inA = tally(ours.map((entry) => canonical(entry)));
+	const tokenOf = tokenizer();
+	const inA = tally(ours.map((entry) => tokenOf(canonical(entry))));
 	for (const entry of theirs) {
-		if (!take(inA, canonical(entry))) ours.push(entry);
+		if (!take(inA, tokenOf(canonical(entry)))) ours.push(entry);
 	}
 }
 

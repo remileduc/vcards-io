@@ -1,7 +1,7 @@
 /**
  * @vcards-io/jscontact: JSContact 2.0 types, validator, pointer/patch
- * utilities, vendor extensions and the JSON backup. See docs/plan.md,
- * "Package 2".
+ * utilities, vendor extensions, the JSON backup, and the match, diff and
+ * merge of Cards. See docs/plan.md, "Package 2".
  */
 export const VERSION = "0.1.0";
 
@@ -75,6 +75,17 @@ export {
 } from "./issue-codes.js";
 export type { CardIssue, CardIssueSeverity } from "./issues.js";
 export { jsonEqual } from "./json.js";
+export {
+	type AmbiguousCard,
+	type CardPair,
+	type CardPairDiff,
+	type CardSetDiff,
+	diffCardSets,
+	MATCH_EVIDENCE,
+	type MatchEvidence,
+	type MatchResult,
+	matchCardSets,
+} from "./match.js";
 export { type MergeOptions, type MergeResult, mergeCards } from "./merge.js";
 export { normalizeCard } from "./normalize.js";
 export { applyPatchObject, type LocalizeResult, localize, type PatchResult } from "./patch.js";

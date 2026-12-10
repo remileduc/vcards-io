@@ -3,6 +3,7 @@
 
 import { alignCards, canonical } from "./align.js";
 import { escapeToken, isRecord, jsonEqual, member } from "./json.js";
+import { tokenizer } from "./keys.js";
 import { isMap } from "./normalize.js";
 import { type ObjectType, PROPERTIES, type Shape, typeOf } from "./schema.js";
 import type { Card } from "./types.js";
@@ -157,8 +158,10 @@ function diffProps(
 	path: string,
 	changes: Change[],
 ): void {
-	const keysA = a.map((entry) => canonical(entry));
-	const keysB = b.map((entry) => canonical(entry));
+	// An entry may be long: no `Map` is keyed by it (`tokenizer`).
+	const tokenOf = tokenizer();
+	const keysA = a.map((entry) => tokenOf(canonical(entry)));
+	const keysB = b.map((entry) => tokenOf(canonical(entry)));
 	const inB = tally(keysB);
 	for (const [index, key] of keysA.entries()) {
 		if (!take(inB, key))
