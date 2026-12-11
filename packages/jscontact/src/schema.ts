@@ -208,6 +208,14 @@ export const PROPERTIES: Readonly<Record<ObjectType, Properties>> = {
 	}),
 };
 
+/** The type of an object a property holds, as section 1.3.4 reads one without `@type`: the first. */
+export function typeOf(
+	value: Readonly<Record<string, unknown>>,
+	types: readonly [ObjectType, ...ObjectType[]],
+): ObjectType {
+	return types.find((name) => value["@type"] === name) ?? types[0];
+}
+
 /** The properties `types.ts` declares without `?`; a type that is not listed has none. */
 export const MANDATORY: Readonly<Partial<Record<ObjectType, readonly string[]>>> = {
 	Card: ["@type", "version"],

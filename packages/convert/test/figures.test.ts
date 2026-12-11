@@ -1,7 +1,7 @@
-import { type Card, ID_PREFIXES, type IdCollection } from "@vcards-io/jscontact";
+import { type Card, diffCards } from "@vcards-io/jscontact";
 import { describe, expect, test } from "vitest";
 import { importVCards } from "../src/index.js";
-import { type Figure, readFigures, vcard } from "./helpers/fixtures.js";
+import { readFigures, vcard } from "./helpers/fixtures.js";
 
 const figures = readFigures();
 const names = Object.keys(figures);
@@ -155,48 +155,6 @@ const OWN: Record<string, Card> = {
 	},
 };
 
-type Json = Record<string, unknown>;
-
-function isObject(value: unknown): value is Json {
-	return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function member(value: unknown, key: string): unknown {
-	return isObject(value) ? value[key] : undefined;
-}
-
-const ORGANIZATION_ID = "organizationId";
-
-/**
- * The Card of a figure with the Ids the converter gives: the RFC names them as it likes
- * (`p1`, `PHONE-A`, `ENTRY-1`), the converter numbers each collection in file order.
- */
-function renumbered(card: Card): Card {
-	const copy: Json = { ...structuredClone(card) };
-	const organizations = new Map<unknown, string>();
-	for (const collection of Object.keys(ID_PREFIXES) as IdCollection[]) {
-		const holder = collection === "pronouns" ? member(copy, "speakToAs") : copy;
-		const map = member(holder, collection);
-		if (!isObject(holder) || !isObject(map)) continue;
-		const entries = Object.entries(map).map(
-			([id, entry], index) => [id, `${ID_PREFIXES[collection]}${index + 1}`, entry] as const,
-		);
-		holder[collection] = Object.fromEntries(entries.map(([, id, entry]) => [id, entry]));
-		if (collection === "organizations")
-			for (const [old, id] of entries) organizations.set(old, id);
-	}
-	const titles = member(copy, "titles");
-	for (const title of isObject(titles) ? Object.values(titles) : []) {
-		const id = organizations.get(member(title, ORGANIZATION_ID));
-		if (isObject(title) && id !== undefined) title[ORGANIZATION_ID] = id;
-	}
-	return copy as unknown as Card;
-}
-
-function expected(name: string, figure: Figure): Card {
-	return OWN[name] ?? renumbered(figure.card);
-}
-
 describe("RFC 9555 figures", () => {
 	test("the fixture holds the 53 figures, each with its lines and its Card", () => {
 		expect(names).toEqual(
@@ -213,25 +171,30 @@ describe("RFC 9555 figures", () => {
 		expect(Object.keys(OWN).filter((name) => !names.includes(name))).toEqual([]);
 	});
 
+	// The RFC names the Ids as it likes (`p1`, `PHONE-A`, `ENTRY-1`) and the converter numbers
+	// each map in file order: the diff pairs the entries by what they hold.
 	test.each(Object.entries(figures))("%s", (name, figure) => {
 		const { cards, issues } = importVCards(vcard(...figure.vcard));
 		expect(issues.filter((issue) => issue.severity === "error")).toEqual([]);
 		expect(cards).toHaveLength(1);
-		expect(cards[0]).toEqual(expected(name, figure));
+		const [card] = cards;
+		if (card === undefined) return;
+		expect(diffCards(OWN[name] ?? figure.card, card, { ignore: [] })).toEqual([]);
+		// Where this converter departs from the RFC, the Ids are its own and are compared too.
+		if (Object.hasOwn(OWN, name)) expect(card).toEqual(OWN[name]);
 	});
 
-	test("the Ids of a figure are renumbered as the converter numbers them", () => {
+	test("two figures do differ, and figure 27 has the Ids the converter gives", () => {
 		const figure = figures["figure-27"];
-		expect(figure === undefined ? undefined : renumbered(figure.card)).toMatchObject({
+		const other = figures["figure-11"];
+		if (figure === undefined || other === undefined) throw new Error("a figure is missing");
+		expect(diffCards(figure.card, other.card, { ignore: [] })).not.toEqual([]);
+		expect(importVCards(vcard(...figure.vcard)).cards[0]).toMatchObject({
 			titles: {
 				title1: { kind: "title", name: "Research Scientist" },
 				title2: { kind: "role", name: "Project Leader", organizationId: "org1" },
 			},
 			organizations: { org1: { name: "ABC, Inc." } },
-		});
-		const pronouns = figures["figure-11"];
-		expect(pronouns === undefined ? undefined : renumbered(pronouns.card)).toMatchObject({
-			speakToAs: { pronouns: { pron1: { pronouns: "they/them" }, pron2: { pref: 1 } } },
 		});
 	});
 });

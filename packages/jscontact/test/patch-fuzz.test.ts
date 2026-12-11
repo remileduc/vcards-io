@@ -8,17 +8,7 @@ import {
 	localize,
 	type PatchObject,
 } from "../src/index.js";
-import { hostileCase, hostileTree, memberPaths } from "./helpers/arbitraries.js";
-
-const PROTOTYPES = [Object.prototype, Array.prototype, Function.prototype];
-const prototypeKeys = (): string[][] => PROTOTYPES.map((p) => Object.getOwnPropertyNames(p));
-const cleanPrototypes = prototypeKeys();
-
-/** Runs the property, then checks that nothing was added to a shared prototype. */
-function assertHarmless<T extends unknown[]>(property: fc.IProperty<T>, numRuns: number): void {
-	fc.assert(property, { numRuns });
-	expect(prototypeKeys()).toEqual(cleanPrototypes);
-}
+import { assertHarmless, hostileCase, hostileTree, memberPaths } from "./helpers/arbitraries.js";
 
 describe("jsonPointer on arbitrary input", () => {
 	test("a token list written as a pointer is read back", () => {

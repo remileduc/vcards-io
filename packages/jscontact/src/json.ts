@@ -50,7 +50,7 @@ export function setMember(container: unknown, token: string, value: unknown): bo
 }
 
 /** Creates an own property without running a setter, so a `__proto__` key is copied as data. */
-function define(target: Container, key: string, value: unknown): void {
+export function define(target: Container, key: string, value: unknown): void {
 	Object.defineProperty(target, key, {
 		value,
 		writable: true,

@@ -1,5 +1,19 @@
 import fc from "fast-check";
+import { expect } from "vitest";
 import { jsonPointer } from "../../src/index.js";
+
+const PROTOTYPES = [Object.prototype, Array.prototype, Function.prototype];
+const prototypeKeys = (): string[][] => PROTOTYPES.map((p) => Object.getOwnPropertyNames(p));
+const cleanPrototypes = prototypeKeys();
+
+/** Runs the property, then checks that nothing was added to a shared prototype. */
+export function assertHarmless<T extends unknown[]>(
+	property: fc.IProperty<T>,
+	numRuns: number,
+): void {
+	fc.assert(property, { numRuns });
+	expect(prototypeKeys()).toEqual(cleanPrototypes);
+}
 
 // Few names, so that pointers and values meet. Array indexes, the empty name and the two
 // characters a pointer escapes are among them.
