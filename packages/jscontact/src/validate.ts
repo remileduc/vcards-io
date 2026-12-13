@@ -6,7 +6,7 @@ import { isId } from "./ids.js";
 import type { ValidationIssueCode } from "./issue-codes.js";
 import { type CardIssue, describeValue, excerpt, IssueCollector, issue } from "./issues.js";
 import { type Container, escapeToken, isContainer, isRecord, member } from "./json.js";
-import { MANDATORY, type ObjectType, PROPERTIES, type Shape } from "./schema.js";
+import { MANDATORY, type ObjectTypes, PROPERTIES, type Shape, shapeOf } from "./schema.js";
 import type { Card } from "./types.js";
 
 export interface ValidationResult {
@@ -111,7 +111,7 @@ function isJsonScalar(value: unknown): boolean {
 /** The schema nests a few levels only, so this recursion is bounded whatever the input. */
 function checkObject(
 	value: unknown,
-	types: readonly [ObjectType, ...ObjectType[]],
+	types: ObjectTypes,
 	path: string,
 	issues: IssueCollector,
 ): void {
@@ -130,7 +130,7 @@ function checkObject(
 	const type = named ?? types[0];
 	const shapes = PROPERTIES[type];
 	for (const name of Object.keys(value)) {
-		const shape = Object.hasOwn(shapes, name) ? shapes[name] : undefined;
+		const shape = shapeOf(shapes, name);
 		if (shape === undefined || name === "@type") continue;
 		checkValue(value[name], shape, `${path}/${escapeToken(name)}`, issues);
 	}

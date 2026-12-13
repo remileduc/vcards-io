@@ -219,8 +219,10 @@ an entry removed and another added; a Title that named the organization
 then names the new Id.
 
 `options.ignore` is a list of JSON Pointers into `a`: a change at or
-under one is left out. It is `["/updated"]` by default; pass `[]` to
-compare everything.
+under one is left out. By default it is the record of the Card, not of
+the contact: `/version`, `/uid`, `/created`, `/updated` and `/prodId`,
+so a stored Card against the same one read from a file has no change.
+A list given replaces the default; pass `[]` to compare everything.
 
 Merge
 -----
@@ -341,8 +343,8 @@ What a card is known by:
   case, its white space collapsed. A card whose line is a phone number,
   an email address or "(no name)" has no name;
 - its phones: what each number dials, that is its digits, its letters
-  without case, `*` and `#`, without a leading `tel:`. A number without
-  a digit is none;
+  without case, `*` and `#`, without a leading `tel:`. A digit is one
+  of any script, kept as written. A number without a digit is none;
 - its emails: each address trimmed, without case.
 
 A card with none of the three is paired by `uid` or not at all: nothing
@@ -354,9 +356,9 @@ to the next passes. The one exception is `exact`: several cards of one
 set with the same name, phones and emails are one contact imported
 twice, which Android does not de-duplicate. They are paired, as many as
 both sets have, each first with a Card equal to it, then the rest in
-the order of the sets. Equal leaves out `uid` and `updated`, which a
-store has and a file from a phone has not, the order of keys and an
-empty map. The Ids count: a copy whose entries have other Ids is not
+the order of the sets. Equal leaves out the record of the Card (`uid`
+and `updated`, which a store has and a file from a phone has not,
+`version`, `created` and `prodId`), the order of keys and an empty map. The Ids count: a copy whose entries have other Ids is not
 equal, and goes with the rest.
 
 `uid`, `exact` and `name+id` are strong. `name` and `id` are weak: two
@@ -442,9 +444,10 @@ version if you depend on it.
 |                      | `MatchEvidence`, `MatchResult`, `CardPair`,         |
 |                      | `AmbiguousCard`, `CardSetDiff`, `CardPairDiff`      |
 
-Ids are never random: `nextId(map, prefix)` gives the smallest unused
-`<prefix><n>`, so the same input gives the same Card; the prefix starts
-with a letter, `-` or `_`. `ID_PREFIXES` has the one this project gives
+Ids are never random: `nextId(card, collection)` gives the smallest
+`<prefix><n>` not in use in the Card (`tel1`, `tel2`), so the same
+input gives the same Card. In use is as `renameId` reads it, by a patch
+or a Title included. `ID_PREFIXES` has the prefix this project gives
 each Id map (`phones` → `tel`); it only makes an Id readable, and no
 code should tell a map from an Id. No function of this package
 generates a `uid`; `newUid` is there for the application to call.

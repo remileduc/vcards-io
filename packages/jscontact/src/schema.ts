@@ -33,6 +33,9 @@ export type ObjectType =
 	| "Author"
 	| "PersonalInfo";
 
+/** The types a property may hold an object of: the first is the one read without `@type`. */
+export type ObjectTypes = readonly [ObjectType, ...ObjectType[]];
+
 export type Shape =
 	| "string"
 	| "boolean"
@@ -51,7 +54,7 @@ export type Shape =
 	/** `Card.localizations`: language tags to PatchObjects. */
 	| "patches"
 	/** One object; of the type its `@type` names when several are possible, else of the first. */
-	| { object: readonly [ObjectType, ...ObjectType[]] }
+	| { object: ObjectTypes }
 	| { list: ObjectType }
 	/** Keyed by Id, unless `keys` says any string is one (`relatedTo` is keyed by uid). */
 	| { map: ObjectType; keys?: "string" };
@@ -209,11 +212,38 @@ export const PROPERTIES: Readonly<Record<ObjectType, Properties>> = {
 };
 
 /** The type of an object a property holds, as section 1.3.4 reads one without `@type`: the first. */
-export function typeOf(
-	value: Readonly<Record<string, unknown>>,
-	types: readonly [ObjectType, ...ObjectType[]],
-): ObjectType {
+export function typeOf(value: Readonly<Record<string, unknown>>, types: ObjectTypes): ObjectType {
 	return types.find((name) => value["@type"] === name) ?? types[0];
+}
+
+/** An `@type` that repeats what the schema says: the same as none. */
+export function isImpliedType(name: string, value: unknown, types: ObjectTypes): boolean {
+	return name === "@type" && value === types[0];
+}
+
+/** What the table says a property holds; undefined for one it does not list. */
+export function shapeOf(shapes: Properties, name: string): Shape | undefined {
+	// Own only: every table inherits a `constructor`.
+	return Object.hasOwn(shapes, name) ? shapes[name] : undefined;
+}
+
+const VALUE_MAPS: readonly unknown[] = ["set", "strings", "params", "patches"];
+
+/** Whether a property holds a map, of values or of objects: an empty one says nothing. */
+export function isMap(shape: Shape | undefined): boolean {
+	return VALUE_MAPS.includes(shape) || (typeof shape === "object" && "map" in shape);
+}
+
+/** The properties objects hold: those of the table in its order, then the others by name. */
+export function heldNames(
+	shapes: Properties,
+	...holders: readonly Readonly<Record<string, unknown>>[]
+): string[] {
+	const isHeld = (name: string) => holders.some((holder) => Object.hasOwn(holder, name));
+	const unknown = [...new Set(holders.flatMap((holder) => Object.keys(holder)))]
+		.filter((name) => !Object.hasOwn(shapes, name))
+		.sort();
+	return [...Object.keys(shapes).filter(isHeld), ...unknown];
 }
 
 /** The properties `types.ts` declares without `?`; a type that is not listed has none. */

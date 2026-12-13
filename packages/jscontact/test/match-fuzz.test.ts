@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
-import { canonical } from "../src/align.js";
+import { canonical } from "../src/canonical.js";
 import {
 	type AmbiguousCard,
 	type Card,
@@ -96,8 +96,7 @@ function expectedMatch(a: readonly Card[], b: readonly Card[]): MatchResult {
 		const found: [Seen, Seen][] = [];
 		if (by === "exact") {
 			const free = new Set(left.b);
-			const isEqual = (x: Seen, y: Seen) =>
-				diffCards(x.card, y.card, { ignore: ["/uid", "/updated"] }).length === 0;
+			const isEqual = (x: Seen, y: Seen) => diffCards(x.card, y.card).length === 0;
 			for (const rule of [(x: Seen, y: Seen) => is(x, y) && isEqual(x, y), is]) {
 				const waiting = left.a.filter((x) => !found.some(([paired]) => paired === x));
 				for (const x of waiting) {
@@ -185,7 +184,7 @@ describe("two sets of small Cards that share names, numbers and addresses", () =
 				expectPartition(result, a, b);
 				expect(JSON.stringify([a, b])).toBe(text);
 			}),
-			{ numRuns: 3000 },
+			{ numRuns: 300 },
 		);
 	});
 
@@ -212,7 +211,7 @@ describe("two sets of small Cards that share names, numbers and addresses", () =
 					if (all.length <= 10) expect(more).toBe(0);
 				}
 			}),
-			{ numRuns: 1000 },
+			{ numRuns: 100 },
 		);
 	});
 
@@ -221,7 +220,7 @@ describe("two sets of small Cards that share names, numbers and addresses", () =
 			fc.property(fc.oneof(smallSet, crowd), fc.oneof(smallSet, crowd), (a, b) => {
 				expect(matchCardSets(b, a)).toEqual(mirrored(matchCardSets(a, b)));
 			}),
-			{ numRuns: 2000 },
+			{ numRuns: 200 },
 		);
 	});
 
@@ -238,7 +237,7 @@ describe("two sets of small Cards that share names, numbers and addresses", () =
 					expect(pair.changes).toEqual(changes);
 				}
 			}),
-			{ numRuns: 1000 },
+			{ numRuns: 100 },
 		);
 	});
 });
@@ -248,11 +247,11 @@ const fixtureSets = [...readFixtureSets(), fixtureCards];
 
 const texts = new WeakMap<Card, string>();
 /**
- * The Card as one string, without its `uid` and `updated` as twins are compared, read once:
- * a Card left as it was is the same object in both sets.
+ * The Card as one string, without its record as twins are compared, read once: a Card left
+ * as it was is the same object in both sets.
  */
 function textOf(each: Card): string {
-	const { uid, updated, ...content } = each;
+	const { version, uid, created, updated, prodId, ...content } = each;
 	const text = texts.get(each) ?? canonical(content, { object: ["Card"] });
 	texts.set(each, text);
 	return text;

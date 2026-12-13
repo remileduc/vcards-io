@@ -1,8 +1,8 @@
 Decision log
 ============
 
-One paragraph per decision. Newest at the bottom. Dates are the day the
-decision was taken.
+One paragraph per decision; the entry of a checkpoint or a review holds
+several. Newest at the bottom. Dates are the day the decision was taken.
 
 2026-11-02 Restart from scratch
 -------------------------------
@@ -2693,3 +2693,117 @@ No phone export lacks FN, so on real backups both sides have a `full`
 and it already was a conflict that `prefer` settled like the
 components. The rule changes Cards without a `full`, which are made
 by hand or come from another JSContact source.
+
+2026-12-13 What the audit before the release changed in `jscontact`
+-------------------------------------------------------------------
+
+Five findings of the audit of 2026-12-11, applied on the decision of
+the user; the sixth (`vCardProps: []` in the canonical string) is left.
+
+The record of the Card is one list, `RECORD` of `align.ts`: `version`,
+`uid`, `created`, `updated`, `prodId`. It was written three ways: the
+merge never asked those five, the twins left out two, and `diffCards`
+ignored `/updated` alone. The app gives a card its `uid` on import, so
+a stored Card against the same one from a file was never an empty
+diff: `remove /uid`. The five are now the default `ignore` and what the
+twin text leaves out. `prodId` earns its place: a phone may write
+another one after each update of its system. A caller that gives its
+own `ignore` replaces the default, as before, and `RECORD` is not
+exported: M5 says whether its loss pointers want it.
+
+A digit of a phone number is one of any script (`\p{Nd}`). `phoneKey`
+kept the ASCII ones only, so a number in Arabic-Indic digits was no
+key, and two cards of one name with two such numbers had the same
+`exact` key: a strong pair of two people, where the same numbers in
+ASCII are a weak one. A test held `٣ ext` to no key; it was the rule
+"no digit, no key" read too narrowly. The digits are kept as written:
+`٠٦١٢` and `0612` are two keys, and such a pair goes by `name`.
+
+`nextId(card, collection)` replaces `nextId(map, prefix)`. Reading the
+map alone, it gave an Id that only a patch or an `organizationId`
+names, which `renameId` refuses as in use and which would bind the new
+entry to that patch. It now asks `idsInUse`. Nothing in any `src`
+called it, so the signature was free to change before the editor is
+its first caller. The check of the prefix and its `RangeError` go with
+the parameter; a test holds every prefix of `ID_PREFIXES` to lowercase
+letters instead, for the same reason (no Id of digits only).
+
+The tokenizer copies each chunk into its key (`join` in place of a
+template). A slice keeps the text it was cut from: 1 000 texts of
+200 kB that differ in the last chunk held 200 MB, and 4 MB with the
+copy (measured, Node 24). It bit only a group of twins with pictures,
+and for the time of that group.
+
+`json.test.ts`, "one changed member anywhere": the property failed
+0.66 % of runs (133 of 20 000), when fast-check drew `__proto__` as a
+key, which `jsonPointer.set` refuses by design. Such a path is now
+left out of the property. The test was wrong, not the code.
+
+2026-12-13 What `jscontact` wrote several times is written once
+---------------------------------------------------------------
+
+No behaviour changes: the sources before and after give the same
+output, key order included, on 20 000 random pairs of sets of Cards
+(`normalizeCard`, `diffCards`, `mergeCards`, `diffCardSets`), and the
+same times on sets the size of those plan.md measures.
+
+The readers of the property table are in `schema.ts`: `ObjectTypes`
+(written five times), `shapeOf` (five), `isImpliedType` (three),
+`isMap` (it was in `normalize.ts`) and `heldNames`, which
+`normalizeCard` now asks too. `shapeOf` is the one that matters: the
+table of a type inherits `constructor`, and a walk that forgets
+`Object.hasOwn` reads a function as a shape.
+
+`canonical` has its module. The matching took it from `align.ts` and
+aligns nothing.
+
+Pairing by key is `pairFirst` of `keys.ts`. `pairEntries`, the twins
+and the two multisets of `vCardProps` each had a `Map` of lists or of
+counts and a tokenizer of their own; `tally` and `take` are gone. It
+gives the pairs and what is left on each side in its order, which is
+what three of the four read next, and it asks no key when a side is
+empty. It takes the items and a function, not their keys: the string
+of a Card with its pictures must not outlive its token.
+
+`Keyed` holds its card, so the `exact` pass no longer carries both
+sets beside the keys, and groups with `Map.groupBy`.
+
+Left as they were, each looked at:
+
+- `soleCandidate` is not a case of `candidatesOf`. The results are the
+  same, the time is not: 50 000 cards a side, one pass, 11 ms against
+  27 ms with three keys of their own each, 2 ms against 60 ms when two
+  of the three are shared (it stops at the first key several hold).
+  And the rule that pairs would read the function whose `more` is an
+  upper bound.
+- One iterator of members for `diffObject` and `mergeObject`. With the
+  functions of `schema.ts` they share a loop and two lines, and they do
+  not read alike: the diff takes the implied `@type` off both sides,
+  the merge needs A as it is.
+- The `Holders` union. Two million keys of one holder each are 102 MB
+  as a bare index and 285 MB as `{ listed, count }` (Node 24), and
+  that is the hostile set of 2026-12-10: a million keys a side.
+- One visitor for the four walks, the merge as a diff applied (the
+  diff goes into a list, the merge settles it whole), the patterns of
+  `ids.ts`.
+
+2026-12-13 plan.md says what is built, the history stays here
+-------------------------------------------------------------
+
+The M4.5 parts of plan.md held the spec of 2026-12-04 and, under each
+part, an "As built" block that corrected it: a reader had to take the
+second where the two disagreed, and they did on how a conflict is taken
+back, which Ids of B change, what a conflict is told as, what the twins
+leave out, what `more` counts, a date in a merge, what `ignore` covers
+and how the invariant of the fuzz is read. Each is one text now, in the
+present tense, and the milestone lists what each checkpoint delivered.
+The dates, the measurements and what the reviews found stay in the
+entries above; where those say "As built", that text is now part of
+"Match, diff, merge". The hand-offs went to the milestones that take
+them: to M5 what `ignore` does not cover, to M6 the conflicts in the
+import dialog, `updated`, the uids a merge drops and the cost of a
+picture in a canonical string. The rule of this log says what it has
+meant since M1: the entry of a checkpoint or a review holds several
+decisions. Two measurements were in plan.md only: 50 000 equal cards
+against 49 995 of them, matched and diffed, 3.0 s; 600 cards a side of
+3 000 numbers each, 1.6 s.

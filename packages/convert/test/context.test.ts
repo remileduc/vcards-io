@@ -24,11 +24,11 @@ describe("Ids", () => {
 		expect(ctx.nextId("phones")).toBe("tel3");
 	});
 
-	test("the first Id of a collection is the one nextId gives an empty map", () => {
+	test("the first Id of a collection is the one nextId gives a Card without it", () => {
 		for (const collection of collections) {
 			const first = new ConvertContext({ version: "4.0", properties: [] }).nextId(collection);
 			// What the editor and the merge give an entry added to an empty map: the same Id.
-			expect(nextId(undefined, ID_PREFIXES[collection])).toBe(first);
+			expect(nextId({ "@type": "Card", version: "2.0" }, collection)).toBe(first);
 		}
 	});
 

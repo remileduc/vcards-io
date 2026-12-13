@@ -1,65 +1,16 @@
 // How the entries of two Cards are paired, and the copy of the second that takes the Ids of the
 // first: what diffCards and mergeCards share. docs/plan.md, "Match, diff, merge".
 
+import { canonical } from "./canonical.js";
 import { ID_PREFIXES, type IdCollection, idMapOf, idsInUse, renameIds } from "./ids.js";
-import { cloneJson, isRecord } from "./json.js";
-import { emailKey, phoneKey, textKey, tokenizer } from "./keys.js";
-import { isMap } from "./normalize.js";
-import { type ObjectType, PROPERTIES, type Shape, typeOf } from "./schema.js";
+import { cloneJson } from "./json.js";
+import { emailKey, pairFirst, phoneKey, textKey } from "./keys.js";
+import { PROPERTIES, type Shape } from "./schema.js";
 import type { Card, Id, Pronouns } from "./types.js";
 import { VENDOR_LABEL } from "./vendor.js";
 
-type ObjectTypes = readonly [ObjectType, ...ObjectType[]];
-
-/** A JSON value as one string, the keys of every object sorted. */
-function plain(value: unknown): string {
-	if (Array.isArray(value)) return `[${value.map((item) => plain(item)).join(",")}]`;
-	if (!isRecord(value)) return JSON.stringify(value);
-	const members = Object.keys(value)
-		.sort()
-		.map((key) => `${JSON.stringify(key)}:${plain(value[key])}`);
-	return `{${members.join(",")}}`;
-}
-
-/** A property that holds a map or an object: one with nothing in it is the same as none. */
-function holdsMembers(shape: Shape | undefined): boolean {
-	return isMap(shape) || (typeof shape === "object" && "object" in shape);
-}
-
-function canonicalObject(value: unknown, types: ObjectTypes): string {
-	if (!isRecord(value)) return plain(value);
-	const shapes = PROPERTIES[typeOf(value, types)];
-	const members: string[] = [];
-	for (const name of Object.keys(value).sort()) {
-		// An `@type` that repeats what the schema says is none.
-		if (name === "@type" && value[name] === types[0]) continue;
-		const shape = Object.hasOwn(shapes, name) ? shapes[name] : undefined;
-		const text = canonical(value[name], shape);
-		if (!(holdsMembers(shape) && text === "{}")) {
-			members.push(`${JSON.stringify(name)}:${text}`);
-		}
-	}
-	return `{${members.join(",")}}`;
-}
-
-/**
- * One string per value of a valid Card. Two values have the same one when nothing tells them
- * apart but the order of their keys, an `@type` the schema implies, an empty map or object.
- */
-export function canonical(value: unknown, shape?: Shape): string {
-	const isShaped = typeof shape === "object";
-	if (isShaped && "object" in shape) return canonicalObject(value, shape.object);
-	if (isShaped && "list" in shape && Array.isArray(value)) {
-		return `[${value.map((item) => canonicalObject(item, [shape.list])).join(",")}]`;
-	}
-	if (isShaped && "map" in shape && isRecord(value)) {
-		const entries = Object.keys(value)
-			.sort()
-			.map((key) => `${JSON.stringify(key)}:${canonicalObject(value[key], [shape.map])}`);
-		return `{${entries.join(",")}}`;
-	}
-	return plain(value);
-}
+/** The record of the Card, not of the contact: what a store and a file of one contact differ by. */
+export const RECORD: readonly string[] = ["version", "uid", "created", "updated", "prodId"];
 
 /** What says two entries are one thing written differently; undefined when nothing does. */
 type Identity<Entry> = (entry: Entry) => string | undefined;
@@ -132,29 +83,19 @@ type IdMap = Readonly<Record<Id, unknown>>;
  * map order: entries of equal value, then of the same identity. Never by Id: it is a position.
  */
 function pairEntries(a: IdMap, b: IdMap, collection: IdCollection): Map<Id, Id> {
-	const pairs = new Map<Id, Id>();
-	if (Object.keys(a).length === 0 || Object.keys(b).length === 0) return pairs;
+	const ids = new Map<Id, Id>();
 	const shape = entryShape(collection);
 	const identity = IDENTITIES[collection] as Identity<unknown>;
-	const paired = new Set<Id>();
+	let left: { a: readonly [Id, unknown][]; b: readonly [Id, unknown][] } = {
+		a: Object.entries(a),
+		b: Object.entries(b),
+	};
 	for (const keyOf of [(entry: unknown) => canonical(entry, shape), identity]) {
-		// A note or a picture may be long: no `Map` is keyed by it (`tokenizer`).
-		const tokenOf = tokenizer();
-		const keyed = (map: IdMap, isPaired: (id: Id) => boolean): [Id, string][] =>
-			Object.entries(map).flatMap(([id, entry]): [Id, string][] => {
-				const key = isPaired(id) ? undefined : keyOf(entry);
-				return key === undefined ? [] : [[id, tokenOf(key)]];
-			});
-		// Last first: `pop` then gives the entries of one key in map order, at no cost.
-		const waiting = Map.groupBy(keyed(b, (id) => pairs.has(id)).reverse(), ([, key]) => key);
-		for (const [id, key] of keyed(a, (id) => paired.has(id))) {
-			const [match] = waiting.get(key)?.pop() ?? [];
-			if (match === undefined) continue;
-			pairs.set(match, id);
-			paired.add(id);
-		}
+		const { pairs, onlyA, onlyB } = pairFirst(left.a, left.b, ([, entry]) => keyOf(entry));
+		for (const [[id], [match]] of pairs) ids.set(match, id);
+		left = { a: onlyA, b: onlyB };
 	}
-	return pairs;
+	return ids;
 }
 
 /**

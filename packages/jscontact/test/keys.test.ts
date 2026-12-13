@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { tokenizer } from "../src/keys.js";
+import { pairFirst, tokenizer } from "../src/keys.js";
 
 describe("tokenizer", () => {
 	test("gives one short token per distinct text, the empty one included", () => {
@@ -29,5 +29,55 @@ describe("tokenizer", () => {
 		const [first, second] = [tokenizer(), tokenizer()];
 		first("a");
 		expect(second("b")).toBe(first("a"));
+	});
+});
+
+describe("pairFirst", () => {
+	const keyOf = (item: string): string | undefined => item.at(0)?.toLowerCase();
+
+	test("pairs the items of one key first with first, and leaves the rest in their order", () => {
+		const result = pairFirst(
+			["a1", "b1", "a2", "c1", "a3"],
+			["A1", "d1", "A2", "B1", "B2"],
+			keyOf,
+		);
+		expect(result).toEqual({
+			pairs: [
+				["a1", "A1"],
+				["b1", "B1"],
+				["a2", "A2"],
+			],
+			onlyA: ["c1", "a3"],
+			onlyB: ["d1", "B2"],
+		});
+	});
+
+	test("an item without a key pairs with none, and one held twice is two items", () => {
+		expect(pairFirst(["", "x", "x"], ["", "x", "x", "x"], keyOf)).toEqual({
+			pairs: [
+				["x", "x"],
+				["x", "x"],
+			],
+			onlyA: [""],
+			onlyB: ["", "x"],
+		});
+	});
+
+	test("tells long keys of one length apart", () => {
+		const long = (tail: string) => `${"x".repeat(20_000)}${tail}`;
+		const result = pairFirst([long("1"), long("2")], [long("2"), long("3")], (item) => item);
+		expect(result).toEqual({
+			pairs: [[long("2"), long("2")]],
+			onlyA: [long("1")],
+			onlyB: [long("3")],
+		});
+	});
+
+	test("asks no key when a list is empty", () => {
+		const never = (): string => {
+			throw new Error("asked");
+		};
+		expect(pairFirst([], ["a"], never)).toEqual({ pairs: [], onlyA: [], onlyB: ["a"] });
+		expect(pairFirst(["a"], [], never)).toEqual({ pairs: [], onlyA: ["a"], onlyB: [] });
 	});
 });

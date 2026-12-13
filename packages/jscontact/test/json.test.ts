@@ -86,7 +86,8 @@ describe("jsonEqual", () => {
 			fc.property(fc.jsonValue(), fc.nat(), (value, pick) => {
 				const paths = leaves(value);
 				const path = paths[pick % paths.length] ?? [];
-				fc.pre(path.length > 0);
+				// `set` refuses a `__proto__` key, and fast-check draws one now and then.
+				fc.pre(path.length > 0 && !path.includes("__proto__"));
 				const changed: unknown = JSON.parse(JSON.stringify(value));
 				const pointer = path.map((token) => `/${jsonPointer.escape(token)}`).join("");
 				expect(jsonPointer.set(changed, pointer, "changed by the test")).toBe(true);

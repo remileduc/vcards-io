@@ -1,10 +1,11 @@
 // Which card of one backup is which card of the other: ordered passes, strongest evidence first,
 // each one `Map` from a key to the cards that hold it. docs/plan.md, "Match, diff, merge".
 
-import { canonical } from "./align.js";
+import { RECORD } from "./align.js";
+import { canonical } from "./canonical.js";
 import { type Change, type DiffOptions, diffCards } from "./diff.js";
 import { nameLine } from "./display-name.js";
-import { emailKey, phoneKey, textKey, tokenizer } from "./keys.js";
+import { emailKey, pairFirst, phoneKey, textKey, tokenizer } from "./keys.js";
 import type { Shape } from "./schema.js";
 import type { Card } from "./types.js";
 
@@ -61,9 +62,10 @@ type Sides<T> = Readonly<Record<Side, T>>;
 type Pair = [a: number, b: number];
 type Tokenizer = (text: string) => string;
 
-/** A card by its index in its set, and what it is known by: tokens, "" where it has none. */
+/** A card with its index in its set, and what it is known by: tokens, "" where it has none. */
 interface Keyed {
 	index: number;
+	card: Card;
 	uid: string;
 	name: string;
 	/** Its phones and emails, each once, sorted. */
@@ -91,7 +93,7 @@ function keyed(card: Card, index: number, tokenOf: Tokenizer): Keyed {
 	const hasKey = name !== "" || ids.length > 0;
 	// Tokens are digits, so a space parts them; a card without a name starts with one.
 	const exact = hasKey ? tokenOf([name, ...ids].join(" ")) : "";
-	return { index, uid: token(card.uid ?? ""), name, ids, exact };
+	return { index, card, uid: token(card.uid ?? ""), name, ids, exact };
 }
 
 /** The table of docs/plan.md, "Matching cards": the keys of a card in each pass. */
@@ -151,66 +153,41 @@ function solePairs(by: MatchEvidence, left: Sides<readonly Keyed[]>): Pair[] {
 }
 
 /** First with first, as many as both lists have. */
-function zip(a: readonly number[], b: readonly number[]): Pair[] {
-	return a.flatMap((card, at): Pair[] => {
+function zip<T>(a: readonly T[], b: readonly T[]): [T, T][] {
+	return a.flatMap((item, at): [T, T][] => {
 		const match = b[at];
-		return match === undefined ? [] : [[card, match]];
+		return match === undefined ? [] : [[item, match]];
 	});
 }
 
 /** The Card as one string, without what a store and a file of one contact differ by. */
 function twinText(card: Card): string {
-	const { uid, updated, ...content } = card;
-	return canonical(content, CARD);
+	const content = Object.entries(card).filter(([name]) => !RECORD.includes(name));
+	return canonical(Object.fromEntries(content), CARD);
 }
 
 /**
  * The pairs of the cards of one `exact` key. Several on a side are one contact imported twice:
  * as many pairs as both sides have, each card first with an equal Card, in input order.
  */
-function twinPairs(
-	a: readonly number[],
-	b: readonly number[],
-	cards: Sides<readonly Card[]>,
-): Pair[] {
+function twinPairs(a: readonly Keyed[], b: readonly Keyed[]): [Keyed, Keyed][] {
 	// One card a side at most: no Card, pictures included, has to be read whole.
 	if (a.length <= 1 && b.length <= 1) return zip(a, b);
-	const tokenOf = tokenizer();
-	const text = (side: Side, card: number): string => tokenOf(twinText(cards[side][card] as Card));
-	// Last first: `pop` then gives the cards of one text in input order, at no cost.
-	const waiting = Map.groupBy(b.toReversed(), (card) => text("b", card));
-	const equal = a.flatMap((card): Pair[] => {
-		const match = waiting.get(text("a", card))?.pop();
-		return match === undefined ? [] : [[card, match]];
-	});
-	const pairedA = new Set(equal.map(([card]) => card));
-	const pairedB = new Set(equal.map(([, card]) => card));
-	return [
-		...equal,
-		...zip(
-			a.filter((card) => !pairedA.has(card)),
-			b.filter((card) => !pairedB.has(card)),
-		),
-	];
+	const { pairs, onlyA, onlyB } = pairFirst(a, b, ({ card }) => twinText(card));
+	return [...pairs, ...zip(onlyA, onlyB)];
 }
 
 /** The pairs of the `exact` pass: key by key, twins included. */
-function exactPairs(left: Sides<readonly Keyed[]>, cards: Sides<readonly Card[]>): Pair[] {
-	const byKey = (side: readonly Keyed[]): Map<string, number[]> => {
-		const groups = new Map<string, number[]>();
-		for (const { index, exact } of side) {
-			if (exact === "") continue;
-			const group = groups.get(exact) ?? [];
-			groups.set(exact, group);
-			group.push(index);
-		}
-		return groups;
-	};
+function exactPairs(left: Sides<readonly Keyed[]>): Pair[] {
+	const byKey = (side: readonly Keyed[]): Map<string, Keyed[]> =>
+		Map.groupBy(
+			side.filter(({ exact }) => exact !== ""),
+			({ exact }) => exact,
+		);
 	const inB = byKey(left.b);
-	return [...byKey(left.a)].flatMap(([key, a]) => {
-		const b = inB.get(key);
-		return b === undefined ? [] : twinPairs(a, b, cards);
-	});
+	return [...byKey(left.a)]
+		.flatMap(([key, a]) => twinPairs(a, inB.get(key) ?? []))
+		.map(([a, b]): Pair => [a.index, b.index]);
 }
 
 type Candidates = Pick<AmbiguousCard, "candidates" | "more">;
@@ -273,7 +250,7 @@ export function matchCardSets(a: readonly Card[], b: readonly Card[]): MatchResu
 	};
 	const pairs: CardPair[] = [];
 	for (const by of MATCH_EVIDENCE) {
-		const found = by === "exact" ? exactPairs(left, { a, b }) : solePairs(by, left);
+		const found = by === "exact" ? exactPairs(left) : solePairs(by, left);
 		for (const [inA, inB] of found) pairs.push({ a: inA, b: inB, by });
 		const pairedA = new Set(found.map(([card]) => card));
 		const pairedB = new Set(found.map(([, card]) => card));

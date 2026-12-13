@@ -1,13 +1,22 @@
 // Two Cards that are one contact made into one: the union of what both hold, A first, and a
 // conflict for each single value they do not agree on. docs/plan.md, "Match, diff, merge".
 
-import { alignCards, canonical } from "./align.js";
-import { type Change, diffSingle, heldNames, type ObjectTypes, take, tally } from "./diff.js";
+import { alignCards, RECORD } from "./align.js";
+import { canonical } from "./canonical.js";
+import { type Change, diffSingle } from "./diff.js";
 import type { CardIssue } from "./issues.js";
 import { cloneJson, define, escapeToken, isRecord, member } from "./json.js";
-import { tokenizer } from "./keys.js";
-import { isMap } from "./normalize.js";
-import { PROPERTIES, type Shape, typeOf } from "./schema.js";
+import { pairFirst } from "./keys.js";
+import {
+	heldNames,
+	isImpliedType,
+	isMap,
+	type ObjectTypes,
+	PROPERTIES,
+	type Shape,
+	shapeOf,
+	typeOf,
+} from "./schema.js";
 import type { Card } from "./types.js";
 import { validateCard } from "./validate.js";
 
@@ -25,9 +34,6 @@ export interface MergeResult {
 	/** The errors of the validator when `card` is null, none otherwise. */
 	issues: CardIssue[];
 }
-
-/** The record of the Card, not of the contact: A's, B's where A has none, never a conflict. */
-const RECORD: readonly string[] = ["version", "uid", "created", "updated", "prodId"];
 
 /** What says how `components` are read: settled with them when they are a conflict. */
 const DESCRIBERS: readonly string[] = [
@@ -63,6 +69,7 @@ export function mergeCards(a: Card, b: Card, opts: MergeOptions = {}): MergeResu
 	const merge: Merge = { preferred: preferredSide(a, b, opts.prefer), conflicts: [] };
 	// A copy of B no one else holds: what the merged Card takes from it needs no other copy.
 	const theirs: Node = { ...alignCards(a, b) };
+	// The record is A's, B's where A has none, never a conflict.
 	for (const name of RECORD) {
 		if (Object.hasOwn(a, name)) delete theirs[name];
 	}
@@ -109,13 +116,12 @@ function mergeObject(
 		if (isSplit && describers.includes(name) && !(isNone(ours[name]) && isNone(value))) {
 			// Components read by what describes those of the other side are a name nobody wrote.
 			settle(ours, name, value, at, merge);
-		} else if (value === undefined || (name === "@type" && value === types[0])) {
+		} else if (value === undefined || isImpliedType(name, value, types)) {
 			// Nothing to take: B has none, or an `@type` that repeats what the schema says.
 		} else if (!Object.hasOwn(ours, name)) {
 			define(ours, name, value);
 		} else {
-			const shape = Object.hasOwn(shapes, name) ? shapes[name] : undefined;
-			mergeValue(ours, name, value, shape, at, merge);
+			mergeValue(ours, name, value, shapeOf(shapes, name), at, merge);
 		}
 	}
 }
@@ -171,11 +177,8 @@ function mergeMap(
 
 /** `vCardProps` as a multiset: an entry of B is added unless one of A, not yet counted, equals it. */
 function mergeProps(ours: unknown[], theirs: readonly unknown[]): void {
-	const tokenOf = tokenizer();
-	const inA = tally(ours.map((entry) => tokenOf(canonical(entry))));
-	for (const entry of theirs) {
-		if (!take(inA, tokenOf(canonical(entry)))) ours.push(entry);
-	}
+	const { onlyB } = pairFirst(ours, theirs, (entry) => canonical(entry));
+	for (const entry of onlyB) ours.push(entry);
 }
 
 /** `ours` keeps the value of the side preferred; the change from A to B, when one, is a conflict. */

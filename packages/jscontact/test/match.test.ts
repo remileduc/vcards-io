@@ -265,6 +265,14 @@ describe("the phones and emails of a card", () => {
 		expect(byId(ann("sip:ann"), bea("sip:ann"))).toEqual(APART);
 	});
 
+	test("a digit of any script is one: two numbers of one name are no `exact` pair", () => {
+		expect(byId(ann("٠٦ ١٢"), bea("٠٦١٢"))).toEqual(PAIRED);
+		expect(byId(ann("٠٦١٢"), ann("٠٧٩٩"))).toEqual({
+			...NONE,
+			pairs: [{ a: 0, b: 0, by: "name" }],
+		});
+	});
+
 	test("an address is compared trimmed and without case", () => {
 		const [a, b] = [
 			contact("Ann", [], [" Ann@Example.COM "]),
@@ -507,12 +515,15 @@ describe("one contact imported twice: several cards of one name, phones and emai
 		expect(matchCardSets([noted("x"), plain], [plain, noted("x")])).toEqual(expected);
 	});
 
-	test("a `uid` and an `updated` do not count: a store against a file that has neither", () => {
+	test("the record does not count: a store against a file that has no `uid`", () => {
 		const stored = [
-			{ ...noted("x"), uid: "urn:uuid:1", updated: "2026-01-01T00:00:00Z" },
+			{ ...noted("x"), uid: "urn:uuid:1", updated: "2026-01-01T00:00:00Z", prodId: "store" },
 			{ ...noted("y"), uid: "urn:uuid:2", updated: "2026-02-02T00:00:00Z" },
 		];
-		const imported = [{ ...noted("y"), updated: "2026-03-03T00:00:00Z" }, noted("x")];
+		const imported = [
+			{ ...noted("y"), updated: "2026-03-03T00:00:00Z", created: "2020-01-01T00:00:00Z" },
+			{ ...noted("x"), prodId: "phone" },
+		];
 		expect(matchCardSets(stored, imported)).toEqual({
 			...NONE,
 			pairs: [

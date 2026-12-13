@@ -1,11 +1,20 @@
 // The changes from one Card to another, their entries paired by content and not by Id: read
 // off the property table as the validator reads it. docs/plan.md, "Match, diff, merge".
 
-import { alignCards, canonical } from "./align.js";
+import { alignCards, RECORD } from "./align.js";
+import { canonical } from "./canonical.js";
 import { escapeToken, isRecord, jsonEqual, member } from "./json.js";
-import { tokenizer } from "./keys.js";
-import { isMap } from "./normalize.js";
-import { type ObjectType, PROPERTIES, type Shape, typeOf } from "./schema.js";
+import { pairFirst } from "./keys.js";
+import {
+	heldNames,
+	isImpliedType,
+	isMap,
+	type ObjectTypes,
+	PROPERTIES,
+	type Shape,
+	shapeOf,
+	typeOf,
+} from "./schema.js";
 import type { Card } from "./types.js";
 
 export interface Change {
@@ -19,13 +28,12 @@ export interface Change {
 }
 
 export interface DiffOptions {
-	/** JSON Pointers into A: a change at or under one is left out. `["/updated"]` by default. */
+	/** JSON Pointers into A: a change at or under one is left out. The record by default. */
 	ignore?: readonly string[];
 }
 
-const DEFAULT_IGNORE: readonly string[] = ["/updated"];
+const DEFAULT_IGNORE: readonly string[] = RECORD.map((name) => `/${name}`);
 
-export type ObjectTypes = readonly [ObjectType, ...ObjectType[]];
 type Side = Readonly<Record<string, unknown>>;
 
 /**
@@ -95,27 +103,16 @@ function diffEntry(
 	else diffSingle(a, b, path, changes);
 }
 
-/** The properties two objects hold: those of the table in its order, then the others by name. */
-export function heldNames(shapes: Readonly<Record<string, Shape>>, a: Side, b: Side): string[] {
-	const isHeld = (name: string) => Object.hasOwn(a, name) || Object.hasOwn(b, name);
-	const unknown = [...new Set([...Object.keys(a), ...Object.keys(b)])]
-		.filter((name) => !Object.hasOwn(shapes, name))
-		.sort();
-	return [...Object.keys(shapes).filter(isHeld), ...unknown];
-}
-
 /** Member by member, in the order of `heldNames`. */
 function diffObject(a: Side, b: Side, types: ObjectTypes, path: string, changes: Change[]): void {
 	// One type for both: entries are paired with their date, the one object of several types.
 	const shapes = PROPERTIES[typeOf(a, types)];
 	for (const name of heldNames(shapes, a, b)) {
-		// An `@type` that repeats what the schema says is none.
 		const read = (side: Side): unknown => {
 			const value = member(side, name);
-			return name === "@type" && value === types[0] ? undefined : value;
+			return isImpliedType(name, value, types) ? undefined : value;
 		};
-		const shape = Object.hasOwn(shapes, name) ? shapes[name] : undefined;
-		diffValue(read(a), read(b), shape, `${path}/${escapeToken(name)}`, changes);
+		diffValue(read(a), read(b), shapeOf(shapes, name), `${path}/${escapeToken(name)}`, changes);
 	}
 }
 
@@ -138,19 +135,6 @@ function diffMap(
 	}
 }
 
-export function tally(keys: readonly string[]): Map<string, number> {
-	const counts = new Map<string, number>();
-	for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1);
-	return counts;
-}
-
-/** Takes one of `key` out of the tally; false when none is left. */
-export function take(counts: Map<string, number>, key: string): boolean {
-	const count = counts.get(key) ?? 0;
-	if (count > 0) counts.set(key, count - 1);
-	return count > 0;
-}
-
 /** `vCardProps` as a multiset: an entry is there or not, equal ones going first with first. */
 function diffProps(
 	a: readonly unknown[],
@@ -158,21 +142,14 @@ function diffProps(
 	path: string,
 	changes: Change[],
 ): void {
-	// An entry may be long: no `Map` is keyed by it (`tokenizer`).
-	const tokenOf = tokenizer();
-	const keysA = a.map((entry) => tokenOf(canonical(entry)));
-	const keysB = b.map((entry) => tokenOf(canonical(entry)));
-	const inB = tally(keysB);
-	for (const [index, key] of keysA.entries()) {
-		if (!take(inB, key))
-			changes.push({ path: `${path}/${index}`, op: "remove", before: a[index] });
+	const { onlyA, onlyB } = pairFirst([...a.entries()], [...b.entries()], ([, entry]) =>
+		canonical(entry),
+	);
+	for (const [index, before] of onlyA) {
+		changes.push({ path: `${path}/${index}`, op: "remove", before });
 	}
 	// What only B has goes after the entries of A: where a merge adds it.
-	const inA = tally(keysA);
-	let place = a.length;
-	for (const [index, key] of keysB.entries()) {
-		if (take(inA, key)) continue;
-		changes.push({ path: `${path}/${place}`, op: "add", after: b[index] });
-		place += 1;
+	for (const [place, [, after]] of onlyB.entries()) {
+		changes.push({ path: `${path}/${a.length + place}`, op: "add", after });
 	}
 }
