@@ -76,7 +76,7 @@ export {
 export type { CardIssue, CardIssueSeverity } from "./issues.js";
 export { jsonEqual } from "./json.js";
 export {
-	type AmbiguousCard,
+	type AmbiguousGroup,
 	type CardPair,
 	type CardPairDiff,
 	type CardSetDiff,
@@ -85,6 +85,7 @@ export {
 	type MatchEvidence,
 	type MatchResult,
 	matchCardSets,
+	WEAK_EVIDENCE,
 } from "./match.js";
 export { type MergeOptions, type MergeResult, mergeCards } from "./merge.js";
 export { normalizeCard } from "./normalize.js";

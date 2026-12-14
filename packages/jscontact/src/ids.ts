@@ -12,20 +12,6 @@ export function isId(value: string): boolean {
 	return ID.test(value);
 }
 
-// Short enough that the number never takes the Id past its 255 characters. No digit first:
-// an object lists its digit-only keys in numeric order, before the others.
-const ID_PREFIX = /^[A-Za-z_-][A-Za-z0-9_-]{0,199}$/;
-
-/** The smallest unused `<prefix><n>` of a map, counting from 1: `p1`, `p2`, as RFC 9553 writes. */
-export function nextId(map: Readonly<Record<string, unknown>> | undefined, prefix: string): Id {
-	if (!ID_PREFIX.test(prefix)) {
-		throw new RangeError(`nextId: ${JSON.stringify(prefix)} cannot start an Id`);
-	}
-	let n = 1;
-	while (map !== undefined && Object.hasOwn(map, `${prefix}${n}`)) n++;
-	return `${prefix}${n}`;
-}
-
 /**
  * The Id maps of a Card, each with the prefix of the Ids generated for it: `tel1`, `tel2`.
  * `pronouns` is the one of `speakToAs`. An Id says nothing of its map: never read one back.
@@ -181,6 +167,15 @@ export function idMapOf(
 export function idsInUse(card: Card, collection: IdCollection): Set<Id> {
 	const sites = findSites(card, collection);
 	return sites === undefined ? new Set() : saidIds(sites, sites.references.map(held));
+}
+
+/** The smallest `<prefix><n>` of a collection that `idsInUse` does not have, counting from 1. */
+export function nextId(card: Card, collection: IdCollection): Id {
+	const used = idsInUse(card, collection);
+	const prefix = ID_PREFIXES[collection];
+	let n = 1;
+	while (used.has(`${prefix}${n}`)) n++;
+	return `${prefix}${n}`;
 }
 
 function renameSites(sites: IdSites, ids: ReadonlyMap<Id, Id>): boolean {

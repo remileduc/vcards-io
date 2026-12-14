@@ -169,7 +169,7 @@ vcards-io/
     web/                    Vite + Lit site
   docs/
     plan.md                 this document, kept up to date
-    decisions.md            short ADR log (one paragraph per decision)
+    decisions.md            ADR log (one paragraph per decision; a checkpoint entry holds several)
     jscontact-constraints.md  every MUST of RFC 9553/9982 with the fixture Card that shows it
     interop.md              the Android/Apple behaviour tables (from the research), updated by device tests
 ```
@@ -938,24 +938,26 @@ since it cannot import them:
 ### Utilities
 
 - `newUid()` → `urn:uuid:` + `crypto.randomUUID()`, for the app: no
-  library function calls it. `nextId(map, prefix)` → the smallest unused
-  `<prefix><n>` (`p1`, `p2`, as the RFC examples write them). Ids are
-  never random: converting the same file twice gives the same Card, the
-  fixture snapshots are stable and the JSON export reads well. It scans
-  from 1 on every call, which suits the editor (one entry at a time);
-  the converter and the merge number many entries from a counter of
-  their own (Package 3, step 3; "Match, diff, merge"). All three take
-  the prefix from `ID_PREFIXES`, one short word per Id map (`phones` →
-  `tel`, `IdCollection` the type of its keys; `pronouns` is the map of
-  `speakToAs`): the table is here and not in `convert` since
-  2026-12-04, the merge being in this package. It is exported for the
-  siblings, without a stability promise, and no code reads a map back
-  from an Id. The prefix starts with a letter, `-` or `_` and has at
-  most 200 characters, else a `RangeError`: an object lists its
-  digit-only keys in numeric order before the others, so `1`, `2`, `10`
-  would not stay in the order the phone gave. `isId(value)` says whether
-  a string is an Id (1 to 255 of `A-Za-z0-9`, `-`, `_`): the validator
-  asks it of every key of an Id map.
+  library function calls it. `nextId(card, collection)` → the smallest
+  `<prefix><n>` not in use in the Card (`tel1`, `tel2`), in use being
+  what `renameId` reads: an Id only a patch or a Title names is skipped
+  (since 2026-12-13; it took a map and a prefix before, and gave such an
+  Id). Ids are never random: converting the same file twice gives the
+  same Card, the fixture snapshots are stable and the JSON export reads
+  well. It reads the Card and scans from 1 on every call, which suits
+  the editor (one entry at a time); the converter and the merge number
+  many entries from a counter of their own (Package 3, step 3; "Match,
+  diff, merge"). All three take the prefix from `ID_PREFIXES`, one short
+  word per Id map (`phones` → `tel`, `IdCollection` the type of its
+  keys; `pronouns` is the map of `speakToAs`): the table is here and not
+  in `convert` since 2026-12-04, the merge being in this package. It is
+  exported for the siblings, without a stability promise, and no code
+  reads a map back from an Id. Every prefix is lowercase letters, which
+  a test holds the table to: an object lists its digit-only keys in
+  numeric order before the others, so `1`, `2`, `10` would not stay in
+  the order the phone gave. `isId(value)` says whether a string is an Id
+  (1 to 255 of `A-Za-z0-9`, `-`, `_`): the validator asks it of every
+  key of an Id map.
 - `isListed(list, value)`: type guard, true when `value` is one of an
   `as const` list. The one way to read an enumerated property, see "A
   value outside its list is normal" above.
@@ -996,7 +998,8 @@ since it cannot import them:
     that Title.
   - **Where it stands**, but for an Id of digits only: an object lists
     such keys first, in numeric order, wherever they are added. It is
-    why `nextId` wants a prefix; a Card from elsewhere may have a `1`.
+    why `nextId` numbers after a prefix; a Card from elsewhere may have
+    a `1`.
   - **What is left as it is.** A map that lost its last entry stays,
     empty: a patch may still add to it. So does a PatchObject that lost
     its last patch: the Card still has that language. `normalizeCard`
@@ -1096,7 +1099,12 @@ since it cannot import them:
   requires, apart from the table since the five resource types share
   one list of properties and differ on `kind`. Tests hold the table
   against the registry fixture and the list against the interfaces.
-  `normalizeCard` reads the first, `validateCard` both.
+  `normalizeCard` reads the first, `validateCard` both. Every walk of
+  the table reads it through the same few functions, here since
+  2026-12-13: `typeOf`, `shapeOf` (the shape of a property, none for a
+  name the table only inherits, `constructor`), `isMap`,
+  `isImpliedType` (an `@type` that repeats the schema) and `heldNames`
+  (the order of the members: the table, then the others by name).
 - `parseCards(input, options?)` → `ParseCardsResult`, `{ cards: Card[];
   refused: number; issues: CardIssue[] }`: the reader of the JSON
   backup. A string is JSON text, at most `maxTextLength` UTF-16 code
@@ -1193,13 +1201,16 @@ vocabulary of the phones (`NICKNAME_KIND`, `NICKNAME_KINDS`,
 `VENDOR_LABEL`, `VENDOR_RELATIONS` and their types): it follows what the
 importers write, is there for `convert` and the app, and carries no
 stability promise. `PROPERTIES` and `MANDATORY` are not exported: nothing
-outside the package reads them yet. Of milestone 4.5, `renameId`,
-`removeEntry` and `diffCards` with `Change` and `DiffOptions` are in the
-stable contract, as the README lists them since its checkpoints 1 and
-2. `matchCardSets`, `diffCardSets` and `mergeCards`, with their types
-and `MATCH_EVIDENCE`, stay in the second tier until the import dialog
-of M6 has used them: their result shapes are the part a first caller
-may still change. `exports.test.ts` pins both tiers by name.
+outside the package reads them yet. Of milestone 4.5, `renameId` and
+`removeEntry` are in the stable contract, as the README lists them
+since its checkpoint 1. `matchCardSets`, `diffCardSets` and
+`mergeCards`, with their types, `MATCH_EVIDENCE` and `WEAK_EVIDENCE`,
+stay in the second tier until the import dialog of M6 has used them:
+their result shapes are the part a first caller may still change.
+`diffCards`, with `Change` and `DiffOptions`, stays there until the
+diff view of M8: `ignore` is still to meet the round trips of M5, and
+a `Change` is what the conflicts and the pairs of those results are
+made of. `exports.test.ts` pins both tiers by name.
 `ID_PREFIXES` stays there too (2026-12-04): a prefix is a choice of this
 project and may change.
 
@@ -1213,192 +1224,178 @@ removeEntry(card: Card, collection: IdCollection, id: Id): boolean
 
 // One Card against another
 diffCards(a: Card, b: Card, opts?: DiffOptions): Change[]
-// DiffOptions = { ignore?: readonly string[] }   JSON Pointers, each with what is under it; default ['/updated']
+// DiffOptions = { ignore?: readonly string[] }   JSON Pointers, each with what is under it; default: the record (version, uid, created, updated, prodId)
 // Change = { path: string; op: 'add' | 'remove' | 'replace'; before?: unknown; after?: unknown }
 mergeCards(a: Card, b: Card, opts?: MergeOptions): MergeResult
-// MergeOptions = { prefer?: 'a' | 'b' | 'newer' }
-// MergeResult = { card: Card | null; conflicts: Change[]; preferred: 'a' | 'b'; issues: CardIssue[] }
+// MergeOptions = { prefer?: 'a' | 'b' }
+// MergeResult = { card: Card | null; conflicts: Change[]; issues: CardIssue[] }
 
 // One backup against another
 matchCardSets(a: readonly Card[], b: readonly Card[]): MatchResult
 // MATCH_EVIDENCE = ['uid', 'exact', 'name+id', 'name', 'id'] as const, strongest first; MatchEvidence is one of them
+// WEAK_EVIDENCE: readonly MatchEvidence[] = ['name', 'id']
 // CardPair = { a: number; b: number; by: MatchEvidence }             indexes in the two arguments
-// AmbiguousCard = { side: 'a' | 'b'; card: number; by: MatchEvidence; candidates: number[]; more: number }
-// MatchResult = { pairs: CardPair[]; onlyA: number[]; onlyB: number[]; ambiguous: AmbiguousCard[] }
+// AmbiguousGroup = { a: number[]; b: number[] }                      indexes too, one at least a side
+// MatchResult = { pairs: CardPair[]; onlyA: number[]; onlyB: number[]; ambiguous: AmbiguousGroup[] }
 diffCardSets(a: readonly Card[], b: readonly Card[], opts?: DiffOptions): CardSetDiff
 // CardSetDiff = a MatchResult whose pairs are CardPairDiff: a CardPair with its `changes: Change[]`
 ```
 
-Settled on 2026-12-04, before any of it is written, against the Cards M4
-produced and the code of the package as built (decisions.md). Every
-function takes Cards `validateCard` accepted, as `cardDisplayName` does,
-and may throw on anything else. None changes its arguments but `renameId`
-and `removeEntry`, which work in place as `jsonPointer.set` does
-("Utilities", Id references).
+Every function takes Cards `validateCard` accepted, as `cardDisplayName`
+does, and may throw on anything else. None changes its arguments but
+`renameId` and `removeEntry`, which work in place as `jsonPointer.set`
+does ("Utilities", Id references). This section says what the code
+does; why, what was measured and what the reviews found are in
+decisions.md (2026-12-02 to 2026-12-13).
 
-Two functions of the first sketch are not here. `mergeCardSets`: the
-import dialog applies one policy to the strong pairs and asks for each
-weak one, and must know which stored Card an action replaced to undo it,
-so the loop over the pairs is the app's (M6). And nothing applies a
-`Change`: the diff view only shows them, and a conflict of a merge is
-taken back with one `jsonPointer.set(card, path, after)`.
+Two functions are not here. `mergeCardSets`: the import dialog applies
+one policy to the strong pairs and asks for each weak one, and must
+know which stored Card an action replaced to undo it, so the loop over
+the pairs is the app's (M6). And nothing applies a `Change`: the diff
+view only shows them, and the other side of a conflict is taken with
+`jsonPointer.set` (Conflicts, below).
 
-- **Matching cards**: in ordered passes, strongest evidence first, each
-  over the cards no earlier pass paired (decision of 2026-12-02). One
-  fingerprint compared whole was the first design: it loses a contact as
-  soon as it gains a phone, and an Android backup, which has no UID, is
-  matched by nothing else. A card has three keys. Its name: the line
-  `cardDisplayName` gives, in NFC, lowercased, white space collapsed,
-  when that line is read from the name, a nickname, an organization or a
-  title; a card whose line is a phone number, an email address or
-  "(no name)" has no name key. The text alone does not say which it is
-  (a card may be named "(no name)"), so `display-name.ts` has
-  `nameLine`, internal: the line when it is read from one of those
-  four, none otherwise. Its phones: the digits, the letters without
-  case, `*` and `#`, without a leading `tel:` (AOSP exports digits and
-  `+`, so separators are the only noise; the letters keep two SIP
-  addresses, two vanity numbers or `*100#` and `#100#` apart), a number
-  without a digit being no key. Its emails: trimmed and lowercased.
+- **Matching cards** (`match.ts`): in ordered passes, strongest
+  evidence first, each over the cards no earlier pass paired. One
+  fingerprint compared whole loses a contact as soon as it gains a
+  phone, and an Android backup, which has no UID, is matched by nothing
+  else. A card has three keys (`keys.ts`):
+  - Its name: the line `cardDisplayName` gives, in NFC, lowercased,
+    white space collapsed, when that line is read from the name, a
+    nickname, an organization or a job title. A card whose line is a
+    phone number, an email address or "(no name)" has no name key. The
+    text alone does not say which it is (a card may be named
+    "(no name)"), so `display-name.ts` has `nameLine`, internal: the
+    line when it is read from one of those four, none otherwise.
+  - Its phones: the digits, the letters without case, `*` and `#`,
+    without a leading `tel:` (AOSP exports digits and `+`, so
+    separators are the only noise; the letters keep two SIP addresses,
+    two vanity numbers or `*100#` and `#100#` apart). A digit is one of
+    any script (`\p{Nd}`), each kept as written: `٠٦١٢` is a key, and
+    not the one of `0612`. A number without a digit is no key.
+  - Its emails: trimmed and lowercased. A blank address is no key.
 
   | Pass | `by`      | Evidence                                 | Covers                       |
   | ---- | --------- | ---------------------------------------- | ---------------------------- |
   | 1    | `uid`     | same `uid`                               | the store against its backup |
   | 2    | `exact`   | same name or none on both sides, same    | a contact left as it was     |
-  |      |           | phones and emails                        |                              |
+  |      |           | phones and emails; with none of the      |                              |
+  |      |           | three, an equal Card                     |                              |
   | 3    | `name+id` | same name, a phone or an email in common | a number added or removed    |
   | 4    | `name`    | same name                                | the only number replaced     |
   | 5    | `id`      | a phone or an email in common            | a contact renamed            |
 
-  A pass pairs two cards only when each is the other's one candidate in
-  it; the others wait for a later pass. So a `uid` several cards of a
-  side have pairs none of them, and they go on to pass 2. A card with no
-  key at all (no name, no phone, no email) takes no part in passes 2 to
-  5: nothing says two such cards are one contact.
-  One exception, in pass 2: several cards of a side with the same name,
-  phones and emails are one contact imported twice (Android does not
-  de-duplicate) and are paired as many as both sides have, each first
-  with a Card equal to it (one canonical string, `uid` and `updated`
-  left out), then the rest, in input order both times. Equal Cards
-  first is what keeps a twin that differs elsewhere (a photo, a note)
-  with its own copy, whatever the order of the two sets. The rule is
-  what makes names usable at all: in a real Android export 32 of 106
-  names are on two cards.
-- **Ambiguous cards.** A card left with candidates after the last pass is
-  `ambiguous`, never paired or merged automatically. It is listed with
-  its side, the strongest pass that has candidates for it among the cards
-  left, and those candidates as indexes of the other side: ten at most,
-  `more` counting the rest. Every index of `a` and of `b` is in exactly
-  one of `pairs`, `onlyA` or `onlyB`, and `ambiguous`; the pairs are in
-  the order of `a`. It is no rare case: tidying a duplicate on the phone
-  (the two merged into one, or one deleted and the other edited) leaves
-  every one of the 32 same-name pairs of that export ambiguous, so the
-  import dialog treats it as a normal answer to ask for.
-- **Strong and weak pairs.** `uid`, `exact` and `name+id` are strong.
-  `name` and `id` are weak: two relatives sharing a landline, one deleted
-  and one added between two backups, are a pair by `id`. Every pair says
-  what made it (`by`), and a weak one is never replaced or merged without
-  the caller's say: the import dialog asks. `exact` says the keys are
-  the same, not the Cards: such a pair may differ by a photo or a note,
-  which its diff shows.
-- **Linear on any input.** A pass is one `Map` from key to cards. A key
-  several cards of one side hold makes no pair, so it is counted and not
-  enumerated, and the candidates an ambiguous card lists are capped. The
-  entries of a Card are paired the same way (below): one `Map` from a
-  string to entries, never each entry against each other.
+  The keys of a card in a pass. `uid`: its `uid`, none when it is
+  absent or empty. `exact`: one key, the name and every phone and
+  email, sorted; none for a card that has none of them. `name+id` and
+  `id`: one key per phone and per email. `name`: the name. A phone and
+  an email of the same text are two keys, a number written twice in a
+  card is one.
 
-  As built (checkpoint 4, `match.ts`):
-  - **The line that is a name.** `display-name.ts` has `nameLine`,
-    internal: the line when it is read from the name, a nickname, an
-    organization or a job title, none otherwise, and `cardDisplayName`
-    goes on from it to the phones and the emails. Nothing reads which
-    of the four it was, so no source is answered.
-  - **The keys are tokens.** Each card is read once: its `uid`, its
-    name, each phone and each email become a short token, the rank of
-    the text among those met (`tokenizer`, in `keys.ts`), and so does
-    the `exact` key, made of the name and every phone and email,
-    sorted. No text of a Card is the key of a `Map`, for three
-    reasons. V8 hashes a string of more than 16 383 characters by its
-    length alone, so a `Map` keyed by long texts of one length is one
-    chain: 2 000 uids of 17 000 characters took 41 s (cold review).
-    A text is cut in chunks of 8 192 for that, each filed under the
-    token of what precedes it. A key made of a name and a number put
-    end to end can be met by another name and another number, where
-    two tokens cannot. And a card with a name of a megabyte and ten
-    thousand numbers would hold the name ten thousand times.
-  - **The keys of a pass.** `uid`: the `uid`, none when it is absent
-    or empty. `exact`: its one key, none for a card that has no name,
-    phone or email. `name+id` and `id`: one key per phone and per
-    email. `name`: the name. A phone and an email of the same text are
-    two (each has its scheme before it is a token), a number written
-    twice in a card is one, a blank address is none.
-  - **One candidate.** The candidates of a card in a pass are the cards
-    of the other set that hold one of its keys, among the cards left.
-    A pass keeps, per key and side, the one card that holds it, or the
-    first ten of several and their count: "counted and not
-    enumerated", and a fifth of the memory of two lists per key
-    (2 000 cards a side that share 500 numbers: 330 MB of heap where
-    the lists took 1.5 GB). A pass runs once: when a later pass pairs
-    the rival of a card, no earlier pass is run again, and the card
-    ends ambiguous with one candidate.
-  - **`name` needs no "nothing in common".** Two cards of one name that
-    share a number and are each other's one candidate are paired by
-    `name+id` before. And `name` goes before `id`: a card of the same
-    name with another number wins over a card of another name with the
-    same number.
-  - **Twins.** Equal Cards are those of one canonical string, the one
-    of `align.ts`: the order of keys, an `@type` the schema implies and
-    an empty map do not count, and the Ids do. One `Map` from the token
-    of that string, where `jsonEqual` compares each twin with each. The
-    string of a Card, pictures included, is made only for a key several
-    cards of one set hold. The twins a set has more of than the other
-    go on to the later passes.
-    The string leaves out `uid` and `updated` (review of 2026-12-11).
-    No pair of twins shares a `uid`, or pass 1 had paired it, and a
-    store has both where a file from a phone has neither: with them in
-    the string no stored twin was equal to its copy, and all went by
-    input order. The Ids still count: a text without them has to follow
-    the Titles and the patches that name an Id, and `convert` numbers
-    the entries by their place, so two imports of one contact agree.
-    Twins under other Ids go by input order, as before.
-  - **Ambiguous cards.** After the last pass, pass by pass over the
-    cards left, each of these is given the first pass that has a
-    candidate for it. They are listed the cards of A first, then those
-    of B, each in input order. The candidates are the first ten in the
-    order of their set, whatever key each was found by.
-  - **`more` is exact up to ten holders a key.** It is the candidates
-    found and not listed, plus, for each key that more than ten cards
-    hold, those past the tenth, which are a count and not cards: one
-    that holds two such keys counts twice. Never more than the cards
-    left on the other side. Counting each once takes each card against
-    each, which is what a hostile backup is made of.
-  - **The same from either side.** `matchCardSets(b, a)` is the mirror
-    of `matchCardSets(a, b)`.
-  - **`diffCardSets`** passes its options to `diffCards` as they are;
-    its pairs are `CardPairDiff`.
-  - **Measured.** The local Android export against itself, 138 cards:
-    7 ms. Two sets of 50 000 cards that all share two numbers under
-    100 000 names: 1.0 s, all ambiguous. 50 000 equal cards against
-    49 995 of them, diffed: 3.0 s. 1 000 cards a side with a uid, a
-    name or an address of 17 000 characters: 0.1 s. 600 cards a side
-    of 3 000 numbers each: 1.6 s.
-  - **The same long keys in the diff: tokens too (2026-12-11).**
-    `pairEntries` of `align.ts` and the tallies of `vCardProps` in
-    `diff.ts` and `merge.ts` keyed a `Map` by the canonical string of
-    an entry: one Card of 3 000 notes and 3 000 `vCardProps` of 17 000
-    characters was diffed in 45 s and merged in 20 s. Each key is now
-    its token: 0.7 s and 0.4 s.
+  A pass pairs two cards only when each is the other's one candidate in
+  it, the candidates of a card being the cards left on the other side
+  that hold one of its keys; the others wait for a later pass. So a
+  `uid` several cards of a side have pairs none of them, and they go on
+  to pass 2. A pass runs once: when a later pass pairs the rival of a
+  card, no earlier pass is run again, and the card ends ambiguous with
+  one candidate. `name` goes before `id`: a card of the same name with
+  another number wins over a card of another name with the same number.
+  A card with no key at all (no name, no phone, no email: an address or
+  a note alone) takes no part in passes 3 to 5, and in pass 2 it pairs
+  only with a Card equal to it, first with first, as the twins below
+  read "equal". Imported again, such a card is then no new contact;
+  edited, it is one removed and one added, since nothing says the two
+  are one contact, and those that are not equal are never paired in
+  input order.
+- **Twins**, the one exception, in pass 2. Several cards of a side with
+  the same name, phones and emails are one contact imported twice
+  (Android does not de-duplicate). They are paired as many as both
+  sides have, each first with a Card equal to it, then the rest, in
+  input order both times; those a side has more of go on to the later
+  passes. Equal Cards first is what keeps a twin that differs elsewhere
+  (a photo, a note) with its own copy, whatever the order of the two
+  sets. Equal is one canonical string (`canonical.ts`): the order of
+  keys, an `@type` the schema implies and an empty map do not count,
+  nor does the record of the Card (`RECORD` of `align.ts`: `version`,
+  `uid`, `created`, `updated`, `prodId`), which a store has and a file
+  from a phone has not. The Ids count: `convert` numbers the entries by
+  their place, so two imports of one contact agree, and a text without
+  them would have to follow the Titles and the patches that name an Id.
+  Twins under other Ids go by input order; a card of no key under other
+  Ids pairs with nothing and is added again, which a test holds: it
+  takes a file of another producer, or the entries in another order,
+  for a card the real export has none of. The string of a Card,
+  pictures included, is made only for a key several cards of one side
+  hold, and for the cards of no key when both sides have some. The rule
+  is what makes names usable at all: in a real Android
+  export 32 of 106 names are on two cards.
+- **Ambiguous groups.** A card left with candidates after the last
+  pass is never paired or merged automatically. It is joined to its
+  candidates in the strongest pass that has some for it among the cards
+  left, and what the joins make are the groups of `ambiguous`: the
+  indexes of the cards of A and of B, each list in the order of its
+  set, at least one a side. A card is in one group, with all its
+  candidates of that pass, however many: nothing is cut at ten, and the
+  result still holds each index once. A group is what the dialog asks
+  about ("these two of the store and this one of the file: which is
+  which?"), not a table of pairs: a card that is a candidate of two
+  others joins them, so not every card of `a` is a candidate of every
+  card of `b`, and a company of forty under one switchboard number, all
+  renamed, is one group. Only the strongest evidence of a card joins
+  it: two cards that each have a namesake to choose from are two
+  groups, even when they share a number besides. A group of one card a
+  side is the card whose rival a later pass paired (above). It is no
+  rare case: tidying a duplicate on the phone (the two merged into one,
+  or one deleted and the other edited) leaves every one of the 32
+  same-name pairs of that export a group of two and one, so the import
+  dialog treats it as a normal answer to ask for.
+- **The result.** Every index of `a` and of `b` is in exactly one of
+  `pairs`, `onlyA` or `onlyB`, and one group of `ambiguous`. The pairs
+  are in the order of `a`, the groups in the order of the first card of
+  A each has. `matchCardSets(b, a)` is the mirror of
+  `matchCardSets(a, b)`, its groups sorted again. `diffCardSets` is
+  that result where each pair has the `changes` of `diffCards`, to
+  which the options go as they are.
+- **Strong and weak pairs.** `uid`, `exact` and `name+id` are strong.
+  `name` and `id` are weak, and `WEAK_EVIDENCE` lists them, so that no
+  caller writes the two names: two relatives sharing a landline, one
+  deleted and one added between two backups, are a pair by `id`. Every
+  pair says what made it (`by`), and a weak one is never replaced or
+  merged without the caller's say: the import dialog asks. `exact`
+  says the keys are the same, not the Cards: such a pair may differ by
+  a photo or a note, which its diff shows.
+- **Linear on any input**, in time and in memory. A pass is one `Map`
+  from a key to the card of each side that holds it, or to a mark that
+  several do: such a key makes no pair, so its holders are not listed.
+  The groups are made the same way, one pass at a time: a `Map` from a
+  key to its first holder, every other holder joined to that one and
+  never each to each, the sets kept as a forest (each card names
+  another of its set, the root none).
+- **Keys are tokens.** No text of a Card is the key of a `Map`. V8
+  hashes a string of more than 16 383 characters by its length alone,
+  so long keys of one length are one chain; a name and a number put end
+  to end can be met by another name and another number; and a card with
+  a long name and ten thousand numbers would hold the name ten thousand
+  times. `tokenizer` (`keys.ts`) gives each text a short token, its
+  rank among the texts met. It cuts a text in chunks of 8 192, each
+  filed under the token of what precedes it, and keys a chunk by a copy
+  of it, since a slice keeps its whole text alive. `pairFirst`, beside
+  it, pairs the items of two lists by such a token, those of one key
+  first with first, and gives those left on each side. The twins above,
+  the entries of a Card and the `vCardProps` of the diff and the merge
+  all pair through it, so no caller has a `Map` of its own.
 - **Not in v1**: a number written `06…` in one backup and `+336…` in the
   other is two numbers. Telling them from one takes the country; comparing
   trailing digits is the refinement if a real pair of backups asks for it
   (it must then leave an extension alone: the key reads `;ext=5555` as
   more of the number). Nothing reconciles `pref` either: a
   merged Card may have two phones of `pref` 1.
-- **Aligning the entries.** Two backups carry independent Ids: both have
-  a `tel1`, and it is the first number of each, not the same number. So
-  before two Cards are compared or merged, the entries of every Id map
-  (the seventeen of a Card and `speakToAs.pronouns`) are paired by
-  content, in two steps, each one to one and in map order: entries of
-  equal value, then entries of the same identity.
+- **Aligning the entries** (`align.ts`). Two backups carry independent
+  Ids: both have a `tel1`, and it is the first number of each, not the
+  same number. So before two Cards are compared or merged, the entries
+  of every Id map (the seventeen of a Card and `speakToAs.pronouns`)
+  are paired by content, in two steps, each one to one and in map
+  order: entries of equal value, then entries of the same identity.
 
   | Entry                          | Identity                                    |
   | ------------------------------ | ------------------------------------------- |
@@ -1419,99 +1416,93 @@ taken back with one `jsonPointer.set(card, path, after)`.
 
   A text is compared as the name key is: NFC, lowercased, white space
   collapsed (a service name is so compared without case, RFC 9553
-  2.3.2). An entry whose identity is blank has none and pairs by equal
-  value only. The same identity twice in one Card is real (one number as
-  home and as work, in an Apple export): equal identities pair first
-  with first. "Equal value" reads an entry as `normalizeCard` writes it,
-  and an `@type` that only repeats what the schema says is no
-  difference; each entry gives one canonical string (keys sorted),
-  whose token (`tokenizer`) is the key of the `Map`.
+  2.3.2). A Title without `kind` is a `title`, as RFC 9553 reads it.
+  The date of an Anniversary is its canonical string, so a PartialDate
+  and a Timestamp of the same day are two. The components of an Address
+  are read without its separators, which are punctuation. "Else" does
+  not cross: an OnlineService known by its `uri` is not the one known
+  by a service and a user of the same text, nor an Organization by its
+  name the one by its units, nor an Address by its components the one
+  by its `full`.
 
-  As built (checkpoint 2, `align.ts`; the keys of a text, a phone and an
-  email are `keys.ts`, which the matching shares):
-  - **Blank** is the text of the identity once normalised: a Title or a
-    PersonalInfo without a name or a value has none whatever its kind, a
-    phone without a digit has none, a `uri` of white space has none. An
-    Anniversary always has one, its kind and date being mandatory.
-  - **"Else"** does not cross: an OnlineService known by its `uri` is
-    not the one known by a service and a user of the same text, nor an
-    Organization by its name the one by its units, nor an Address by its
-    components the one by its `full`.
-  - A Title without `kind` is a `title`, as RFC 9553 reads it. The date
-    of an Anniversary is its canonical string, so a PartialDate and a
-    Timestamp of the same day are two. The components of an Address are
-    read without its separators, which are punctuation.
-  - **The canonical string** leaves out what `normalizeCard` leaves out
-    and a little more: a property that is an empty map, or an object
-    with nothing in it (`author: {}`), is the same as none, in a Card
-    that has localization patches too. An empty list stays (`[]` is a
-    value), and so does an empty object that is an entry (`relatedTo`).
-    The diff reads the same way, so two entries have one string when,
-    and only when, their diff is empty. The price: of two Cards with
-    the same patch `phones/tel1`, one with `phones: {}` and one without
-    `phones`, only the first reads in that language (`localize` refuses
-    the other, `patch-parent-missing`), and their diff is empty. No
-    phone makes such a Card: `convert` writes no `localizations`.
-  - **Twins.** Two entries of one map with the same string are told
-    apart by nothing here, and pair first with first. What names them
-    may tell them apart: a patch on the second, or two Titles that each
-    name one of two equal Organizations. Listed in another order in B,
-    such twins swap, and the diff then shows the patch or the
-    `organizationId` as changed: so do two Cards `jsonEqual` calls
-    equal, which the order of keys does not tell apart. No fixture has
-    the case. An entry a patch adds is not paired at all: it is in the
-    PatchObject, which is one value.
-
-  There is no third step by Id (decision of 2026-12-04; the sketch had
-  one). The Ids of two backups are positions: pairing what is left by
-  them reads two unrelated numbers as one number that changed, and a
-  merge would then keep one and report the other as a conflict. A number
-  replaced is a number removed and a number added, and a merge keeps
-  both.
-- **B takes A's Ids.** The alignment gives, per collection, a map from
-  B's Ids to the merged ones: an entry paired with one of A takes its
-  Id; an entry only B has keeps its own when no entry of A or B is left
-  with it, else takes the next of a counter, with the prefix of the
-  collection in `ID_PREFIXES`, never one cut from the Id: a Card from
-  elsewhere may have a `1`. The counter only moves forward: `nextId`
-  rescans from 1 and is quadratic when it fills a map (45 s for 20 000
-  entries, measured). A copy of B is renamed by the whole map of a
-  collection at once, since one Id at a time cannot do a swap (B's
-  `tel1` is A's `tel2` and the reverse), which deterministic Ids make
-  the normal case; `renameId` is that rename for one Id. `organizations`
-  goes first: a Title names its organization, so two titles are of equal
-  value only once B's `organizationId` says A's Id. B's localization
-  patches follow their entries the same way.
-
-  As built (checkpoint 2): the map covers every Id in use in B
-  ("Utilities", In use), not its entries only, or the rename of the
-  collection is refused when an entry takes an Id a patch of B names.
-  What binds is an entry meeting a name: an entry only B has changes Id
-  when anything of A says its Id, a patch or a Title included, and an Id
-  that only a patch or a Title of B names changes when an entry of A has
-  it. An Id that only patches or Titles name on both sides stays: the
+  An entry whose identity is blank has none and pairs by equal value
+  only. Blank is the text once normalised: a Title or a PersonalInfo
+  without a name or a value has none whatever its kind, a phone without
+  a digit has none, a `uri` of white space has none. An Anniversary
+  always has one, its kind and date being mandatory. The same identity
+  twice in one Card is real (one number as home and as work, in an
+  Apple export): equal identities pair first with first.
+- **Equal value** is one canonical string (`canonical.ts`, keys
+  sorted), whose token is the key of the `Map`. It reads an entry as
+  `normalizeCard` writes it, and a little more. An `@type` that only
+  repeats what the schema says is no difference. A property that is an
+  empty map, or an object with nothing in it (`author: {}`), is the
+  same as none, in a Card that has localization patches too. An empty
+  list stays (`[]` is a value), and so does an empty object that is an
+  entry (`relatedTo`). The diff reads the same way, so two entries have
+  one string when, and only when, their diff is empty. The price: of
+  two Cards with the same patch `phones/tel1`, one with `phones: {}`
+  and one without `phones`, only the first reads in that language
+  (`localize` refuses the other, `patch-parent-missing`), and their
+  diff is empty. No phone makes such a Card: `convert` writes no
+  `localizations`.
+- **Twin entries.** Two entries of one map with the same string are
+  told apart by nothing here, and pair first with first. What names
+  them may tell them apart: a patch on the second, or two Titles that
+  each name one of two equal Organizations. Listed in another order in
+  B, such twins swap, and the diff then shows the patch or the
+  `organizationId` as changed: so do two Cards `jsonEqual` calls equal,
+  which the order of keys does not tell apart. No fixture has the case.
+  An entry a patch adds is not paired at all: it is in the PatchObject,
+  which is one value.
+- **No step by Id.** The Ids of two backups are positions: pairing what
+  is left by them reads two unrelated numbers as one number that
+  changed, and a merge would then keep one and report the other as a
+  conflict. A number replaced is a number removed and a number added,
+  and a merge keeps both.
+- **B takes A's Ids.** `alignCards(a, b)`, internal, returns a copy of
+  B where an entry has the Id of an entry of A when, and only when,
+  they are a pair: the diff and the merge then read the two maps key by
+  key. Per collection it maps every Id in use in B ("Utilities", In
+  use: a patch or a Title may name an Id no entry has) to the merged
+  one. An entry paired with one of A takes its Id. Otherwise what binds
+  is an entry meeting a name. An entry only B has changes Id when
+  anything of A says its Id, a patch or a Title included. An Id that
+  only a patch or a Title of B names changes when an entry of A has it.
+  An Id that only patches or Titles name on both sides stays: the
   patches of two languages never meet, and a Card with such a patch
-  would else differ from itself. A new Id is one neither Card says.
-  `alignCards(a, b)` returns that copy, where an entry has the Id of an
-  entry of A when, and only when, they are a pair: the diff and the
-  merge then read the two maps key by key. It throws if a rename is
-  refused, which no Card the validator accepts can cause.
-- **The diff** then compares A with that copy of B path by path, reading
-  the property table of `schema.ts` as the validator and `normalizeCard`
-  do:
+  would else differ from itself. A new Id is one neither Card says: the
+  next of a counter, with the prefix of the collection in
+  `ID_PREFIXES`, never one cut from the Id, since a Card from elsewhere
+  may have a `1`. The counter only moves forward: `nextId` rescans from
+  1 and is quadratic when it fills a map. The copy is renamed by the
+  whole map of a collection at once (`renameIds`), since one Id at a
+  time cannot do a swap (B's `tel1` is A's `tel2` and the reverse),
+  which deterministic Ids make the normal case. `organizations` goes
+  first: a Title names its organization, so two titles are of equal
+  value only once B's `organizationId` says A's Id. B's localization
+  patches follow their entries the same way. `alignCards` throws if a
+  rename is refused, which no Card the validator accepts can cause. A
+  collection B says no Id of is left at once, A unread: of the eighteen
+  maps a contact fills two or three.
+- **The diff** (`diff.ts`) then compares A with that copy of B path by
+  path, reading the property table of `schema.ts` as the validator and
+  `normalizeCard` do:
 
   | What the table says            | Compared                                  |
   | ------------------------------ | ----------------------------------------- |
   | a string, a number, a boolean, | as one value                              |
   | an Id; a property it does not  |                                           |
   | know                           |                                           |
-  | an object (`name`, a date)     | member by member                          |
+  | an object (`name`, a date)     | member by member, also when one side has  |
+  |                                | none                                      |
   | a set, `sortAs`, `vCardParams` | key by key                                |
   | an Id map                      | entry by entry once aligned; an entry of  |
   |                                | one side is one change                    |
   | `relatedTo`                    | uid by uid, then as an object             |
   | a list (components, units)     | element by element when both have as      |
-  |                                | many, else as one value                   |
+  |                                | many, else as one value; one change when  |
+  |                                | one side has none, an empty list included |
   | `localizations`                | language by language, the PatchObject as  |
   |                                | one value                                 |
   | `vCardProps`                   | as a multiset of entries of equal value   |
@@ -1521,189 +1512,156 @@ taken back with one `jsonPointer.set(card, path, after)`.
   its leading `/`, as `CardIssue.path`, and points into A for what A
   has, and into the Card `mergeCards(a, b)` makes for what only B has:
   the Id B's entry was given above, and for a `vCardProps` entry its
-  place after A's. The changes come in the order of RFC 9553, A's
-  entries in map order and then B's. `ignore` drops a change at or under
-  one of its pointers, which are A's: the loss issues of a profile carry
-  such a pointer, and the round trips of M5 pass them as they are.
-  `before` and `after` are to be read, not changed: they are the values
-  of A and of the copy of B, not copies of them.
-
-  As built (checkpoint 2, `diff.ts`):
-  - **Nothing is none.** A map with no key, `vCardProps` with no entry
-    and an object with nothing in it are the same as an absent one, as
-    in the canonical string. So an object only one side has is told
-    member by member (`add /name/full`, not `add /name`), and a profile
-    that loses the last member of an object is covered by the pointer of
-    that member in `ignore`. An entry of a map is not a property:
-    `relatedTo: { uid: {} }` against no such uid is one change.
-  - A list only one side has, an empty one included, is one change.
-  - The properties the table does not know come after the others, by
-    name; `media` is not moved last as in a backup.
-  - `ignore` compares pointers as written, token by token: `/phones/tel1`
-    covers `/phones/tel1/label` and not `/phones/tel10`; `""` covers
-    all. A list given replaces the default, so `[]` tells `updated` too.
-    It covers nothing above a pointer: a component lost is a list of
-    another length, told as `replace /name/components`, and a loss that
-    changes the identity of an entry is that entry removed and another
-    added. M5 meets both with its loss pointers.
-  - The entries only B has come in the order of the copy of B, which is
-    B's unless an Id is of digits only: an object lists those first.
-  - **An organization renamed is three changes** when a Title names it:
-    its identity being its name, it is removed and another is added
-    under a new Id, which the Title of B then says. The same holds for
-    any entry whose identity changes; only organizations are named.
-- **Merge is two-way**: two backups have no common ancestor. It starts
-  from a copy of A and takes from the renamed copy of B, by the same
-  table. Entries, sets and maps are unioned: an entry only B has is
-  added after A's, in B's order, and a `vCardProps` entry of B is added
-  unless A has an equal one. A single value one side has is taken; one
-  that differs is a conflict, resolved by `prefer` and always returned,
-  never silent: a `replace` whose `path` is valid in the merged Card,
-  `before` being A's value and `after` B's, whichever was kept. A list,
-  a date, a PatchObject and a property the table does not know are
-  single values: a year of A with a day of B is a date nobody wrote. The
-  components of a Name or an Address go with what describes them
-  (`isOrdered`, `defaultSeparator`, the phonetic system and script,
-  and for a Name its `full` and `sortAs`, since 2026-12-11).
+  place after A's. `before` and `after` are to be read, not changed:
+  they are the values of A and of the copy of B, not copies of them.
+- **The order of the changes** is that of RFC 9553, the properties the
+  table does not know after the others, by name; `media` is not moved
+  last as in a backup. In a map A's entries come in map order, then
+  those only B has in the order of the copy of B, which is B's unless
+  an Id is of digits only: an object lists those first.
+- **Nothing is none.** A map with no key, `vCardProps` with no entry
+  and an object with nothing in it are the same as an absent one, as in
+  the canonical string. So an object only one side has is told member
+  by member (`add /name/full`, not `add /name`), and a profile that
+  loses the last member of an object is covered by the pointer of that
+  member in `ignore`. An entry of a map is not a property:
+  `relatedTo: { uid: {} }` against no such uid is one change.
+- **`ignore`** drops a change at or under one of its pointers, which
+  are A's. Pointers are compared as written, token by token:
+  `/phones/tel1` covers `/phones/tel1/label` and not `/phones/tel10`;
+  `""` covers all. The default is the record of the Card (`RECORD`), so
+  a stored Card against the same one from a file has no change; a list
+  given replaces it, and `[]` tells the record too. It covers nothing
+  above a pointer: a component lost is a list of another length, told
+  as `replace /name/components`, and a loss that changes the identity
+  of an entry is that entry removed and another added. The round trips
+  of M5 pass the pointers of the loss issues and meet both (M5).
+- **An identity that changes is an entry removed and another added.**
+  An organization renamed is three changes when a Title names it: it is
+  removed, another is added under a new Id, and the Title of B then
+  says that Id.
+- **Merge is two-way** (`merge.ts`): two backups have no common
+  ancestor. A copy of A is filled from `alignCards(a, b)`, read by the
+  property table as the diff reads it, with two differences: a list is
+  one value at any length, and a property A lacks is taken whole, not
+  member by member. Entries, sets and maps are unioned: an entry only B
+  has is added after A's, in B's order (an Id of digits only goes
+  first, as in the diff), and a `vCardProps` entry of B is added unless
+  A has an equal one. The properties of A keep their order; those only
+  B has follow in the order of RFC 9553, the unknown ones by name. A
+  list, a PatchObject and a property the table does not know are single
+  values, and so is a Name or an Address whose components differ (next
+  but one). A
+  date has no rule of its own: it is in the identity of an Anniversary,
+  so two entries that pair have the same one, and two anniversaries of
+  the same kind and another date are two entries of the merged Card. An
+  empty map or object of B is taken as B wrote it where A has none: a
+  patch of B that lands in it still applies in the merged Card.
+- **Conflicts.** A single value one side has is taken; one that differs
+  is a conflict, resolved by `prefer` and always returned, never
+  silent. Two values differ when their canonical strings do, so an
+  implied `@type` or the order of keys is no conflict. A conflict is a
+  `Change` from A to B whichever side was kept: `before` is a copy of
+  A's value and `after` the value of the copy of B, neither an object
+  of the merged Card, which shares nothing with `a` or `b` either. The
+  conflicts come in the order of the diff and are the same whichever
+  side is preferred. Each is a `replace` at a path the merged Card has:
+  a value only one side has is taken, never asked.
+- **A Name or an Address whose components differ is one value.** When
+  both sides have `components` and they differ, the merged Card has the
+  whole object of the side preferred and nothing of the other: one
+  conflict, a `replace` at `/name` or at `/addresses/<Id of A>`, whose
+  `before` and `after` are the two objects. The `place` of an
+  Anniversary is an Address and goes by the same rule, at
+  `/anniversaries/<Id of A>/place`. Half the components of each
+  side are a name nobody wrote, and so are the components of one side
+  read by what describes those of the other: `isOrdered`,
+  `defaultSeparator`, `phoneticScript`, `phoneticSystem`, the `full`
+  and the `sortAs` of a Name, and `vCardParams`, whose `jscomps`
+  indexes the components. The price is on an Address: two addresses
+  pair by the values of their components, so those that differ do so by
+  a separator, a kind or the case of a value, and the `contexts`, the
+  `pref` or the label of the side not kept are no longer united with
+  the other's. They are in the conflict. When the components agree, or
+  one side alone has them, the object is united member by member like
+  any other: an FN-only card and an N-only card of one contact give
+  both.
+- **Taking the other side of a conflict** is the caller's (M6): one
+  `jsonPointer.set`, to `after` when A was preferred and to `before`
+  when B was. No conflict goes with another.
 - **What a merge never asks.** `version`, `uid`, `created`, `updated`
   and `prodId` are the record of the Card, not the contact: the merged
   Card keeps A's, or B's where A has none, and none of them is a
-  conflict (decision of 2026-12-04). The app assigns a `uid` before it
-  looks for duplicates, so every merge of a re-import would else
-  conflict on it, and `prefer: 'b'` would change the key the store files
-  the Card under. The app stamps `updated` when it stores the result.
-- **`prefer`.** `'a'` by default. `'newer'` compares `updated` as dates
-  (`Date.parse`); when either Card has none (every Android export), when
-  one does not read (As built, below) or when both are equal it is `'a'`. `preferred` says
-  which side it was. For two Android backups the date that means
-  something is the file's, which only the app knows and passes as `'a'`
-  or `'b'`.
+  conflict. The app assigns a `uid` before it looks for duplicates, so
+  every merge of a re-import would else conflict on it, and
+  `prefer: 'b'` would change the key the store files the Card under.
+  The app stamps `updated` when it stores the result (M6).
+- **`prefer`.** `'a'` by default; a value that is neither `'a'` nor
+  `'b'` throws a `RangeError`. No date chooses the side, and the result
+  does not repeat the option. An Android export has no `updated`, and
+  the one of a stored Card is the day the app stored it, not the day
+  the contact changed. The date that means something is the file's,
+  which only the app knows and passes as `'a'` or `'b'`.
 - **The result is a Card the validator accepts, or none.** Two Cards
   under the cap of 100 000 values can make one over it, which a backup
-  would not read back. `mergeCards` validates what it made: on an error
-  `card` is `null`, `issues` holds the validator's errors and the caller
-  keeps both Cards. No code of its own: `issues` is empty otherwise.
-
-  As built (checkpoint 3, `merge.ts`):
-  - **The walk.** A copy of A is filled from `alignCards(a, b)`, read by
-    the property table as the diff reads it, with two differences: a
-    list is one value at any length, and a property A lacks is taken
-    whole, not member by member. The properties of A keep their order;
-    those only B has follow in the order of RFC 9553, the unknown ones
-    by name. The record of the Card is taken out of the copy of B,
-    where A has it, before the walk.
-  - **A conflict is a difference the diff tells.** Two single values
-    are compared by their canonical string, so two lists that differ by
-    an implied `@type` or the order of their keys are no conflict. The
-    conflicts come in the order of the diff, and are the same whichever
-    side is preferred. `before` is a copy of A's value and `after` the
-    value of the copy of B: neither is an object of the merged Card,
-    which shares nothing with `a` or `b` either.
-  - **Components settle what describes them, and a conflict is then
-    not always a `replace`.** When both sides have `components` and they
-    differ, the merged Name or Address has `isOrdered`,
-    `defaultSeparator`, `phoneticScript` and `phoneticSystem` as the
-    side kept has them, and no other: a describer only the other side
-    has is not taken. Each of the four that differs is a conflict, told
-    as the diff tells it: `replace`, `remove` when only A has it, `add`
-    when only B has it. Such a path is in the merged Card when the side
-    preferred has the value. So the caller that takes the other side of
-    a conflict applies the change when A was preferred (`set` to
-    `after`, `remove` for a `remove`) and undoes it when B was (`set`
-    to `before`, `remove` for an `add`); `set` with no value removes
-    nothing. The conflicts of one such object go together: taken one
-    at a time they make the name nobody wrote. When the components
-    agree, or one side alone has them, a describer is a value like
-    another.
-  - **The `full` and the `sortAs` of a Name are settled the same way**
-    (2026-12-11; they were united like any member). They say the
-    components another way: `full` is the name written out, `sortAs`
-    is keyed by the kind of a component. `sortAs` is then one value,
-    told at `/name/sortAs` and not key by key, so the conflict is
-    taken back with one `set` or `remove` even where a side has none;
-    one with nothing in it is none, as in the diff. The `full` of an
-    Address stays a member like another: two addresses pair by the
-    values of their components, so the `full` of either says them.
-  - **An empty map or object of B is taken as B wrote it** where A has
-    none (left by checkpoint 2): a patch of B that lands in it still
-    applies in the merged Card. Nothing looks for such a patch first;
-    a backup leaves the empty maps of a Card without patches out
-    anyway (`normalizeCard`).
-  - **No rule for a date.** The date of an Anniversary is in its
-    identity, so two entries that pair have the same one, and merging
-    it member by member changes nothing. Two anniversaries of the same
-    kind and another date are two entries of the merged Card.
-  - **`prefer`.** The dates are compared as instants: an `updated`
-    with an offset is read as such. One that reads is a date, `T`, a
-    time, and `Z` or an offset, checked before `Date.parse`: the
-    validator takes any string, and V8 finds a date in `backup 2030`
-    where another engine may find none. One without `Z` or offset
-    does not read either, since `Date.parse` takes it in the time zone
-    of the machine. A `prefer` that is none of the three throws a
-    `RangeError`.
-  - **The order of B.** An entry only B has goes after those of A,
-    unless its Id is of digits only: an object lists those first, as
-    in the diff.
-  - **A Title that names no organization.** The alignment gives the Id
-    such a Title of B names another one than an entry of A has
-    (checkpoint 2): nothing says it is that organization. Paired with a
-    Title of A that names one, it is a conflict on `organizationId`, and
-    `prefer: 'b'` keeps the name of nothing, as B had it. Only a Card
-    edited by hand has one: `removeEntry` takes the references along.
-  - **No Card.** When the validator refuses the result, `conflicts` is
-    still what the two Cards disagree on; `issues` is the validator's
-    list as it is. The cap of 1024 characters on a path does it too:
-    an Id of A of 255 characters over a long member of B.
+  would not read back; the cap of 1024 characters on a path does it
+  too, an Id of A of 255 characters over a long member of B.
+  `mergeCards` validates what it made: on an error `card` is `null`,
+  `issues` holds the validator's errors as they are, `conflicts` is
+  still what the two Cards disagree on, and the caller keeps both
+  Cards. No code of its own: `issues` is empty otherwise.
+- **Left as it is**, each until a real pair of backups asks; the first
+  two need localizations, which `convert` never writes:
   - **A patch is not followed into a value the other side won.** The
     PatchObject of a language is kept whole from the Card that has it,
     while a list it points into may be the other Card's: a patch
-    `name/components/1/value` of B then changes a component of A, or
-    is refused by `localize` when A's list is shorter. So does
-    `vCardProps/0` of B, whose entries stand after those of A. And an
-    empty map inside an element of a list is not taken when the two
-    lists are otherwise equal. A property this version does not know
-    is one value too: a patch of B into B's object no longer applies
-    (`patch-parent-missing`) when A's value, which is no object, was
-    kept; the conflict on the property tells it. All four need a Card
-    with localizations that patch into a list or an unknown property,
-    which `convert` never writes: it joins `jscomps` in "Not followed"
-    below.
+    `name/components/1/value` of B then changes a component of A, or is
+    refused by `localize` when A's list is shorter. So does
+    `vCardProps/0` of B, whose entries stand after those of A. A Name
+    or an Address kept whole (above) is such a value too: a patch of
+    the side not kept lands in the object of the other. An empty map
+    inside an element of a list is not taken when the two lists are
+    otherwise equal. And a patch of B into an object of a property this
+    version does not know no longer applies (`patch-parent-missing`)
+    when A's value, which is no object, was kept; the conflict on the
+    property tells it.
   - **A language written two ways is two languages.** `localizations`
     are united by the tag as written, and `localize` reads a tag
-    without case and takes the first: of `fr-FR` in A and `fr-fr` in
-    B, both are kept, with no conflict, and B's is never read, even
-    preferred. The diff reads the tags as written too. Left until a
-    backup has the case: `convert` writes no `localizations`.
-  - **Several entries of one identity.** The pairing is the
-    alignment's, first with first. When A has one number twice and
-    the entry of B equals neither, the members of B go to the first,
-    which may not be the entry they are about, and the only conflict
-    is one on the number if it is written another way. Merged again
-    with A, such a Card may change: a merged entry that now equals
-    another entry of A pairs with that one. Choosing the entry that
-    shares the most members compares each with each, which the linear
-    pairing rules out, and taking them in the order of A still fails
-    the case that showed it (code review of 2026-12-10). Left for a
-    real pair of backups to ask; the fuzz edits one entry at a time
-    and makes no such pair.
-- **Not followed** (decision of 2026-12-04). A Card names things by more
-  than Ids, and the rename leaves these alone: the group of
-  `vCardParams.group` and of a `vCardProps` entry (`item1` in both
-  backups, so a union may tie two unrelated properties), `ALTID`, `PID`
-  with `CLIENTPIDMAP`, and `vCardParams.jscomps`, which indexes
-  components. No export of a phone keeps one once converted: in the
-  fixtures they are 3 objects and 2 entries, all under `rfc/`. Renaming
-  them would also undo the pairing by equal value. Last, the keys of
-  `members` and `relatedTo` are uids of other Cards: a merge that keeps
-  A's `uid` drops B's, and the app, which knows both, rewrites them in
-  the Cards it stores (M6).
+    without case and takes the first: of `fr-FR` in A and `fr-fr` in B,
+    both are kept, with no conflict, and B's is never read, even
+    preferred. The diff reads the tags as written too.
+  - **Several entries of one identity.** The pairing is first with
+    first. When A has one number twice and the entry of B equals
+    neither, the members of B go to the first, which may not be the
+    entry they are about, and the only conflict is one on the number if
+    it is written another way. Merged again with A, such a Card may
+    change: a merged entry that now equals another entry of A pairs
+    with that one. Choosing the entry that shares the most members
+    compares each with each, which the linear pairing rules out.
+  - **A Title that names no organization.** The alignment gives the Id
+    such a Title of B names another one than an entry of A has: nothing
+    says it is that organization. Paired with a Title of A that names
+    one, it is a conflict on `organizationId`, and `prefer: 'b'` keeps
+    the name of nothing, as B had it. Only a Card edited by hand has
+    one: `removeEntry` takes the references along.
+- **Not followed.** A Card names things by more than Ids, and the
+  rename leaves these alone: the group of `vCardParams.group` and of a
+  `vCardProps` entry (`item1` in both backups, so a union may tie two
+  unrelated properties), `ALTID`, `PID` with `CLIENTPIDMAP`, and
+  `vCardParams.jscomps`, which indexes components. No export of a phone
+  keeps one once converted: in the fixtures they are 3 objects and 2
+  entries, all under `rfc/`. Renaming them would also undo the pairing
+  by equal value. Last, the keys of `members` and `relatedTo` are uids
+  of other Cards: a merge that keeps A's `uid` drops B's, and the app,
+  which knows both, rewrites them in the Cards it stores (M6).
 
-Tests of the matching (decision of 2026-12-03). The second set is made
-in the test: a copy of the first with one edit, so the pair each card
-must end in, and the pass that makes it, are known. A second export of a
-phone says neither, and a `.vcf` edited by hand breaks on its CRLF and
-quoted-printable names. The exact cases run on small hand-written Cards,
-each with a name and one phone unless the case says more:
+Tests of the matching (`match.test.ts`, `match-fuzz.test.ts`). The
+second set is made in the test: a copy of the first with one edit, so
+the pair each card must end in, and the pass that makes it, are known.
+A second export of a phone says neither, and a `.vcf` edited by hand
+breaks on its CRLF and quoted-printable names. The exact cases, one
+test a row, run on small hand-written Cards, each with a name and one
+phone unless the case says more:
 
 | Edit                                       | Expected                               |
 | ------------------------------------------ | -------------------------------------- |
@@ -1719,54 +1677,52 @@ each with a name and one phone unless the case says more:
 | name                                       |                                        |
 | one of two cards of the same name edited   | the other `exact`, this one `name+id`  |
 | one card deleted, one added                | `onlyA`, `onlyB`                       |
-| one twin deleted, the other edited         | `ambiguous`                            |
-| a card with no key at all, twice           | `onlyA`, `onlyB`                       |
+| one twin deleted, the other edited         | one group of the three                 |
+| a card with no key at all, twice           | `exact`                                |
+| a card with no key at all, edited          | `onlyA`, `onlyB`                       |
+| a card with no key at all, under other Ids | `onlyA`, `onlyB`                       |
 
-One invariant runs on every `*.jscontact.json` found under `fixtures/`
-and read with `parseCards`, with `fast-check` choosing the card and the
-edit: a card is paired with the one it was copied from, with a Card equal
-to that one, or with none, never with another. No tracked file has more
-than six cards, so the tracked ones are also run pooled, as one set. What
-only a phone can say is left for later and blocks nothing: that two
-exports write a number the same way and list the cards in the same
-order. The twins need more than the tracked fixtures have. The
-anonymiser gave each occurrence of a number its own fake, so the one
-real export showed no number on two cards and no contact imported
-twice. It now gives equal numbers equal fakes (decision of 2026-12-04),
-and that export, anonymised again, has 32 numbers on two cards each and
-14 pairs of cards of the same name, phones and emails, 11 of them equal
-Cards. It is not tracked, so it covers the twins where it is on disk and
-not in CI: there they are hand-written Cards.
-
-As built (checkpoint 4, `match.test.ts` and `match-fuzz.test.ts`):
-- The table is one test a row. The fuzz of the fixtures runs each
-  backup on disk and all of them as one set, which is the tracked ones
-  in CI. Its edit is a member replaced or removed, the card renamed, a
-  phone or an email added, every number changed, the card deleted or
-  the card listed twice; the copy is then listed in another order.
-- The invariant is read with "equal" on both sides: an edit may make
-  the copy equal to another card of its set (a note removed from one of
-  two cards that differed by it), and nothing tells which of the two
-  stands for which.
-- What the fixtures cannot say is asked of small Cards made of three
-  names, five numbers and four addresses, two sets of seven at most:
-  the result is the one of the passes written the plain way in the
-  test, each card against each and reading the Cards itself; it is the
-  same from either side; `diffCardSets` is that result with the diff
-  of each pair. Sets of ten to twenty-four cards of eight names over
-  two numbers and an address reach the cap: the candidates are the
-  first ten of the plain way, and `more` is between the rest and the
-  cards left.
-- "Linear on any input" is four tests with a time limit of their own:
+- **The invariant** runs on every `*.jscontact.json` found under
+  `fixtures/` and read with `parseCards`, each backup and all of them
+  as one set (no tracked file has more than six cards), with
+  `fast-check` choosing the card and the edit: a member replaced or
+  removed, the card renamed, a phone or an email added, every number
+  changed, the card deleted or listed twice; the copy is then listed in
+  another order. A card is paired with the one it was copied from, with
+  a Card equal to that one, or with none, never with another. "Equal"
+  is read on both sides: an edit may make the copy equal to another
+  card of its set (a note removed from one of two cards that differed
+  by it), and nothing tells which of the two stands for which.
+- **The passes written the plain way**, each card against each, in the
+  test: on small Cards made of three names, five numbers and four
+  addresses, two sets of seven at most, the result is the same, and the
+  same from either side; `diffCardSets` is that result with the diff of
+  each pair. The groups of the plain way are its joins put together,
+  each join against each group so far. Sets of ten to twenty-four
+  cards of eight names over two numbers and an address make groups of
+  many cards: the same result.
+- **Linear on any input** is four tests with a time limit of their own:
   100 000 cards that share a number, 40 000 equal cards, 2 000 uids,
-  names or addresses of 17 000 characters, 3 000 twins that differ by
-  a note of that length. Two more since 2026-12-11, in `diff.test.ts`
-  and `merge.test.ts`: one Card of 3 000 notes and 3 000 `vCardProps`
-  of that length, diffed and merged.
-- Each rule of `match.ts` and of `tokenizer` fails a test when taken
-  out of the code, 46 of 47. The one left is the token of the `exact`
-  key: without it the result is the same, and slow only for cards of
-  thousands of numbers each, which is a test of a minute.
+  names or addresses of 17 000 characters, 3 000 twins that differ by a
+  note of that length. Two more in `diff.test.ts` and `merge.test.ts`:
+  one Card of 3 000 notes and 3 000 `vCardProps` of that length, diffed
+  and merged.
+- **The twins** need more than the tracked fixtures have. The
+  anonymiser gives equal numbers equal fakes, and the one real export,
+  anonymised so, has 32 numbers on two cards each and 14 pairs of cards
+  of the same name, phones and emails, 11 of them equal Cards. It is
+  not tracked, so it covers the twins where it is on disk and not in
+  CI: there they are hand-written Cards.
+- **Three rules no test holds**, of those of `match.ts` and
+  `tokenizer`. The token of the `exact` key: without it the result is
+  the same, and slow only for cards of thousands of numbers each, which
+  is a test of a minute. The copy of a chunk in `tokenizer`: it changes
+  the memory held, not a result. The shortcut of the forest of the
+  groups (a card walked through then names its root): the cards of a
+  key are joined to one holder, so no set of the tests is a long chain.
+- What only a phone can say is left for later and blocks nothing: that
+  two exports write a number the same way and list the cards in the
+  same order.
 
 Tests of the rest, with `fast-check` on the same fixtures and on
 hostile trees (`test/helpers/arbitraries.ts`): a Card against itself, or
@@ -1776,15 +1732,10 @@ has no change; `mergeCards(a, a)` equals `a`; the merged Card is valid or
 changes nothing; after `removeEntry` nothing names the Id; an Id of
 `constructor` or `__proto__` reaches no prototype.
 
-Own implementation, checked again on 2026-12-04 in the registry and the
-sources (decisions.md). `jsondiffpatch` (`objectHash`) and `json-diff-ts`
-(`arrayIdentityKeys`) pair by content in arrays only and by one key;
-`rfc6902`, `fast-json-patch`, `microdiff` and `just-diff` compare by key
-or position. None returns the pairing the merge needs, so each takes a
-wrapper of the size of the code it replaces. The merge packages need a
-common ancestor (`node-diff3`; `trimerge` and `json-diff3`, both
-abandoned) or overwrite without a word (`deepmerge`,
-`json-merge-patch`).
+Own implementation, no dependency: the diff packages pair by key or by
+position, none returns the pairing the merge needs, and the merge
+packages need a common ancestor or overwrite without a word
+(decisions.md, 2026-12-04).
 
 Package 3: `@vcards-io/convert`
 -------------------------------
@@ -2414,7 +2365,7 @@ one conflict is yearless birthdays, where the profiles must differ.
   hand-written Card fixtures: equal once what the profile reported as
   lost is removed, entries compared by content, since Ids are not
   written: `diffCards` gives no change, the pointers of the loss issues
-  being its `ignore`.
+  being its `ignore` (what that does not cover: M5).
 - Phone round trips: `android fixture → jscontact → vcard(android)` must
   carry every field AOSP can store (checked field by field against a
   reviewed snapshot), same for `apple`.
@@ -2514,17 +2465,17 @@ apps/web/src/
   `matchCardSets` pairs with a stored one prompts "replace / keep both /
   skip / merge" (`mergeCards`, milestone 4.5). The dialog says what each
   pair was matched on: one policy for the strong pairs, and a weak pair
-  (`name`, `id`) or an ambiguous card answered one by one, "keep both"
-  by default. An `exact` pair is skipped by default only when its diff
-  is empty (decision of 2026-12-04): the keys being the same does not
-  say the Cards are, and skipping would drop a photo or a note the
-  incoming card added. Ambiguous cards are no rare case, a duplicate
-  tidied on the phone makes one. The loop over the pairs is the app's,
-  there is no `mergeCardSets`: a Card merged or replaced keeps the `uid`
-  of the stored one, the action records what it replaced for Undo, and
-  the `members` and `relatedTo` keys that named the `uid` of an incoming
-  Card now merged are rewritten to the stored one. Issues panel lists
-  line-level warnings and vendor rewrites.
+  (`WEAK_EVIDENCE`: `name`, `id`) or an ambiguous group answered one by
+  one, "keep both" by default. An `exact` pair is skipped by default
+  only when its diff is empty (decision of 2026-12-04): the keys being
+  the same does not say the Cards are, and skipping would drop a photo
+  or a note the incoming card added. Ambiguous groups are no rare case,
+  a duplicate tidied on the phone makes one. The loop over the pairs is
+  the app's, there is no `mergeCardSets`: a Card merged or replaced
+  keeps the `uid` of the stored one, the action records what it
+  replaced for Undo, and the `members` and `relatedTo` keys that named
+  the `uid` of an incoming Card now merged are rewritten to the stored
+  one. Issues panel lists line-level warnings and vendor rewrites.
 - **Edit**: dirty tracking; Save sets `updated`; Esc cancels with a confirm
   dialog when dirty; `beforeunload` guard.
 - **Dropdowns**: a current value that is in no list (vendor, or unknown
@@ -2781,122 +2732,39 @@ lost in silence.
 
 ### M4.5. `@vcards-io/jscontact`: match, diff, merge (medium)
 
+Done 2026-12-10, reviewed 2026-12-11, audited and reworked 2026-12-13.
+The spec is "Match, diff, merge" and "Utilities", Id references; what
+each checkpoint and review settled, measured and found is in
+decisions.md.
+
 - `renameId`/`removeEntry`, `diffCards`, `mergeCards`, `matchCardSets`
   and `diffCardSets`, tuned on the `*.jscontact.json` fixtures M4
-  produced. The spec was settled first, on 2026-12-04, against the code
-  as built ("Match, diff, merge"; decisions.md): no `mergeCardSets`,
-  nothing that applies a `Change`.
-- The matching passes are tested on Cards the test edits itself (see
-  "Match, diff, merge", Tests): no second export of the phone is needed.
-- `ID_PREFIXES` is already in this package (2026-12-04), for the Ids
-  the merge re-keys.
+  produced. No `mergeCardSets`, nothing that applies a `Change`, no
+  dependency.
 - Placed here, not in M8, because M5's round-trip tests read far better
   as a structured diff than as a deep-equal failure, and M6's import
   dialog needs card matching and offers merge as a duplicate policy.
+- Four checkpoints, by the method of M4: one session implements, a cold
+  review agent reads the diff against the spec, lint + typecheck + test
+  + build green, docs updated, then stop for review and commit.
 
-Four checkpoints, by the method of M4: one session implements, a cold
-review agent reads the diff against this spec, lint + typecheck + test +
-build green, docs updated, then stop for review and commit. No
-dependency (decision of 2026-12-04). Each builds on the one before but
-the last, which only shares the text normalisation of checkpoint 2; M5
-needs the first two only.
+| Checkpoint                  | Delivered                                |
+| --------------------------- | ---------------------------------------- |
+| 1. Ids and what names them  | `ids.ts`: the rename of a collection at  |
+|                             | once, `renameId`, `removeEntry`          |
+| 2. Aligning and `diffCards` | `keys.ts`, `align.ts`, `diff.ts`: the    |
+|                             | identities, the pairing, B under A's     |
+|                             | Ids, the walk of the table, `ignore`     |
+| 3. `mergeCards`             | `merge.ts`: the union, the conflicts,    |
+|                             | `prefer`, the record, the Card validated |
+| 4. Matching and freeze      | `match.ts`: the keys, the passes, the    |
+|                             | ambiguous groups, `diffCardSets`; README |
+|                             | of the package, `exports.test.ts`        |
 
-1. **Ids and what names them.** The rename of a whole collection at
-   once (internal), `renameId` as its case of one Id, `removeEntry`.
-   Exit: `organizationId` and the patch paths follow in both, a patch
-   that writes a Title included; a rename there and back changes
-   nothing; an Id of `constructor` or `__proto__` reaches no prototype.
-   Done 2026-12-10 ("Utilities", Id references; decisions.md). Three
-   things the spec did not say: a map or a Title a patch writes whole
-   follows too, an Id a Title names without an entry is in use, and an
-   Id of digits does not stay where it stood. The tests read each
-   changed Card in every language with `localize` and compare it with
-   the same change made the plain way. The cold review found one fault
-   on a valid Card, fixed: a patch naming the organization removed,
-   over a Title that names another. Left to checkpoint 2: the Ids
-   only a patch or a dangling `organizationId` of B names take part in
-   the map from B's Ids to the merged ones, or the rename of a
-   collection is refused.
-2. **Aligning and `diffCards`.** The identity of each entry, the
-   canonical string of a value, the pairing in two steps, B renamed to
-   A's Ids, the walk of the property table, `ignore`. Exit: every
-   fixture against a copy of itself, Ids renamed and maps shuffled, has
-   no change; so has each RFC 9555 figure against what `convert` makes
-   of it, which that test compared by renumbering Ids itself.
-   Done 2026-12-10 ("Match, diff, merge", the three "As built";
-   decisions.md). `keys.ts`, `align.ts` and `diff.ts`; `diffCards`,
-   `Change` and `DiffOptions` are exported. What the spec did not say:
-   which Ids of B change when only a patch or a Title names them, that
-   an empty map or object is none in the diff as in the canonical
-   string, and that an object one side lacks is told member by member.
-   Each rule fails a test when taken out of the code, 24 of them. The
-   cold review found no fault in the code and seven rules no test
-   held, since tested; it showed by a probe of 160 000 pairs of Cards
-   that the rename is never refused. Two of its findings are choices
-   and stay, said where they are made: an empty map a patch lands in
-   is none, and twins a patch or a Title tells apart may swap. Left to
-   checkpoint 3: the merge reads `alignCards` as the diff does, and
-   must keep an empty map of B with the patches of B it keeps. Left to
-   M5: what `ignore` does not cover (above). Left to M6: a canonical
-   string holds the whole of a `data:` picture, to be measured with
-   the Apple export before anything is done about it.
-3. **`mergeCards`.** The union, the conflicts, `prefer`, the record of
-   the Card, the result validated. Exit: the merged Card is valid or
-   `null` on every pair of fixture Cards; `diffCards(a, merged)` removes
-   nothing; `mergeCards(a, a)` equals `a`.
-   Done 2026-12-10 ("Match, diff, merge", "As built (checkpoint 3)";
-   decisions.md). `merge.ts`; `mergeCards`, `MergeOptions` and
-   `MergeResult` are exported, in the second tier. What the spec did
-   not say: that a conflict over components carries its describers and
-   may then be an `add` or a `remove`, that a conflict is judged by the
-   canonical string, and what a Title naming no organization becomes.
-   The exit holds on the 181 Cards on disk, every pair once: all valid,
-   nothing of the side preferred lost. Each rule fails a test when
-   taken out of the code, 50 of them.
-   The cold review found no fault in the union, the conflicts, the
-   Ids, what is shared or the validation, on 60 000 pairs of Cards, and
-   a linear cost. It found the patches that are not followed (above),
-   four rules no test held and a fuzz that could not fail for the side
-   not preferred: all tested since, the fuzz by switching every
-   conflict of one merged Card and finding the other.
-   Settled on 2026-12-11 (decisions.md): the `full` and the `sortAs`
-   of a Name go with its components as the four describers do, where
-   B's `full` was taken beside A's components when A had none, without
-   a conflict. Left as it is: when one side alone has components, a
-   describer, a `full` or a `sortAs` of the other is taken beside
-   them, since nothing says the two disagree.
-   Left to M6: the import dialog shows the conflicts and takes the
-   other side of one as said above; it rewrites the `members` and
-   `relatedTo` keys that named the `uid` dropped, and stamps `updated`.
-4. **Matching and freeze.** The name line of `display-name.ts`, the
-   three keys, the five passes, the ambiguous cards,
-   `diffCardSets`. Exit: the table of edits and the invariant on every
-   fixture. README of the package, `exports.test.ts`, the two tiers,
-   the root README and `CLAUDE.md`.
-   Done 2026-12-10 ("Match, diff, merge", "As built (checkpoint 4)";
-   decisions.md). `match.ts`; `matchCardSets`, `diffCardSets`,
-   `MATCH_EVIDENCE` and their types are exported, in the second tier.
-   What the spec did not say: that `more` cannot be exact and linear at
-   once, that equal Cards are those of one canonical string, that a
-   pass runs once, and that the invariant holds up to equal Cards on
-   both sides.
-   The cold review found no wrong pair, `by`, list or asymmetry on
-   102 000 pairs of sets read by an oracle of its own, and nothing a
-   name of `__proto__` or odd Unicode breaks. It found one fault: a
-   `Map` keyed by texts of more than 16 383 characters is quadratic in
-   V8, so the keys are tokens now. It found the lists of holders heavy
-   (1.5 GB for 2 000 cards that share 500 numbers), now one card or a
-   count per key; `more` saying ten more where there were none, now
-   exact up to ten holders a key; five rules no test held and no test
-   of the time, all tested since.
-   The same long keys in `align.ts`, `diff.ts` and `merge.ts` are
-   tokens since the review of 2026-12-11, which also took `uid` and
-   `updated` out of the text twins are compared by (decisions.md).
-   The freeze: the README of the package has "Match" and both tiers,
-   `exports.test.ts` pins them, the root README says the milestone
-   done. Vitest gives a test 30 s (`vitest.config.ts`): a fuzz of
-   checkpoint 3 took 2.4 s here under coverage and passed the default
-   5 s on the CI runner.
+Handed on: to M5, what `ignore` does not cover; to M6, the conflicts in
+the import dialog, `updated`, the uids a merge drops (`renameUids`) and
+the cost of a picture in a canonical string. Each is in its milestone
+below.
 
 ### M5. `@vcards-io/convert`: profiles + round trips + device test (large)
 
@@ -2916,6 +2784,12 @@ needs the first two only.
 - The vendor tables a profile reads backwards leave `upgrade/vendor.ts`
   as shared rows, one with the emitter that first needs it (M2 hand-offs).
 - Round-trip suites; phone round-trip snapshots.
+- From M4.5: a round trip passes the pointers of the loss issues as the
+  `ignore` of `diffCards`, which covers nothing above a pointer. Two
+  losses are told above theirs: a component lost is a list of another
+  length, so `replace /name/components`, and a loss that changes the
+  identity of an entry is that entry removed and another added. The
+  loss issues must point where the diff tells them.
 - `exportVCards`, the other half of the chain (`importVCards` came with
   M4). Results: `ConvertResult<VCard>` and `ExportResult` (Package 3).
 - **Device checklist run #1** (you): export an `android` file from a real
@@ -2945,10 +2819,26 @@ needs the first two only.
   of the normaliser follow by `line`; and the paths are those of the
   Card as imported, so the dialog shows them before a merge renames
   the Ids of B.
+- From M4.5 ("Match, diff, merge"): the import dialog shows the
+  conflicts of a merge and takes the other side of one with one `set`,
+  as said there. It asks for each ambiguous group as one question. It
+  stamps `updated` on the Card it stores, and rewrites the `members`
+  and `relatedTo` keys that named the `uid` dropped ("Behaviours").
+- `renameUids`, in `ids.ts` of `jscontact`, built here with the loop
+  that calls it: the keys of `members` and of `relatedTo` that say a
+  `uid`, and the localization patches at or under one, as `renameIds`
+  follows the Ids. The app says which `uid` became which; the paths of
+  the patches are the library's to know.
+- Not built: `findDuplicates`, the twins inside one set (14 pairs in
+  the real export). The duplicate policy of the import is the store
+  against a file, which `matchCardSets` answers. When a screen asks for
+  it, it is the `exact` keys of one set grouped.
 - To measure here, with an Apple export that holds full-size photos:
   memory and quota, since the store mirrors every Card in memory, and
   the copy of the Cards out of the Worker. Photos stay inline as `data:`
-  URIs unless the numbers say otherwise.
+  URIs unless the numbers say otherwise. Also from M4.5: a canonical
+  string holds the whole of a `data:` picture, to be measured with the
+  same export before anything is done about it.
 
 ### M7. App v2: editor (large)
 
@@ -2963,13 +2853,15 @@ needs the first two only.
 
 ### M8. Diff view (medium)
 
-- The library half (`diffCards`/`diffCardSets`) is done in M4.5.
+- The library half (`diffCards`/`diffCardSets`) is done in M4.5. Once
+  the view has read it, `diffCards`, `Change` and `DiffOptions` join
+  the stable contract of `jscontact` (README, `exports.test.ts`).
 - `vc-diff-view`: pick file A and B (or "current store" as A), list coloured
   added/removed/changed/unchanged with counts, click → field-level changes
   with labels from the field registry, raw before/after for `vCardProps`.
   The four lists are read off `diffCardSets`: `onlyB`, `onlyA`, the pairs
-  with changes and those without; a weak pair says so (`by`) and the
-  ambiguous cards are listed apart.
+  with changes and those without; a weak pair says so (`by`,
+  `WEAK_EVIDENCE`) and the ambiguous groups are listed apart.
   Optional word-level diff of long text with `diff` (jsdiff) if needed.
 - The second file of the end-to-end test is written by a script from a
   committed fixture, never edited by hand: fixtures are byte-exact.

@@ -12,13 +12,13 @@ const STABLE = names(`
 	validateCard
 	parseCards serializeCards normalizeCard FORMAT_STAMP FORMAT_VERSION DEFAULT_MAX_TEXT_LENGTH
 	jsonPointer applyPatchObject localize
-	jsonEqual cardDisplayName isId nextId newUid renameId removeEntry diffCards VERSION
+	jsonEqual cardDisplayName isId nextId newUid renameId removeEntry VERSION
 	COMMON_ISSUE_CODES VALIDATION_ISSUE_CODES PATCH_ISSUE_CODES BACKUP_ISSUE_CODES
 	VENDOR_PREFIX
 `);
 const FOR_SIBLINGS = names(`
 	NICKNAME_KIND NICKNAME_KINDS VENDOR_LABEL VENDOR_RELATIONS ANNIVERSARY_OTHER ID_PREFIXES
-	mergeCards matchCardSets diffCardSets MATCH_EVIDENCE
+	diffCards mergeCards matchCardSets diffCardSets MATCH_EVIDENCE WEAK_EVIDENCE
 `);
 
 test("the package exports the pinned names, and nothing else", () => {

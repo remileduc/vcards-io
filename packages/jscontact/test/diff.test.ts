@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { alignCards, canonical } from "../src/align.js";
+import { alignCards } from "../src/align.js";
+import { canonical } from "../src/canonical.js";
 import {
 	type Card,
 	diffCards,
@@ -30,7 +31,10 @@ describe("the keys values are compared by", () => {
 
 	test("a phone number is what it dials, an email address is trimmed and lowercased", () => {
 		expect(phoneKey("tel:+33-6 12.34 (56) 78")).toBe("33612345678");
-		expect(phoneKey("٣ ext")).toBe("");
+		expect(phoneKey("TEL:12")).toBe("12");
+		expect(phoneKey(" \ttel:12")).toBe("12");
+		expect(phoneKey("٠٦ ١٢")).toBe("٠٦١٢");
+		expect(phoneKey("ext")).toBe("");
 		expect(phoneKey("1-800-FLOWERS")).toBe("1800flowers");
 		expect(phoneKey("*100#")).not.toBe(phoneKey("#100#"));
 		expect(phoneKey("sip:alice1@example.com")).not.toBe(phoneKey("sip:bob1@example.org"));
@@ -599,7 +603,7 @@ describe("the walk of the property table", () => {
 			"example.com:x": { deep: [1, 3] },
 			"example.com:a/b~c": 1,
 		});
-		expect(diffCards(a, b)).toEqual([
+		expect(diffCards(a, b, { ignore: [] })).toEqual([
 			{ path: "/kind", op: "replace", before: "individual", after: "org" },
 			{ path: "/language", op: "remove", before: "en" },
 			{ path: "/prodId", op: "add", after: "x" },
@@ -781,6 +785,25 @@ describe("what a diff leaves out, and what it leaves alone", () => {
 		expect(told(diffCards(a, b))).toEqual(ALL.slice(1));
 		expect(told(diffCards(a, b, {}))).toEqual(ALL.slice(1));
 		expect(told(diffCards(a, b, { ignore: [] }))).toEqual(ALL);
+	});
+
+	test("the whole record by default: a stored Card against the one a file has", () => {
+		const stored = card({
+			uid: "urn:uuid:1",
+			created: "2020-01-01T00:00:00Z",
+			updated: "2021-01-01T00:00:00Z",
+			prodId: "store",
+			name: { full: "A" },
+		});
+		const read = card({ version: "1.0", prodId: "phone", name: { full: "A" } });
+		expect(diffCards(stored, read)).toEqual([]);
+		expect(told(diffCards(stored, read, { ignore: [] })).sort()).toEqual([
+			"remove /created",
+			"remove /uid",
+			"remove /updated",
+			"replace /prodId",
+			"replace /version",
+		]);
 	});
 
 	test.each([

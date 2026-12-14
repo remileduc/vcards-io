@@ -1,5 +1,13 @@
 import { cloneJson, isRecord } from "./json.js";
-import { type ObjectType, PROPERTIES, type Shape, typeOf } from "./schema.js";
+import {
+	heldNames,
+	isMap,
+	type ObjectType,
+	PROPERTIES,
+	type Shape,
+	shapeOf,
+	typeOf,
+} from "./schema.js";
 import type { Card } from "./types.js";
 
 /**
@@ -15,32 +23,20 @@ export function normalizeCard(card: Card): Card {
 
 function normalizeObject<T extends object>(source: T, type: ObjectType, strip: boolean): T {
 	const shapes = PROPERTIES[type];
-	const known = Object.keys(shapes).filter((name) => Object.hasOwn(source, name));
-	const unknown = Object.keys(source).filter((name) => !Object.hasOwn(shapes, name));
+	const held = source as Record<string, unknown>;
+	const names = heldNames(shapes, held);
 	// As PHOTO in a .vcf: a picture is one very long line, the readable part comes first.
 	const isLast = (name: string) => type === "Card" && name === "media";
-	const names = [
-		...known.filter((name) => !isLast(name)),
-		...unknown.sort(),
-		...known.filter(isLast),
-	];
 
 	const entries: [string, unknown][] = [];
-	for (const name of names) {
-		const shape = Object.hasOwn(shapes, name) ? shapes[name] : undefined;
-		const value = normalizeValue((source as Record<string, unknown>)[name], shape, strip);
+	for (const name of [...names.filter((name) => !isLast(name)), ...names.filter(isLast)]) {
+		const shape = shapeOf(shapes, name);
+		const value = normalizeValue(held[name], shape, strip);
 		const isEmptyMap = isMap(shape) && isRecord(value) && Object.keys(value).length === 0;
 		if (!(strip && isEmptyMap)) entries.push([name, value]);
 	}
 	// Not assignments: an own `__proto__` key has to stay data.
 	return Object.fromEntries(entries) as T;
-}
-
-const VALUE_MAPS: readonly unknown[] = ["set", "strings", "params", "patches"];
-
-/** Whether a property holds a map, of values or of objects: an empty one says nothing. */
-export function isMap(shape: Shape | undefined): boolean {
-	return VALUE_MAPS.includes(shape) || (typeof shape === "object" && "map" in shape);
 }
 
 function normalizeValue(value: unknown, shape: Shape | undefined, strip: boolean): unknown {

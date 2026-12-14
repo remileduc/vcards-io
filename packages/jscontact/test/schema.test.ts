@@ -1,10 +1,14 @@
 import { describe, expect, test } from "vitest";
 import { NICKNAME_KIND, VENDOR_LABEL, VENDOR_PREFIX } from "../src/index.js";
 import {
+	heldNames,
+	isImpliedType,
+	isMap,
 	type ObjectType,
 	PROPERTIES,
 	MANDATORY as SCHEMA_MANDATORY,
 	type Shape,
+	shapeOf as schemaShapeOf,
 } from "../src/schema.js";
 import { type Registry, readFixture } from "./helpers/fixtures.js";
 import { MANDATORY } from "./helpers/mandatory.js";
@@ -99,5 +103,44 @@ describe("property table", () => {
 			expect(names[0], type).toBe("@type");
 			expect(names.slice(-2), type).toEqual(["vCardName", "vCardParams"]);
 		}
+	});
+});
+
+describe("reading the table", () => {
+	test("shapeOf answers for the properties of the table only, not for what it inherits", () => {
+		expect(schemaShapeOf(PROPERTIES.Card, "phones")).toEqual({ map: "Phone" });
+		for (const name of ["constructor", "toString", "__proto__", "hasOwnProperty", "x"]) {
+			expect(schemaShapeOf(PROPERTIES.Card, name), name).toBeUndefined();
+		}
+	});
+
+	test("isMap is true of the maps of values and of objects, of nothing else", () => {
+		const maps: Shape[] = ["set", "strings", "params", "patches", { map: "Phone" }];
+		const others: (Shape | undefined)[] = [
+			"string",
+			"jCardProps",
+			{ object: ["Name"] },
+			{ list: "OrgUnit" },
+			undefined,
+		];
+		expect(maps.map(isMap)).toEqual(maps.map(() => true));
+		expect(others.map(isMap)).toEqual(others.map(() => false));
+	});
+
+	test("an @type is implied when it names the first type of the property, and only then", () => {
+		expect(isImpliedType("@type", "PartialDate", ["PartialDate", "Timestamp"])).toBe(true);
+		expect(isImpliedType("@type", "Timestamp", ["PartialDate", "Timestamp"])).toBe(false);
+		expect(isImpliedType("@type", undefined, ["Name"])).toBe(false);
+		expect(isImpliedType("full", "Name", ["Name"])).toBe(false);
+	});
+
+	test("heldNames lists what any holder has: the table in its order, then the rest by name", () => {
+		const a = { "x:b": 1, full: "A", constructor: 1 };
+		const b = { vCardParams: {}, "x:a": 1, "@type": "Name", full: "B" };
+		const names = ["@type", "full", "vCardParams", "constructor", "x:a", "x:b"];
+		expect(heldNames(PROPERTIES.Name, a, b)).toEqual(names);
+		expect(heldNames(PROPERTIES.Name, b, a)).toEqual(names);
+		expect(heldNames(PROPERTIES.Name, a)).toEqual(["full", "constructor", "x:b"]);
+		expect(heldNames(PROPERTIES.Name)).toEqual([]);
 	});
 });

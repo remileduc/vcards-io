@@ -1,10 +1,11 @@
 // Which card of one backup is which card of the other: ordered passes, strongest evidence first,
 // each one `Map` from a key to the cards that hold it. docs/plan.md, "Match, diff, merge".
 
-import { canonical } from "./align.js";
+import { RECORD } from "./align.js";
+import { canonical } from "./canonical.js";
 import { type Change, type DiffOptions, diffCards } from "./diff.js";
 import { nameLine } from "./display-name.js";
-import { emailKey, phoneKey, textKey, tokenizer } from "./keys.js";
+import { emailKey, type Pairing, pairFirst, phoneKey, textKey, tokenizer } from "./keys.js";
 import type { Shape } from "./schema.js";
 import type { Card } from "./types.js";
 
@@ -12,35 +13,37 @@ import type { Card } from "./types.js";
 export const MATCH_EVIDENCE = ["uid", "exact", "name+id", "name", "id"] as const;
 export type MatchEvidence = (typeof MATCH_EVIDENCE)[number];
 
+/** The evidence two contacts may share: a pair made by it is not replaced or merged unasked. */
+export const WEAK_EVIDENCE: readonly MatchEvidence[] = ["name", "id"];
+
 export interface CardPair {
 	/** Index in the first set. */
 	a: number;
 	/** Index in the second set. */
 	b: number;
-	/** What made the pair. `name` and `id` are weak: ask before replacing or merging. */
+	/** What made the pair. One of `WEAK_EVIDENCE` is weak: ask before replacing or merging. */
 	by: MatchEvidence;
 }
 
-/** A card several cards of the other set may be: never paired, the caller asks. */
-export interface AmbiguousCard {
-	side: "a" | "b";
-	/** Index in the set of `side`. */
-	card: number;
-	/** The strongest evidence that has candidates for it among the cards left unpaired. */
-	by: MatchEvidence;
-	/** Indexes in the other set: the first ten in its order. */
-	candidates: number[];
-	/** The candidates not listed: at most that many where a number has over ten holders. */
-	more: number;
+/**
+ * Cards that may be one another, each with a candidate or more in the group and none outside
+ * it: never paired, the caller asks. Not every card of `a` is a candidate of every one of `b`.
+ */
+export interface AmbiguousGroup {
+	/** Indexes in the first set, in its order: one at least. */
+	a: number[];
+	/** Indexes in the second set, in its order: one at least. */
+	b: number[];
 }
 
-/** Every index of each set is in exactly one of `pairs`, its `only` list and `ambiguous`. */
+/** Every index of each set is in exactly one of `pairs`, its `only` list and a group. */
 export interface MatchResult {
 	/** In the order of the first set. */
 	pairs: CardPair[];
 	onlyA: number[];
 	onlyB: number[];
-	ambiguous: AmbiguousCard[];
+	/** In the order of the first card of A each group has. */
+	ambiguous: AmbiguousGroup[];
 }
 
 export interface CardPairDiff extends CardPair {
@@ -52,7 +55,8 @@ export interface CardSetDiff extends Omit<MatchResult, "pairs"> {
 	pairs: CardPairDiff[];
 }
 
-const MAX_CANDIDATES = 10;
+/** Several cards of a side hold the key: no pass asks which. */
+const SEVERAL = -1;
 const CARD: Shape = { object: ["Card"] };
 const SIDES = ["a", "b"] as const;
 
@@ -61,9 +65,10 @@ type Sides<T> = Readonly<Record<Side, T>>;
 type Pair = [a: number, b: number];
 type Tokenizer = (text: string) => string;
 
-/** A card by its index in its set, and what it is known by: tokens, "" where it has none. */
+/** A card with its index in its set, and what it is known by: tokens, "" where it has none. */
 interface Keyed {
 	index: number;
+	card: Card;
 	uid: string;
 	name: string;
 	/** Its phones and emails, each once, sorted. */
@@ -71,9 +76,6 @@ interface Keyed {
 	/** The name and every id as one token. */
 	exact: string;
 }
-
-/** The cards of one side that hold a key: the one card, or the first ten of several. */
-type Holders = number | { listed: number[]; count: number };
 
 const other = (side: Side): Side => (side === "a" ? "b" : "a");
 
@@ -91,7 +93,7 @@ function keyed(card: Card, index: number, tokenOf: Tokenizer): Keyed {
 	const hasKey = name !== "" || ids.length > 0;
 	// Tokens are digits, so a space parts them; a card without a name starts with one.
 	const exact = hasKey ? tokenOf([name, ...ids].join(" ")) : "";
-	return { index, uid: token(card.uid ?? ""), name, ids, exact };
+	return { index, card, uid: token(card.uid ?? ""), name, ids, exact };
 }
 
 /** The table of docs/plan.md, "Matching cards": the keys of a card in each pass. */
@@ -103,20 +105,12 @@ const PASS_KEYS: Readonly<Record<MatchEvidence, (card: Keyed) => readonly string
 	id: ({ ids }) => ids,
 };
 
-/** Who holds each key of a pass, among the cards of one side: counted, not listed past ten. */
-function holdersOf(by: MatchEvidence, cards: readonly Keyed[]): Map<string, Holders> {
-	const holders = new Map<string, Holders>();
+/** Who holds each key of a pass, among the cards of one side: the one card, or `SEVERAL`. */
+function holdersOf(by: MatchEvidence, cards: readonly Keyed[]): Map<string, number> {
+	const holders = new Map<string, number>();
 	for (const card of cards) {
 		for (const key of PASS_KEYS[by](card)) {
-			const held = holders.get(key);
-			if (held === undefined) {
-				holders.set(key, card.index);
-			} else if (typeof held === "number") {
-				holders.set(key, { listed: [held, card.index], count: 2 });
-			} else {
-				if (held.listed.length < MAX_CANDIDATES) held.listed.push(card.index);
-				held.count += 1;
-			}
+			holders.set(key, holders.has(key) ? SEVERAL : card.index);
 		}
 	}
 	return holders;
@@ -125,13 +119,13 @@ function holdersOf(by: MatchEvidence, cards: readonly Keyed[]): Map<string, Hold
 /** The one card that holds a key of these; undefined when none does or several do. */
 function soleCandidate(
 	keys: readonly string[],
-	holders: ReadonlyMap<string, Holders>,
+	holders: ReadonlyMap<string, number>,
 ): number | undefined {
 	let sole: number | undefined;
 	for (const key of keys) {
 		const held = holders.get(key);
 		if (held === undefined) continue;
-		if (typeof held !== "number" || (sole !== undefined && sole !== held)) return undefined;
+		if (held === SEVERAL || (sole !== undefined && sole !== held)) return undefined;
 		sole = held;
 	}
 	return sole;
@@ -151,119 +145,134 @@ function solePairs(by: MatchEvidence, left: Sides<readonly Keyed[]>): Pair[] {
 }
 
 /** First with first, as many as both lists have. */
-function zip(a: readonly number[], b: readonly number[]): Pair[] {
-	return a.flatMap((card, at): Pair[] => {
+function zip<T>(a: readonly T[], b: readonly T[]): [T, T][] {
+	return a.flatMap((item, at): [T, T][] => {
 		const match = b[at];
-		return match === undefined ? [] : [[card, match]];
+		return match === undefined ? [] : [[item, match]];
 	});
 }
 
 /** The Card as one string, without what a store and a file of one contact differ by. */
 function twinText(card: Card): string {
-	const { uid, updated, ...content } = card;
-	return canonical(content, CARD);
+	const content = Object.entries(card).filter(([name]) => !RECORD.includes(name));
+	return canonical(Object.fromEntries(content), CARD);
 }
+
+/** The cards of two lists that are equal Cards, first with first, and those left of each. */
+const pairEqual = (a: readonly Keyed[], b: readonly Keyed[]): Pairing<Keyed> =>
+	pairFirst(a, b, ({ card }) => twinText(card));
 
 /**
  * The pairs of the cards of one `exact` key. Several on a side are one contact imported twice:
  * as many pairs as both sides have, each card first with an equal Card, in input order.
  */
-function twinPairs(
-	a: readonly number[],
-	b: readonly number[],
-	cards: Sides<readonly Card[]>,
-): Pair[] {
+function twinPairs(a: readonly Keyed[], b: readonly Keyed[]): [Keyed, Keyed][] {
 	// One card a side at most: no Card, pictures included, has to be read whole.
 	if (a.length <= 1 && b.length <= 1) return zip(a, b);
-	const tokenOf = tokenizer();
-	const text = (side: Side, card: number): string => tokenOf(twinText(cards[side][card] as Card));
-	// Last first: `pop` then gives the cards of one text in input order, at no cost.
-	const waiting = Map.groupBy(b.toReversed(), (card) => text("b", card));
-	const equal = a.flatMap((card): Pair[] => {
-		const match = waiting.get(text("a", card))?.pop();
-		return match === undefined ? [] : [[card, match]];
-	});
-	const pairedA = new Set(equal.map(([card]) => card));
-	const pairedB = new Set(equal.map(([, card]) => card));
-	return [
-		...equal,
-		...zip(
-			a.filter((card) => !pairedA.has(card)),
-			b.filter((card) => !pairedB.has(card)),
-		),
-	];
+	const { pairs, onlyA, onlyB } = pairEqual(a, b);
+	return [...pairs, ...zip(onlyA, onlyB)];
 }
 
 /** The pairs of the `exact` pass: key by key, twins included. */
-function exactPairs(left: Sides<readonly Keyed[]>, cards: Sides<readonly Card[]>): Pair[] {
-	const byKey = (side: readonly Keyed[]): Map<string, number[]> => {
-		const groups = new Map<string, number[]>();
-		for (const { index, exact } of side) {
-			if (exact === "") continue;
-			const group = groups.get(exact) ?? [];
-			groups.set(exact, group);
-			group.push(index);
+function exactPairs(left: Sides<readonly Keyed[]>): Pair[] {
+	const inB = Map.groupBy(left.b, ({ exact }) => exact);
+	return [...Map.groupBy(left.a, ({ exact }) => exact)]
+		.flatMap(([key, a]) => {
+			const b = inB.get(key) ?? [];
+			// No key at all: an equal Card is all that says two such cards are one contact.
+			return key === "" ? pairEqual(a, b).pairs : twinPairs(a, b);
+		})
+		.map(([a, b]): Pair => [a.index, b.index]);
+}
+
+/** Sets of cards that grow by joining two, each known by one card of it, its root. */
+interface CardSets {
+	join(x: Keyed, y: Keyed): void;
+	rootOf(card: Keyed): Keyed;
+}
+
+function cardSets(): CardSets {
+	const parents = new Map<Keyed, Keyed>();
+	const rootOf = (card: Keyed): Keyed => {
+		let root = card;
+		for (let up = parents.get(root); up !== undefined; up = parents.get(root)) root = up;
+		// Every card on the way now names the root: a chain is walked whole once.
+		for (let at = card; at !== root; ) {
+			const up = parents.get(at) ?? root;
+			parents.set(at, root);
+			at = up;
 		}
-		return groups;
+		return root;
 	};
-	const inB = byKey(left.b);
-	return [...byKey(left.a)].flatMap(([key, a]) => {
-		const b = inB.get(key);
-		return b === undefined ? [] : twinPairs(a, b, cards);
-	});
+	const join = (x: Keyed, y: Keyed): void => {
+		const [from, to] = [rootOf(x), rootOf(y)];
+		if (from !== to) parents.set(from, to);
+	};
+	return { join, rootOf };
 }
 
-type Candidates = Pick<AmbiguousCard, "candidates" | "more">;
-
-/** The first ten cards that hold a key of these, and how many more may; undefined when none. */
-function candidatesOf(
-	keys: readonly string[],
-	holders: ReadonlyMap<string, Holders>,
-): Candidates | undefined {
-	const listed = new Set<number>();
-	// Past the ten a key lists, its holders are a count: one that holds two keys counts twice.
-	let unlisted = 0;
-	for (const key of keys) {
-		const held = holders.get(key);
-		if (held === undefined) continue;
-		if (typeof held === "number") {
-			listed.add(held);
-			continue;
+/** The first card of one side that holds each key of a pass. */
+function firstHolders(by: MatchEvidence, cards: readonly Keyed[]): Map<string, Keyed> {
+	const first = new Map<string, Keyed>();
+	for (const card of cards) {
+		for (const key of PASS_KEYS[by](card)) {
+			if (!first.has(key)) first.set(key, card);
 		}
-		for (const card of held.listed) listed.add(card);
-		unlisted += held.count - held.listed.length;
 	}
-	if (listed.size === 0) return undefined;
-	const candidates = [...listed].sort((x, y) => x - y).slice(0, MAX_CANDIDATES);
-	return { candidates, more: listed.size - candidates.length + unlisted };
+	return first;
 }
 
-type Ambiguity = Pick<AmbiguousCard, "by" | "candidates" | "more">;
-
-/** For each card left that has candidates among the others left: the strongest pass with some. */
-function ambiguityOf(left: Sides<readonly Keyed[]>): Sides<Map<number, Ambiguity>> {
-	const found = { a: new Map<number, Ambiguity>(), b: new Map<number, Ambiguity>() };
+/**
+ * The cards no pass paired. One is joined to its candidates, the cards left on the other side
+ * that hold a key of it, in the strongest pass that has some: the sets so made are the groups.
+ */
+function unpaired(left: Sides<readonly Keyed[]>): Omit<MatchResult, "pairs"> {
+	const sets = cardSets();
+	const alone = { a: new Set(left.a), b: new Set(left.b) };
 	for (const by of MATCH_EVIDENCE) {
 		// One pass at a time: the holders of five passes at once are five times the memory.
-		const holders = { a: holdersOf(by, left.a), b: holdersOf(by, left.b) };
+		const first = { a: firstHolders(by, left.a), b: firstHolders(by, left.b) };
+		// A key that a card still alone has, with its first holder on the side of the map.
+		const sought = { a: new Map<string, Keyed>(), b: new Map<string, Keyed>() };
 		for (const side of SIDES) {
-			const others = left[other(side)].length;
+			for (const card of alone[side]) {
+				for (const key of PASS_KEYS[by](card)) {
+					const holder = first[other(side)].get(key);
+					if (holder === undefined) continue;
+					sets.join(card, holder);
+					sought[other(side)].set(key, holder);
+					alone[side].delete(card);
+				}
+			}
+		}
+		// Every holder of such a key is a candidate: joined to the first, never each to each.
+		for (const side of SIDES) {
 			for (const card of left[side]) {
-				if (found[side].has(card.index)) continue;
-				const some = candidatesOf(PASS_KEYS[by](card), holders[other(side)]);
-				if (some === undefined) continue;
-				// Never more than the cards there are, however many keys count one twice.
-				const more = Math.min(some.more, others - some.candidates.length);
-				found[side].set(card.index, { by, candidates: some.candidates, more });
+				for (const key of PASS_KEYS[by](card)) {
+					const holder = sought[side].get(key);
+					if (holder !== undefined) sets.join(card, holder);
+				}
 			}
 		}
 	}
-	return found;
+
+	const groups = new Map<Keyed, AmbiguousGroup>();
+	for (const side of SIDES) {
+		for (const card of left[side]) {
+			if (alone[side].has(card)) continue;
+			const root = sets.rootOf(card);
+			const group = groups.get(root) ?? { a: [], b: [] };
+			groups.set(root, group);
+			group[side].push(card.index);
+		}
+	}
+	const indexes = (cards: ReadonlySet<Keyed>): number[] => [...cards].map(({ index }) => index);
+	return { onlyA: indexes(alone.a), onlyB: indexes(alone.b), ambiguous: [...groups.values()] };
 }
 
 /**
  * Pairs the cards of two sets of valid Cards that are one contact, by `uid`, then by name,
- * phone numbers and email addresses. A card with several candidates is `ambiguous`, not paired.
+ * phone numbers and email addresses. Cards that may be one another are a group, not paired.
  */
 export function matchCardSets(a: readonly Card[], b: readonly Card[]): MatchResult {
 	const tokenOf = tokenizer();
@@ -273,7 +282,7 @@ export function matchCardSets(a: readonly Card[], b: readonly Card[]): MatchResu
 	};
 	const pairs: CardPair[] = [];
 	for (const by of MATCH_EVIDENCE) {
-		const found = by === "exact" ? exactPairs(left, { a, b }) : solePairs(by, left);
+		const found = by === "exact" ? exactPairs(left) : solePairs(by, left);
 		for (const [inA, inB] of found) pairs.push({ a: inA, b: inB, by });
 		const pairedA = new Set(found.map(([card]) => card));
 		const pairedB = new Set(found.map(([, card]) => card));
@@ -283,18 +292,8 @@ export function matchCardSets(a: readonly Card[], b: readonly Card[]): MatchResu
 		};
 	}
 
-	const ambiguity = ambiguityOf(left);
-	const only: Sides<number[]> = { a: [], b: [] };
-	const ambiguous: AmbiguousCard[] = [];
-	for (const side of SIDES) {
-		for (const { index } of left[side]) {
-			const found = ambiguity[side].get(index);
-			if (found === undefined) only[side].push(index);
-			else ambiguous.push({ side, card: index, ...found });
-		}
-	}
 	pairs.sort((x, y) => x.a - y.a);
-	return { pairs, onlyA: only.a, onlyB: only.b, ambiguous };
+	return { pairs, ...unpaired(left) };
 }
 
 /** `matchCardSets`, each pair with what `diffCards` tells of its two cards. */

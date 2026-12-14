@@ -40,52 +40,61 @@ function sample(localizations?: Card["localizations"]): Card {
 }
 
 describe("nextId", () => {
-	test("counts from 1 with the prefix, as the examples of RFC 9553 do", () => {
-		expect(nextId(undefined, "p")).toBe("p1");
-		expect(nextId({}, "p")).toBe("p1");
-		expect(nextId({ p1: {} }, "p")).toBe("p2");
-		expect(nextId({ p1: {}, p2: {}, p3: {} }, "p")).toBe("p4");
+	const phones = (...ids: string[]): Card => ({
+		...CARD,
+		phones: Object.fromEntries(ids.map((id) => [id, { number: id }])),
+	});
+
+	test("counts from 1 with the prefix of the collection", () => {
+		expect(nextId(CARD, "phones")).toBe("tel1");
+		expect(nextId(phones(), "phones")).toBe("tel1");
+		expect(nextId(phones("tel1"), "phones")).toBe("tel2");
+		expect(nextId(phones("tel1", "tel2", "tel3"), "phones")).toBe("tel4");
+		expect(nextId(sample(), "pronouns")).toBe("pron2");
 	});
 
 	test("gives the smallest number that is free", () => {
-		expect(nextId({ p1: {}, p3: {} }, "p")).toBe("p2");
-		expect(nextId({ p2: {}, p10: {} }, "p")).toBe("p1");
+		expect(nextId(phones("tel1", "tel3"), "phones")).toBe("tel2");
+		expect(nextId(phones("tel2", "tel10"), "phones")).toBe("tel1");
 	});
 
-	test("only an entry of the same prefix and the same writing takes a number", () => {
-		expect(nextId({ e1: {}, P1: {}, p01: {}, "p1 ": {}, p: {} }, "p")).toBe("p1");
-		expect(nextId({ "ADR-1": {} }, "ADR-")).toBe("ADR-2");
+	test("only an Id of the same map and the same writing takes a number", () => {
+		expect(nextId(phones("email1", "TEL1", "tel01", "tel", "1"), "phones")).toBe("tel1");
+		// `sample` has an email under `tel1`: an Id says nothing of its map.
+		expect(nextId(sample(), "emails")).toBe("email1");
 	});
 
 	test("an inherited property is no entry", () => {
-		expect(nextId(Object.create({ p1: {} }), "p")).toBe("p1");
+		const card: Card = { ...CARD, phones: Object.create({ tel1: { number: "1" } }) };
+		expect(nextId(card, "phones")).toBe("tel1");
 	});
 
-	test("is the same for the same map: nothing random", () => {
-		const phones: Card["phones"] = { p1: { number: "1" } };
-		expect(nextId(phones, "p")).toBe(nextId(phones, "p"));
+	test("an Id only a patch or a Title names is in use: `renameId` would refuse it", () => {
+		const card = sample({ fr: { "phones/tel4/label": "maison" } });
+		Object.assign(card.titles ?? {}, { title4: { name: "Walker", organizationId: "org3" } });
+		expect(nextId(card, "phones")).toBe("tel5");
+		expect(nextId(card, "organizations")).toBe("org4");
+		expect(renameId(card, "phones", "tel1", "tel4")).toBe(false);
+		expect(renameId(card, "phones", "tel1", nextId(card, "phones"))).toBe(true);
 	});
 
-	// Empty or digits first: `{ 2: {}, 1: {} }` lists 1 before 2, whatever order it was filled in.
-	test.each(["", "1", "0p", "p ", "é", "a:b", "a/b", "p.", "x".repeat(201)])(
-		"%j cannot start an Id",
-		(prefix) => {
-			expect(() => nextId({}, prefix)).toThrow(RangeError);
-		},
-	);
-
-	test("the longest prefix still gives an Id of at most 255 characters", () => {
-		expect(nextId({}, "x".repeat(200))).toMatch(/^[A-Za-z0-9_-]{1,255}$/);
+	test("is the same for the same Card: nothing random", () => {
+		const card = phones("tel1");
+		expect(nextId(card, "phones")).toBe(nextId(card, "phones"));
 	});
 });
 
 describe("ID_PREFIXES", () => {
-	const collections = Object.keys(ID_PREFIXES);
+	const collections = Object.keys(ID_PREFIXES) as IdCollection[];
 
-	test("a prefix is one of a single collection and starts an Id", () => {
+	// No digit first: `{ 2: {}, 1: {} }` lists 1 before 2, whatever order it was filled in.
+	test("a prefix is one of a single collection and starts an Id with a letter", () => {
 		const prefixes = Object.values(ID_PREFIXES);
 		expect(new Set(prefixes).size).toBe(collections.length);
-		for (const prefix of prefixes) expect(isId(nextId(undefined, prefix)), prefix).toBe(true);
+		for (const prefix of prefixes) expect(prefix).toMatch(/^[a-z]+$/);
+		for (const collection of collections) {
+			expect(isId(nextId(CARD, collection)), collection).toBe(true);
+		}
 	});
 
 	test("the collections are the Id maps of the registry", () => {

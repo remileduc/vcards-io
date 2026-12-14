@@ -7,6 +7,7 @@ import {
 	type MatchEvidence,
 	type MatchResult,
 	matchCardSets,
+	WEAK_EVIDENCE,
 } from "../src/index.js";
 import { card, frozen, numbered } from "./helpers/card-cases.js";
 
@@ -168,25 +169,50 @@ describe("one edit between two backups (docs/plan.md, Tests of the matching)", (
 		});
 	});
 
-	test("one twin deleted, the other edited: all three are ambiguous", () => {
+	test("one twin deleted, the other edited: the three are one ambiguous group", () => {
 		const edited = contact("Ann Lee", ["+33 6 12 34 56 78"], ["ann@example.com"]);
 		expect(matchCardSets([ANN, ANN], [edited])).toEqual({
 			...NONE,
-			ambiguous: [
-				{ side: "a", card: 0, by: "name+id", candidates: [0], more: 0 },
-				{ side: "a", card: 1, by: "name+id", candidates: [0], more: 0 },
-				{ side: "b", card: 0, by: "name+id", candidates: [0, 1], more: 0 },
-			],
+			ambiguous: [{ a: [0, 1], b: [0] }],
 		});
 	});
 
-	test("a card with no key at all, twice: nothing says they are one contact", () => {
+	test("a card with no key at all, twice: `exact` with an equal Card", () => {
 		const bare = [card(), card(note("no name, no number")), card({ addresses: {} })];
 		expect(matchCardSets(bare, structuredClone(bare))).toEqual({
 			...NONE,
-			onlyA: [0, 1, 2],
-			onlyB: [0, 1, 2],
+			pairs: [
+				{ a: 0, b: 0, by: "exact" },
+				{ a: 1, b: 1, by: "exact" },
+				{ a: 2, b: 2, by: "exact" },
+			],
 		});
+		// The record does not count: a stored card against the same one of a file.
+		const stored = { ...card(note("x")), uid: "urn:uuid:1", updated: "2026-01-01T00:00:00Z" };
+		expect(matchCardSets([stored], [card(note("x"))])).toEqual({
+			...NONE,
+			pairs: [{ a: 0, b: 0, by: "exact" }],
+		});
+	});
+
+	test("a card with no key at all, edited: nothing says the two are one contact", () => {
+		const [x, y, z] = [card(note("x")), card(note("y")), card(note("z"))];
+		expect(matchCardSets([x], [y])).toEqual({ ...NONE, onlyA: [0], onlyB: [0] });
+		// Those that are not equal are not paired in input order, as twins are.
+		expect(matchCardSets([x, y], [y, z])).toEqual({
+			...NONE,
+			pairs: [{ a: 1, b: 0, by: "exact" }],
+			onlyA: [0],
+			onlyB: [1],
+		});
+	});
+
+	test("a card with no key at all, under other Ids: no equal Card, the Ids count", () => {
+		const [paris, lyon] = [{ full: "Paris" }, { full: "Lyon" }];
+		const a = card({ addresses: { adr1: paris, adr2: lyon } });
+		const b = card({ addresses: { adr1: lyon, adr2: paris } });
+		expect(diffCards(a, b)).toEqual([]);
+		expect(matchCardSets([a], [b])).toEqual({ ...NONE, onlyA: [0], onlyB: [0] });
 	});
 });
 
@@ -263,6 +289,14 @@ describe("the phones and emails of a card", () => {
 
 	test("a number without a digit is no key", () => {
 		expect(byId(ann("sip:ann"), bea("sip:ann"))).toEqual(APART);
+	});
+
+	test("a digit of any script is one: two numbers of one name are no `exact` pair", () => {
+		expect(byId(ann("٠٦ ١٢"), bea("٠٦١٢"))).toEqual(PAIRED);
+		expect(byId(ann("٠٦١٢"), ann("٠٧٩٩"))).toEqual({
+			...NONE,
+			pairs: [{ a: 0, b: 0, by: "name" }],
+		});
 	});
 
 	test("an address is compared trimmed and without case", () => {
@@ -361,11 +395,7 @@ describe("the `uid` pass", () => {
 		// A card of that `uid` on the other side is no pair either, even alone there.
 		expect(matchCardSets(a, [withUid("u1", contact("Cy Fox", ["999"]))])).toEqual({
 			...NONE,
-			ambiguous: [
-				{ side: "a", card: 0, by: "uid", candidates: [0], more: 0 },
-				{ side: "a", card: 1, by: "uid", candidates: [0], more: 0 },
-				{ side: "b", card: 0, by: "uid", candidates: [0, 1], more: 0 },
-			],
+			ambiguous: [{ a: [0, 1], b: [0] }],
 		});
 	});
 
@@ -382,43 +412,30 @@ describe("several candidates", () => {
 	test("a pass pairs two cards only when each is the other's one candidate", () => {
 		const both = contact("Ann Lee", ["111", "222"]);
 		const halves = [contact("Ann Lee", ["111"]), contact("Ann Lee", ["222"])];
-		const told: MatchResult = {
+		expect(matchCardSets([both], halves)).toEqual({
 			...NONE,
-			ambiguous: [
-				{ side: "a", card: 0, by: "name+id", candidates: [0, 1], more: 0 },
-				{ side: "b", card: 0, by: "name+id", candidates: [0], more: 0 },
-				{ side: "b", card: 1, by: "name+id", candidates: [0], more: 0 },
-			],
-		};
-		expect(matchCardSets([both], halves)).toEqual(told);
+			ambiguous: [{ a: [0], b: [0, 1] }],
+		});
 		// The same from the other side: the one candidate of a card may have two itself.
 		expect(matchCardSets(halves, [both])).toEqual({
 			...NONE,
-			ambiguous: [
-				{ side: "a", card: 0, by: "name+id", candidates: [0], more: 0 },
-				{ side: "a", card: 1, by: "name+id", candidates: [0], more: 0 },
-				{ side: "b", card: 0, by: "name+id", candidates: [0, 1], more: 0 },
-			],
+			ambiguous: [{ a: [0, 1], b: [0] }],
 		});
 	});
 
-	test("a card is listed with the strongest evidence that has candidates left for it", () => {
+	test("each group has its cards in the order of their set, the groups in the order of A", () => {
 		const a = [contact("Ann Lee", ["111"]), contact("Bea Roy", ["777"])];
 		const b = [
-			contact("Ann Lee", ["222"]),
-			contact("Ann Lee", ["333"]),
 			contact("Cy Fox", ["777"]),
+			contact("Ann Lee", ["222"]),
 			contact("Di Paz", ["777"]),
+			contact("Ann Lee", ["333"]),
 		];
 		expect(matchCardSets(a, b)).toEqual({
 			...NONE,
 			ambiguous: [
-				{ side: "a", card: 0, by: "name", candidates: [0, 1], more: 0 },
-				{ side: "a", card: 1, by: "id", candidates: [2, 3], more: 0 },
-				{ side: "b", card: 0, by: "name", candidates: [0], more: 0 },
-				{ side: "b", card: 1, by: "name", candidates: [0], more: 0 },
-				{ side: "b", card: 2, by: "id", candidates: [1], more: 0 },
-				{ side: "b", card: 3, by: "id", candidates: [1], more: 0 },
+				{ a: [0], b: [1, 3] },
+				{ a: [1], b: [0, 2] },
 			],
 		});
 	});
@@ -433,60 +450,74 @@ describe("several candidates", () => {
 		});
 	});
 
-	test("ten are listed, in the order of their set, and `more` counts the rest", () => {
+	test("a pass runs once: a card whose rival a later pass paired is a group with the other", () => {
+		const a = [contact("Ann Lee", ["111"]), contact("Cy Fox", ["333"])];
+		const b = [contact("Ann Lee", ["222"]), contact("Ann Lee", ["333"])];
+		expect(matchCardSets(a, b)).toEqual({
+			...NONE,
+			pairs: [{ a: 1, b: 1, by: "id" }],
+			ambiguous: [{ a: [0], b: [0] }],
+		});
+	});
+
+	test("a group has every candidate, however many, whatever key each was found by", () => {
 		const shared = Array.from({ length: 12 }, (_, at) => contact(`Number ${at}`, ["111"]));
-		const { ambiguous, ...rest } = matchCardSets([contact("Ann Lee", ["111"])], shared);
-		expect(rest).toEqual({ pairs: [], onlyA: [], onlyB: [] });
-		expect(ambiguous).toHaveLength(13);
-		expect(ambiguous.slice(0, 2)).toEqual([
-			{ side: "a", card: 0, by: "id", candidates: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], more: 2 },
-			{ side: "b", card: 0, by: "id", candidates: [0], more: 0 },
+		expect(matchCardSets([contact("Ann Lee", ["111"])], shared)).toEqual({
+			...NONE,
+			ambiguous: [{ a: [0], b: [...shared.keys()] }],
+		});
+		const others = Array.from({ length: 12 }, (_, at) => contact(`Other ${at}`, [`9${at}`]));
+		const b = others.with(11, contact("Bea Roy", ["111"])).with(2, contact("Cy Fox", ["222"]));
+		const { ambiguous } = matchCardSets([contact("Ann Lee", ["111", "222"])], b);
+		expect(ambiguous).toEqual([{ a: [0], b: [2, 11] }]);
+	});
+
+	test("a card that is a candidate of two joins them: not each of A may be each of B", () => {
+		const a = [
+			contact("Ann Lee", ["111"]),
+			contact("Cy Fox", ["333"]),
+			contact("Di Paz", ["333"]),
+		];
+		// The second is the namesake of one card and has the number of two others.
+		const b = [contact("Ann Lee", ["222"]), contact("Ann Lee", ["333"])];
+		expect(matchCardSets(a, b)).toEqual({ ...NONE, ambiguous: [{ a: [0, 1, 2], b: [0, 1] }] });
+		expect(matchCardSets(b, a)).toEqual({ ...NONE, ambiguous: [{ a: [0, 1], b: [0, 1, 2] }] });
+	});
+
+	test("every holder of a number a card has is its candidate, one with namesakes too", () => {
+		const a = [
+			contact("Ann Lee", ["1"]),
+			contact("Ann Lee", ["2"]),
+			contact("Bea Roy", ["3"]),
+			contact("Bea Roy", ["4"]),
+			contact("Cy Fox", ["333"]),
+		];
+		// Each has two namesakes; the last card of A has the number of both and no namesake.
+		const b = [contact("Ann Lee", ["333"]), contact("Bea Roy", ["333"])];
+		expect(matchCardSets(a, b)).toEqual({
+			...NONE,
+			ambiguous: [{ a: [0, 1, 2, 3, 4], b: [0, 1] }],
+		});
+		expect(matchCardSets(a.slice(0, 4), b).ambiguous).toEqual([
+			{ a: [0, 1], b: [0] },
+			{ a: [2, 3], b: [1] },
 		]);
 	});
 
-	test("the candidates are listed as numbers, whatever key each was found by", () => {
-		const others = Array.from({ length: 12 }, (_, at) => contact(`Other ${at}`, [`9${at}`]));
-		const b = others.with(11, contact("Bea Roy", ["111"])).with(2, contact("Cy Fox", ["222"]));
-		const [first] = matchCardSets([contact("Ann Lee", ["111", "222"])], b).ambiguous;
-		expect(first).toEqual({ side: "a", card: 0, by: "id", candidates: [2, 11], more: 0 });
-	});
-
-	describe("that share two numbers with the card", () => {
-		const both = (at: number): Card => contact(`Number ${at}`, ["111", "222"]);
-		const crowd = (count: number): Card[] => Array.from({ length: count }, (_, at) => both(at));
-		const ann = contact("Ann Lee", ["222", "111"]);
-		const TEN = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
-
-		test("are each listed once, and `more` is exact while a number has ten holders", () => {
-			const [three] = matchCardSets([ann], crowd(3)).ambiguous;
-			expect(three).toEqual({ side: "a", card: 0, by: "id", candidates: [0, 1, 2], more: 0 });
-			const [ten] = matchCardSets([ann], crowd(10)).ambiguous;
-			expect(ten).toEqual({ side: "a", card: 0, by: "id", candidates: TEN, more: 0 });
-		});
-
-		test("count twice past ten holders: `more` is then an upper bound", () => {
-			const strangers = Array.from({ length: 20 }, (_, at) =>
-				contact(`Other ${at}`, ["999"]),
-			);
-			const [first] = matchCardSets([ann], [...crowd(11), ...strangers]).ambiguous;
-			// One card is not listed; it holds both numbers.
-			expect(first).toEqual({ side: "a", card: 0, by: "id", candidates: TEN, more: 2 });
-		});
-
-		test("are never more than the cards left: a card paired is not counted", () => {
-			const paired = Array.from({ length: 5 }, (_, at) =>
-				contact(`Paired ${at}`, [`5${at}`]),
-			);
-			const result = matchCardSets([ann, ...paired], [...crowd(12), ...paired]);
-			expect(result.pairs).toHaveLength(5);
-			// Four by the counts of the two numbers, and two cards left that are not listed.
-			expect(result.ambiguous[0]).toEqual({
-				side: "a",
-				card: 0,
-				by: "id",
-				candidates: TEN,
-				more: 2,
-			});
+	test("a card is joined by its strongest evidence only: a number shared besides joins none", () => {
+		const a = [contact("Ann Lee", ["111", "900"]), contact("Bea Roy", ["444"])];
+		const b = [
+			contact("Ann Lee", ["111", "222"]),
+			contact("Ann Lee", ["111", "333"]),
+			contact("Bea Roy", ["444", "900"]),
+			contact("Bea Roy", ["444", "555"]),
+		];
+		expect(matchCardSets(a, b)).toEqual({
+			...NONE,
+			ambiguous: [
+				{ a: [0], b: [0, 1] },
+				{ a: [1], b: [2, 3] },
+			],
 		});
 	});
 });
@@ -507,12 +538,15 @@ describe("one contact imported twice: several cards of one name, phones and emai
 		expect(matchCardSets([noted("x"), plain], [plain, noted("x")])).toEqual(expected);
 	});
 
-	test("a `uid` and an `updated` do not count: a store against a file that has neither", () => {
+	test("the record does not count: a store against a file that has no `uid`", () => {
 		const stored = [
-			{ ...noted("x"), uid: "urn:uuid:1", updated: "2026-01-01T00:00:00Z" },
+			{ ...noted("x"), uid: "urn:uuid:1", updated: "2026-01-01T00:00:00Z", prodId: "store" },
 			{ ...noted("y"), uid: "urn:uuid:2", updated: "2026-02-02T00:00:00Z" },
 		];
-		const imported = [{ ...noted("y"), updated: "2026-03-03T00:00:00Z" }, noted("x")];
+		const imported = [
+			{ ...noted("y"), updated: "2026-03-03T00:00:00Z", created: "2020-01-01T00:00:00Z" },
+			{ ...noted("x"), prodId: "phone" },
+		];
 		expect(matchCardSets(stored, imported)).toEqual({
 			...NONE,
 			pairs: [
@@ -560,15 +594,17 @@ describe("one contact imported twice: several cards of one name, phones and emai
 		const grown = contact("Ann Lee", ["111", "222"]);
 		const { pairs, ambiguous } = matchCardSets([plain, plain], [grown, grown]);
 		expect(pairs).toEqual([]);
-		expect(ambiguous.map(({ by, candidates }) => ({ by, candidates }))).toEqual(
-			Array.from({ length: 4 }, () => ({ by: "name+id", candidates: [0, 1] })),
-		);
+		expect(ambiguous).toEqual([{ a: [0, 1], b: [0, 1] }]);
 	});
 });
 
 describe("the result", () => {
 	test("the evidence is listed strongest first", () => {
 		expect(MATCH_EVIDENCE).toEqual(["uid", "exact", "name+id", "name", "id"]);
+	});
+
+	test("the weak evidence is the last passes: what two contacts may share", () => {
+		expect(WEAK_EVIDENCE).toEqual(MATCH_EVIDENCE.slice(-2));
 	});
 
 	test("the pairs come in the order of the first set, whatever pass made each", () => {
@@ -651,15 +687,16 @@ describe("diffCardSets", () => {
 });
 
 describe("sets made to be slow", () => {
-	test("100 000 cards that share one number under as many names: all ambiguous, in time", () => {
+	test("100 000 cards that share one number under as many names: one group, in time", () => {
 		const named = (tag: string): Card[] =>
 			Array.from({ length: 50_000 }, (_, at) => contact(`${tag} ${at}`, ["111"]));
 		const [a, b] = [named("a"), named("b")];
 		const start = performance.now();
 		const { ambiguous } = matchCardSets(a, b);
 		expect(performance.now() - start).toBeLessThan(10_000);
-		expect(ambiguous).toHaveLength(100_000);
-		expect(ambiguous[0]?.more).toBe(49_990);
+		expect(ambiguous).toHaveLength(1);
+		expect(ambiguous[0]?.a).toEqual([...a.keys()]);
+		expect(ambiguous[0]?.b).toEqual([...b.keys()]);
 	});
 
 	test("40 000 equal cards against as many: each with one of them, in time", () => {

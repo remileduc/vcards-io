@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+	type Address,
 	type Card,
 	type JCardProp,
 	jsonPointer,
@@ -22,10 +23,9 @@ function merged(a: Card, b: Card, opts?: MergeOptions): Card {
 }
 
 /** What a merge that made a Card returns. */
-const outcome = (merged: Card, conflicts: unknown[] = [], preferred = "a") => ({
+const outcome = (merged: Card, conflicts: unknown[] = []) => ({
 	card: merged,
 	conflicts,
-	preferred,
 	issues: [],
 });
 
@@ -49,7 +49,7 @@ describe("the union of two Cards", () => {
 			}),
 		);
 		expect(Object.keys(result.card?.phones ?? {})).toEqual(["tel1", "tel2", "x", "tel3"]);
-		expect(result).toMatchObject({ conflicts: [], preferred: "a", issues: [] });
+		expect(result).toMatchObject({ conflicts: [], issues: [] });
 	});
 
 	test("two entries of one identity are one, with the members of both", () => {
@@ -104,8 +104,8 @@ describe("the union of two Cards", () => {
 			"example.com:a": { deep: [1] },
 			"example.com:b": { deep: [2] },
 		});
-		expect(mergeCards(a, b)).toEqual({ card: both, conflicts: [], preferred: "a", issues: [] });
-		expect(mergeCards(b, a)).toEqual({ card: both, conflicts: [], preferred: "a", issues: [] });
+		expect(mergeCards(a, b)).toEqual({ card: both, conflicts: [], issues: [] });
+		expect(mergeCards(b, a)).toEqual({ card: both, conflicts: [], issues: [] });
 	});
 
 	test("the properties of A keep their order, those only B has follow", () => {
@@ -236,11 +236,9 @@ describe("the union of two Cards", () => {
 			]),
 		);
 		expect(mergeCards(a, b, B)).toEqual(
-			outcome(
-				card({ localizations: { ...b.localizations, de: { kind: "org" } } }),
-				[conflict],
-				"b",
-			),
+			outcome(card({ localizations: { ...b.localizations, de: { kind: "org" } } }), [
+				conflict,
+			]),
 		);
 	});
 
@@ -330,13 +328,12 @@ describe("a value the two Cards do not agree on", () => {
 	];
 
 	test("is kept from A and told with both values, in the order of RFC 9553", () => {
-		expect(mergeCards(a, b)).toEqual({ card: a, conflicts, preferred: "a", issues: [] });
+		expect(mergeCards(a, b)).toEqual({ card: a, conflicts, issues: [] });
 	});
 
 	test("is kept from B when B is preferred, the same conflicts told under the Ids of A", () => {
 		const result = mergeCards(a, b, B);
 		expect(result.conflicts).toEqual(conflicts);
-		expect(result.preferred).toBe("b");
 		expect(result.card).toEqual(
 			card({
 				kind: "org",
@@ -368,12 +365,7 @@ describe("a value the two Cards do not agree on", () => {
 			organizations: { o: { name: "ACME", units: [{ name: "R&D" }, { name: "Lab" }] } },
 		});
 		const told = [
-			{
-				path: "/name/components",
-				op: "replace",
-				before: first.name?.components,
-				after: second.name?.components,
-			},
+			{ path: "/name", op: "replace", before: first.name, after: second.name },
 			{
 				path: "/organizations/o/units",
 				op: "replace",
@@ -382,7 +374,7 @@ describe("a value the two Cards do not agree on", () => {
 			},
 		];
 		expect(mergeCards(first, second)).toEqual(outcome(first, told));
-		expect(mergeCards(first, second, B)).toEqual(outcome(second, told, "b"));
+		expect(mergeCards(first, second, B)).toEqual(outcome(second, told));
 	});
 
 	test("two lists the diff does not tell apart are no conflict", () => {
@@ -392,11 +384,11 @@ describe("a value the two Cards do not agree on", () => {
 				components: [{ value: "John", "@type": "NameComponent", kind: "given" }],
 			},
 		});
-		expect(mergeCards(first, second, B)).toEqual(outcome(first, [], "b"));
+		expect(mergeCards(first, second, B)).toEqual(outcome(first, []));
 	});
 });
 
-describe("components and what describes them", () => {
+describe("a Name or an Address whose components differ", () => {
 	const a = card({
 		name: {
 			components: [given("John")],
@@ -404,6 +396,7 @@ describe("components and what describes them", () => {
 			defaultSeparator: " ",
 			phoneticSystem: "ipa",
 			full: "John",
+			vCardParams: { x: "1" },
 		},
 	});
 	const b = card({
@@ -412,143 +405,60 @@ describe("components and what describes them", () => {
 			defaultSeparator: "-",
 			phoneticScript: "Latn",
 			sortAs: { given: "J" },
+			vCardParams: { jscomps: ";0" },
+			"example.com:x": 1,
 		},
 	});
-	const conflicts = [
-		{ path: "/name/components", op: "replace", before: [given("John")], after: [given("Jon")] },
-		{ path: "/name/isOrdered", op: "remove", before: true },
-		{ path: "/name/defaultSeparator", op: "replace", before: " ", after: "-" },
-		{ path: "/name/full", op: "remove", before: "John" },
-		{ path: "/name/sortAs", op: "add", after: { given: "J" } },
-		{ path: "/name/phoneticScript", op: "add", after: "Latn" },
-		{ path: "/name/phoneticSystem", op: "remove", before: "ipa" },
-	];
 
-	test("components that differ come with the describers of their side, and no other", () => {
+	test("is one value: the Name of the side preferred, and nothing of the other", () => {
+		const conflicts = [{ path: "/name", op: "replace", before: a.name, after: b.name }];
 		expect(mergeCards(a, b)).toEqual(outcome(a, conflicts));
-		expect(mergeCards(a, b, B)).toEqual(outcome(b, conflicts, "b"));
+		expect(mergeCards(a, b, B)).toEqual(outcome(b, conflicts));
 	});
 
-	test("the `full` and the `sortAs` of a Name go with its components, each as one value", () => {
-		const john = card({
-			name: {
-				components: [given("John"), { kind: "surname", value: "Doe" }],
-				full: "John Doe",
-				sortAs: { surname: "Doe", given: "John" },
-				vCardParams: { x: "1" },
-			},
-		});
-		const jon = card({
-			name: {
-				components: [given("Jon"), { kind: "surname", value: "Doe" }],
-				full: "Jon Doe",
-				sortAs: { given: "Jon", surname: "Doe" },
-				vCardParams: { y: "2" },
-			},
-		});
-		const told = [
-			{
-				path: "/name/components",
-				op: "replace",
-				before: john.name?.components,
-				after: jon.name?.components,
-			},
-			{ path: "/name/full", op: "replace", before: "John Doe", after: "Jon Doe" },
-			{
-				path: "/name/sortAs",
-				op: "replace",
-				before: { surname: "Doe", given: "John" },
-				after: { given: "Jon", surname: "Doe" },
-			},
-		];
-		// What does not say the components is still united.
-		const params = { x: "1", y: "2" };
-		expect(mergeCards(john, jon)).toEqual(
-			outcome(card({ name: { ...john.name, vCardParams: params } }), told),
-		);
-		expect(mergeCards(john, jon, B)).toEqual(
-			outcome(card({ name: { ...jon.name, vCardParams: params } }), told, "b"),
-		);
-	});
-
-	test("a `sortAs` that says the same, or nothing on both sides, is no conflict", () => {
-		const first = card({
-			name: { components: [given("John")], sortAs: { given: "J", surname: "D" } },
-		});
-		const second = card({
-			name: { components: [given("Jon")], sortAs: { surname: "D", given: "J" } },
-		});
-		expect(told(mergeCards(first, second).conflicts)).toEqual(["replace /name/components"]);
-		const empty = card({ name: { components: [given("John")], sortAs: {} } });
-		const none = card({ name: { components: [given("Jon")] } });
-		for (const [x, y] of [
-			[empty, none],
-			[none, empty],
-		] as const) {
-			expect(told(mergeCards(x, y).conflicts)).toEqual(["replace /name/components"]);
-			expect(told(mergeCards(x, y, B).conflicts)).toEqual(["replace /name/components"]);
-		}
-	});
-
-	test("an Address is settled the same way, its other members still united", () => {
+	test("an Address is settled the same way, as one entry under the Id of A", () => {
 		const paris = { kind: "locality", value: "Paris" } as const;
-		const first = card({
-			addresses: { adr1: { components: [paris], isOrdered: true, timeZone: "Europe/Paris" } },
-		});
-		const second = card({
-			addresses: {
-				x: {
-					components: [paris, { kind: "separator", value: ", " }],
-					defaultSeparator: ", ",
-					countryCode: "FR",
-					full: "Paris",
-				},
-			},
-		});
-		const separated = [paris, { kind: "separator", value: ", " }];
-		const conflicts = [
-			{
-				path: "/addresses/adr1/components",
-				op: "replace",
-				before: [paris],
-				after: separated,
-			},
-			{ path: "/addresses/adr1/isOrdered", op: "remove", before: true },
-			{ path: "/addresses/adr1/defaultSeparator", op: "add", after: ", " },
-		];
-		expect(mergeCards(first, second)).toEqual(
-			outcome(
-				card({
-					addresses: {
-						adr1: {
-							components: [paris],
-							isOrdered: true,
-							timeZone: "Europe/Paris",
-							countryCode: "FR",
-							// Not a describer here: two addresses that pair say one place.
-							full: "Paris",
-						},
-					},
-				}),
-				conflicts,
-			),
-		);
-		expect(mergeCards(first, second, B).card).toEqual(
-			card({
-				addresses: {
-					adr1: {
-						components: [paris, { kind: "separator", value: ", " }],
-						defaultSeparator: ", ",
-						timeZone: "Europe/Paris",
-						countryCode: "FR",
-						full: "Paris",
-					},
-				},
-			}),
+		const mine: Address = { components: [paris], isOrdered: true, timeZone: "Europe/Paris" };
+		const theirs: Address = {
+			components: [paris, { kind: "separator", value: ", " }],
+			defaultSeparator: ", ",
+			countryCode: "FR",
+			full: "Paris",
+			contexts: { work: true },
+		};
+		const first = card({ addresses: { adr1: mine } });
+		const second = card({ addresses: { x: theirs } });
+		const conflicts = [{ path: "/addresses/adr1", op: "replace", before: mine, after: theirs }];
+		expect(mergeCards(first, second)).toEqual(outcome(first, conflicts));
+		expect(mergeCards(first, second, B)).toEqual(
+			outcome(card({ addresses: { adr1: theirs } }), conflicts),
 		);
 	});
 
-	test("components that agree, or that one side alone has, take a describer as any value", () => {
+	test("the `place` of an Anniversary is an Address, settled the same way", () => {
+		const born = (place: Address): Card =>
+			card({ anniversaries: { d1: { kind: "birth", date: { year: 1990 }, place } } });
+		const mine: Address = { components: [{ kind: "locality", value: "Paris" }] };
+		const theirs: Address = {
+			components: [{ kind: "locality", value: "PARIS" }],
+			full: "Paris",
+		};
+		const conflicts = [
+			{ path: "/anniversaries/d1/place", op: "replace", before: mine, after: theirs },
+		];
+		expect(mergeCards(born(mine), born(theirs))).toEqual(outcome(born(mine), conflicts));
+		expect(mergeCards(born(mine), born(theirs), B)).toEqual(outcome(born(theirs), conflicts));
+	});
+
+	test("the other side of the conflict is taken with one `set`", () => {
+		const result = mergeCards(a, b);
+		const [conflict] = result.conflicts;
+		const switched = structuredClone(result.card);
+		expect(jsonPointer.set(switched, conflict?.path ?? "", conflict?.after)).toBe(true);
+		expect(switched).toEqual(mergeCards(a, b, B).card);
+	});
+
+	test("components that agree, or that one side alone has, are united member by member", () => {
 		const first = card({ name: { components: [given("John")], defaultSeparator: " " } });
 		const second = card({
 			name: { components: [{ "@type": "NameComponent", ...given("John") }], isOrdered: true },
@@ -564,9 +474,13 @@ describe("components and what describes them", () => {
 		const result = mergeCards(full, second, B);
 		expect(result.card).toEqual(card({ name: { ...second.name, ...full.name } }));
 		expect(result.conflicts).toEqual([]);
+		// The members of two such Names that differ are each a conflict of its own.
+		const named = card({ name: { components: [given("John")], full: "Johnny" } });
+		const renamed = card({ name: { components: [given("John")], full: "John" } });
+		expect(told(mergeCards(named, renamed).conflicts)).toEqual(["replace /name/full"]);
 	});
 
-	test("a describer of another object is no describer", () => {
+	test("the `components` of another object are a value like another", () => {
 		const first = card({
 			phones: { t: { number: "1", components: [1], isOrdered: true } as never },
 		});
@@ -594,48 +508,25 @@ describe("the record of the Card", () => {
 			expect(result.card).toEqual({ ...a, updated: "2003-03-03T00:00:00Z" });
 			expect(result.conflicts).toEqual([]);
 		}
-		expect(mergeCards(b, a, B)).toEqual(outcome(b, [], "b"));
+		expect(mergeCards(b, a, B)).toEqual(outcome(b, []));
 		expect(mergeCards(card(), b)).toEqual(outcome(b));
 	});
 });
 
 describe("the side preferred", () => {
-	const EARLY = "2020-01-01T00:00:00Z";
-	const LATE = "2021-01-01T00:00:00Z";
+	// B is the later one: `updated` is the record, and chooses no side.
+	const a = card({ kind: "individual", updated: "2020-01-01T00:00:00Z" });
+	const b = card({ kind: "org", updated: "2021-01-01T00:00:00Z" });
 
-	test.each([
-		[EARLY, LATE, "b"],
-		[LATE, EARLY, "a"],
-		[LATE, LATE, "a"],
-		[undefined, LATE, "a"],
-		[EARLY, undefined, "a"],
-		[undefined, undefined, "a"],
-		["yesterday", LATE, "a"],
-		[EARLY, "tomorrow", "a"],
-		// No dates, though `Date.parse` of V8 reads a later one in each.
-		[EARLY, "backup 2030", "a"],
-		[EARLY, "9999", "a"],
-		// No time zone: read in the one of the machine, so not read.
-		[EARLY, "2021-01-01T00:00:00", "a"],
-		[EARLY, "2021-01-01T00:00:00.5Z", "b"],
-		// Read as dates: the first is the later text and the earlier time.
-		["2021-01-01T00:00:00+02:00", "2020-12-31T23:00:00Z", "b"],
-	] as const)("newer, A updated %j and B %j: %s", (first, second, preferred) => {
-		const stamped = (updated: string | undefined, kind: "individual" | "org"): Card =>
-			card(updated === undefined ? { kind } : { kind, updated });
-		const [a, b] = [stamped(first, "individual"), stamped(second, "org")];
-		const result = mergeCards(a, b, { prefer: "newer" });
-		expect(result.preferred).toBe(preferred);
-		expect(result.card?.kind).toBe(preferred === "a" ? "individual" : "org");
-		expect(result.card?.updated).toBe(first ?? second);
+	test("A by default, B when asked", () => {
+		expect(mergeCards(a, b).card).toEqual(a);
+		expect(mergeCards(a, b, {}).card).toEqual(a);
+		expect(mergeCards(a, b, { prefer: "a" }).card).toEqual(a);
+		expect(mergeCards(a, b, B).card).toEqual({ ...a, kind: "org" });
 	});
 
-	test("A by default; anything but a, b or newer throws", () => {
-		expect(mergeCards(card(), card()).preferred).toBe("a");
-		expect(mergeCards(card(), card(), {}).preferred).toBe("a");
-		expect(mergeCards(card(), card(), { prefer: "a" }).preferred).toBe("a");
-		expect(mergeCards(card(), card(), B).preferred).toBe("b");
-		expect(() => mergeCards(card(), card(), { prefer: "B" as "b" })).toThrow(RangeError);
+	test.each(["B", "newer", null])("anything but a or b throws: %j", (prefer) => {
+		expect(() => mergeCards(a, b, { prefer: prefer as "b" })).toThrow(RangeError);
 	});
 });
 
@@ -830,17 +721,18 @@ describe("what a merge returns, and what it leaves alone", () => {
 	test("a Card equal to A, keys in the same order, when both are one Card", () => {
 		for (const one of [a, b]) {
 			const result = mergeCards(one, structuredClone(one));
-			expect(result).toEqual({ card: one, conflicts: [], preferred: "a", issues: [] });
+			expect(result).toEqual({ card: one, conflicts: [], issues: [] });
 			expect(JSON.stringify(result.card)).toBe(JSON.stringify(one));
 		}
 	});
 
-	test.each(["a", "b", "newer"] as const)(
+	test.each(["a", "b"] as const)(
 		"neither Card is changed, and the merged one shares nothing with them: %s",
 		(prefer) => {
 			const [first, second] = [frozen(structuredClone(a)), frozen(structuredClone(b))];
 			const result = mergeCards(first, second, { prefer });
-			expect(result.conflicts.length).toBeGreaterThan(3);
+			// The Name, a language and a property no table knows.
+			expect(result.conflicts).toHaveLength(3);
 			const held = new Set(containers(result.card));
 			expect(held.size).toBeGreaterThan(20);
 			for (const part of [first, second, result.conflicts].flatMap(containers)) {
@@ -865,6 +757,6 @@ describe("what a merge returns, and what it leaves alone", () => {
 		expect(result.issues.map(({ severity, code }) => [severity, code])).toEqual([
 			["error", "card-too-large"],
 		]);
-		expect(result).toMatchObject({ conflicts: [], preferred: "a" });
+		expect(result).toMatchObject({ conflicts: [] });
 	});
 });
