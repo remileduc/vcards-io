@@ -103,11 +103,13 @@ function pairEntries(a: IdMap, b: IdMap, collection: IdCollection): Map<Id, Id> 
  * own while that binds it to nothing of `a`, else the next of a counter that never goes back.
  */
 function alignedIds(a: Card, b: Card, collection: IdCollection): Map<Id, Id> {
+	const usedB = idsInUse(b, collection);
+	// Most maps of a contact are empty: where B says no Id, A is not read at all.
+	if (usedB.size === 0) return new Map();
 	const entriesA = idMapOf(a, collection) ?? {};
 	const entriesB = idMapOf(b, collection) ?? {};
 	const ids = pairEntries(entriesA, entriesB, collection);
 	const usedA = idsInUse(a, collection);
-	const usedB = idsInUse(b, collection);
 	let count = 0;
 	const next = (): Id => {
 		let id: Id;
@@ -140,8 +142,9 @@ const COLLECTIONS: readonly IdCollection[] = [
 export function alignCards(a: Card, b: Card): Card {
 	const copy = cloneJson(b);
 	for (const collection of COLLECTIONS) {
+		const ids = alignedIds(a, copy, collection);
 		// A whole map at once: an Id at a time cannot swap two.
-		if (!renameIds(copy, collection, alignedIds(a, copy, collection))) {
+		if (ids.size > 0 && !renameIds(copy, collection, ids)) {
 			throw new Error(`alignCards: the Ids of ${collection} cannot be those of a valid Card`);
 		}
 	}

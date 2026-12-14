@@ -2807,3 +2807,136 @@ meant since M1: the entry of a checkpoint or a review holds several
 decisions. Two measurements were in plan.md only: 50 000 equal cards
 against 49 995 of them, matched and diffed, 3.0 s; 600 cards a side of
 3 000 numbers each, 1.6 s.
+
+2026-12-13 One conflict a Name, ambiguity as groups, the cards of no key
+------------------------------------------------------------------------
+
+Four changes to `jscontact` before M5 and M6 read its API (decision of
+the user), and two things left for M6.
+
+A Name or an Address whose components differ is one conflict. The rule
+of 2026-12-11 settled the components and what describes them piece by
+piece: up to seven conflicts for a Name (the components, the four
+describers, `full`, `sortAs`), an `add` or a `remove` among them, and
+the caller had to take them together or make the name nobody wrote. And
+one piece was missed: the merged Name had the components of A with the
+`vCardParams` of B, whose `jscomps` indexes the components of B. The
+whole object of the side preferred is now kept, `replace /name` or
+`replace /addresses/<Id>`: a conflict is a `replace` again, which the
+fuzz of the merge asserts, and the other side is one `set`. For an
+Address the price is that the `contexts`, `pref` and label of the side
+not kept are in the conflict and no longer united; two addresses that
+pair have the same values, so the case is a separator, a kind or the
+case of a value. `DESCRIBERS`, `NAME_DESCRIBERS` and `isNone` are gone
+from `merge.ts`. The diff is not changed: it tells the members.
+
+The ambiguous cards are groups, `{ a: number[]; b: number[] }`, in
+place of one record a card with its first ten candidates and `more`.
+The cap was there because a list per card is each card against each;
+a group lists a card once, so the result is linear with every candidate
+in it. `AmbiguousCard`, `MAX_CANDIDATES`, `more`, `candidatesOf` and
+`ambiguityOf` are gone, and so is the `Holders` union kept this morning
+for its memory: a pass reads one card or "several", a bare index with a
+mark. A card is joined to its candidates of the strongest pass that
+has some, as it was listed before, so a number two people share does
+not join two groups of namesakes. A group has no `by`, and does not
+say who is the candidate of whom: the keys are not exported, and the
+dialog shows the cards. Measured on the real export (138 cards) against
+four second backups made from it: every same-name pair tidied (one
+card deleted, the other edited), every such pair merged into one card,
+15 % and 40 % of the cards renamed and as many given other numbers. The
+groups are of two cards and one or two and two, never more, each card
+of A a candidate of each of B; the first case is 31 groups where it
+was 93 records. That export cannot chain: no name and no number is on
+more than two cards. A company under one switchboard number can, and
+is one group. Time and memory are those of before (Node 24, under
+`tsx`): 100 000 cards that share a number 0.74 s for 0.79 s, 2 000 a
+side over 500 numbers 4.0 s and 590 MB for both.
+
+A card with no key at all pairs with an equal Card, by `exact`. The
+entry of 2026-12-04 left it to a `uid`, because the wording of pass 2
+made every such card `exact` with every other. An equal Card is
+evidence where the absence of keys is none, and without it a card that
+is an address or a note alone is added again at each import of the
+same file. Those that are not equal are not paired in input order as
+twins are. The real export has no such card.
+
+`WEAK_EVIDENCE` lists `name` and `id`: the import dialog and the diff
+view would each have written the two names, and a sixth pass would
+have been strong for them in silence.
+
+`alignCards` leaves at once a collection B says no Id of: 0.27 s for
+0.52 s over 10 074 pairs, the real export 73 times against itself. "No
+Id in use", not "no map": a patch or a Title may name an Id no entry
+has.
+
+Left for M6, in plan.md: `renameUids`, in the library because the
+paths of the patches are its to know, for `relatedTo` as for
+`members`; and `findDuplicates` is not built, no screen asking for it.
+
+Of six rules of the new matching taken out one by one, five fail a
+test, the oracle of the fuzz each time and a named test for four; the
+sixth is the shortcut of the forest, which changes the time of a chain
+no test makes.
+
+2026-12-14 `diffCards` waits in the second tier, `prefer` loses `newer`
+-----------------------------------------------------------------------
+
+Two changes to `jscontact`, on the decision of the user, both free
+while nothing is published.
+
+`diffCards`, `Change` and `DiffOptions` leave the stable contract for
+the second tier, until the diff view of M8 has read them. The reason is
+the one that keeps the merge and the matching there. `ignore` has two
+points handed to M5 (what it covers above a pointer, whether a caller
+can add to the default), and its default changed on 2026-12-13, which
+is a major release for a published contract. `Change` is what
+`MergeResult.conflicts` and `CardPairDiff.changes` are made of, both in
+the second tier: a stable type under results that may change promises
+nothing. Promoting later breaks no caller, the reverse does. `renameId`,
+`removeEntry` and `nextId` have no caller in a `src` either and are
+left where they are: not asked.
+
+`prefer: 'newer'` is gone, and `preferred` with it. No milestone of
+plan.md calls it. In the app it answers another question than the one
+asked: M6 stamps `updated` when it stores a Card, so a backup of
+January imported in March is "newer" than an export of February. Of
+the three sources only Apple writes REV, so it was `'a'` for every
+Android and Google file. And it held the one part of the merge that
+read a text as a date, the object of two review findings (2026-11-20,
+2026-12-10).
+`preferred` only repeated the option once the option is the side. A
+caller that passes `'newer'` meets the `RangeError`, as for any value
+that is not a side.
+
+2026-12-14 Review of the staged changes: three findings left as they are
+------------------------------------------------------------------------
+
+A review of the changes of 2026-12-13 and of this morning found six
+points. The inputs are files other tools write (decision of the user):
+a case that takes a hand-made Card gets a test or a line of the docs,
+not code.
+
+A card of no key whose copy has other Ids is not paired, and is added
+again. It is the rule of the twins ("the Ids count", 2026-12-13) where
+there is no rest to go by input order with. `convert` numbers the
+entries by their place, so it takes a file of another producer or the
+entries in another order, for a card the real export has none of; a
+text without the Ids would have to follow the Titles and the patches.
+A test holds the case, and the README says it.
+
+A localization patch of the side not kept lands in a Name or an Address
+kept whole. It is the limit already written for a list ("A patch is not
+followed into a value the other side won"), and needs localizations,
+which `convert` never writes: named there, no code.
+
+A Name of `components: []` against one with components is a conflict on
+the whole Name, where a Name without the member is united. Not changed:
+`convert` picks an N that holds a component, so no file of a phone
+makes one. An editor that wrote an empty list would meet it.
+
+The `place` of an Anniversary is an Address, and the rule of the split
+components already applied to it: `replace /anniversaries/<Id>/place`
+is now in plan.md and the README, with a test. One comment of
+`merge.ts` and the paragraphs of plan.md and the README that the edits
+of 2026-12-13 left over 72 columns are wrapped again.

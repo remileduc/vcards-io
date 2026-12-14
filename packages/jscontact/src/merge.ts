@@ -21,37 +21,18 @@ import type { Card } from "./types.js";
 import { validateCard } from "./validate.js";
 
 export interface MergeOptions {
-	/** The side a conflict keeps, `"a"` by default. `"newer"`: the later `updated`, A without one. */
-	prefer?: "a" | "b" | "newer";
+	/** The side a conflict keeps, `"a"` by default. */
+	prefer?: "a" | "b";
 }
 
 export interface MergeResult {
 	/** The merged Card, which shares nothing with `a` or `b`; null when the validator refuses it. */
 	card: Card | null;
-	/** Each value the two disagree on, as a change from `a` to `b`: `card` has `preferred`'s. */
+	/** Each value they disagree on, a `replace` from `a` to `b`: `card` has the preferred one. */
 	conflicts: Change[];
-	preferred: "a" | "b";
 	/** The errors of the validator when `card` is null, none otherwise. */
 	issues: CardIssue[];
 }
-
-/** What says how `components` are read: settled with them when they are a conflict. */
-const DESCRIBERS: readonly string[] = [
-	"isOrdered",
-	"defaultSeparator",
-	"phoneticScript",
-	"phoneticSystem",
-];
-
-/** What says the components of a Name another way: settled with them too, each as one value. */
-const NAME_DESCRIBERS: readonly string[] = [...DESCRIBERS, "full", "sortAs"];
-
-/** No value, or a map with nothing in it: the same to the diff. */
-const isNone = (value: unknown): boolean =>
-	value === undefined || (isRecord(value) && Object.keys(value).length === 0);
-
-/** A UTCDateTime, or one with an offset: the only `updated` that `"newer"` reads as a date. */
-const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
 
 type Node = Record<string, unknown>;
 type Side = Readonly<Node>;
@@ -66,7 +47,11 @@ interface Merge {
  * maps are united, those of `a` first; a value that differs is kept from one side and told.
  */
 export function mergeCards(a: Card, b: Card, opts: MergeOptions = {}): MergeResult {
-	const merge: Merge = { preferred: preferredSide(a, b, opts.prefer), conflicts: [] };
+	const { prefer = "a" } = opts;
+	if (prefer !== "a" && prefer !== "b") {
+		throw new RangeError(`mergeCards: prefer is "a" or "b", not ${String(prefer)}`);
+	}
+	const merge: Merge = { preferred: prefer, conflicts: [] };
 	// A copy of B no one else holds: what the merged Card takes from it needs no other copy.
 	const theirs: Node = { ...alignCards(a, b) };
 	// The record is A's, B's where A has none, never a conflict.
@@ -77,18 +62,7 @@ export function mergeCards(a: Card, b: Card, opts: MergeOptions = {}): MergeResu
 	mergeObject(merged, theirs, ["Card"], "", merge);
 	// Two Cards under the cap of the validator can make one over it, which no backup reads back.
 	const { card, issues } = validateCard(merged);
-	return { card, conflicts: merge.conflicts, preferred: merge.preferred, issues };
-}
-
-function preferredSide(a: Card, b: Card, prefer: MergeOptions["prefer"] = "a"): "a" | "b" {
-	if (prefer === "a" || prefer === "b") return prefer;
-	if (prefer !== "newer") {
-		throw new RangeError(`mergeCards: prefer is "a", "b" or "newer", not ${String(prefer)}`);
-	}
-	// Missing or not a date is NaN, later than nothing. `Date.parse` alone reads "backup 2030".
-	const instant = (updated = ""): number =>
-		DATE_TIME.test(updated) ? Date.parse(updated) : Number.NaN;
-	return instant(b.updated) > instant(a.updated) ? "b" : "a";
+	return { card, conflicts: merge.conflicts, issues };
 }
 
 /** Member by member into `ours`, the copy of an object of A that `theirs` of B goes with. */
@@ -99,24 +73,11 @@ function mergeObject(
 	path: string,
 	merge: Merge,
 ): void {
-	const type = typeOf(ours, types);
-	const shapes = PROPERTIES[type];
-	// Two addresses that pair have the same components: the `full` of either says them.
-	const describers = type === "Name" ? NAME_DESCRIBERS : DESCRIBERS;
-	const { components } = shapes;
-	const [mine, other] = [member(ours, "components"), member(theirs, "components")];
-	const isSplit =
-		components !== undefined &&
-		mine !== undefined &&
-		other !== undefined &&
-		canonical(mine, components) !== canonical(other, components);
+	const shapes = PROPERTIES[typeOf(ours, types)];
 	for (const name of heldNames(shapes, ours, theirs)) {
 		const value = member(theirs, name);
 		const at = `${path}/${escapeToken(name)}`;
-		if (isSplit && describers.includes(name) && !(isNone(ours[name]) && isNone(value))) {
-			// Components read by what describes those of the other side are a name nobody wrote.
-			settle(ours, name, value, at, merge);
-		} else if (value === undefined || isImpliedType(name, value, types)) {
+		if (value === undefined || isImpliedType(name, value, types)) {
 			// Nothing to take: B has none, or an `@type` that repeats what the schema says.
 		} else if (!Object.hasOwn(ours, name)) {
 			define(ours, name, value);
@@ -124,6 +85,18 @@ function mergeObject(
 			mergeValue(ours, name, value, shapeOf(shapes, name), at, merge);
 		}
 	}
+}
+
+/** Whether two objects of one type, a Name or an Address, both have `components` that differ. */
+function isSplit(mine: Side, theirs: Side, types: ObjectTypes): boolean {
+	const { components } = PROPERTIES[typeOf(mine, types)];
+	const [ours, other] = [member(mine, "components"), member(theirs, "components")];
+	return (
+		components !== undefined &&
+		ours !== undefined &&
+		other !== undefined &&
+		canonical(ours, components) !== canonical(other, components)
+	);
 }
 
 /** A property both sides hold, `ours` having the one of A: united or one value, by the table. */
@@ -142,10 +115,15 @@ function mergeValue(
 	} else if (isMap(shape) && isRecord(mine) && isRecord(theirs)) {
 		const isOfObjects = typeof shape === "object" && "map" in shape;
 		mergeMap(mine, theirs, isOfObjects ? [shape.map] : undefined, path, merge);
-	} else if (isObject && isRecord(mine) && isRecord(theirs)) {
+	} else if (
+		isObject &&
+		isRecord(mine) &&
+		isRecord(theirs) &&
+		!isSplit(mine, theirs, shape.object)
+	) {
 		mergeObject(mine, theirs, shape.object, path, merge);
 	} else if (canonical(mine, shape) !== canonical(theirs, shape)) {
-		// A list too: half the components of each side are a name nobody wrote.
+		// A list is one value, and so is a split Name: half of each side is a name nobody wrote.
 		settle(ours, name, theirs, path, merge);
 	}
 }
@@ -164,9 +142,11 @@ function mergeMap(
 	for (const key of Object.keys(ours)) {
 		const [mine, value] = [ours[key], member(theirs, key)];
 		const at = `${path}/${escapeToken(key)}`;
-		if (types !== undefined && isRecord(mine) && isRecord(value)) {
+		const isEntry = types !== undefined && isRecord(mine) && isRecord(value);
+		if (isEntry && !isSplit(mine, value, types)) {
 			mergeObject(mine, value, types, at, merge);
 		} else if (value !== undefined) {
+			// An Address whose components differ is one value, as a Name is.
 			settle(ours, key, value, at, merge);
 		}
 	}

@@ -75,10 +75,11 @@ function expectMerged(a: Card, b: Card): { ours: Card; theirs: Card } {
 	const paths = keepsA.conflicts.map(({ path }) => path);
 	expect(new Set(paths).size).toBe(paths.length);
 	for (const { path, op, before, after } of keepsA.conflicts) {
-		// The Card has the value of the side preferred; none when that side has none.
+		// Both sides have a value there, and the Card has the one of the side preferred.
+		expect(op, path).toBe("replace");
+		expect(before, path).toBeDefined();
 		expect(jsonPointer.get(ours, path), path).toEqual(before);
 		expect(jsonPointer.get(theirs, path), path).toEqual(after);
-		expect(op).toBe(before === undefined ? "add" : after === undefined ? "remove" : "replace");
 	}
 	for (const [merged, { conflicts }] of [[ours, keepsA] as const, [theirs, keepsB] as const]) {
 		const held = new Set(containers(merged));
@@ -87,9 +88,8 @@ function expectMerged(a: Card, b: Card): { ours: Card; theirs: Card } {
 	}
 	// The two Cards differ by the conflicts and by nothing else: the rest is in both.
 	const switched = structuredClone(ours);
-	for (const { path, op, after } of keepsA.conflicts) {
-		if (op === "remove") expect(jsonPointer.remove(switched, path), path).toBe(true);
-		else expect(jsonPointer.set(switched, path, after), path).toBe(true);
+	for (const { path, after } of keepsA.conflicts) {
+		expect(jsonPointer.set(switched, path, after), path).toBe(true);
 	}
 	expect(jsonEqual(switched, theirs)).toBe(true);
 	// Nothing of the side preferred is lost; A keeps its record of the Card, B its other members.
@@ -110,9 +110,9 @@ describe("two fixture Cards", () => {
 		for (const [i, first] of fixtureCards.entries()) {
 			for (const [j, second] of fixtureCards.slice(i).entries()) {
 				const [a, b] = j % 2 === 0 ? [first, second] : [second, first];
-				const result = mergeCards(a, b, { prefer: i % 2 === 0 ? "a" : "b" });
-				const card = mergedCard(result);
-				if (result.preferred === "a") expect(lost(a, card)).toEqual([]);
+				const prefer = i % 2 === 0 ? "a" : "b";
+				const card = mergedCard(mergeCards(a, b, { prefer }));
+				if (prefer === "a") expect(lost(a, card)).toEqual([]);
 				else expect(lost(b, card, RECORD_PATHS)).toEqual([]);
 			}
 		}
@@ -121,7 +121,7 @@ describe("two fixture Cards", () => {
 	test("a Card with itself is that Card, keys in the same order", () => {
 		for (const card of [...fixtureCards, TWO_ORGANIZATIONS]) {
 			const result = mergeCards(card, structuredClone(card));
-			expect(result).toEqual({ card, conflicts: [], preferred: "a", issues: [] });
+			expect(result).toEqual({ card, conflicts: [], issues: [] });
 			expect(JSON.stringify(result.card)).toBe(JSON.stringify(card));
 		}
 	});
@@ -191,7 +191,7 @@ describe("valid Cards whose Ids are the names a prototype answers to", () => {
 		assertHarmless(
 			fc.property(hostileCard, (card) => {
 				const result = mergeCards(card, structuredClone(card));
-				expect(result).toEqual({ card, conflicts: [], preferred: "a", issues: [] });
+				expect(result).toEqual({ card, conflicts: [], issues: [] });
 			}),
 			1000,
 		);

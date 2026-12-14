@@ -2,10 +2,9 @@ import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { canonical } from "../src/canonical.js";
 import {
-	type AmbiguousCard,
+	type AmbiguousGroup,
 	type Card,
 	type CardPair,
-	cardDisplayName,
 	diffCardSets,
 	diffCards,
 	MATCH_EVIDENCE,
@@ -23,7 +22,7 @@ function expectPartition(result: MatchResult, a: readonly Card[], b: readonly Ca
 		[
 			...result.pairs.map((pair) => pair[side]),
 			...only,
-			...result.ambiguous.filter((each) => each.side === side).map((each) => each.card),
+			...result.ambiguous.flatMap((group) => group[side]),
 		].sort((x, y) => x - y);
 	expect(listed("a", result.onlyA)).toEqual([...a.keys()]);
 	expect(listed("b", result.onlyB)).toEqual([...b.keys()]);
@@ -32,17 +31,15 @@ function expectPartition(result: MatchResult, a: readonly Card[], b: readonly Ca
 	);
 }
 
+const byFirstOfA = (x: AmbiguousGroup, y: AmbiguousGroup): number => (x.a[0] ?? 0) - (y.a[0] ?? 0);
+
 /** The same result read from the other set. */
 function mirrored({ pairs, onlyA, onlyB, ambiguous }: MatchResult): MatchResult {
-	const swapped = (side: "a" | "b"): AmbiguousCard[] =>
-		ambiguous
-			.filter((each) => each.side !== side)
-			.map((each): AmbiguousCard => ({ ...each, side }));
 	return {
 		pairs: pairs.map(({ a, b, by }) => ({ a: b, b: a, by })).sort((x, y) => x.a - y.a),
 		onlyA: onlyB,
 		onlyB: onlyA,
-		ambiguous: [...swapped("a"), ...swapped("b")],
+		ambiguous: ambiguous.map(({ a, b }) => ({ a: b, b: a })).sort(byFirstOfA),
 	};
 }
 
@@ -76,13 +73,12 @@ function seen(cards: readonly Card[]): Seen[] {
 
 const shares = (x: Seen, y: Seen): boolean => [...x.ids].some((id) => y.ids.has(id));
 const hasName = (x: Seen, y: Seen): boolean => x.name !== "" && x.name === y.name;
+/** The same name or none, the same numbers and addresses or none. */
+const sameKeys = (x: Seen, y: Seen): boolean =>
+	x.name === y.name && x.ids.size === y.ids.size && [...x.ids].every((id) => y.ids.has(id));
 const EVIDENCE: Record<MatchEvidence, (x: Seen, y: Seen) => boolean> = {
 	uid: (x, y) => x.uid !== undefined && x.uid !== "" && x.uid === y.uid,
-	exact: (x, y) =>
-		(x.name !== "" || x.ids.size > 0) &&
-		x.name === y.name &&
-		x.ids.size === y.ids.size &&
-		[...x.ids].every((id) => y.ids.has(id)),
+	exact: (x, y) => (x.name !== "" || x.ids.size > 0) && sameKeys(x, y),
 	"name+id": (x, y) => hasName(x, y) && shares(x, y),
 	name: hasName,
 	id: shares,
@@ -97,7 +93,8 @@ function expectedMatch(a: readonly Card[], b: readonly Card[]): MatchResult {
 		if (by === "exact") {
 			const free = new Set(left.b);
 			const isEqual = (x: Seen, y: Seen) => diffCards(x.card, y.card).length === 0;
-			for (const rule of [(x: Seen, y: Seen) => is(x, y) && isEqual(x, y), is]) {
+			// Equal Cards first, those of no key at all too; then the others that have keys.
+			for (const rule of [(x: Seen, y: Seen) => sameKeys(x, y) && isEqual(x, y), is]) {
 				const waiting = left.a.filter((x) => !found.some(([paired]) => paired === x));
 				for (const x of waiting) {
 					const y = [...free].find((candidate) => rule(x, candidate));
@@ -125,6 +122,8 @@ function expectedMatch(a: readonly Card[], b: readonly Card[]): MatchResult {
 		onlyB: [],
 		ambiguous: [],
 	};
+	// A card left, with its candidates in the strongest pass that has some: `[of A, of B]`.
+	const joins: [number, number][] = [];
 	for (const side of ["a", "b"] as const) {
 		const others = side === "a" ? left.b : left.a;
 		for (const x of left[side]) {
@@ -133,11 +132,28 @@ function expectedMatch(a: readonly Card[], b: readonly Card[]): MatchResult {
 				(side === "a" ? result.onlyA : result.onlyB).push(x.index);
 				continue;
 			}
-			const candidates = others.filter((y) => EVIDENCE[by](x, y)).map((y) => y.index);
-			result.ambiguous.push({ side, card: x.index, by, candidates, more: 0 });
+			for (const y of others.filter((candidate) => EVIDENCE[by](x, candidate))) {
+				joins.push(side === "a" ? [x.index, y.index] : [y.index, x.index]);
+			}
 		}
 	}
-	return result;
+	return { ...result, ambiguous: groupsOf(joins) };
+}
+
+const sorted = (indexes: number[]): number[] => [...new Set(indexes)].sort((x, y) => x - y);
+
+/** The groups the joins make, each join against each group so far. */
+function groupsOf(joins: readonly [number, number][]): AmbiguousGroup[] {
+	let groups: AmbiguousGroup[] = [];
+	for (const [a, b] of joins) {
+		const met = groups.filter((group) => group.a.includes(a) || group.b.includes(b));
+		const joined = {
+			a: sorted([a, ...met.flatMap((group) => group.a)]),
+			b: sorted([b, ...met.flatMap((group) => group.b)]),
+		};
+		groups = [...groups.filter((group) => !met.includes(group)), joined];
+	}
+	return groups.sort(byFirstOfA);
 }
 
 /** Valid Cards of the few names, numbers and addresses given, so that the cards of a set meet. */
@@ -168,7 +184,7 @@ const smallCard = cardOf(
 	["a@x", "A@X ", "b@x", " "],
 );
 const smallSet = fc.array(smallCard, { maxLength: 7 });
-/** Sets where a card has more than ten candidates: many names over two numbers and an address. */
+/** Sets where a card has many candidates: eight names over two numbers and an address. */
 const crowd = fc.array(
 	cardOf(["Ann", "Bob", "Cy", "Di", "Eve", "Flo", "Gus", "Hal"], ["1", "2"], ["a@x"]),
 	{ minLength: 10, maxLength: 24 },
@@ -188,28 +204,12 @@ describe("two sets of small Cards that share names, numbers and addresses", () =
 		);
 	});
 
-	test("more of them: the first ten candidates are listed, `more` is the rest at least", () => {
+	test("more of them, with groups of many cards: the same", () => {
 		fc.assert(
 			fc.property(crowd, crowd, (a, b) => {
 				const result = matchCardSets(a, b);
-				const expected = expectedMatch(a, b);
+				expect(result).toEqual(expectedMatch(a, b));
 				expectPartition(result, a, b);
-				expect({ ...result, ambiguous: [] }).toEqual({ ...expected, ambiguous: [] });
-				expect(result.ambiguous.map(({ more, ...told }) => told)).toEqual(
-					expected.ambiguous.map(({ more, candidates, ...told }) => ({
-						...told,
-						candidates: candidates.slice(0, 10),
-					})),
-				);
-				for (const [at, { side, candidates, more }] of result.ambiguous.entries()) {
-					const all = expected.ambiguous[at]?.candidates ?? [];
-					const others = side === "a" ? b.length : a.length;
-					const paired = result.pairs.length;
-					expect(more).toBeGreaterThanOrEqual(all.length - candidates.length);
-					expect(more).toBeLessThanOrEqual(others - paired - candidates.length);
-					// Exact when no key is held by more than ten cards: all of them are listed.
-					if (all.length <= 10) expect(more).toBe(0);
-				}
 			}),
 			{ numRuns: 100 },
 		);
@@ -310,7 +310,7 @@ const editedSet: fc.Arbitrary<EditedSet> = fc
 	});
 
 describe("a fixture backup against itself", () => {
-	test("every card that has a key goes with itself or an equal Card, by `exact` or `uid`", () => {
+	test("every card goes with itself or an equal Card, by `exact` or `uid`", () => {
 		for (const set of fixtureSets) {
 			const result = diffCardSets(set, set, { ignore: [] });
 			expectPartition(result, set, set);
@@ -319,11 +319,8 @@ describe("a fixture backup against itself", () => {
 				expect(textOf(set[b] as Card)).toBe(textOf(set[a] as Card));
 				expect(changes).toEqual([]);
 			}
-			// What is left has no name, number or address: nothing to be known by.
-			const paired = new Set(result.pairs.map((pair) => pair.a));
-			const left = set.filter((_, index) => !paired.has(index));
-			expect(left.map(cardDisplayName).filter((line) => line !== "(no name)")).toEqual([]);
-			expect(result.ambiguous.filter(({ by }) => by !== "uid")).toEqual([]);
+			// One that has no name, number or address too: it is equal to itself.
+			expect(result.pairs).toHaveLength(set.length);
 		}
 	});
 });

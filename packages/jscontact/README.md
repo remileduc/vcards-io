@@ -234,14 +234,15 @@ maps paired as in the diff. Neither Card is changed, and the merged one
 shares nothing with them.
 
 ```ts
-const { card, conflicts, preferred, issues } = mergeCards(stored, imported);
+const { card, conflicts, issues } = mergeCards(stored, imported);
 ```
 
 | What both Cards hold           | In the merged Card                       |
 | ------------------------------ | ---------------------------------------- |
 | an Id map, `relatedTo`         | a pair of entries member by member; an   |
 |                                | entry only `b` has after those of `a`    |
-| an object (`name`, an author)  | member by member                         |
+| an object (`name`, an author)  | member by member; a name or an address   |
+|                                | whose `components` differ is one value   |
 | a set, `sortAs`, `vCardParams` | key by key                               |
 | `localizations`                | language by language, a PatchObject as   |
 |                                | one value                                |
@@ -253,28 +254,27 @@ const { card, conflicts, preferred, issues } = mergeCards(stored, imported);
 
 A value only one Card has is taken. A value the two disagree on is a
 conflict: the merged Card keeps the one of `a`, of `b` with
-`prefer: "b"`, and `prefer: "newer"` keeps the side whose `updated` is
-the later, `a` when either has none, when one is not a date and time
-with `Z` or an offset, or when they are equal. `preferred` says
-which side it was. A list is never merged by element: half the
-components of each Card are a name nobody wrote.
+`prefer: "b"`. No date chooses the side: the caller knows which of two
+backups is the later, their Cards often do not say. A list is never
+merged by element: half the components of each Card are a name nobody
+wrote.
 
 Every conflict is returned, as a `Change` from `a` to `b` whichever side
 was kept: `before` is a copy of the value of `a`, not that value itself
 as in a diff, `after` the value of `b` under the Ids of the merged
-Card. It is a `replace` at a path the merged Card has, with one
-exception. When the `components` of a name or an address
-differ, `isOrdered`, `defaultSeparator`, `phoneticScript` and
-`phoneticSystem` come from the side kept and no other, and each that
-differs is a conflict too: a `remove` when only `a` has it, an `add`
-when only `b` has it. So do the `full` and the `sortAs` of a name,
-which say its components another way; `sortAs` is then one value, not
-merged key by key. The `full` of an address is not one of them: two
-addresses that pair say the same place, and the `full` of either is
-kept. To take the other side of a conflict, apply the
-change when `preferred` is `"a"`, undo it when it is `"b"`
-(`jsonPointer.set` or `jsonPointer.remove`), and take those of one
-name or address together.
+Card. It is always a `replace` at a path the merged Card has. To take
+the other side of one, `jsonPointer.set` that path to `after` when
+`a` was preferred, to `before` when `b` was.
+
+When both Cards have the `components` of a name, or of two addresses
+that pair, and they differ, the conflict is the whole object, at
+`/name` or `/addresses/<Id>`: the merged Card has the one of the side
+kept and nothing of the other. The `place` of two anniversaries that
+pair is an address too, at `/anniversaries/<Id>/place`. What says how
+components are read (`isOrdered`, `defaultSeparator`, the `full` and
+the `sortAs` of a name, `vCardParams`) is so never read with the
+components of the other Card. For an address that also holds for its
+`contexts`, `pref` and label, which are in the conflict.
 
 `version`, `uid`, `created`, `updated` and `prodId` are the record of
 the Card, not of the contact: the merged Card has those of `a`, of `b`
@@ -287,13 +287,13 @@ of the validator; it is empty otherwise.
 Not reconciled: `pref` (the merged Card may have two phones of `pref`
 1), the group names of `vCardParams` and `vCardProps`, the keys of
 `members` and `relatedTo`, which are uids of other Cards, and a
-localization patch that points into a list, at a `vCardProps` entry or
-into a property this version does not know: the value kept may be the
-one of the other Card. Two language tags that differ by case
-(`fr-FR`, `fr-fr`) are kept as two languages, and `localize` reads the
-first. When `a` has several entries of one identity (the same number
-twice) and the entry of `b` equals none of them, what `b` adds goes to
-the first.
+localization patch that points into a list, into a name or an address
+kept whole, at a `vCardProps` entry or into a property this version
+does not know: the value kept may be the one of the other Card. Two
+language tags that differ by case (`fr-FR`, `fr-fr`) are kept as two
+languages, and `localize` reads the first. When `a` has several entries
+of one identity (the same number twice) and the entry of `b` equals
+none of them, what `b` adds goes to the first.
 
 Match
 -----
@@ -308,7 +308,8 @@ evidence first, each over the cards no earlier pass paired.
 | `uid`     | the same `uid`                         | a store and its own  |
 |           |                                        | backup               |
 | `exact`   | the same name, or none on both sides,  | a contact left as it |
-|           | and the same phones and emails         | was                  |
+|           | and the same phones and emails; with   | was                  |
+|           | none of them, an equal Card            |                      |
 | `name+id` | the same name, a phone or an email in  | a number added or    |
 |           | common                                 | removed              |
 | `name`    | the same name                          | the only number      |
@@ -320,21 +321,20 @@ const { pairs, onlyA, onlyB, ambiguous } = matchCardSets(stored, imported);
 // pairs:     [{ a: 0, b: 3, by: "exact" }, { a: 1, b: 0, by: "name+id" }]
 // onlyA:     [2]     cards of `stored` that `imported` does not have
 // onlyB:     [1]     cards of `imported` that `stored` does not have
-// ambiguous: [{ side: "a", card: 3, by: "name", candidates: [2], more: 0 },
-//             { side: "a", card: 4, by: "name", candidates: [2], more: 0 },
-//             { side: "b", card: 2, by: "name", candidates: [3, 4], more: 0 }]
+// ambiguous: [{ a: [3, 4], b: [2] }]     two of `stored` and one of `imported`: which is which?
 ```
 
 ```ts
 type MatchEvidence = "uid" | "exact" | "name+id" | "name" | "id"   // MATCH_EVIDENCE, strongest first
+const WEAK_EVIDENCE: readonly MatchEvidence[]                      // ["name", "id"]
 interface CardPair { a: number; b: number; by: MatchEvidence }
-interface AmbiguousCard { side: "a" | "b"; card: number; by: MatchEvidence; candidates: number[]; more: number }
-interface MatchResult { pairs: CardPair[]; onlyA: number[]; onlyB: number[]; ambiguous: AmbiguousCard[] }
+interface AmbiguousGroup { a: number[]; b: number[] }
+interface MatchResult { pairs: CardPair[]; onlyA: number[]; onlyB: number[]; ambiguous: AmbiguousGroup[] }
 ```
 
 The numbers are indexes in the two arguments. Every index of each set
-is in exactly one of `pairs`, its `only` list and `ambiguous`; the pairs
-come in the order of `a`. Neither set is changed.
+is in exactly one of `pairs`, its `only` list and one group of
+`ambiguous`; the pairs come in the order of `a`. Neither set is changed.
 
 What a card is known by:
 
@@ -347,8 +347,10 @@ What a card is known by:
   of any script, kept as written. A number without a digit is none;
 - its emails: each address trimmed, without case.
 
-A card with none of the three is paired by `uid` or not at all: nothing
-says two such cards are one contact.
+A card with none of the three (an address or a note alone) is paired
+by `uid`, or by `exact` with a Card equal to it, so that the same file
+imported twice adds it once. Nothing else says two such cards are one
+contact.
 
 A pass pairs two cards only when each is the other's one candidate in
 it. So a `uid` two cards of one set have pairs neither, and both go on
@@ -358,26 +360,31 @@ twice, which Android does not de-duplicate. They are paired, as many as
 both sets have, each first with a Card equal to it, then the rest in
 the order of the sets. Equal leaves out the record of the Card (`uid`
 and `updated`, which a store has and a file from a phone has not,
-`version`, `created` and `prodId`), the order of keys and an empty map. The Ids count: a copy whose entries have other Ids is not
-equal, and goes with the rest.
+`version`, `created` and `prodId`), the order of keys and an empty map.
+The Ids count: a copy whose entries have other Ids is not equal, and
+goes with the rest. A card with no name, phone or email has no rest to
+go with: its copy under other Ids is not paired, and is in `onlyA` and
+`onlyB`.
 
-`uid`, `exact` and `name+id` are strong. `name` and `id` are weak: two
-relatives who share a landline, one deleted and one added between two
-backups, are a pair by `id`. Ask before replacing or merging a weak
-pair. `exact` says the names, phones and emails are the same, not the
-Cards: such a pair may differ by a photo or a note.
+`uid`, `exact` and `name+id` are strong. `name` and `id` are weak, and
+`WEAK_EVIDENCE` lists them: two relatives who share a landline, one
+deleted and one added between two backups, are a pair by `id`. Ask
+before replacing or merging a pair whose `by` is one of them. `exact`
+says the names, phones and emails are the same, not the Cards: such a
+pair may differ by a photo or a note.
 
-A card left with candidates after the last pass is `ambiguous`, never
-paired: it is listed with the strongest evidence that has candidates
-for it among the cards left, and those candidates as indexes of the
-other set, the first ten in the order of that set. It is no rare case:
-a duplicate tidied on the phone, one deleted and the other edited,
-leaves both cards of the old backup and the one of the new ambiguous.
+A card left with candidates after the last pass is never paired. Its
+candidates are the cards left in the other set that share its strongest
+evidence, and it is put in one group with them: `a` and `b` are the
+indexes of the cards of each set, in order, one at least a side, and
+every candidate is there, however many. It is no rare case: a duplicate
+tidied on the phone, one deleted and the other edited, makes a group of
+the two cards of the old backup and the one of the new.
 
-`more` counts the candidates not listed. It is exact while no number
-or address of the card has more than ten holders among the cards left,
-and an upper bound past that: a card that holds two of them may then
-count twice, never past the number of cards left.
+A group is a question to ask, not a list of pairs. A card that is a
+candidate of two others joins them in one group, so not every card of
+`a` may be every card of `b`: forty colleagues under one switchboard
+number, all renamed, are one group.
 
 `diffCardSets(a, b, options?)` is the same result where each pair also
 has `changes`, what `diffCards` tells of its two cards with the same
@@ -416,7 +423,6 @@ major release.
 |                 | `LocalizeResult`                                              |
 | Utilities       | `jsonEqual`, `cardDisplayName`, `isId`, `nextId`, `newUid`,   |
 |                 | `renameId`, `removeEntry`, `VERSION`                          |
-| Diff            | `diffCards`, `Change`, `DiffOptions`                          |
 | Issues          | `CardIssue`, `CardIssueSeverity`, `CardIssueCode`, the four   |
 |                 | `*_ISSUE_CODES` lists and their types                         |
 | Vendor          | `VENDOR_PREFIX`, `VendorKey`                                  |
@@ -428,9 +434,9 @@ and is a minor release.
 
 The rest is exported for the sibling `@vcards-io` packages and carries no
 stability promise. It is the vocabulary of the phone importers, which may
-change in any release, and the merge and the matching, whose results
-may still change until the application has used them; pin an exact
-version if you depend on it.
+change in any release, and the diff, the merge and the matching, whose
+options and results may still change until the application has used
+them; pin an exact version if you depend on it.
 
 | For sibling packages | Exports                                             |
 | -------------------- | --------------------------------------------------- |
@@ -439,10 +445,12 @@ version if you depend on it.
 | Dates                | `ANNIVERSARY_OTHER`                                 |
 | Relations            | `VENDOR_RELATIONS`, `VendorRelation`                |
 | Generated Ids        | `ID_PREFIXES`, `IdCollection`                       |
+| Diff                 | `diffCards`, `Change`, `DiffOptions`                |
 | Merge                | `mergeCards`, `MergeOptions`, `MergeResult`         |
 | Match                | `matchCardSets`, `diffCardSets`, `MATCH_EVIDENCE`,  |
-|                      | `MatchEvidence`, `MatchResult`, `CardPair`,         |
-|                      | `AmbiguousCard`, `CardSetDiff`, `CardPairDiff`      |
+|                      | `WEAK_EVIDENCE`, `MatchEvidence`, `MatchResult`,    |
+|                      | `CardPair`, `AmbiguousGroup`, `CardSetDiff`,        |
+|                      | `CardPairDiff`                                      |
 
 Ids are never random: `nextId(card, collection)` gives the smallest
 `<prefix><n>` not in use in the Card (`tel1`, `tel2`), so the same
