@@ -46,7 +46,4 @@ export const BACKUP_ISSUE_CODES = [
 export type BackupIssueCode = (typeof BACKUP_ISSUE_CODES)[number];
 
 export type CardIssueCode =
-	| CommonIssueCode
-	| PatchIssueCode
-	| ValidationIssueCode
-	| BackupIssueCode;
+	CommonIssueCode | PatchIssueCode | ValidationIssueCode | BackupIssueCode;
