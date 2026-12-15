@@ -60,7 +60,8 @@ Properties consumed by `VCardEntry`:
 | ADR                                     | pobox; street = c2 + " " + c1; city; region; postcode; country |
 | EMAIL                                   | Email with TYPE/label, PREF → primary                          |
 | ORG                                     | company = c0; department = c1..cn joined with spaces           |
-| TITLE                                   | Organization.title. ROLE ignored.                              |
+| TITLE                                   | Organization.title, of the first organization that has none    |
+|                                         | yet, else of a new one (unverified). ROLE ignored.             |
 | PHOTO, LOGO                             | Photo (base64 only)                                            |
 | TEL                                     | Phone (type mapping below). Number rewritten: keeps digits,    |
 |                                         | `+` at index 0, `*`, `#`; `p`/`w` → pause/wait; letters,       |
@@ -237,7 +238,12 @@ Other producers
 Device checklist
 ----------------
 
-Run at milestone 5 and 7 with a real phone. Record results here.
+Run at milestone 5 and 7 with a real phone. Record results here. From
+milestone 5 the phone answers by a diff: a file of made-up contacts, one
+per row below, is exported through the profile, imported on the phone and
+exported again by the phone, and `diffCardSets` of the two says what the
+phone did not take (plan.md, M5, "Device run"). What a diff cannot see
+(the type a number shows, the photo) is checked with the phone in hand.
 
 | Check                                            | Android | Apple |
 | ------------------------------------------------ | ------- | ----- |

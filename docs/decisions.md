@@ -2940,3 +2940,158 @@ components already applied to it: `replace /anniversaries/<Id>/place`
 is now in plan.md and the README, with a test. One comment of
 `merge.ts` and the paragraphs of plan.md and the README that the edits
 of 2026-12-13 left over 72 columns are wrapped again.
+
+2026-12-15 M5: five checkpoints, no dependency, what the spec pass settled
+--------------------------------------------------------------------------
+
+Before the first line of M5 the spec was read against the code, the
+whole of this log and the fixtures, as before M4 and M4.5. Decisions of
+the user are said so; the rest is what the pass wrote into plan.md
+("JSContact → vCard: profiles", its tests, M5), open to each
+checkpoint.
+
+**Method** (user). Five checkpoints by the method of M4, a session
+each, a cold review at the end, then a stop for review and commit:
+skeleton, `rfc`, `android`, `apple`, freeze. No emitters written in
+parallel: all of them file through one context, the two phone profiles
+change the same vendor tables and the same docs, and each diff is read
+by hand. `rfc` first, though the phone is the goal: its round trip is
+near identity, so it shows the fault of a shared emitter that the
+losses of a phone profile would hide. The Android file reaches the
+phone after checkpoint 3. Side agents are for what depends on nothing:
+the review, taking each rule out to see a test fail, Apple's lists of
+labels.
+
+**No dependency** (user). npm was searched again on 2026-12-14, some
+fifty queries and the tarballs read. Nothing writes vCard 3.0 from
+JSContact, and no package names `X-ANDROID-CUSTOM`.
+
+- `@sdxc/jscontact` 2026.12.8 is still the one RFC 9555 converter. It
+  writes 4.0 only, always with PROP-ID, JSCOMPS and JSPROP, and reports
+  nothing. Its weight fell from about 90 packages to 5 on 2026-12-08,
+  which changes nothing above: not taken, as a dependency or as an
+  oracle of `rfc`, whose output differs from it on purpose.
+- `ical.js` 2.2.1 (no dependency, MPL-2.0, 1.2 MB) would read our files
+  with a second parser. It checks the syntax of the writer, which M2
+  holds, and says nothing of what a phone accepts: not taken.
+- No port of AOSP's importer exists; `ez-vcard` on npm is a bridge to
+  Java. The oracle of a phone profile is the phone.
+- A number AOSP strips is a test of characters, not
+  `libphonenumber-js`, which stays in mind for matching by number
+  (`/min`, about 43 kB gzip). The script of a text is the built-in
+  `\p{Script_Extensions=...}`. The type of an image is
+  `guessImageType`, which `vcard` has.
+- `vcard3` 0.0.2 (2020, not usable as a package) holds Apple's label
+  lists and is worth reading at checkpoint 4.
+
+**The dialects of the phones stay in `convert`.** The other design was
+their inverse in `vcard`, beside `upgradeTo40`: a card in 4.0 semantics
+made into the one a phone reads, each inverse rule beside its rule and
+its private table. Not taken: a loss is told by a pointer into the
+Card, which a stage on the vCard model does not know, and the labels
+of Android (`TYPE=X-...`) are read in `convert`, not in the normaliser,
+so half of the inverse would not sit beside its rule anyway.
+
+**No `rfc` in 3.0** (user, after asking for it). The hope was that
+Android reads the standard forms. It does where it has them, and the
+`android` profile already writes those: an extension stands only where
+AOSP drops the standard property (`RELATED`, a label in `X-ABLabel`, a
+list in `NICKNAME`, any `IMPP` but `sip:`). A standard 3.0 file would
+restore the same core and lose the rest. It also has no one form:
+`ANNIVERSARY`, `RELATED`, `KIND` and `MEMBER` are no property of RFC
+2426, and `LABEL` and `SORT-STRING` are lines of their own there, which
+the writer does not add. A file for a reader nobody knows is what
+`universal` is for (M9).
+
+**An export of a phone written back loses nothing** (user: "if I
+import a file from a freshly exported android device, then export it
+as a 3.0 android profile without making any changes, nothing should be
+lost"). It is the first rule of the profiles and the exit of
+checkpoint 3, held twice: by the round trip of every Android fixture,
+and on the phone by the diff of its own second export.
+
+- The import half holds today: the real export (140 cards, taken again
+  on 2026-12-15 with relations added) imports with 61 issues, all
+  `info` rewrites, no warning, and nothing left in `vCardProps`. It
+  uses twelve collections: name, phones, emails, addresses, photos,
+  dates, organizations, nicknames, titles, notes, links and relations
+  (eleven rows of six types). The cozy samples add IM, phonetic names
+  and the "other" and custom dates.
+- Four gaps of the table would have lost something and are closed:
+  the words of `vCardParams.type` go back to `TYPE` (`CAR`, `ISDN`,
+  `MSG`, a `CELL` on an email); a Relation of several kinds is a row
+  per kind; the handle of an IM account is decoded from its URI; a
+  contact that has no name gets none made of its organization.
+- What AOSP does not read of its own export cannot come back and is no
+  loss of ours: `X-QQ` and `X-NETMEETING`, the phone types `TLX` and
+  `MSG`, "company main", a `;` in the name of a relation (interop.md,
+  from the source, not seen on a device).
+
+**Settled with the user.**
+
+- The phonetic names of the phones are read and written
+  (`X-PHONETIC-*`), which closes the entry of 2026-12-05. `convert`
+  reads the three lines, not the normaliser: both phones write the
+  same lines, so there is nothing to lift, and an ALTID set made of
+  them would leave an `altid` on every such name and a line no phone
+  profile writes back when it is not merged. The script is read off
+  the text; two scripts or none of the list stay in `vCardProps`.
+- A second `birth`: `apple` writes it as a labelled `X-ABDATE`, the
+  phone showing the date; `rfc` as a second `BDAY`, the date kept
+  against the cardinality of RFC 6350, there being no RFC conformance
+  for its own sake (2026-11-22).
+- The severity of a loss: `info` where the target has no place,
+  `warning` where it will read another value or a whole card is left
+  out, `error` where a value that has a place cannot be written. The
+  issues of the writer keep theirs.
+- A loss points where the diff tells it, at the highest value lost
+  whole. The two points of `ignore` handed to M5 close without a
+  change to `diffCards`: nothing above a pointer needs covering once
+  the issue names the object, and the default is not wanted, a member
+  of the record a profile does not write being a loss like another.
+
+**Written by the pass**, each to be held or changed at its checkpoint:
+
+- Two codes, `not-exported` and `export-altered`. A derived `FN` on a
+  phone is the one `info` of the second: 3.0 has no `DERIVED`.
+- The issues of the writer name a property by its index. The context
+  of an export keeps the pointer of each property, and `exportVCards`
+  gives it to them.
+- The round trips are told by `diffCards`, not by deep equality as
+  plan.md said: the emitters write in the canonical order, and the Ids
+  of a second import count other lines.
+- A pronunciation is the one ALTID set `rfc` makes itself; plan.md
+  said none.
+- An Address of `full` and no component is written with `full` as its
+  street on a phone, where dropping `full` would drop the address.
+- One `NICKNAME` per line in every profile, each Nickname having its
+  own parameters.
+- A `TEL` is written as held, text or `tel:` URI, where the table said
+  `VALUE=uri` for all.
+- `android` writes a `VOICE` and any word the import kept; the table
+  said "never `VOICE` alone", which AOSP reads as Other either way.
+- An `ORG` is followed by its `TITLE` on `android`: AOSP gives a title
+  to the first organization that has none (from the source, as
+  remembered: unverified).
+- A `logo` is not written on `android`, where AOSP would read it as a
+  photo. A label a `TYPE` word cannot hold is left out and its
+  property written: a comma costs the whole line in the writer.
+- A `death`, a place, a `role`, `created`, `language`, the sort keys
+  and the collections of RFC 6350 and 9554 no phone reads have no
+  place on a phone. A sort key is not a `SORT-STRING` there: AOSP
+  reads one as a phonetic name.
+- A relation whose key is a URI names a card, not a person: no place
+  on a phone. `rfc` tells a URI from a name by its scheme, the Card
+  not keeping the `VALUE` of a RELATED.
+- The snapshots of the exported files stay out of `fixtures/`, where
+  every `.vcf` is an input, and an export that is not committed has
+  none.
+
+**Corrected in plan.md, being stale.** The hand-offs of M2 listed
+`GEO` and `UID`, which the 3.0 table has written since 2026-11-23. The
+table said the pronunciations are dropped on a phone and the M5 bullet
+that they are written. "Losses as `info`" forgot the warnings of the
+writer. "Verbatim" for `vCardProps` holds for a value the reader could
+not type and no other. The sentence of 2026-11-11 that
+`jscontactToVCard` refuses a BEGIN, END or VERSION entry was replaced
+on 2026-11-23, the writer leaving it out.

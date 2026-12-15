@@ -518,8 +518,8 @@ This is where the "understand Android fields" requirement lives:
 |                                                           | and ICQ as `aim:`                                                         |
 | `X-SIP:<addr>`                                            | `IMPP:sip:<addr>` (Android's 3.0 form)                                    |
 | `X-SKYPE-PSTNNUMBER`                                      | `TEL;TYPE=x-skype`                                                        |
-| `X-PHONETIC-FIRST/MIDDLE/LAST-NAME`                       | kept raw in M2 (→ `vCardProps`); mapping to N;PHONETIC needs a            |
-|                                                           | script/system we do not know; to settle in M5 (decision of 2026-12-05)    |
+| `X-PHONETIC-FIRST/MIDDLE/LAST-NAME`                       | kept raw: both phones write the same three lines, so there is nothing     |
+|                                                           | to lift, and `convert` reads them as the pronunciation of the name (M5)   |
 | `X-ADDRESSBOOKSERVER-KIND` / `-MEMBER`                    | `KIND` (if none) / `MEMBER`                                               |
 | `itemN.X-ABLabel:_$!<X>!$_`                               | built-ins → TYPE on the grouped property (`Home`→home, `Work`→work,       |
 |                                                           | `Mobile`→cell, `Main`→main as Apple's own `type=MAIN`, `Other`→other as   |
@@ -804,8 +804,10 @@ have no standard `label`; the others keep theirs, so a label is `label` or
 `VENDOR_LABEL`, never both. `ANNIVERSARY_OTHER` is the one Anniversary
 kind of the project (decision of 2026-12-03, built in checkpoint 4 of M4):
 the fixtures showed the "other" and custom events of the phones matter.
-Nothing else: `X-PHONETIC-*`, `X-MS-*` stay in `vCardProps` until
-fixtures show they matter (`X-PHONETIC-*` is looked at again in M5).
+Nothing else: `X-MS-*` stays in `vCardProps` until fixtures show it
+matters, and `X-PHONETIC-*` needs no extension: from M5 it is the
+`phonetic` of the components of the name (Package 3, "Phonetic names of
+the phones").
 
 ### Validator (`validate.ts`)
 
@@ -1744,7 +1746,8 @@ Purpose: RFC 9555 both ways, plus the export profiles. Depends on the two
 packages above. The import half (vCard → JSContact) is built; the export
 half and its profiles are M5. This section says what the package does:
 why a rule is what it is, and what it replaced, is in
-`docs/decisions.md` (2026-12-02 to 2026-12-04).
+`docs/decisions.md` (2026-12-02 to 2026-12-05 for the import half,
+2026-12-15 for the export half).
 
 ```ts
 vcardToJSContact(card: VCard /* 4.0 */): ConvertResult   // { card: Card; issues: ConvertIssue[] }; no options: nothing needs one yet
@@ -1774,8 +1777,9 @@ exportVCards(cards: Card[], opts: { profile }): ExportResult   // { text: string
   card in turn, and caps them per code over the whole file as the reader
   does: a stage only caps the card it is given.
 - The package exports its own list of codes, `CONVERT_ISSUE_CODES`, and
-  never adds to the lists of `@vcards-io/vcard`. M5 adds the losses of
-  the profiles to it.
+  never adds to the lists of `@vcards-io/vcard`. M5 adds the two codes
+  of the profiles to it, `not-exported` and `export-altered` ("Loss
+  report").
 
 | Code                | Severity | Raised when                                      |
 | ------------------- | -------- | ------------------------------------------------ |
@@ -2260,76 +2264,290 @@ in `vCardProps` (143 KB), 8 300 `N`, 20 000 `ADR` converted, 25 000
 
 ### JSContact → vCard: profiles
 
-Each profile is a table of _property emitters_ over the Card (shared code,
-profile-specific choices). The `rfc` profile is RFC 9555 Appendix A in
-reverse, less what the import leaves out: no JSPROP, JSCOMPS, PROP-ID or
-ALTID sets. The phone profiles emit what the device importer actually
-reads.
+M5. A profile is the version its file is written in and a list of
+_emitters_, one per part of the Card. An emitter reads the Card and
+files properties in a context, the mirror of the one the handlers
+share. The context holds:
+
+- the properties, in the canonical readable order ("Human-readable
+  output rules") whatever the order of the emitters;
+- for each property the JSON Pointer of what it was made from, which is
+  the `path` of any issue about it, the writer's included;
+- the groups: an `itemN` name is given by an allocator that steps over
+  every group the Card names, indexed once per card;
+- the issues, capped per code as everywhere.
+
+Most emitters are shared. They build a property in 4.0 semantics, the
+shape the handlers read, and the writer gives it the syntax of the
+version: `TYPE=PREF`, inline base64 for a `data:` URI, a `UID` as text,
+a `GEO` as `lat;lon`, extended dates. A phone profile has an emitter of
+its own only where its importer does not read that shape. The `rfc`
+profile is RFC 9555 Appendix A in reverse, less what the import leaves
+out: no JSPROP, JSCOMPS or PROP-ID, and an ALTID only from what an
+import kept, a pronunciation aside ("Phonetic names of the phones").
+
+Rules of every profile:
+
+- **What the import read is written back.** A Card that came from an
+  export of the target and was not changed loses nothing: its file
+  imports as the same Cards (`diffCardSets` gives no change), and the
+  profile raises neither of its loss codes on it but for what the phone
+  does not read of its own export, which is a short list ("What Android
+  does not read of its own export"). This is the promise the `android`
+  profile is built on: a backup of a phone restores that phone.
+- **An extension only where the standard property is not read.**
+  `android` writes standard 3.0 wherever AOSP reads it (`N`, `FN`,
+  `TEL`, `EMAIL`, `ADR`, `ORG`, `TITLE`, `NOTE`, `URL`, `BDAY`,
+  `NICKNAME`, `PHOTO`, `IMPP:sip:`), and an `X-ANDROID-CUSTOM` row or a
+  legacy `X-` property only for what AOSP drops or misreads in its
+  standard form. `apple` likewise with Apple's `X-` properties.
+- **`vCardParams` go back as parameters** of the line of their object:
+  `group` as its group, and the words of `type` beside those the
+  emitter writes (`CAR`, `ISDN`, `MSG`, a `CELL` on an email). The
+  writer drops what the version cannot carry and says so. One word is
+  the profile's: a kept `other` is `X-OTHER` on an `ADR` of `android`,
+  where AOSP defaults to Home, and no type elsewhere.
+- **Nothing is left out in silence** ("Loss report").
+- **No value aborts an export.** A Card is one `validateCard` accepts
+  and no more: a `pref` of 500, a month 13, a Name of no component, a
+  word no enum lists are all input (the `no` rows of
+  `docs/jscontact-constraints.md`). An emitter leaves out what it
+  cannot write and reports it. Nothing is keyed by a long text of the
+  Card, and a card of 10 000 entries exports in linear time.
+
+What each profile writes. "No place" is a value left out and said
+(`not-exported`, an `info`). The table is the contract of the three
+checkpoints that build it; a cell one of them changes is a decision of
+its own in decisions.md.
 
 | Card data                | `android` (3.0)                                    | `apple` (3.0)                                      | `rfc` (4.0)                     |
 | ------------------------ | -------------------------------------------------- | -------------------------------------------------- | ------------------------------- |
-| name                     | `N` 5 comps + `FN` (always both; AOSP builds the   | same                                               | `N` 7 comps, `FN`               |
-|                          | display name from FN)                              |                                                    |                                 |
-| nicknames                | `NICKNAME` one per line (AOSP does not split       | `NICKNAME`                                         | `NICKNAME` list                 |
-|                          | lists) + for non-default vendor kinds              |                                                    |                                 |
+| name                     | `N` 5 comps + `FN`, always both (AOSP builds the   | `N` 5 comps + `FN`, derived from `nameLine` when   | `N` 7 comps, `FN` (derived with |
+|                          | display name from FN); a Card with no name: both   | the Card has none                                  | `DERIVED=TRUE`)                 |
+|                          | empty ("Names")                                    |                                                    |                                 |
+| sortAs                   | no place: AOSP reads a sort key as a phonetic name | no place                                           | `SORT-AS` on `N` and `ORG`      |
+| phonetic                 | `X-PHONETIC-FIRST/MIDDLE/LAST-NAME` ("Phonetic     | same                                               | a second `N` or `ADR` with      |
+|                          | names of the phones"); of an Address: no place     |                                                    | `PHONETIC`, in an ALTID set     |
+| nicknames                | `NICKNAME`, one per line (AOSP does not split      | `NICKNAME`, one per line; kind and label: no place | `NICKNAME;X-KIND=`, one per     |
+|                          | lists); with a vendor kind, in its place:          |                                                    | line; label as a group          |
 |                          | `X-ANDROID-CUSTOM:.../nickname;n;<type>;<label>`   |                                                    |                                 |
-| phones                   | `TEL;TYPE=` CELL, HOME, WORK, FAX, PAGER, PREF;    | `TEL;type=CELL;type=VOICE;type=pref`, `IPHONE`,    | `TEL;VALUE=uri:tel:` + `PREF=n` |
-|                          | custom label → `TYPE=X-<label>` (AOSP strips       | `MAIN`; custom label → `itemN.` + `X-ABLabel`      | + TYPE                          |
-|                          | `X-`); never `VOICE` alone (→ OTHER) nor           |                                                    |                                 |
-|                          | `INTERNET`; warn when number has letters/`#`/`*`/  |                                                    |                                 |
-|                          | extension (AOSP strips)                            |                                                    |                                 |
-| emails                   | `EMAIL;TYPE=` HOME, WORK, PREF; never `INTERNET`   | `EMAIL;type=INTERNET;type=HOME;type=pref`          | `EMAIL;PREF=n;TYPE=`            |
-|                          | (becomes custom label "INTERNET" on Android)       |                                                    |                                 |
-| addresses                | `ADR;TYPE=` HOME, WORK, `X-<label>`; 7 comps;      | `itemN.ADR;type=HOME` 7 comps + `itemN.X-ABADR:cc` | `ADR` 18 comps + `LABEL`, `CC`, |
-|                          | street = number+name…; `full` dropped (AOSP        | + optional `X-ABLabel`                             | `GEO`, `TZ`                     |
-|                          | rebuilds it)                                       |                                                    |                                 |
-| organizations / titles   | `ORG:company;dept` + `TITLE`                       | same                                               | `ORG`, `TITLE`, `ROLE`, groups  |
-| anniversaries            | one `BDAY` (yearless as `--MM-DD`), wedding →      | `BDAY` (yearless as `1604-MM-DD;X-APPLE-OMIT-YEAR` | `BDAY`, `ANNIVERSARY`,          |
-|                          | `X-ANDROID-CUSTOM:.../contact_event;d;1;;…`        | `=1604`), wedding → `itemN.X-ABDATE` +             | `DEATHDATE` + places            |
-|                          | births after the first → the same with type `3`    | `X-ABLabel:_$!<Anniversary>!$_`                    |                                 |
-| relatedTo                | `X-ANDROID-CUSTOM:.../relation;name;<type>;label`  | `itemN.X-ABRELATEDNAMES` + `_$!<Mother>!$_` label  | `RELATED;TYPE=` (vendor keys as |
-|                          | (`;` in values replaced, AOSP mis-splits)          |                                                    | `x-…`)                          |
-| onlineServices           | legacy `X-AIM/X-MSN/X-YAHOO/X-ICQ/X-JABBER/`       | `itemN.IMPP;X-SERVICE-TYPE=Skype:skype:…`,         | `IMPP;SERVICE-TYPE=`,           |
-|                          | `X-SKYPE-USERNAME/X-GOOGLE-TALK` (the only ones    | `X-SOCIALPROFILE;type=twitter;x-user=`             | `SOCIALPROFILE`                 |
-|                          | AOSP reads); sip → `IMPP:sip:`; others → warning   |                                                    |                                 |
-| media photo              | `PHOTO;ENCODING=b;TYPE=JPEG:` base64 (data: URIs   | same, no extra params                              | `PHOTO:data:image/jpeg;base64,` |
-|                          | decoded; https URLs → warning, not restorable)     |                                                    |                                 |
-| notes, links             | `NOTE`, `URL` (type lost on Android)               | `NOTE`, `itemN.URL` + label                        | `NOTE`, `URL`, `CONTACT-URI`    |
+| phones                   | `TEL;TYPE=` from the features and contexts (CELL,  | `TEL;type=CELL;type=VOICE;type=pref`, `IPHONE`,    | `TEL` as held (`VALUE=uri` for  |
+|                          | HOME, WORK, FAX, PAGER, VOICE) and from            | `MAIN`; label → `itemN.` + `X-ABLabel`             | a `tel:` number) + `PREF=n` +   |
+|                          | `vCardParams.type` (CAR, ISDN, MSG); `pref` 1 →    |                                                    | TYPE                            |
+|                          | PREF; label → `TYPE=X-<label>` (AOSP strips `X-`); |                                                    |                                 |
+|                          | warning when the number has letters, an extension  |                                                    |                                 |
+|                          | or what else AOSP strips                           |                                                    |                                 |
+| emails                   | `EMAIL;TYPE=` HOME, WORK, PREF, a `CELL` kept in   | `EMAIL;type=INTERNET;type=HOME;type=pref`; label → | `EMAIL;PREF=n;TYPE=`            |
+|                          | `vCardParams.type`, `X-<label>`; never `INTERNET`  | `itemN.` + `X-ABLabel`                             |                                 |
+|                          | (a custom label "INTERNET" on Android)             |                                                    |                                 |
+| addresses                | `ADR;TYPE=` HOME, WORK, PREF, `X-<label>`, and     | `itemN.ADR;type=HOME` 7 comps + `itemN.X-ABADR:cc` | `ADR` 18 comps, street and      |
+|                          | `X-OTHER` for a kept `other` (AOSP defaults to     | + optional `X-ABLabel`; `full`, coordinates and    | extended said too, + `LABEL`,   |
+|                          | Home); 7 comps, the details joined into street and | zone as `android`                                  | `CC`, `GEO`, `TZ`               |
+|                          | extended; `full` not written (AOSP rebuilds it)    |                                                    |                                 |
+|                          | but as the street of an Address of no component;   |                                                    |                                 |
+|                          | country code, coordinates, zone: no place          |                                                    |                                 |
+| organizations / titles   | `ORG:company;dept`, each followed by the `TITLE`   | same                                               | `ORG`, `TITLE`, `ROLE`; a title |
+|                          | that names it (AOSP gives a title to the first     |                                                    | and its organization in one     |
+|                          | organization that has none); a `role`: no place    |                                                    | group                           |
+| anniversaries            | first `birth`: `BDAY` (yearless as `--MM-DD`);     | first `birth`: `BDAY` (yearless as                 | `BDAY` for each `birth`,        |
+|                          | later births, weddings and `other`:                | `1604-MM-DD;X-APPLE-OMIT-YEAR=1604`); weddings,    | `ANNIVERSARY`, `DEATHDATE` +    |
+|                          | `X-ANDROID-CUSTOM:.../contact_event;d;<type>;…`    | `other`, later births: `itemN.X-ABDATE` +          | places, `X-ABDATE` for `other`  |
+|                          | ("Dates"); `death`, places: no place               | `X-ABLabel` ("Dates"); `death`, places: no place   |                                 |
+| relatedTo                | `X-ANDROID-CUSTOM:.../relation;name;<type>;label`, | `itemN.X-ABRELATEDNAMES` + `X-ABLabel`, one line   | `RELATED;TYPE=` (vendor keys as |
+|                          | one row per kind; no kind, or one Android has no   | per kind: `_$!<Mother>!$_` for Apple's list, else  | `x-…`), `VALUE=text` unless the |
+|                          | type for: type 0 with the label or the word; `;`   | the word or the label; a key that is a URI: no     | key is a URI; label as a group  |
+|                          | in a name replaced by a space (AOSP mis-splits); a | place                                              |                                 |
+|                          | key that is a URI: no place                        |                                                    |                                 |
+| onlineServices           | the legacy property AOSP reads for the service     | `itemN.IMPP;X-SERVICE-TYPE=Skype:skype:…` for a    | `IMPP;SERVICE-TYPE=`,           |
+|                          | (`X-AIM`, `X-MSN`, `X-YAHOO`, `X-ICQ`, `X-JABBER`, | `vCardName` of `impp`, else                        | `SOCIALPROFILE`                 |
+|                          | `X-SKYPE-USERNAME`, `X-GOOGLE-TALK`), the handle   | `X-SOCIALPROFILE;type=twitter;x-user=`             |                                 |
+|                          | decoded from the URI; `X-QQ` and `X-NETMEETING`    |                                                    |                                 |
+|                          | written though AOSP reads neither (warning);       |                                                    |                                 |
+|                          | `sip:` → `IMPP:sip:`; any other: no place          |                                                    |                                 |
+| media                    | `photo`: `PHOTO;ENCODING=b;TYPE=JPEG:` base64, the | same, no extra params                              | `PHOTO`, `LOGO`, `SOUND` as     |
+|                          | writer decoding its `data:` URI; an `https:` photo |                                                    | held                            |
+|                          | (not restorable), a `logo` (AOSP would read it as  |                                                    |                                 |
+|                          | a photo), a `sound`: no place                      |                                                    |                                 |
+| notes, links             | `NOTE`, `URL` (AOSP has one type of website: label | `NOTE`, `itemN.URL` + label                        | `NOTE`, `URL`, `CONTACT-URI`    |
+|                          | and kind have no place)                            |                                                    |                                 |
 | keywords                 | `CATEGORIES` (ignored by AOSP, harmless)           | `CATEGORIES` (ignored by Apple)                    | `CATEGORIES`                    |
-| kind group + members     | card skipped + warning (would import as a contact) | `X-ADDRESSBOOKSERVER-KIND:group` + `-MEMBER`       | `KIND:group` + `MEMBER`         |
-| uid, updated, created    | `UID`, `REV` (ignored by AOSP, harmless)           | `UID`, `REV`                                       | `UID`, `REV`, `CREATED`         |
-| speakToAs, personalInfo, | dropped + info issue                               | dropped + info issue                               | full RFC 9554 output            |
-| phonetics                |                                                    |                                                    |                                 |
-| localizations            | dropped + info issue                               | dropped + info issue                               | dropped + info issue            |
-| vCardProps               | re-emitted verbatim when the property is legal in  | same                                               | verbatim                        |
-|                          | 3.0 syntax and has no `ALTID` (3.0 has none, so    |                                                    |                                 |
-|                          | the phone would show the other language as one     |                                                    |                                 |
-|                          | more value); else dropped + info                   |                                                    |                                 |
-| unknown vendor JSContact | dropped + info                                     | dropped + info                                     | dropped + info                  |
+| kind, members            | `group`: card skipped + warning (it would import   | `group`: `X-ADDRESSBOOKSERVER-KIND:group` +        | `KIND`, `MEMBER`                |
+|                          | as a contact); `org` and any other kind: no place  | `-MEMBER`; `org`: `X-ABShowAs:COMPANY`; any other  |                                 |
+|                          |                                                    | kind: no place                                     |                                 |
+| uid, updated, prodId     | `UID`, `REV`, `PRODID` (ignored by AOSP, harmless) | `UID`, `REV`, `PRODID`                             | `UID`, `REV`, `PRODID`          |
+| created, language        | no place                                           | no place                                           | `CREATED`, `LANGUAGE`           |
+| speakToAs, personalInfo, | no place                                           | no place                                           | the properties of RFC 6350 and  |
+| preferredLanguages,      |                                                    |                                                    | RFC 9554 the import reads       |
+| calendars,               |                                                    |                                                    |                                 |
+| schedulingAddresses,     |                                                    |                                                    |                                 |
+| cryptoKeys, directories  |                                                    |                                                    |                                 |
+| localizations            | no place                                           | no place                                           | no place                        |
+| vCardParams              | back as parameters; the writer drops what 3.0 has  | same                                               | back as parameters              |
+|                          | not and says so                                    |                                                    |                                 |
+| vCardProps               | written back when the property is legal in 3.0     | same                                               | written back                    |
+|                          | syntax and has no `ALTID` (3.0 has none, so the    |                                                    |                                 |
+|                          | phone would show the other language as one more    |                                                    |                                 |
+|                          | value); else no place                              |                                                    |                                 |
+| unknown vendor property, | no place                                           | no place                                           | no place                        |
+| unknown word of an enum  |                                                    |                                                    |                                 |
 
-Shared rules: emitters produce the canonical readable property order (see
-"Human-readable output rules"), never QP or CHARSET; FN derivation
-(`name.full`, else ordered join, else `cardDisplayName`, with
-`DERIVED=TRUE` in `rfc`). No profile is lossless, `rfc` included:
-`localizations` and whatever else of a Card has no vCard property are a
-reported loss, and JSPROP, JSCOMPS, PROP-ID and ALTID are written from
-the `vCardProps` and `vCardParams` an import kept and from nowhere else.
-The JSON backup is the lossless format. Each profile returns the list of
-_losses_ as `info` issues so the export dialog can show "what this phone
-will not get back" before the file is written. A `vCardProps` entry
-named BEGIN, END or VERSION, or any other entry no line can hold (the
-JSON is hostile input), needs no check here: the writer leaves the
-property out and reports it (`property-not-written`), so one entry never
-aborts the export of every card.
+**Loss report.** What the file will not give back is an issue with the
+`path` of the value, so the export dialog shows "what this phone will
+not get back" before the file is written. The converter has two codes
+for it, added to `CONVERT_ISSUE_CODES`:
+
+| Code             | Severity | Raised when                                   |
+| ---------------- | -------- | --------------------------------------------- |
+| `not-exported`   | info     | the target has no place for a value: left out |
+|                  | warning  | a whole card is left out (a group, `android`) |
+|                  | error    | a value that has a place cannot be written (a |
+|                  |          | date of a month 13)                           |
+| `export-altered` | warning  | a value is written and the target will read   |
+|                  |          | another: a number AOSP strips, a kind written |
+|                  |          | as a label, a second `BDAY`                   |
+|                  | info     | the file says what the Card does not: an `FN` |
+|                  |          | derived on a phone, which has no `DERIVED`    |
+
+- The issues of the writer keep their code and their severity
+  (`param-not-in-30`, `pref-not-in-30`, `property-not-written` and the
+  like) and take the `card` index and the `path` of their property in
+  `exportVCards`. A caller that runs `serializeVCards` itself on the
+  result of `jscontactToVCard` has them without a path.
+- The pointer is where `diffCards` tells the loss: the member when the
+  entry stays the same entry (`/addresses/adr1/countryCode`), the entry
+  when it is left out or when the loss changes what pairs it
+  (`/anniversaries/date2`), the list when a component goes
+  (`/name/components`), the object when all of it goes (`/speakToAs`).
+  The round trips pass the pointers as `ignore` and hold the rule, so
+  `ignore` needs nothing more than it has.
+- The record of a Card is no exception: a `created` a phone has no
+  place for is a loss like another, with its pointer. `prodId` is
+  written back; `opts.prodId` replaces it without a word, being what
+  the caller asked for.
+- No profile is lossless, `rfc` included: `localizations` and whatever
+  else of a Card has no vCard property are a reported loss. The JSON
+  backup is the lossless format.
+
+**Names.** `N` holds the components by kind. A secondary surname is
+said in the family names too and a generation in the suffixes, as RFC
+9554 asks and the import reads, so the five components of 3.0 lose
+neither. The phone emitters write the five components of an `N` and
+the seven of an `ADR` themselves: the writer has nothing to cut and no
+warning to give. `FN` is `name.full`. Without one it is derived, and
+from what depends on who reads it:
+
+- `rfc`: the components in reading order, else `cardDisplayName`, with
+  `DERIVED=TRUE`, which the import skips.
+- `android`: the components in reading order and nothing else. AOSP
+  stores an `FN` as the name of the contact, so a contact that has no
+  name gets none made of its organization or of a phone number: `N`
+  and `FN` are then both empty.
+- `apple`: `nameLine` (the name, a nickname, the organization, a job
+  title), Apple itself writing the organization as the `FN` of a
+  company.
+
+A derived `FN` on a phone is said (`export-altered`, an `info`): the
+file reads back with a `name.full`. What the emitters need of
+`display-name.ts` is exported from `jscontact` in the second tier.
+
+**Labels.** An object that holds a label (`label` or the vendor one)
+gives it back the way the target reads it.
+
+- `rfc` and `apple`: the line goes in a group of its own with an
+  `X-ABLabel`, as figure 40 of RFC 9555 has it. `apple` writes a word of
+  Apple's own list in Apple's form (`_$!<Mother>!$_`,
+  `APPLE_BUILTIN_LABEL`).
+- `android`: `TYPE=X-<label>` on `TEL`, `EMAIL` and `ADR`, the
+  properties AOSP reads a custom type of. The label of a nickname, of
+  an "other" date and of a relation is a field of its
+  `X-ANDROID-CUSTOM` row. Any other label has no place.
+- A label a `TYPE` word cannot hold (a comma, for which the writer
+  leaves out the whole property, a quote, a control character) is not
+  written, and the property is: `not-exported`, on the label.
+- A label the import reads as a word of its own (`Skype` on any
+  property, `Other`) comes back as that word and no label. The phone
+  shows the same text; it is said (`export-altered`).
 
 Dates: a Card holds any number of anniversaries and a profile writes
-back what the import read. `android` writes what AOSP exports itself:
-the first `birth` as `BDAY`, each later one as a `contact_event` row of
-type 3, each `wedding` as a row of type 1, and the vendor kind `other`
-as a row of type 2, or of type 0 with its label when it has one. So a
-second birthday is restored. `apple` writes `other` as `itemN.X-ABDATE`
-with its label, as it does a `wedding`. What `apple` and `rfc`, which
-have one `BDAY`, do with a second `birth` is settled in M5.
+back what the import read.
+
+- `android` writes what AOSP exports itself: the first `birth` as
+  `BDAY`, each later one as a `contact_event` row of type 3, each
+  `wedding` as a row of type 1, and the vendor kind `other` as a row of
+  type 2, or of type 0 with its label when it has one. So a second
+  birthday is restored.
+- `apple` writes a `wedding` as `itemN.X-ABDATE` with
+  `_$!<Anniversary>!$_`, and `other` the same way with its label. It
+  has one `BDAY`: a later `birth` is an `itemN.X-ABDATE` labelled
+  `Birthday`, so the phone shows the date, and the change of kind is
+  said (`export-altered`).
+- `rfc` writes every `birth` as a `BDAY`. RFC 6350 allows one, the
+  import reads them all, and keeping the date wins over the
+  cardinality; each one after the first is said (`export-altered`). The
+  vendor kind `other` is an `X-ABDATE`, the form the import reads, the
+  RFC having none.
+- A `death` and the `place` of a date have no place on a phone.
+- A Timestamp is written whole by `rfc`. A phone gets its date, which
+  is the day written (the import makes a Timestamp of no other), and
+  the time has no place. No phone export of the fixtures holds one.
+- A date no calendar has is left out (`not-exported`, an `error`).
+
+**Phonetic names of the phones**, both ways. The two phones write the
+pronunciation of a name as `X-PHONETIC-FIRST-NAME`, `-MIDDLE-NAME` and
+`-LAST-NAME`. A Card holds it as the `phonetic` of the components, with
+a `phoneticScript` or a `phoneticSystem` for the Name.
+
+- Import, built with the `android` profile: the three lines are read
+  together or not at all, as an X-ABLabel is. Each is the `phonetic` of
+  the one component of its kind (`given`, `given2`, `surname`) in the
+  Name the Card takes, and `phoneticScript` is the one script every
+  letter of the three is of. When a line has no such component or
+  several, when the letters are of two scripts or of none of the list,
+  or when the Name has a pronunciation already, the three stay in
+  `vCardProps`, as they all did before.
+- The script is read off the text with `\p{Script_Extensions=...}`
+  against a fixed list of compiled expressions, Japanese first (`Kana`,
+  `Hira`, then `Hang`, `Latn`, `Cyrl` and the like). The expression
+  takes the four-letter codes of ISO 15924, which are the values of
+  `phoneticScript`, and throws on one it does not know: none is built
+  from the input. It is the extended property because the long vowel
+  mark of a kana name is of script Common. A character of no script (a
+  space, a hyphen) counts for none.
+- Export, phones: the `phonetic` of the `given`, `given2` and `surname`
+  components as the three lines. A pronunciation of another component
+  or of an Address, and a `phoneticSystem`, have no place.
+- Export, `rfc`: a second `N` or `ADR` with `PHONETIC`, and `SCRIPT`
+  for a script, in an ALTID set with the first, as RFC 9554 has it and
+  the import reads it. The set takes the `altid` the object kept in
+  `vCardParams`, else one no set of the Card has: the one ALTID a
+  profile makes itself.
+- `SOUND;X-IRMC-N` of a 2.1 card stays in `vCardProps` and is written
+  back as it came. Whether AOSP reads it in a 3.0 file is unverified.
+
+**What Android does not read of its own export** (interop.md, to be
+confirmed on a device) is written back all the same:
+
+- an `X-QQ` or `X-NETMEETING` account, which AOSP exports and does not
+  import: said (`export-altered`);
+- the phone types `TLX` and `MSG`, which come back as custom labels,
+  and "company main" (`WORK;PREF`), which comes back as a primary work
+  number: not said, the file being the one the phone wrote;
+- a `;` in the name of a relation, which breaks the row: replaced by a
+  space and said (`export-altered`).
+
+**`vCardProps`.** An entry is written back from its jCard, where the
+canonical order puts the `X-` properties. A typed value is formatted
+again from the value (a `VALUE` the writer derives, a date in the form
+of the version); a string under a type that is not text is the raw text
+the reader kept, written byte for byte.
+
+- An empty entry of a property the profile writes itself (the `N:;;;;`
+  and the `ORG:` of a phone, which the import keeps) is not written a
+  second time.
+- An entry named BEGIN, END or VERSION, or any other entry no line can
+  hold (the JSON is hostile input), needs no check here: the writer
+  leaves the property out and reports it (`property-not-written`), so
+  one entry never aborts the export of every card.
 
 The Android and Apple emitters are compatible with each other's importers
 in practice (each ignores the other's `X-` properties), so a later
@@ -2358,21 +2576,35 @@ one conflict is yearless birthdays, where the profiles must differ.
   test lists what the converter itself may say of each fixture. In an
   export (every folder but `rfc/`, whose files are lists of examples)
   no property that has a handler is left in `vCardProps`.
-- Round trips: `vcard → jscontact → vcard(rfc) → jscontact` deep-equal
-  for every vCard fixture: a Card the converter made has generated Ids
-  and nothing `rfc` cannot write, so a difference is a bug or a loss the
-  profile must report. `jscontact → vcard(rfc) → jscontact` for the
-  hand-written Card fixtures: equal once what the profile reported as
-  lost is removed, entries compared by content, since Ids are not
-  written: `diffCards` gives no change, the pointers of the loss issues
-  being its `ignore` (what that does not cover: M5).
-- Phone round trips: `android fixture → jscontact → vcard(android)` must
-  carry every field AOSP can store (checked field by field against a
-  reviewed snapshot), same for `apple`.
+- Round trips (M5), told by `diffCards` and never by deep equality: the
+  emitters write in the canonical order and the Ids count the lines of
+  a file, so a second import numbers the entries otherwise.
+  `vcard → jscontact → vcard(rfc) → jscontact` for every vCard fixture,
+  and `jscontact → vcard(rfc) → jscontact` for the hand-written Card
+  fixtures: no change once the pointers of the loss issues are the
+  `ignore`. A change that is left is a bug or a loss the profile must
+  report. A loss issue names a value the Card has, which a test holds:
+  a pointer to nothing would hide a change.
+- The pending list (M5): until its emitter is written, a part of the
+  Card is a `not-exported`, so the round trips are green from the
+  skeleton on. The test lists the parts that are pending, and a part
+  of the list that is written fails it: the list cannot lie, as the
+  list of pending figures could not in M4.
+- Phone round trips (M5): each fixture of a phone is imported, exported
+  through the profile of that phone and imported again. `diffCardSets`
+  gives no change, and the export raises neither loss code but for
+  what the phone does not read of its own export. The file itself is a
+  reviewed snapshot, read field by field against what AOSP or Apple
+  can store (interop.md), and kept out of `fixtures/`, where every
+  `.vcf` is an input with snapshots of its own. An export found beside
+  the fixtures and not committed is round-tripped where it is found and
+  has no snapshot. A fixture of the other phone through the profile
+  shows the losses, which the test lists.
 - **Device checklist** (manual, you): import the `android` export on a real
   Android phone and the `apple` export on an iPhone/Mac; compare against
   `docs/interop.md`; findings feed the profile tables. This is the only test
   that counts for the primary use case, and it should be run at M5 and M7.
+  From M5 the phone answers by a diff (M5, "Device run").
 - `fast-check` (`import-fuzz.test.ts`): on cards built from the shapes
   the handlers read, and on such cards with arbitrary text or bytes
   dropped in (noise alone makes no card and tests the reader again),
@@ -2564,9 +2796,9 @@ pnpm test && pnpm build` clean, docs updated.
   property were to be dropped by convert, until the writer learnt to
   leave them out and report (2026-11-23); M4 keeps the first in
   `vCardProps` and drops the second (Package 3, step 6). What the writer
-  leaves in 4.0 shape:
-  `GEO` as a `geo:` URI (3.0 wants `lat;lon`), `TZ` text, `UID` URIs,
-  yearless and truncated dates.
+  leaves in 4.0 shape: `TZ` text, yearless and truncated dates, and a
+  `SORT-AS`, which it drops, a `SORT-STRING` being a line to add. `GEO`
+  and `UID` have had their 3.0 shape since 2026-11-23.
   One more for M5 (decision of 2026-12-02): the tables of
   `upgrade/vendor.ts` a profile reads backwards are private (nickname
   kinds, event types, legacy IM names, social service spellings, the
@@ -2768,33 +3000,77 @@ below.
 
 ### M5. `@vcards-io/convert`: profiles + round trips + device test (large)
 
-- Shared emitters, `rfc` profile (FN derivation, labels → groups,
-  vCardProps writer), then `android`, then `apple` profile tables, all
-  three with loss reporting. Trimmed on 2026-12-02 as M4 was.
+The spec is "JSContact → vCard: profiles" and its tests (Package 3).
+What the spec pass of 2026-12-15 settled and why is in decisions.md.
+
+- The emitters of a Card, the `rfc` profile, then `android`, then
+  `apple`, all three with their loss report. Trimmed on 2026-12-02 as
+  M4 was. No dependency (2026-12-15).
+- The promise the milestone is held to: a file a phone exported, read
+  and written back through the profile of that phone without a change,
+  restores the phone ("What the import read is written back").
+- `exportVCards`, the other half of the chain (`importVCards` came with
+  M4). Results: `ConvertResult<VCard>` and `ExportResult` (Package 3).
 - `rfc` writes a Title and the Organization it names in one group,
   also where the import made the link itself (2026-12-05): the file
   then has a group its source had not. The phone profiles write none.
-- To settle first (2026-12-05): whether the phonetic names of the
-  phones are read. `X-PHONETIC-*` and the 2.1 `SOUND;X-IRMC-N` stay in
-  `vCardProps`, and a phone profile must write `X-PHONETIC-*` for a
-  Name that has `phonetic` values anyway, so the import is its mirror.
-  A Name needs `phoneticScript` or `phoneticSystem`: the script can be
-  read off the text (`\p{Script=...}`), a value of mixed scripts kept
-  as it is.
 - The vendor tables a profile reads backwards leave `upgrade/vendor.ts`
-  as shared rows, one with the emitter that first needs it (M2 hand-offs).
-- Round-trip suites; phone round-trip snapshots.
+  as shared rows, one with the emitter that first needs it (M2
+  hand-offs).
 - From M4.5: a round trip passes the pointers of the loss issues as the
-  `ignore` of `diffCards`, which covers nothing above a pointer. Two
-  losses are told above theirs: a component lost is a list of another
-  length, so `replace /name/components`, and a loss that changes the
-  identity of an entry is that entry removed and another added. The
-  loss issues must point where the diff tells them.
-- `exportVCards`, the other half of the chain (`importVCards` came with
-  M4). Results: `ConvertResult<VCard>` and `ExportResult` (Package 3).
-- **Device checklist run #1** (you): export an `android` file from a real
-  Android backup fixture, import on a phone, check every field; same on
-  Apple if available. Fix profiles, update `docs/interop.md`.
+  `ignore` of `diffCards`, which covers nothing above a pointer. The
+  loss issues point where the diff tells them ("Loss report"), and
+  `ignore` stays as it is.
+
+Five checkpoints, by the method of M4: one session implements, a cold
+review agent reads the diff against this spec, lint + typecheck + test
++ build green, docs updated, then stop for review and commit. `rfc`
+comes before the phones: it is the one profile whose round trip is
+near identity, so it shows the fault of a shared emitter that the
+losses of a phone profile would hide.
+
+1. **Skeleton.** `ConvertResult<T>` and `ExportResult`, the context of
+   an export (the order, a pointer per property, the groups, the
+   issues), the two loss codes, a jCard back to a property and
+   `vCardParams` back to parameters, the values of the Card (`uid`,
+   `kind`, `prodId`, `created`, `updated`, `language`, the keywords,
+   the members), `FN`, and `exportVCards` end to end, the issues of the
+   writer given their `path`. Exit: every fixture exports through the
+   three profiles without a throw and without a
+   `property-not-written`; each part of a Card that has no emitter yet
+   is a `not-exported`, so the round trips are green and the list of
+   what is pending is held by a test.
+2. **`rfc`.** The emitter of every collection: labels as groups, the
+   name, the addresses with their coordinates and zone, the dates and
+   their places, the pronunciations as ALTID sets, a title and its
+   organization in a group. Exit: `vcard → jscontact → vcard(rfc) →
+   jscontact` gives no change beyond the reported losses, on every
+   fixture and on the cards of the fuzz; nothing is pending for `rfc`.
+3. **`android`.** The vendor tables as rows that name both sides, the
+   emitters of the phone, the phonetic names both ways, the file of
+   the device run. Exit: the promise above on every Android fixture,
+   the real export included where it is found; the reviewed snapshot
+   of each exported file; then device run #1.
+4. **`apple`**, and what device run #1 found. Exit: the same promise
+   on the Apple fixtures and their snapshots; an Android fixture
+   through `apple` and the reverse, for the losses each reports; a
+   device run on Apple if one is at hand.
+5. **Freeze.** `fast-check` on the export: nothing throws, the same
+   Card gives the same file, a Card of the fuzz comes back through
+   `rfc`, nothing is lost in silence. A card of 10 000 entries of each
+   shape exports under a time bound. Each rule of a profile taken out
+   fails a test. `exports.test.ts`, the README of the package,
+   `docs/interop.md` with the results of the device, the API frozen.
+
+**Device run** (you; #1 after checkpoint 3, on Apple after checkpoint 4
+if a device is at hand). A script writes a small file of made-up
+contacts through the profile, one per row of the checklist of
+`docs/interop.md` and named after what to look at. The file is imported
+on the phone, the phone exports again, and `diffCardSets` of the two
+says what the phone did not take: the checklist becomes a diff, read
+with the phone in hand for what a diff cannot see (the type a number
+shows, the photo). The real export goes the same way. What is found
+changes the profile and `docs/interop.md`.
 
 ### M6. App v1: import, browse, store, export (medium)
 
