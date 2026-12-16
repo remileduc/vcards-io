@@ -8,6 +8,7 @@ import {
 	type IdCollection,
 	type JCardProp,
 	jsonPointer,
+	mergeCards,
 	validateCard,
 } from "../src/index.js";
 import { emailKey, phoneKey, textKey } from "../src/keys.js";
@@ -709,6 +710,40 @@ describe("the walk of the property table", () => {
 		expect(diffCards(card({ vCardProps: [w] }), card({ vCardProps: [w, w, w] }))).toEqual([
 			{ path: "/vCardProps/1", op: "add", after: w },
 			{ path: "/vCardProps/2", op: "add", after: w },
+		]);
+	});
+
+	test("a vCardProps entry of each side that is left, of one property, is that entry replaced", () => {
+		const before: JCardProp = ["x-a", { pid: "1.1" }, "unknown", "1"];
+		const after: JCardProp = ["X-A", {}, "unknown", "1"];
+		const other: JCardProp = ["x-a", {}, "unknown", "2"];
+		const kept: JCardProp = ["x-b", {}, "unknown", "3"];
+		const gone: JCardProp = ["x-c", {}, "unknown", "4"];
+		const fresh: JCardProp = ["x-d", {}, "unknown", "5"];
+		const a = card({ vCardProps: [gone, before, kept, before] });
+		const b = card({ vCardProps: [fresh, kept, other, after, other] });
+		// First with first, whatever the case of the name; an add is where the merge puts it.
+		expect(diffCards(a, b)).toEqual([
+			{ path: "/vCardProps/0", op: "remove", before: gone },
+			{ path: "/vCardProps/1", op: "replace", before, after: other },
+			{ path: "/vCardProps/3", op: "replace", before, after },
+			{ path: "/vCardProps/4", op: "add", after: fresh },
+			{ path: "/vCardProps/7", op: "add", after: other },
+		]);
+		const merged = mergeCards(a, b).card?.vCardProps;
+		expect([merged?.[4], merged?.[7]]).toEqual([fresh, other]);
+		// The pointer of an entry of A covers what it became: no pointer has to name B.
+		expect(told(diffCards(a, b, { ignore: ["/vCardProps/1", "/vCardProps/3"] }))).toEqual([
+			"remove /vCardProps/0",
+			"add /vCardProps/4",
+			"add /vCardProps/7",
+		]);
+		expect(told(diffCards(b, a))).toEqual([
+			"remove /vCardProps/0",
+			"replace /vCardProps/2",
+			"replace /vCardProps/3",
+			"remove /vCardProps/4",
+			"add /vCardProps/5",
 		]);
 	});
 

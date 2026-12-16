@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+	groupAllocator,
 	type Issue,
 	parseVCards,
 	propertyId,
@@ -189,6 +190,17 @@ describe("Android X-ANDROID-CUSTOM", () => {
 			"item1000000001.X-ABDATE",
 			"item1000000001.X-ABLABEL",
 		]);
+	});
+
+	test("the allocator counts the names it could give and keeps no other, however long", () => {
+		const long = "g".repeat(20_000);
+		const next = groupAllocator(["item2", null, "home", long, "item0003", `item${long}`]);
+		expect([next(), next()]).toEqual(["item4", "item5"]);
+		// Kept in a Set, 5000 names of one length cost 18 s: V8 hashes a long string by its length.
+		const many = Array.from({ length: 5000 }, (_, index) => `${long}${index + 5000}`);
+		const start = performance.now();
+		expect(groupAllocator(many)()).toBe("item1");
+		expect(performance.now() - start).toBeLessThan(5000);
 	});
 
 	test("a custom event leaves its group for its label, and only a custom one has a label", () => {

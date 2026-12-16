@@ -3095,3 +3095,214 @@ writer. "Verbatim" for `vCardProps` holds for a value the reader could
 not type and no other. The sentence of 2026-11-11 that
 `jscontactToVCard` refuses a BEGIN, END or VERSION entry was replaced
 on 2026-11-23, the writer leaving it out.
+
+2026-12-16 M5 checkpoint 1: the skeleton of the export
+------------------------------------------------------
+
+Built as the spec pass of 2026-12-15 had it, nothing added to
+`package.json`. What the checkpoint decided on the way, and what it
+found.
+
+**Where it lives.** `packages/convert/src/export/`, tests in
+`test/export/`. The import half stays flat where it was: the two
+halves would share their file names (`names.ts`, `addresses.ts`), and
+moving the import half is a diff of its own, not asked for.
+
+**An emitter names the members it answers for.** A profile is a
+version and a list of emitters, each the members of the Card that are
+its own to write or to report. Once they have run, a member that no
+emitter of the profile names is one `not-exported`. The same sweep
+says what waits for its emitter, what the profile has no place for and
+a vendor property, with no code per cell of the table. The other
+design, marking a member as said when a property or an issue names it,
+was not taken: an emitter that rightly writes nothing of an empty map
+would leave it reported as lost.
+
+**The places of the canonical order** are a fixed list (`PLACES`), and
+an emitter says where a property goes: a `vCardProps` entry named TEL
+goes with the `X-` properties, not with the phones. Five places are
+not in the rule of "Human-readable output rules" and were put there:
+KIND, MEMBER and LANGUAGE after CATEGORIES, CREATED before REV, PRODID
+after it. The properties of RFC 6350 and RFC 9554 the rule does not
+name get theirs with their emitter (checkpoint 2).
+
+**One more runtime export**, `EXPORT_PROFILES`: the list a dialog
+offers, and what an option is checked against. The version of a
+profile is not exported; whether a caller of `jscontactToVCard` needs
+it is for the freeze.
+
+**What the Card holds wrong is said, not written.**
+
+- A `uid` of no scheme is a text, which 4.0 states (`UID;VALUE=text:`):
+  the `rfc` file is the standard one, and a text escapes a line break
+  where a URI would cost the property.
+- Members of a Card that is no group are left out with an `error`. The
+  import reads the MEMBER of a group only, so written they would come
+  back in `vCardProps`.
+- A `language` is checked against the shape the reader types a tag by,
+  a `created` or `updated` against the calendar: else an `error`, where
+  the writer would have said `property-not-written` or the reader kept
+  the line as written.
+- A fraction of a second is cut and said, a `warning` as the table has
+  it for a value read as another. It will be common: `toISOString`
+  writes one. The application should store whole seconds (M6).
+- An empty text is no property and is said (`info`): the import reads
+  none of an empty `UID:`, and the diff would show the `uid` gone.
+
+**Found by the round trips**, which is what they are for.
+
+- `google/cozy-google-full.vcf` holds `\nArbitrary_String: Another
+  custom field`, a name no line can hold. The import keeps it, the
+  writer leaves it out and says so, as the rule of `vCardProps` wants.
+  So the exit of the checkpoint, "without a `property-not-written`",
+  holds for every fixture but that line, which the test lists.
+- A property kept in `vCardProps` is read by its handler when the one
+  the Card took is not in the file: a second N, the other language of
+  an ALTID set. Until an emitter is written, the kept properties of
+  its name wait with it, and the test of the pending list holds their
+  names. The same happens, with nothing said, to an entry the import
+  would read where the Card has no value of its own: a kept `fn` or
+  `uid` in a Card edited to have none, a TEL or an `X-AIM` a Card
+  written by hand keeps. No import makes such a Card. Handed to
+  checkpoint 2, where every handler is in play.
+- The writer and the reader do not agree on a property the registry
+  does not know. The reader types it only under a stated `VALUE=text`;
+  the writer takes text for its default and writes no `VALUE`. So
+  `X-FOO;VALUE=text:a\, b` came back as an `unknown` entry. `convert`
+  first wrote such a text raw, escaped, under `VALUE=text`. The user
+  chose to change the writer instead (same day): a property the
+  registry does not know has no default kind, and a typed value says
+  its `VALUE` there, a text included. The fuzz of the writer had this
+  written down as what the parser gives back; it now holds that the
+  text comes back a text. No fixture changes, none holding such a
+  line.
+- A Card of version "1.0" reads back as "2.0". `version` was to be no
+  data; it is reported (`not-exported`) when it is not "2.0".
+- A `vCardProps` entry written by hand may hold a list or a structured
+  value under a property the reader takes for a text
+  (`["x-list", {}, "text", "a", "b"]` of `constraints-valid.json`). The
+  line is the same and the entry reads back as one text:
+  `export-altered`, an `info`.
+- plan.md says the `ignore` of `diffCards` "needs nothing more than it
+  has". It held for a value left out. An entry of `vCardProps` that
+  reads back otherwise was told as one entry removed, which its
+  pointer covers, and one added past the end of the list, which no
+  pointer into the Card covers; the phones would meet the same with
+  every parameter 3.0 drops from a kept property. The user chose to
+  change `diffCards` (same day): of the entries equal ones leave, one
+  of each side of the same property is a `replace` at the pointer of
+  A's, first with first. The merge still keeps both. Not taken: the
+  round-trip test pairing the two itself, which it did for an hour,
+  and an issue pointing at `/vCardProps` whole, which hides every
+  other entry.
+
+**`groupAllocator` keeps no long name.** The export gives it the groups
+of a Card, which are input. It kept every group in a `Set`: 10 000
+names of 20 000 characters and one length took 58 s to insert, V8
+hashing a long string by its length. It now keeps the names it could
+give itself (`item` and up to fifteen digits). The normaliser called it
+on every card with the groups of the file, bounded by the 64 MiB of an
+input: the same fault, smaller, closed by the same change.
+
+**Found by the cold review**, each verified by a probe. Fixed in the
+checkpoint:
+
+- A phone file of a contact of no name grew one `FN:` at each export:
+  the profile wrote its empty FN and the one the import had kept. The
+  rule of plan.md, "not written a second time", was left to checkpoint
+  3 and is built for FN: the context notes the empty property a
+  profile wrote, and one kept empty entry of that name stands for it.
+  N and ORG take the same two calls.
+- A carriage return in a text came back as a line feed, a line break
+  in a text kept raw as the two characters `\n` and a lone surrogate
+  as U+FFFD, the writer saying nothing of the three. A 2.1 card in
+  quoted-printable gives the first two (`=0D=0A`). The context says
+  them when it files a property, so every emitter to come has it. Of
+  the fixtures only `rfc/versit21-properties.vcf` holds a carriage
+  return in a Card (5), none of the phones.
+- A keyword or a member over 255 characters was written and cost its
+  whole line on the way back, the import reading no such key: left
+  out, an `error`, like the members of a Card that is no group.
+- A leap second, read back as the second after: said.
+- An entry with an `ALTID` was written to a phone, where the table
+  says no place: built now, being three lines.
+- `dedupe` of the 3.0 writer kept every TYPE word in a `Set`: 4000
+  words of 17 kB on one line took 14 s through a phone profile, the
+  `type` of `vCardParams` being input. Words over 255 characters are
+  no longer compared. Outside the diff, and reachable only since it.
+- Tests that held nothing: the `@type` of a Name, a list of one value
+  under a property of lists, the pointer of UID. The round trip paired
+  an added `vCardProps` entry with any entry of its name an issue
+  named, one left out included; it now takes only one that was
+  written.
+
+Left as they are, and said in plan.md (M5, "Handed on"):
+
+- An entry of `vCardProps` that is not in the form the import writes
+  (a name or a parameter in capitals, a `value` parameter, a type
+  `TEXT`, a date in basic form) is written and reads back in that
+  form, unsaid. For the fuzz of checkpoint 5.
+- `toUpperCase` folds two letters into ASCII, so a hand-written entry
+  named `x-ſ` is written `X-S`: the writer checks a name after the
+  fold too (`identifier`, `write/engine.ts`). No line is forged, and
+  BEGIN is still refused. Not changed.
+- The two hand lists of what is written, in `profiles.ts` and in the
+  test of the pending list, can disagree without a test failing: an
+  emitter added and its name left out keeps the kept property
+  waiting, which is reported. Both lists go with the last emitter.
+
+**A text has line feeds only** (user, same day). The export said a
+carriage return each time it wrote one, `\n` being the one line break
+of a 3.0 or 4.0 text. The phones never give one: Android writes a line
+break as `=0A` alone (the Pixel export and the cozy sample both),
+Apple as `\n`. The one fixture with `=0D=0A` is
+`rfc/versit21-properties.vcf`, the examples of the versit
+specification. Left in the Card, each such text raised a warning at
+every export and differed from its own re-export. So the normaliser
+reads `\r\n` and a lone `\r` of a text, a list or a component as a
+line feed, without an issue, the text saying the same; the lift from
+2.1 to 4.0 is its job, and 4.0 cannot say the other.
+
+- The parser is not changed: its model holds what the file holds, and
+  `versit21-properties.model.json` keeps its five `\r\n`. The
+  `.jscontact.json` beside it has five strings changed, four address
+  labels and a note, and nothing else.
+- The rule runs before a LABEL joins its ADR, so the parameter has the
+  line feed too. The test of the written fixtures compared texts and
+  parameters "but for CRLF"; it now compares them as they are.
+- A text kept raw (`unknown`) is left as it is: its line break is
+  written as the two characters `\n` whichever it was, and the export
+  says so.
+- The export still says a carriage return: one can only come from a
+  Card no import made.
+
+**Found by a second review** (same day), ten findings, each verified by
+a probe. Fixed, being cheap or met with a real address book:
+
+- The cap of the issues counted a code whatever its severity. A
+  thousand Cards with a `created`, which a phone has no place for
+  (`not-exported`, an `info`), hid every `error` of that code after
+  them. `IssueCollector` now counts each severity of a code apart, and
+  the `issues-truncated` warning names the severity. A code of one
+  severity, which is every code of the reader, is capped as before.
+- A message of the export held the whole name of a `vCardProps` entry,
+  which is input of any length: quoted with `excerpt`, as a value is.
+- A timestamp under a property that has none by default
+  (`X-FOO;VALUE=timestamp:` of a 4.0 file) is `VALUE=date-time` in 3.0
+  and reads back as a date and time: said (`export-altered`, an `info`).
+- A group held as a list of one (`{"group": ["item1"]}`) is written as
+  that group, and `newGroup` did not count it.
+- CLAUDE.md said that every rewrite reports an issue; the line feeds of
+  the paragraph above are its one exception, and it says so.
+
+Left as they are, a Card written by hand alone giving them:
+
+- A kept empty `FN` that has parameters or a group stands for the one
+  the profile wrote, and loses them unsaid.
+- The writer drops an empty parameter value, `CHARSET` and `ENCODING`,
+  and rewrites a lone surrogate in a parameter, unsaid on export.
+- A `uid` with white space before its scheme reads back trimmed.
+- The issues of a derived FN point at `/name/full`, which the Card has
+  not: it is where the value reads back, so the `ignore` of a round
+  trip covers that change and no other. `/name` or the Card whole
+  would hide more.

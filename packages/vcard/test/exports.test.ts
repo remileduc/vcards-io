@@ -18,8 +18,8 @@ const FOR_SIBLINGS = names(`
 	TEXT_FAMILY VALUE_TOKENS
 	MEDIA_TYPE_NAMES mediaTypeFromName mediaTypeName declaredMediaType
 	RELATION_MAPPINGS relationMappingForAndroid relationMappingForLabel
-	URI_SCHEME
-	IssueCollector excerpt groupIndex APPLE_BUILTIN_LABEL
+	URI_SCHEME LANGUAGE_TAG
+	IssueCollector excerpt groupIndex groupAllocator APPLE_BUILTIN_LABEL
 	assertDateAndOrTimeInRange
 	CUSTOM_RELATION_TYPE NICKNAME_KIND_PARAM SKYPE_NUMBER_TYPE
 `);

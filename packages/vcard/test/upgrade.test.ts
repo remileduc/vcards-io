@@ -128,6 +128,55 @@ describe("standard rules", () => {
 		expect(modern.issues).toEqual([]);
 	});
 
+	test("a text has line feeds only: the =0D=0A of quoted-printable is one line break", () => {
+		const { props, issues } = upgrade(
+			"2.1",
+			"NOTE;ENCODING=QUOTED-PRINTABLE:a=0D=0Ab=0Dc=0Ad",
+			"NICKNAME;ENCODING=QUOTED-PRINTABLE:x=0D=0Ay,z",
+			"ADR;ENCODING=QUOTED-PRINTABLE:;;1 Main St=0D=0AApt 2;Town",
+			"LABEL;ENCODING=QUOTED-PRINTABLE:1 Main St=0D=0ATown",
+		);
+		expect(props[0]?.value).toEqual({ kind: "text", value: "a\nb\nc\nd" });
+		expect(props[1]?.value).toEqual({ kind: "text-list", values: ["x\ny", "z"] });
+		const adr = props[2]?.value;
+		expect(adr?.kind === "structured" ? adr.components.slice(0, 4) : adr).toEqual([
+			[""],
+			[""],
+			["1 Main St\nApt 2"],
+			["Town"],
+		]);
+		// The LABEL joined its ADR after the rule: the parameter has the line feed too.
+		expect(props[2]?.params.get("LABEL")).toEqual(["1 Main St\nTown"]);
+		// Said by no issue: the text says the same.
+		expect(codes(issues)).toEqual(["label-merged"]);
+	});
+
+	test("in a model of any version, and a text kept raw is left as it is", () => {
+		const card: VCard = {
+			version: "4.0",
+			properties: [
+				{
+					group: null,
+					name: "NOTE",
+					params: new Map(),
+					value: { kind: "text", value: "a\r\nb" },
+				},
+				{
+					group: null,
+					name: "X-RAW",
+					params: new Map(),
+					value: { kind: "unknown", raw: "a\r\nb" },
+				},
+			],
+		};
+		const { card: upgraded, issues } = upgradeTo40(card);
+		expect(upgraded.properties.map((p) => p.value)).toEqual([
+			{ kind: "text", value: "a\nb" },
+			{ kind: "unknown", raw: "a\r\nb" },
+		]);
+		expect(issues).toEqual([]);
+	});
+
 	test("an inline 2.1 AGENT keeps its nested text verbatim", () => {
 		const agent = only(
 			"2.1",

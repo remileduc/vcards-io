@@ -55,7 +55,8 @@ const VALUE_KINDS: ReadonlyMap<string, VValueKind | "registry"> = new Map([
 const ASCII_PARAMS: ReadonlySet<string> = new Set(["CHARSET", "ENCODING", "VALUE"]);
 
 const INTEGER = /^[+-]?\d+$/;
-const LANGUAGE_TAG = /^[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*$/;
+/** The shape of a language tag, not its registry: what the reader types as one. */
+export const LANGUAGE_TAG = /^[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*$/;
 
 /**
  * Turns lexed lines into typed properties once the card's version is known: decodes

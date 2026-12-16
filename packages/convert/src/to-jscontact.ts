@@ -8,8 +8,9 @@ import { keepInVCardProps } from "./jcard.js";
 import { isDerived } from "./params.js";
 import { isEmptyValue } from "./values.js";
 
-export interface ConvertResult {
-	card: Card;
+/** What a conversion of one card gives: a Card on import, a vCard on export. */
+export interface ConvertResult<T = Card> {
+	card: T;
 	issues: ConvertIssue[];
 }
 

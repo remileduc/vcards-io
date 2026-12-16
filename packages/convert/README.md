@@ -9,7 +9,11 @@ no dependency but its two siblings. Part of
 specification is `docs/plan.md` at the repository root.
 
 The other direction, JSContact to vCard with the `android`, `apple` and
-`rfc` export profiles, is planned (milestone 5) and not there yet.
+`rfc` export profiles, is being built (milestone 5). `exportVCards` and
+`jscontactToVCard` are there and write a file that reads, but of a Card
+they only write the name it shows, its keywords, its record (`uid`,
+`updated` and the like) and `vCardProps` so far: every other part is
+left out and reported (`not-exported`). Not for use yet.
 
 Install
 -------
@@ -127,10 +131,19 @@ interface ConvertIssue { severity; code; message: string; line?: number; propert
 | `card-truncated`    | error    | a card too large for one Card, cut after    |
 |                     |          | the last property that fits                 |
 | `card-invalid`      | error    | a Card the validator refuses: a bug here    |
+| `not-exported`      | info     | export: a value the profile has no place    |
+|                     |          | for, left out                               |
+|                     | error    | export: a value that cannot be written (a   |
+|                     |          | date of a month 13)                         |
+| `export-altered`    | warning  | export: a value written that the target     |
+|                     |          | reads as another                            |
+|                     | info     | export: the file says what the Card does    |
+|                     |          | not (an `FN` derived for a phone)           |
 
-`path` is a JSON Pointer into the Card, on a `card-invalid` issue. Past
-1000 issues of one code, one `issues-truncated` warning stands for the
-rest.
+`path` is a JSON Pointer into the Card: on a `card-invalid` issue, and on
+every issue of an export, the writer's included, where it names the value
+the issue is about. Past 1000 issues of one code, one `issues-truncated`
+warning stands for the rest.
 
 Every Card returned is one `validateCard` accepts. The validator caps a
 Card at 100 000 values, which some 20 000 lines in one card go over: such
@@ -156,3 +169,7 @@ indexes (the codes of `@vcards-io/vcard` and the converter's own), stops
 compiling when the union changes. Which property of a Card a vCard property becomes follows the
 phones and `docs/interop.md`, and may be refined in a minor release:
 `vCardProps` and `vCardParams` are where data waits for a mapping.
+
+The export half is exported while it is built and joins the contract
+when milestone 5 is done: `exportVCards`, `ExportResult`,
+`jscontactToVCard`, `ExportOptions`, `EXPORT_PROFILES`, `ExportProfile`.

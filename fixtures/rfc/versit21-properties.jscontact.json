@@ -102,7 +102,7 @@
 		},
 		"addresses": {
 			"adr1": {
-				"full": "123 Winding Way\r\n  Any Town, CA 12345\r\n  USA"
+				"full": "123 Winding Way\n  Any Town, CA 12345\n  USA"
 			},
 			"adr2": {
 				"components": [
@@ -134,7 +134,7 @@
 				"contexts": {
 					"private": true
 				},
-				"full": "Suite 101\r\n123 Main Street\r\nAny Town, CA 91921-1234",
+				"full": "Suite 101\n123 Main Street\nAny Town, CA 91921-1234",
 				"vCardParams": {
 					"type": "dom"
 				}
@@ -170,7 +170,7 @@
 				}
 			},
 			"adr4": {
-				"full": "P. O. Box 456\r\n123 Main Street\r\nAny Town, CA 91921-1234",
+				"full": "P. O. Box 456\n123 Main Street\nAny Town, CA 91921-1234",
 				"vCardParams": {
 					"type": [
 						"dom",
@@ -179,7 +179,7 @@
 				}
 			},
 			"adr5": {
-				"full": "Suite 101\r\n123 Main Street\r\nAny Town, CA 91921-1234\r\nU.S.A.",
+				"full": "Suite 101\n123 Main Street\nAny Town, CA 91921-1234\nU.S.A.",
 				"vCardParams": {
 					"type": [
 						"intl",
@@ -238,7 +238,7 @@
 				}
 			},
 			"note6": {
-				"note": "This facsimile machine if operational 0830 to 1715 hours\r\nMonday through Friday. Call +1-213-555-1234 if you have problems\r\nwith access to the machine."
+				"note": "This facsimile machine if operational 0830 to 1715 hours\nMonday through Friday. Call +1-213-555-1234 if you have problems\nwith access to the machine."
 			}
 		},
 		"vCardProps": [

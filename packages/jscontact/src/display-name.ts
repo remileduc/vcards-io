@@ -61,7 +61,8 @@ function hasText({ kind, value }: NameComponent): boolean {
 	return kind !== "separator" && value.trim() !== "";
 }
 
-function componentsName(name: Name | undefined): string {
+/** The components of a Name in reading order, `""` when none names anybody. */
+export function componentsName(name: Name | undefined): string {
 	const components = name?.components ?? [];
 	// Separators alone name nobody.
 	if (!components.some(hasText)) return "";

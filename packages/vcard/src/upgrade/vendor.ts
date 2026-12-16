@@ -161,7 +161,7 @@ function builtinLabel(label: VProperty | undefined): string | undefined {
 // `X-ANDROID-CUSTOM:<mime>;data1;...;data15` rows (docs/interop.md): nickname, contact_event and
 // relation have a 4.0 property or Apple's X- one; other MIME types stay raw.
 const androidCustom: Rule = (card, ctx) => {
-	const nextGroup = groupAllocator(card);
+	const nextGroup = groupAllocator(card.properties.map((p) => p.group));
 	rewrite(card, (p) => {
 		if (p.name !== "X-ANDROID-CUSTOM" || p.value.kind !== "structured") return undefined;
 		const mime = component(p, 0).trim().toLowerCase();

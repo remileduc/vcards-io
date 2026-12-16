@@ -210,7 +210,9 @@ changed.
 |                                | many, else as one value                  |
 | `localizations`                | language by language, a PatchObject as   |
 |                                | one value                                |
-| `vCardProps`                   | as a multiset of entries of equal value  |
+| `vCardProps`                   | as a multiset of entries of equal value; |
+|                                | of what is left, an entry of each side   |
+|                                | of one property is that entry replaced   |
 
 No difference: the order of keys, an `@type` that only says what the
 property implies, an empty map, an object with nothing in it. An entry
@@ -451,6 +453,9 @@ them; pin an exact version if you depend on it.
 |                      | `WEAK_EVIDENCE`, `MatchEvidence`, `MatchResult`,    |
 |                      | `CardPair`, `AmbiguousGroup`, `CardSetDiff`,        |
 |                      | `CardPairDiff`                                      |
+| Names                | `nameLine` (the line of a Card when it names the    |
+|                      | contact), `componentsName` (the components of a     |
+|                      | Name in reading order)                              |
 
 Ids are never random: `nextId(card, collection)` gives the smallest
 `<prefix><n>` not in use in the Card (`tel1`, `tel2`), so the same

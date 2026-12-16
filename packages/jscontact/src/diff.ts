@@ -135,21 +135,38 @@ function diffMap(
 	}
 }
 
-/** `vCardProps` as a multiset: an entry is there or not, equal ones going first with first. */
+/** The property a `vCardProps` entry is of, whatever the case it is written in. */
+function propertyOf([, entry]: readonly [number, unknown]): string | undefined {
+	const name: unknown = Array.isArray(entry) ? entry[0] : undefined;
+	return typeof name === "string" ? name.toLowerCase() : undefined;
+}
+
+/**
+ * `vCardProps` as a multiset: equal entries go first with first. Of what is left, an entry of
+ * each side of one property is that entry replaced, first with first too.
+ */
 function diffProps(
 	a: readonly unknown[],
 	b: readonly unknown[],
 	path: string,
 	changes: Change[],
 ): void {
-	const { onlyA, onlyB } = pairFirst([...a.entries()], [...b.entries()], ([, entry]) =>
-		canonical(entry),
-	);
-	for (const [index, before] of onlyA) {
-		changes.push({ path: `${path}/${index}`, op: "remove", before });
+	const unequal = pairFirst([...a.entries()], [...b.entries()], ([, entry]) => canonical(entry));
+	// What only B has goes after the entries of A, where a merge adds it: a replaced one too.
+	const placed = unequal.onlyB.map(([, after], place): [number, unknown] => [
+		a.length + place,
+		after,
+	]);
+	const { pairs, onlyB } = pairFirst(unequal.onlyA, placed, propertyOf);
+	const replaced = new Map(pairs.map(([[index], [, after]]) => [index, after]));
+	for (const [index, before] of unequal.onlyA) {
+		const at = `${path}/${index}`;
+		if (replaced.has(index)) {
+			changes.push({ path: at, op: "replace", before, after: replaced.get(index) });
+		} else {
+			changes.push({ path: at, op: "remove", before });
+		}
 	}
-	// What only B has goes after the entries of A: where a merge adds it.
-	for (const [place, [, after]] of onlyB.entries()) {
-		changes.push({ path: `${path}/${a.length + place}`, op: "add", after });
-	}
+	for (const [index, after] of onlyB)
+		changes.push({ path: `${path}/${index}`, op: "add", after });
 }

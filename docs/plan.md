@@ -283,6 +283,10 @@ its own name (2026-12-04): `convert` runs it on every date it reads.
 The words the normaliser writes for `convert` to read are named once,
 here (2026-12-04): `NICKNAME_KIND_PARAM` (`X-KIND`),
 `CUSTOM_RELATION_TYPE` (`x-custom`) and `SKYPE_NUMBER_TYPE` (`x-skype`).
+The export half of `convert` added two (2026-12-16): `groupAllocator`,
+which hands out `itemN` groups that are none of the names it is given
+and keeps no other name of them, however long, and `LANGUAGE_TAG`, the
+shape the reader types a language tag by.
 Parsers return
 `null` on bad input, including mixed basic/extended forms such as
 `1985-0412`; formatters throw `RangeError` for a field out of range or a
@@ -313,9 +317,10 @@ about the whole input, which have no line, first.
 2. **Physical lines.** Split on CRLF, LF or CR at byte level. Track line
    numbers. Enforce `maxLineLength` (default 1 MiB) and `maxInputBytes`
    (default 64 MiB) as `error` issues, not exceptions. Issues themselves are
-   capped at 1000 per code (then one `issues-truncated` warning per code,
-   on the line and card of the first issue it replaces),
+   capped at 1000 per code and severity (then one `issues-truncated`
+   warning, on the line and card of the first issue it replaces),
    since a file that warns on every line would otherwise cost gigabytes.
+   The severity counts so that the infos of a code never hide its errors.
    `maxContentLines` (default 500 000 unfolded lines, BEGIN and END
    included) caps the model itself: a line costs about a kilobyte of it
    whatever its length, so 4 MiB of `A:` lines took a gigabyte. Past it
@@ -461,6 +466,9 @@ Standard rules:
 | 2.1 / 3.0 input                                 | 4.0 output                                                            |
 | ----------------------------------------------- | --------------------------------------------------------------------- |
 | 2.1 `text` with `\\ \; \, \:`                   | unescaped (AOSP's set, never `\n`); AGENT text untouched              |
+| a carriage return in a text, a list or a        | a line feed, `\r\n` being one: 4.0 has one line break in a text,      |
+| component (`=0D=0A` in quoted-printable;        | `\n`. No issue, the text says the same. A text kept raw is left as    |
+| decision of 2026-12-16)                         | it is                                                                 |
 | `TYPE=PREF` / bare `PREF`                       | `PREF=1` unless a PREF exists, value removed from TYPE                |
 | inline binary PHOTO/LOGO/SOUND/KEY              | `uri` value `data:<mediatype>;base64,...`, `VALUE=binary` gone        |
 | TYPE media name (`JPEG`) on a media property    | removed; `MEDIATYPE=image/jpeg` unless a `data:` URI carries it       |
@@ -594,8 +602,10 @@ its rows sit in 20 000 groups or in one (two tests keep it so).
   property and parameter names
   uppercased (Android compares case-sensitively), `CHARSET`/`ENCODING` from
   the model never written. The `VALUE` parameter is derived, not copied:
-  absent when the kind is the property's default in the target version
-  (unknown properties default to text), the version's token otherwise; an
+  absent when the kind is the property's default in the target version,
+  the version's token otherwise; a property the registry does not know
+  has no default, the reader typing it under a stated `VALUE` only, so
+  a typed value says its own there, a text included (2026-12-16); an
   `unknown` value keeps what was declared, `binary` needs none. It is
   written first, so the same model gives the same text whether or not it
   declared one.
@@ -688,7 +698,8 @@ The files are meant to be opened in a text editor as much as in a phone.
 | never escape `:`                                          |                                                                              |
 | Canonical property order per card: FN, N, NICKNAME, ORG,  | Importers do not care about order; humans do. PHOTO's base64 block goes last |
 | TITLE, TEL, EMAIL, ADR, URL, IMPP/X-IM, BDAY and events,  | so the readable fields are at the top of each card                           |
-| relations, NOTE, CATEGORIES, UID, REV, X-*, PHOTO         |                                                                              |
+| relations, NOTE, CATEGORIES, KIND, MEMBER, LANGUAGE, UID, |                                                                              |
+| CREATED, REV, PRODID, X-*, PHOTO                          |                                                                              |
 | Fold only lines longer than 75 octets; when a space falls | Folding is mandatory in Apple's reader for PHOTO and expected by the RFC;    |
 | inside the window, break before it (unfold removes the    | short lines are never touched; a `foldAt: 'none'` option exists for          |
 | CRLF + one whitespace, so the text reads naturally)       | people who prefer long lines, off by default                                 |
@@ -1214,7 +1225,9 @@ diff view of M8: `ignore` is still to meet the round trips of M5, and
 a `Change` is what the conflicts and the pairs of those results are
 made of. `exports.test.ts` pins both tiers by name.
 `ID_PREFIXES` stays there too (2026-12-04): a prefix is a choice of this
-project and may change.
+project and may change. `nameLine` and `componentsName` of
+`display-name.ts` joined it with M5 (2026-12-16): a profile derives an
+`FN` from one or the other.
 
 ### Match, diff, merge (milestone 4.5)
 
@@ -1267,8 +1280,8 @@ view only shows them, and the other side of a conflict is taken with
     nickname, an organization or a job title. A card whose line is a
     phone number, an email address or "(no name)" has no name key. The
     text alone does not say which it is (a card may be named
-    "(no name)"), so `display-name.ts` has `nameLine`, internal: the
-    line when it is read from one of those four, none otherwise.
+    "(no name)"), so `display-name.ts` has `nameLine`: the line when it
+    is read from one of those four, none otherwise.
   - Its phones: the digits, the letters without case, `*` and `#`,
     without a leading `tel:` (AOSP exports digits and `+`, so
     separators are the only noise; the letters keep two SIP addresses,
@@ -1507,7 +1520,9 @@ view only shows them, and the other side of a conflict is taken with
   |                                | one side has none, an empty list included |
   | `localizations`                | language by language, the PatchObject as  |
   |                                | one value                                 |
-  | `vCardProps`                   | as a multiset of entries of equal value   |
+  | `vCardProps`                   | as a multiset of entries of equal value;  |
+  |                                | of what is left, an entry of each side of |
+  |                                | one property is that entry replaced       |
 
   A `Change` is `add` (only B has it, `after`), `remove` (only A,
   `before`) or `replace` (both). Its `path` is an RFC 6901 pointer with
@@ -1516,6 +1531,14 @@ view only shows them, and the other side of a conflict is taken with
   the Id B's entry was given above, and for a `vCardProps` entry its
   place after A's. `before` and `after` are to be read, not changed:
   they are the values of A and of the copy of B, not copies of them.
+- **A `vCardProps` entry that changed is a `replace`** (2026-12-16, for
+  the round trips of M5). Entries of equal value are paired first.
+  Of those left, an entry of A and one of B of the same property, its
+  name compared without case, are one entry replaced, first with first,
+  at the pointer of A's: so the pointer of an entry in `ignore` covers
+  what it became. What is left after that is removed or added. The
+  merge is not changed by it: it keeps both entries, the one of B
+  after those of A, as it keeps two `X-` lines of one name.
 - **The order of the changes** is that of RFC 9553, the properties the
   table does not know after the others, by name; `media` is not moved
   last as in a backup. In a map A's entries come in map order, then
@@ -1752,16 +1775,21 @@ why a rule is what it is, and what it replaced, is in
 ```ts
 vcardToJSContact(card: VCard /* 4.0 */): ConvertResult   // { card: Card; issues: ConvertIssue[] }; no options: nothing needs one yet
 importVCards(input: string | Uint8Array | ArrayBuffer, opts?: ParseOptions): ImportResult   // { cards: Card[]; issues: ConvertIssue[] }; parse → upgradeTo40 → convert
-// M5:
-jscontactToVCard(card: Card, opts: { profile: 'android' | 'apple' | 'rfc'; prodId?: string }): ConvertResult<VCard>
-exportVCards(cards: Card[], opts: { profile }): ExportResult   // { text: string; issues: ConvertIssue[] }; convert(profile) → serialize(version)
+// M5, built checkpoint by checkpoint. EXPORT_PROFILES = ['android', 'apple', 'rfc'];
+// ExportOptions = { profile: ExportProfile; prodId?: string }
+jscontactToVCard(card: Card, opts: ExportOptions): ConvertResult<VCard>   // { card: VCard /* 4.0 semantics */; issues }
+exportVCards(cards: readonly Card[], opts: ExportOptions): ExportResult   // { text: string; issues: ConvertIssue[] }; convert(profile) → serialize(version)
 ```
 
 - The Card `vcardToJSContact` returns is always one `validateCard`
   accepts: a card too large for one Card is cut (step 7).
-- `ConvertResult` becomes `ConvertResult<T = Card>` in M5, when
+- `ConvertResult` is `ConvertResult<T = Card>` since M5:
   `jscontactToVCard` returns `ConvertResult<VCard>`. `ExportResult` is
   to `exportVCards` what `ImportResult` is to `importVCards`.
+- The two export functions take Cards `validateCard` accepts and never
+  throw on a value. They throw a `RangeError` for options that make no
+  sense, which come from settings at runtime: a profile that is none,
+  an empty `prodId`. `EXPORT_PROFILES` is the list a dialog offers.
 - `ConvertIssue` is `Issue<IssueCode | ConvertIssueCode> & { path?:
   string }`, `Issue` being the one of `@vcards-io/vcard`. `path` is a
   JSON Pointer into the Card, on an issue that is about the Card and not
@@ -1775,10 +1803,14 @@ exportVCards(cards: Card[], opts: { profile }): ExportResult   // { text: string
   argument on export.
 - `importVCards` lists the reader's issues first, then those of each
   card in turn, and caps them per code over the whole file as the reader
-  does: a stage only caps the card it is given.
+  does: a stage only caps the card it is given. `exportVCards` lists
+  those of each Card in turn, then the writer's, under the same cap.
+  The cap counts each severity of a code apart: `not-exported` is an
+  `info` for a value a profile has no place for and an `error` for one
+  no line holds, and a thousand of the first hide none of the second.
 - The package exports its own list of codes, `CONVERT_ISSUE_CODES`, and
-  never adds to the lists of `@vcards-io/vcard`. M5 adds the two codes
-  of the profiles to it, `not-exported` and `export-altered` ("Loss
+  never adds to the lists of `@vcards-io/vcard`. It has the two codes
+  of the profiles since M5, `not-exported` and `export-altered` ("Loss
   report").
 
 | Code                | Severity | Raised when                                      |
@@ -2554,6 +2586,112 @@ in practice (each ignores the other's `X-` properties), so a later
 `universal` profile can emit both sets once device testing confirms it; the
 one conflict is yearless birthdays, where the profiles must differ.
 
+**As built: the skeleton** (checkpoint 1 of M5; `src/export/`, the
+import half staying where it was).
+
+- An emitter is the members of a Card it answers for and a function
+  (`Emitter`, `context.ts`); a profile is a version and its emitters
+  (`profiles.ts`). Once they have run, each member of the Card that no
+  emitter of the profile names is one loss, `not-exported` at
+  `/<member>`. The one sweep says the parts that wait for their
+  emitter, the "no place" cells of the table (`created` on a phone) and
+  a vendor property.
+- `@type` and `version` are no data of the contact. A file says no
+  version of JSContact and is read as a Card of "2.0", so a Card of
+  another version is told so (`not-exported`, at `/version`).
+- The context files a property at a place of the canonical order
+  (`PLACES`; the place `ORG` holds an ORG and what goes with it) with
+  its pointer. `close()` gives the properties place after place, in the
+  order each place was given them, and the pointers beside them.
+- The group allocator is the normaliser's (`groupAllocator`), given
+  every group the Card names: on a `vCardProps` entry and in the
+  `vCardParams` of an object, however deep. The Card is walked once, by
+  the first property that asks for a group.
+- `jscontactToVCard` returns a card of version "4.0" whatever the
+  profile, and `exportVCards` gives the writer the version of the
+  profile. An issue of the writer loses its `propertyIndex`, an index
+  into a model the caller does not have, for the `path` of its
+  property.
+- The writer rewrites three things without an issue of its own, and
+  the context says each when the property is filed (`export-altered`,
+  a `warning`): a carriage return in a text, vCard having one line
+  break, read back as a line feed; any line break in a text kept raw,
+  written as the two characters `\n`; a lone surrogate, written as
+  U+FFFD. No import gives the first: the normaliser reads a text with
+  line feeds only (Package 1, "Standard rules"). It is there for a
+  Card written by hand.
+
+The values of the Card (`card-values.ts`):
+
+| Member               | Written as                                      |
+| -------------------- | ----------------------------------------------- |
+| `uid`                | UID: a URI when it has a scheme, else a text,   |
+|                      | which 4.0 states (`UID;VALUE=text:`)            |
+| `kind`               | KIND, a kind of RFC 9553; any other: no place   |
+| `members`            | a MEMBER each, of a Card of kind `group`; of    |
+|                      | any other Card: left out, an `error` (the       |
+|                      | import reads the MEMBER of a group only)        |
+| `keywords`           | one CATEGORIES                                  |
+| `language`           | LANGUAGE when it has the shape of a tag         |
+|                      | (`LANGUAGE_TAG`); else left out, an `error`     |
+| `created`, `updated` | CREATED, REV; what is no UTCDateTime of a real  |
+|                      | date: left out, an `error`                      |
+| `prodId`             | PRODID, or `opts.prodId` in its place           |
+
+- `kind`, `members`, `created` and `language` are of `rfc` alone so
+  far: a phone has no place for the last two, and its `kind` and
+  `members` are of checkpoints 3 and 4.
+- A fraction of a second, which RFC 9553 allows and
+  `Date.toISOString` writes, has no place in a vCard timestamp: the
+  value is written to the second and that is said (`export-altered`, a
+  `warning`).
+- An empty text (a `uid`, a `prodId`, a keyword, a member) makes no
+  property, the import reading none of an empty one: `not-exported`,
+  an `info`. So does an empty `name.full`, and an `FN` is derived.
+- A keyword or a member longer than a key the import reads (255
+  characters as a path writes it) is left out, an `error`: written,
+  the import would keep its whole line in `vCardProps`.
+- A leap second is written, and read back as the second after: said
+  (`export-altered`, a `warning`).
+- A phone that has nothing to derive an `FN` from gets an empty `FN:`,
+  3.0 wanting the property. The import keeps that line in `vCardProps`,
+  and one such entry is then not written a second time
+  (`ctx.wroteEmpty`, `ctx.tookEmpty`): the file of a phone written and
+  read again is written the same. Until N is written, each other
+  member of the Name is a `not-exported`.
+
+`vCardProps` (`jcard.ts`), on top of the rules above:
+
+- The value of an entry is told by its type and its shape. Under
+  `text`: one array is a structured value, several texts a list, one
+  text a text. Under any other type: one value, typed when it reads as
+  its type (a date, a timestamp, an offset, a number, a boolean), else
+  the raw text under the `VALUE` of its type.
+- An entry whose values are not those of its type (a number under
+  `uri`, two URIs) is left out: `not-exported`, an `error`.
+- A text under a property the registry does not know comes back as
+  the text it is: the writer states `VALUE=text` there (Package 1,
+  "Writer").
+- A list or a structured value where the reader of the property takes
+  another shape (a list under an `X-` property, a text under GENDER)
+  is written as held and reads back otherwise: `export-altered`, an
+  `info`. No file gives such an entry; a Card written by hand does.
+  The same is said of a timestamp a phone gets under a property that
+  has none by default (`X-FOO;VALUE=timestamp:` of a 4.0 file): 3.0
+  writes `VALUE=date-time`, read back as a date and time.
+- A message quotes the name of an entry as it quotes a value
+  (`excerpt`): the name is input, of any length.
+- A phone gets no entry that has an `ALTID`, as the table has it
+  (`not-exported`, an `info`).
+- Until its emitter is written, a property that has a handler is not
+  written back from `vCardProps` either (`not-exported`). Read again
+  without the one the Card took (a second N, the other language of an
+  ALTID set), it would take its place.
+- Not said yet, and no import makes either: an entry the import would
+  read (below, M5), and an entry that is not in the form the import
+  writes (a name in capitals, a `value` parameter, a date in basic
+  form), which reads back in that form.
+
 ### Tests
 
 - RFC 9555 figures as golden pairs with the known example bugs corrected
@@ -2585,11 +2723,27 @@ one conflict is yearless birthdays, where the profiles must differ.
   `ignore`. A change that is left is a bug or a loss the profile must
   report. A loss issue names a value the Card has, which a test holds:
   a pointer to nothing would hide a change.
+  As built (`export/fixtures.test.ts`): the `ignore` is the pointer of
+  every issue of the export, the writer's included, and the
+  hand-written Cards are the figures of RFC 9553 and of RFC 9555 and
+  the valid Cards of the constraints. A `vCardProps` entry that reads
+  back otherwise is a `replace` at its pointer (since 2026-12-16), so
+  the pointers cover it.
+- Every fixture through every profile (`export/fixtures.test.ts`): no
+  throw, a vCard per Card, a `card` and a `path` on every issue, and no
+  `error` but those the test lists by fixture. There is one:
+  `google/cozy-google-full.vcf` holds a line whose name no line can
+  hold, which the writer leaves out (`property-not-written`).
 - The pending list (M5): until its emitter is written, a part of the
   Card is a `not-exported`, so the round trips are green from the
   skeleton on. The test lists the parts that are pending, and a part
   of the list that is written fails it: the list cannot lie, as the
   list of pending figures could not in M4.
+  As built (`export/pending.test.ts`), per profile: the members of a
+  Card that have no emitter yet beside those the profile has no place
+  for, on a Card that holds every member the registry fixture gives a
+  Card; the members of a Name but `full`; and the properties that have
+  a handler and are not written back from `vCardProps` yet.
 - Phone round trips (M5): each fixture of a phone is imported, exported
   through the profile of that phone and imported again. `diffCardSets`
   gives no change, and the export raises neither loss code but for
@@ -3039,7 +3193,29 @@ losses of a phone profile would hide.
    three profiles without a throw and without a
    `property-not-written`; each part of a Card that has no emitter yet
    is a `not-exported`, so the round trips are green and the list of
-   what is pending is held by a test.
+   what is pending is held by a test. Done 2026-12-16 ("As built: the
+   skeleton"; decisions.md of that day). The exit holds but for one
+   line of one fixture, whose name no line can hold: the writer leaves
+   it out, as the rule of `vCardProps` has it. Handed on:
+   - to checkpoint 2: the places, in the canonical order, of the
+     properties of RFC 6350 and RFC 9554 the rule does not name. And a
+     `vCardProps` entry the import would read, which comes back as a
+     value of the Card with nothing said: a kept `fn` or `uid` in a
+     Card edited to have none of its own, a kept TEL or an `X-AIM` the
+     normaliser rewrites in a Card written by hand. It happens today
+     for the nine properties the skeleton writes.
+   - to checkpoint 3: `kind` and `members` on a phone, and what a
+     card left out whole is in a `ConvertResult<VCard>`; the rules of
+     `vCardProps` on a phone (an empty N or ORG written twice, which
+     `ctx.wroteEmpty` is there for, and a kept `created` or `language`
+     that would be read back as the Card's own); a kept timestamp of
+     an `X-` property, which 3.0 has no `VALUE` for and reads back as a
+     date and time; the empty `FN:` a phone profile gives a Card that
+     kept none, which comes back as one more `vCardProps` entry.
+   - to checkpoint 5: whether a caller of `jscontactToVCard` is told
+     the version of the profile, and whether `exportVCards` takes the
+     options of the writer (`foldAt`); the entries of `vCardProps` no
+     import writes, for the fuzz.
 2. **`rfc`.** The emitter of every collection: labels as groups, the
    name, the addresses with their coordinates and zone, the dates and
    their places, the pronunciations as ALTID sets, a title and its

@@ -48,9 +48,8 @@ const codes = (issues: Issue[]) => issues.map((i) => i.code).sort();
 const nonInfo = (issues: Issue[]) => issues.filter((i) => i.severity !== "info");
 
 /**
- * The model without what a rewrite legitimately changes: source lines, the spelling of dates, a
- * redundant VALUE parameter (the writer derives it from the kind, which is still compared) and
- * CRLF inside a text or a parameter (`\n` and `^n` escaping cannot tell it from LF).
+ * The model without what a rewrite legitimately changes: source lines, the spelling of dates and
+ * a redundant VALUE parameter (the writer derives it from the kind, which is still compared).
  */
 function comparable(card: VCard, skip: readonly string[] = []): VCard {
 	return {
@@ -59,29 +58,16 @@ function comparable(card: VCard, skip: readonly string[] = []): VCard {
 			.filter((p) => !skip.includes(p.name))
 			.map((p): VProperty => {
 				const { line: _line, ...rest } = p;
-				const params = new Map([...rest.params].map(([k, v]) => [k, v.map(lf)]));
+				const params = new Map(rest.params);
 				params.delete("VALUE");
 				return { ...rest, params, value: comparableValue(rest.value) };
 			}),
 	};
 }
 
-const lf = (s: string) => s.replace(/\r\n?/g, "\n");
-
 function comparableValue(value: VValue): VValue {
-	switch (value.kind) {
-		case "date-and-or-time":
-		case "timestamp":
-			return { ...value, raw: "" };
-		case "text":
-			return { kind: "text", value: lf(value.value) };
-		case "text-list":
-			return { kind: "text-list", values: value.values.map(lf) };
-		case "structured":
-			return { kind: "structured", components: value.components.map((c) => c.map(lf)) };
-		default:
-			return value;
-	}
+	const isDate = value.kind === "date-and-or-time" || value.kind === "timestamp";
+	return isDate ? { ...value, raw: "" } : value;
 }
 
 function without(cards: VCard[], names: readonly string[]): VCard[] {
