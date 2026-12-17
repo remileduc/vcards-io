@@ -696,10 +696,14 @@ The files are meant to be opened in a text editor as much as in a phone.
 | `CHARSET=`                                                | default (`DEFAULT_IMPORT_CHARSET`); Apple writes raw UTF-8 itself            |
 | Escape only what the version requires (`\\ \, \; \n`);    | RFC 2426/6350; AOSP and Apple unescape these                                 |
 | never escape `:`                                          |                                                                              |
-| Canonical property order per card: FN, N, NICKNAME, ORG,  | Importers do not care about order; humans do. PHOTO's base64 block goes last |
-| TITLE, TEL, EMAIL, ADR, URL, IMPP/X-IM, BDAY and events,  | so the readable fields are at the top of each card                           |
-| relations, NOTE, CATEGORIES, KIND, MEMBER, LANGUAGE, UID, |                                                                              |
-| CREATED, REV, PRODID, X-*, PHOTO                          |                                                                              |
+| Canonical property order per card: FN, N, NICKNAME,       | Importers do not care about order; humans do. PHOTO's base64 block goes last |
+| GRAMGENDER and PRONOUNS, ORG and its TITLE and ROLE, TEL, | so the readable fields are at the top of each card; a KEY, a LOGO and a      |
+| EMAIL, ADR, URL and CONTACT-URI, IMPP and SOCIALPROFILE   | SOUND may be such a block too, and stand before it                           |
+| (X-IM on a phone), LANG, CALURI/FBURL/CALADRURI, BDAY and |                                                                              |
+| events, relations, EXPERTISE/HOBBY/INTEREST, NOTE,        |                                                                              |
+| CATEGORIES, KIND, MEMBER, LANGUAGE, SOURCE and            |                                                                              |
+| ORG-DIRECTORY, UID, CREATED, REV, PRODID, X-*, KEY, LOGO, |                                                                              |
+| SOUND, PHOTO                                              |                                                                              |
 | Fold only lines longer than 75 octets; when a space falls | Folding is mandatory in Apple's reader for PHOTO and expected by the RFC;    |
 | inside the window, break before it (unfold removes the    | short lines are never touched; a `foldAt: 'none'` option exists for          |
 | CRLF + one whitespace, so the text reads naturally)       | people who prefer long lines, off by default                                 |
@@ -1225,9 +1229,9 @@ diff view of M8: `ignore` is still to meet the round trips of M5, and
 a `Change` is what the conflicts and the pairs of those results are
 made of. `exports.test.ts` pins both tiers by name.
 `ID_PREFIXES` stays there too (2026-12-04): a prefix is a choice of this
-project and may change. `nameLine` and `componentsName` of
-`display-name.ts` joined it with M5 (2026-12-16): a profile derives an
-`FN` from one or the other.
+project and may change. `nameLine`, `componentsName` and `displayLine`
+of `display-name.ts` joined it with M5 (2026-12-16 and 17): a profile
+derives an `FN` from one of them.
 
 ### Match, diff, merge (milestone 4.5)
 
@@ -1428,6 +1432,7 @@ view only shows them, and the other side of a conflict is taken with
   | Pronouns                       | `pronouns`                                  |
   | Anniversary                    | `kind`, the vendor label and `date`         |
   | Address                        | the values of `components`, else `full`     |
+  |                                | (in any order, unless it states one)        |
 
   A text is compared as the name key is: NFC, lowercased, white space
   collapsed (a service name is so compared without case, RFC 9553
@@ -1454,7 +1459,14 @@ view only shows them, and the other side of a conflict is taken with
   empty map, or an object with nothing in it (`author: {}`), is the
   same as none, in a Card that has localization patches too. An empty
   list stays (`[]` is a value), and so does an empty object that is an
-  entry (`relatedTo`). The diff reads the same way, so two entries have
+  entry (`relatedTo`). Two more since 2026-12-17, each what RFC 9553
+  says of the value: a property left to its default is the default
+  (the `kind` of a Title, the one default the table has), and the
+  components of a Name or of an Address that states no order are a
+  set, their strings sorted. The diff tells one that differs where A
+  has it, the others standing where theirs stand; a Name that states
+  an order on either side is read by position, as every other list is.
+  The diff reads the same way, so two entries have
   one string when, and only when, their diff is empty. The price: of
   two Cards with the same patch `phones/tel1`, one with `phones: {}`
   and one without `phones`, only the first reads in that language
@@ -1855,9 +1867,10 @@ exportVCards(cards: readonly Card[], opts: ExportOptions): ExportResult   // { t
    answering whether it converted the property ("Rules the handlers
    share", "Parameters and labels", "Properties"). A property with
    `DERIVED=true` is not converted and not kept, with an `info`
-   (`derived-skipped`). Once every property is read, two passes close
-   the card: each GEO and TZ joins its Address (`joinLocations`), then
-   the groups are closed (`ctx.links.close`).
+   (`derived-skipped`); it is of no group and of no ALTID set either,
+   being in no file an export writes. Once every property is read, two
+   passes close the card: each GEO and TZ joins its Address
+   (`joinLocations`), then the groups are closed (`ctx.links.close`).
 6. **Fallback**: a property without a handler, or one its handler did
    not convert, is kept in `vCardProps` as jCard, where it stood in the
    file ("Fallback: `vCardProps`"). One that has a handler and a value
@@ -1881,7 +1894,11 @@ set.
   is neither lost nor read as a second organization. `ctx.pick` does
   not offer them, so the FN, the KIND and the N a Card takes are bases.
 - The base keeps its own `ALTID` in `vCardParams`, so `rfc` writes the
-  set back as it came.
+  set back as it came. One base does not: that of a set which is the
+  base and its pronunciation and nothing else. The Card says that tie
+  itself, by the `phonetic` of the components, as a link says the group
+  of a title and its organization, and `rfc` gives the two lines an
+  ALTID of its own (2026-12-16).
 - The base is chosen before anything is read, so a set whose base does
   not read (a BDAY given as text) converts no member; all are kept.
 - No `language` is made up for the Card from the languages of its sets
@@ -2039,7 +2056,11 @@ the closing pass reads it.
 - A label line with a parameter of its own is not read, nor one whose
   copies, its length times the objects of the group, are over 100 000
   characters: a megabyte of label on 600 phones made a backup no string
-  can hold.
+  can hold. The parameters are those the Card keeps: one that jCard
+  refuses (`GROUP`, `__proto__`) is dropped and said, and bars nothing,
+  so a file reads the same once written back (2026-12-16). A second
+  RELATED to one value, and the copies a NICKNAME list costs, are told
+  by the kept parameters too (`ParamReader.kept`).
 - A label of Apple's list the normaliser has no TYPE for
   (`_$!<School>!$_`) reads as its word.
 
@@ -2115,7 +2136,10 @@ The non-obvious ones:
   `Area/Location`, without a space, else `vCardProps`. A zone is told
   by its shape, not looked up in the runtime's database: the same file
   converts the same in every browser. A text that is an offset
-  (`TZ:-0500`, as RFC 6350 itself writes) is read as one.
+  (`TZ:-0500`, as RFC 6350 itself writes) is read as one. So is a name
+  where 2.1 and 3.0 want an offset and their reader could not type the
+  value (`TZ:Europe/Paris` in a 3.0 card): no name has an escape, so
+  the raw text is the name (2026-12-16).
   - The ADR may follow in the card, so a GEO or a TZ that reads waits
     (`ctx.locations`) and is placed by `joinLocations`.
   - Its Address is that of the ADR of its group (the first, if the
@@ -2354,9 +2378,9 @@ its own in decisions.md.
 
 | Card data                | `android` (3.0)                                    | `apple` (3.0)                                      | `rfc` (4.0)                     |
 | ------------------------ | -------------------------------------------------- | -------------------------------------------------- | ------------------------------- |
-| name                     | `N` 5 comps + `FN`, always both (AOSP builds the   | `N` 5 comps + `FN`, derived from `nameLine` when   | `N` 7 comps, `FN` (derived with |
-|                          | display name from FN); a Card with no name: both   | the Card has none                                  | `DERIVED=TRUE`)                 |
-|                          | empty ("Names")                                    |                                                    |                                 |
+| name                     | `N` 5 comps + `FN`, always both (AOSP builds the   | `N` 5 comps + `FN`, derived from `nameLine` when   | `N` 5 comps, 7 with what RFC    |
+|                          | display name from FN); a Card with no name: both   | the Card has none                                  | 9554 added; `FN` (derived with  |
+|                          | empty ("Names")                                    |                                                    | `DERIVED=TRUE`)                 |
 | sortAs                   | no place: AOSP reads a sort key as a phonetic name | no place                                           | `SORT-AS` on `N` and `ORG`      |
 | phonetic                 | `X-PHONETIC-FIRST/MIDDLE/LAST-NAME` ("Phonetic     | same                                               | a second `N` or `ADR` with      |
 |                          | names of the phones"); of an Address: no place     |                                                    | `PHONETIC`, in an ALTID set     |
@@ -2372,9 +2396,9 @@ its own in decisions.md.
 | emails                   | `EMAIL;TYPE=` HOME, WORK, PREF, a `CELL` kept in   | `EMAIL;type=INTERNET;type=HOME;type=pref`; label → | `EMAIL;PREF=n;TYPE=`            |
 |                          | `vCardParams.type`, `X-<label>`; never `INTERNET`  | `itemN.` + `X-ABLabel`                             |                                 |
 |                          | (a custom label "INTERNET" on Android)             |                                                    |                                 |
-| addresses                | `ADR;TYPE=` HOME, WORK, PREF, `X-<label>`, and     | `itemN.ADR;type=HOME` 7 comps + `itemN.X-ABADR:cc` | `ADR` 18 comps, street and      |
-|                          | `X-OTHER` for a kept `other` (AOSP defaults to     | + optional `X-ABLabel`; `full`, coordinates and    | extended said too, + `LABEL`,   |
-|                          | Home); 7 comps, the details joined into street and | zone as `android`                                  | `CC`, `GEO`, `TZ`               |
+| addresses                | `ADR;TYPE=` HOME, WORK, PREF, `X-<label>`, and     | `itemN.ADR;type=HOME` 7 comps + `itemN.X-ABADR:cc` | `ADR` 7 comps, or 18 with the   |
+|                          | `X-OTHER` for a kept `other` (AOSP defaults to     | + optional `X-ABLabel`; `full`, coordinates and    | street and extended said too,   |
+|                          | Home); 7 comps, the details joined into street and | zone as `android`                                  | + `LABEL`, `CC`, `GEO`, `TZ`    |
 |                          | extended; `full` not written (AOSP rebuilds it)    |                                                    |                                 |
 |                          | but as the street of an Address of no component;   |                                                    |                                 |
 |                          | country code, coordinates, zone: no place          |                                                    |                                 |
@@ -2468,8 +2492,11 @@ the seven of an `ADR` themselves: the writer has nothing to cut and no
 warning to give. `FN` is `name.full`. Without one it is derived, and
 from what depends on who reads it:
 
-- `rfc`: the components in reading order, else `cardDisplayName`, with
-  `DERIVED=TRUE`, which the import skips.
+- `rfc`: what a contact list would show (`displayLine`: the name, a
+  nickname, the organization, a job title, a number, an address), with
+  `DERIVED=TRUE`, which the import skips. A Card nothing names has an
+  empty one, not the "(no name)" of a list: the file would say it as a
+  name (2026-12-17).
 - `android`: the components in reading order and nothing else. AOSP
   stores an `FN` as the name of the contact, so a contact that has no
   name gets none made of its organization or of a phone number: `N`
@@ -2550,9 +2577,11 @@ a `phoneticScript` or a `phoneticSystem` for the Name.
   or of an Address, and a `phoneticSystem`, have no place.
 - Export, `rfc`: a second `N` or `ADR` with `PHONETIC`, and `SCRIPT`
   for a script, in an ALTID set with the first, as RFC 9554 has it and
-  the import reads it. The set takes the `altid` the object kept in
-  `vCardParams`, else one no set of the Card has: the one ALTID a
-  profile makes itself.
+  the import reads it. The set takes an ALTID no set of the Card has,
+  the one ALTID a profile makes itself, and never the `altid` the
+  object kept in `vCardParams`: a base keeps one for what else its set
+  held, with which the two lines would be no pair. The kept one gives
+  way, which is said (`not-exported`, an `info`).
 - `SOUND;X-IRMC-N` of a 2.1 card stays in `vCardProps` and is written
   back as it came. Whether AOSP reads it in a 3.0 file is unverified.
 
@@ -2687,10 +2716,174 @@ The values of the Card (`card-values.ts`):
   written back from `vCardProps` either (`not-exported`). Read again
   without the one the Card took (a second N, the other language of an
   ALTID set), it would take its place.
-- Not said yet, and no import makes either: an entry the import would
-  read (below, M5), and an entry that is not in the form the import
-  writes (a name in capitals, a `value` parameter, a date in basic
-  form), which reads back in that form.
+- Not said by the skeleton, and no import makes either: an entry the
+  import would read (below, "As built: the `rfc` profile"), and an
+  entry that is not in the form the import writes (a name in capitals,
+  a `value` parameter, a date in basic form), which reads back in that
+  form.
+
+**As built: the `rfc` profile** (checkpoint 2 of M5). Nothing is
+pending for `rfc`: every member of a Card has its emitter or is said,
+and every kept property is written back.
+
+- An emitter reads an object through a `Source` (`source.ts`), as a
+  handler reads a property through `ParamReader`. What it takes of the
+  object it writes or says; each member it did not take is one
+  `not-exported` at its pointer once the property is filed. So a vendor
+  property, a `vCardName` that says nothing and a member vCard has no
+  place for (`isOrdered`, `defaultSeparator`, the kind of a key) are
+  said in every object as they are in the Card, with no line of code
+  per member. A test holds an object of each type of the registry to
+  it (`export/members.test.ts`).
+- The parameters of a line go through a `ParamWriter` (`params.ts`):
+  those the emitter sets, then what the object kept in `vCardParams`,
+  the kept words of `TYPE` after the emitter's own. A kept parameter
+  the emitter says itself gives way, and that is said.
+- The tables of the import are read backwards (`inverse`), not written
+  a second time: the contexts, the features of a phone, the levels of
+  an expertise, the kinds of the components of N and ADR and where RFC
+  9554 has one said again.
+- An entry without the value it is made of (an EmailAddress of no
+  address, a Note of no text) is left out whole and said of the entry,
+  an `info`: the import makes none of an empty value.
+
+Names and addresses (`names.ts`, `addresses.ts`, `phonetics.ts`):
+
+- The components go to the place of their kind. A separator, a kind of
+  a vendor and an empty value have none: one `not-exported` at the
+  list. The file gives the components back in the order of its
+  property. Where the Card states an order (`isOrdered`), that is said
+  (`export-altered`, an `info`, at the list); where it states none
+  there is none to lose, and `diffCards` reads the list as a set.
+- N has the five components of RFC 6350, and seven when the name holds
+  a secondary surname or a generation. It is not written for a Name of
+  no component. A surname that is also
+  a secondary surname, or a credential that is also a generation, is
+  read once, the import taking one for the other said again:
+  `export-altered`, a `warning`.
+- `SORT-AS` is one value, the list RFC 6350 prints
+  (`SORT-AS="Harten,Rene"`): the writer leaves an empty value of a
+  list out, which would move the keys after it. A key that holds a
+  comma or a space at an end, the import splitting and trimming, and
+  the key of a kind the name has no component of are left out, an
+  `error`.
+- ADR has the seven components of RFC 6350 when the Address holds no
+  kind RFC 9554 added: the street is its `name`, the extended address
+  its `apartment`, as the import reads them, so the address of a phone
+  is written as the phone wrote it. With one such kind it has the
+  eighteen. The extended address and the street are then made of the
+  components that say them in detail, joined by a space and nothing
+  else: a word more than the details have would be read as a component
+  of its own. They are joined in the order of the Card when it states
+  one (`isOrdered`), which is what a reader of seven components shows,
+  else in that of the property.
+- `full`, `countryCode`, `coordinates` and `timeZone` are LABEL, CC,
+  GEO and TZ, each when the import reads it back: two letters, a
+  `geo:` URI, a name of the shape `Area/Location`; any other is left
+  out, an `error`. A country code in small letters reads back in
+  capitals, and the two characters `\n` of a full address as a line
+  break: both said. An Address that says nowhere a vCard can hold is
+  left out, an `error`.
+- An Address the import made of a GEO or a TZ is an ADR too, with the
+  parameters that line had. One an ADR would read as a member of the
+  Address (a `LABEL` of one value, any `PHONETIC`) is left out and
+  said, the Address saying no such thing.
+- A pronunciation is the second property of an ALTID set, each value
+  at the place of the one it says. `PHONETIC` is the system when it is
+  one of RFC 9554, else `script` with the script. Without either the
+  pronunciation is not written (`not-exported`, an `error`, at the
+  list); a system or a script of no pronunciation has no place.
+
+Entries (`entries.ts`, `anniversaries.ts`):
+
+- TEL is a URI when the number has a scheme and no space, else a text.
+  RELATED the same, by its key.
+- An OnlineService is an IMPP by its `vCardName` when it has a `uri`;
+  any other is a SOCIALPROFILE, of the `user` as a text when it has no
+  `uri`.
+- The kind of a resource says its property. Of a kind vCard has no
+  property for, a calendar, a directory and a media entry have no
+  place; a link and a key are written and the kind alone is said.
+- ORG is followed by the titles that name it, in one group with it.
+  A unit of no name is not written, which is said at the list of the
+  units. A title that names an organization the file has not is
+  written as one of none, an `error` on its `organizationId`.
+- A title that kept a group of its own, which is not that of its
+  organization, stays in it: taken out, it would leave what else that
+  group ties. No line then says its link. The import makes it again
+  where it links the titles of a phone (one organization, no title a
+  group links, each title of its kind); elsewhere the link is said to
+  be lost (`not-exported`, an `info`, on `organizationId`).
+- Titles that name no organization, each of its kind, in a Card of one
+  organization, read back as held in it, which is what the import does
+  for a phone: said, an `info` (`export-altered`) at the title. A
+  Title that leaves its `kind` to the default is a TITLE with nothing
+  said: the import states the kind, and the diff reads the two as one.
+- Every `birth` is a BDAY, every `wedding` an ANNIVERSARY and every
+  `death` a DEATHDATE: each after the first of its property is said
+  (`export-altered`, a `warning`), RFC 6350 having one. The place of a
+  date is read with the first date of its kind, so the one that has a
+  place is written first, and a second place has none. A place is its
+  `full`, else its `geo:` coordinates. A `calendarScale` other than
+  `gregorian` has no place, the numbers being Gregorian whatever the
+  calendar they were entered in. The year 1604 with a month reads back
+  as no year, being the one Apple writes for none: said, a `warning`.
+
+Labels and groups:
+
+- A label is the X-ABLabel of a group. The import gives the label of a
+  group to all it holds, and to none beside a property kept as it
+  came. So the entry stays in the group it kept only when every object
+  of that group holds that label and no `vCardProps` entry is in it:
+  else it takes a group of its own, and the one it kept is said to be
+  lost. The label is what a phone shows; the tie is not.
+- A label the import would not give back is left out, an `error`: a
+  blank one, one in the form of Apple's own list (`_$!<Home>!$_`), one
+  over 100 000 characters. The label of an IMPP that says its service
+  again is dropped by the normaliser: left out, `export-altered`. A
+  line the writer refuses takes its label with it.
+- Without a label, a word `x-...` of the `TYPE` an entry kept reads
+  back as its label, being what Android writes for one: said at the
+  entry, an `info`.
+- The import keeps the name of a group that ties properties, and of no
+  other: not of one property alone, nor of titles with their one
+  organization. When what is written of a group ties nothing more, the
+  group an object kept is said to be lost (`not-exported`, an `info`).
+  A title that kept no group and is written in that of its
+  organization, with what else that group holds, reads back with that
+  group: `export-altered`.
+- Two objects that kept one ALTID for the same property (the two
+  Nicknames of one line) are not written as one set: the second loses
+  its ALTID, which is said.
+
+`vCardProps`, on top of the skeleton:
+
+- A kept KEY, LOGO, SOUND or PHOTO goes to the place of its name, and
+  every kept property after those of the Card: the base of an ALTID
+  set, when it is the first, is still the first.
+- A text kept raw that the reader of the version would type whatever
+  it holds, as a URI or as a text, is written under `VALUE=text` and
+  said (`export-altered`, an `info`). The PHOTO of a 2.1 card that is
+  no base64 stays in `vCardProps` so, where 4.0 would have read a
+  photo of a URI that is none.
+- An entry of a property the Card holds one value of (UID, KIND,
+  PRODID, CREATED, REV, LANGUAGE, FN, GRAMGENDER, N) that a handler
+  would read, in a Card that has no value of its own to stand first,
+  reads back as that value: said (`export-altered`, an `info`).
+- A kept member of an ALTID set of CATEGORIES or of MEMBER: the Card
+  holds those values as one set, so the base kept no ALTID. The line
+  of the Card takes it back and is the base again; without such a line
+  the entry is said to read back as a value.
+- A second RELATED kept for a group that ties nothing in the file
+  written (its tie was to a value of the Card) is read with the first:
+  said of the entry and of the relation.
+- A kept line the writer leaves out (a BEGIN) ties nothing in its
+  group either: asked of the writer for the few entries that have a
+  group.
+- Still not said, and no import makes it: an entry of any other
+  property that the import would read (a TEL or an `X-AIM` in a Card
+  written by hand), and an entry that is not in the form the import
+  writes.
 
 ### Tests
 
@@ -2729,6 +2922,20 @@ The values of the Card (`card-values.ts`):
   the valid Cards of the constraints. A `vCardProps` entry that reads
   back otherwise is a `replace` at its pointer (since 2026-12-16), so
   the pointers cover it.
+  An entry of an Id map that pairs with nothing reads as one removed
+  and one added, and no pointer into the Card covers what is added: a
+  pronoun of a space has no identity, an address whose components come
+  back in another order has another. The helper (`expectRoundTrip`)
+  then compares the two itself: an added entry stands for a removed
+  one of its map when the two differ under the pointers of the export
+  and nowhere else. `diffCards` is as it was.
+  The cards of the import fuzz go the same way (`export/fuzz.test.ts`,
+  2000 runs under a fixed seed until checkpoint 5), two shapes aside,
+  each with its reason in the test: a label that says it is derived,
+  and a BEGIN or an END in a group.
+  What the helper does not hold (decisions.md, 2026-12-16, the cold
+  review): an issue at the pointer of an entry excuses any change in
+  that entry, and nothing checks that a thing said is so.
 - Every fixture through every profile (`export/fixtures.test.ts`): no
   throw, a vCard per Card, a `card` and a `path` on every issue, and no
   `error` but those the test lists by fixture. There is one:
@@ -2743,7 +2950,14 @@ The values of the Card (`card-values.ts`):
   Card that have no emitter yet beside those the profile has no place
   for, on a Card that holds every member the registry fixture gives a
   Card; the members of a Name but `full`; and the properties that have
-  a handler and are not written back from `vCardProps` yet.
+  a handler and are not written back from `vCardProps` yet. The lists
+  of `rfc` are empty since checkpoint 2.
+- Nothing left out in silence (`export/members.test.ts`): an object of
+  each type of the registry, holding every member of its type, a
+  vendor property and parameters it kept, is written through `rfc`.
+  The members said to have no place are those the test lists for the
+  type, and nothing else is said. A type the registry gains fails the
+  test until it is listed.
 - Phone round trips (M5): each fixture of a phone is imported, exported
   through the profile of that phone and imported again. `diffCardSets`
   gives no change, and the export raises neither loss code but for
@@ -3222,6 +3436,37 @@ losses of a phone profile would hide.
    organization in a group. Exit: `vcard → jscontact → vcard(rfc) →
    jscontact` gives no change beyond the reported losses, on every
    fixture and on the cards of the fuzz; nothing is pending for `rfc`.
+   Done 2026-12-16 ("As built: the `rfc` profile"; decisions.md of
+   that day). The exit holds, two shapes of the fuzz aside, each a file
+   no phone writes (a label that says it is derived, a BEGIN or an END
+   in a group). Five rules of the import changed on the way, where a
+   file it had read did not read the same once written back. Handed
+   on:
+   - to checkpoint 3: the emitters `rfc` shares as they are (the
+     record, the keywords, `vCardProps`) and those a phone writes its
+     own way, of which `Source`, `ParamWriter` and the placing of the
+     components are the parts to build on; an ORG followed by its
+     TITLE, which the emitter of `rfc` does already; the pronunciation
+     of a name read from `X-PHONETIC-*`, which `rfc` now writes with an
+     ALTID of its own and reads back without one.
+   - to checkpoints 3 and 4: an entry a phone profile alters so that it
+     pairs with nothing (a later `birth` written as a labelled date)
+     is one removed and one added to `diffCards`. The helper of the
+     round trips (`expectRoundTrip`) reads the two itself; the
+     `diffCardSets` of the device run will show both.
+   - to checkpoint 5: what the cold review left (decisions.md of the
+     day, "Left as they are"): a kept entry or a kept parameter the
+     import would read, in a Card written by hand; the two shapes the
+     fuzz leaves out and its seed; a line an emitter writes that the
+     writer refuses, whose group then ties less than the export
+     counted; and the round-trip helper, which an issue at the pointer
+     of an entry excuses too much.
+   - settled with the user on 2026-12-17 (decisions.md): `diffCards`
+     reads the components of a Name or of an Address that states no
+     order as a set and a Title of no `kind` as a `title`, so the
+     export says neither; a Card nothing names has an empty derived
+     FN; N and ADR are written in the components of RFC 6350 where a
+     Card needs no more.
 3. **`android`.** The vendor tables as rows that name both sides, the
    emitters of the phone, the phonetic names both ways, the file of
    the device run. Exit: the promise above on every Android fixture,

@@ -221,6 +221,25 @@ export function isImpliedType(name: string, value: unknown, types: ObjectTypes):
 	return name === "@type" && value === types[0];
 }
 
+/** What RFC 9553 reads a property as when an object has none: stated or not, it says the same. */
+const DEFAULTS: Readonly<Partial<Record<ObjectType, Readonly<Record<string, unknown>>>>> = {
+	Title: { kind: "title" },
+};
+
+/** The properties an object of these types has a default for, with the value of each. */
+export function defaultsOf(types: ObjectTypes): Readonly<Record<string, unknown>> {
+	return DEFAULTS[types[0]] ?? {};
+}
+
+/**
+ * Whether a list an object holds is read as a set: the components of a Name or of an Address
+ * that states no order (RFC 9553 2.2.1.2), which a file gives back in the order of its own.
+ */
+export function isUnordered(holder: Readonly<Record<string, unknown>>, name: string): boolean {
+	const { isOrdered } = holder;
+	return name === "components" && isOrdered !== true;
+}
+
 /** What the table says a property holds; undefined for one it does not list. */
 export function shapeOf(shapes: Properties, name: string): Shape | undefined {
 	// Own only: every table inherits a `constructor`.

@@ -1,9 +1,29 @@
-import { type Card, cardDisplayName, componentsName, nameLine } from "@vcards-io/jscontact";
+import { type Card, componentsName, displayLine, nameLine } from "@vcards-io/jscontact";
 import { HANDLERS } from "../handlers.js";
+import { addresses } from "./addresses.js";
+import { anniversaries } from "./anniversaries.js";
 import { created, keywords, kind, language, members, prodId, uid, updated } from "./card-values.js";
 import type { Emitter } from "./context.js";
+import {
+	calendars,
+	cryptoKeys,
+	directories,
+	emails,
+	links,
+	media,
+	nicknames,
+	notes,
+	onlineServices,
+	organizations,
+	personalInfo,
+	phones,
+	preferredLanguages,
+	relatedTo,
+	schedulingAddresses,
+	speakToAs,
+} from "./entries.js";
 import { keptProperties } from "./jcard.js";
-import { fullName } from "./names.js";
+import { fullName, name } from "./names.js";
 
 /** The profiles, the first target first. */
 export const EXPORT_PROFILES = ["android", "apple", "rfc"] as const;
@@ -25,7 +45,7 @@ function phone(derive: (card: Card) => string | undefined): Profile {
 	return {
 		version: "3.0",
 		emitters: [
-			fullName(derive, false),
+			fullName(derive),
 			keywords,
 			uid,
 			updated,
@@ -43,29 +63,35 @@ export const PROFILES: Readonly<Record<ExportProfile, Profile>> = {
 	rfc: {
 		version: "4.0",
 		emitters: [
-			fullName(cardDisplayName, true),
+			// What a contact list would show, and nothing where it would show a placeholder.
+			name(displayLine),
+			nicknames,
+			speakToAs,
+			organizations,
+			phones,
+			emails,
+			addresses,
+			links,
+			onlineServices,
+			preferredLanguages,
+			calendars,
+			schedulingAddresses,
+			anniversaries,
+			relatedTo,
+			personalInfo,
+			notes,
 			keywords,
 			kind,
 			members,
 			language,
+			directories,
 			uid,
 			created,
 			updated,
 			prodId,
-			keptProperties(
-				"4.0",
-				pending(
-					"FN",
-					"CATEGORIES",
-					"KIND",
-					"MEMBER",
-					"LANGUAGE",
-					"UID",
-					"CREATED",
-					"REV",
-					"PRODID",
-				),
-			),
+			cryptoKeys,
+			media,
+			keptProperties("4.0", new Set()),
 		],
 	},
 };

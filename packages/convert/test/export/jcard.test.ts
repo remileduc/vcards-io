@@ -2,9 +2,9 @@ import type { JCardProp } from "@vcards-io/jscontact";
 import { serializeVCards, type VProperty } from "@vcards-io/vcard";
 import { describe, expect, test } from "vitest";
 import { fromJCardProp } from "../../src/export/jcard.js";
-import { exportVCards } from "../../src/index.js";
-import { cardOf, contentLines, said, written } from "../helpers/export.js";
-import { vCardPropsOf } from "../helpers/fixtures.js";
+import { exportVCards, importVCards } from "../../src/index.js";
+import { cardOf, contentLines, expectRoundTrip, said, written } from "../helpers/export.js";
+import { vCardPropsOf, vcard } from "../helpers/fixtures.js";
 
 /** The lines the entries of `vCardProps` are written as, in 4.0. */
 function linesOf(entries: JCardProp[]): string[] {
@@ -276,7 +276,7 @@ describe("the entries of a Card", () => {
 		];
 		expect(written({ vCardProps }, "rfc")).toEqual({
 			lines: [
-				"FN;DERIVED=TRUE:(no name)",
+				"FN;DERIVED=TRUE:",
 				"X-FOO;VALUE=timestamp:20240101T100000Z",
 				"X-FOO;VALUE=date-and-or-time:20240101T100000Z",
 			],
@@ -321,7 +321,7 @@ describe("the entries of a Card", () => {
 		];
 		expect(written({ vCardProps }, "rfc")).toEqual({
 			lines: [
-				"FN;DERIVED=TRUE:(no name)",
+				"FN;DERIVED=TRUE:",
 				"X-FOO;ALTID=1;LANGUAGE=fr:un",
 				"X-FOO;ALTID=1;LANGUAGE=en:one",
 				"X-BAR;LANGUAGE=en:kept",
@@ -342,5 +342,110 @@ describe("the entries of a Card", () => {
 				})),
 			);
 		}
+	});
+});
+
+describe("a kept property the import would read otherwise the second time", () => {
+	test("a text kept raw that 4.0 would type as a URI is said to be a text, and stays kept", () => {
+		// The PHOTO of a 2.1 card that is no base64: 4.0 would read any text there as a URI.
+		const vCardProps: JCardProp[] = [["photo", { type: "mime" }, "unknown", "<<part3@host>"]];
+		const { lines, issues } = written({ vCardProps }, "rfc");
+		expect(lines.slice(1)).toEqual(["PHOTO;VALUE=text;TYPE=mime:<<part3@host>"]);
+		expect(said(issues)).toEqual([
+			{ severity: "info", code: "export-altered", path: "/vCardProps/0" },
+		]);
+		expect(
+			importVCards(exportVCards([cardOf({ vCardProps })], { profile: "rfc" }).text).cards,
+		).toEqual([cardOf({ vCardProps: [["photo", { type: "mime" }, "text", "<<part3@host>"]] })]);
+	});
+
+	test("one a reader types only when it reads as its type is written as it is", () => {
+		const vCardProps: JCardProp[] = [["bday", {}, "unknown", "soon"]];
+		expect(written({ vCardProps }, "rfc")).toEqual({
+			lines: ["FN;DERIVED=TRUE:", "BDAY:soon"],
+			issues: [],
+		});
+	});
+
+	test("a second UID, FN or N of a file is said when the Card has none of its own to stand first", () => {
+		const vCardProps: JCardProp[] = [
+			["uid", {}, "text", "second"],
+			["n", {}, "text", ["Doe", "Jane", "", "", "", "", ""]],
+			["kind", {}, "text", "no kind"],
+		];
+		const altered = (index: number) => ({
+			severity: "info",
+			code: "export-altered",
+			path: `/vCardProps/${index}`,
+		});
+		expect(said(written({ vCardProps }, "rfc").issues)).toEqual([altered(0), altered(1)]);
+		const own = {
+			uid: "first",
+			name: { components: [{ kind: "given", value: "A" }] },
+		} as const;
+		expect(
+			written({ ...own, name: { components: [...own.name.components] }, vCardProps }, "rfc")
+				.issues,
+		).toEqual([]);
+	});
+
+	test("a kept FN is read where the FN of the Card is a derived one, which the import skips", () => {
+		const vCardProps: JCardProp[] = [["fn", {}, "text", "Kept Name"]];
+		const altered = { severity: "info", code: "export-altered", path: "/vCardProps/0" };
+		expect(said(written({ vCardProps }, "rfc").issues)).toEqual([altered]);
+		expect(written({ name: { full: "Own" }, vCardProps }, "rfc").issues).toEqual([]);
+	});
+
+	test("a kept member of an ALTID set of keywords stays one: the line of the Card is its base again", () => {
+		const { cards } = importVCards(
+			vcard(
+				"FN:A",
+				"CATEGORIES;ALTID=1:work,friends",
+				"CATEGORIES;ALTID=1;LANGUAGE=fr:travail",
+			),
+		);
+		expect(cards[0]?.vCardProps).toHaveLength(1);
+		const { text, issues } = exportVCards(cards, { profile: "rfc" });
+		expect(contentLines(text).slice(1)).toEqual([
+			"CATEGORIES;ALTID=1:work,friends",
+			"CATEGORIES;ALTID=1;LANGUAGE=fr:travail",
+		]);
+		expect(issues).toEqual([]);
+		expect(importVCards(text).cards).toEqual(cards);
+	});
+
+	test("without a line of the Card to stand first, it reads back as a value: said", () => {
+		const vCardProps: JCardProp[] = [
+			["categories", { altid: "1", language: "fr" }, "text", "travail"],
+		];
+		expect(said(written({ vCardProps }, "rfc").issues)).toEqual([
+			{ severity: "info", code: "export-altered", path: "/vCardProps/0" },
+		]);
+	});
+
+	test("the message says what the entry reads back as", () => {
+		const [issue] = written({ vCardProps: [["uid", {}, "text", "second"]] }, "rfc").issues;
+		expect(issue?.message).toBe(
+			"The vCardProps entry UID reads back as a value of the Card, which has none of its own",
+		);
+	});
+
+	test("a kept picture, sound or key goes last with those of the Card, and after them", () => {
+		const vCardProps: JCardProp[] = [
+			["photo", { altid: "1", language: "fr" }, "uri", "https://a.example/fr.png"],
+			["x-a", {}, "unknown", "b"],
+			["key", {}, "text", "no key"],
+		];
+		const media = {
+			m1: { kind: "photo", uri: "https://a.example/en.png", vCardParams: { altid: "1" } },
+		} as const;
+		expect(written({ media, vCardProps }, "rfc").lines.slice(1)).toEqual([
+			"X-A:b",
+			"KEY;VALUE=text:no key",
+			"PHOTO;ALTID=1:https://a.example/en.png",
+			"PHOTO;ALTID=1;LANGUAGE=fr:https://a.example/fr.png",
+		]);
+		// So the one the Card took is still the first of its set, and the other still kept.
+		expectRoundTrip([cardOf({ media, vCardProps })]);
 	});
 });

@@ -3,11 +3,12 @@
 import type { Name, NameComponent, NameComponentKind } from "@vcards-io/jscontact";
 import type { VProperty } from "@vcards-io/vcard";
 import type { Handler } from "./context.js";
-import { defined, ParamReader, sortKeys } from "./params.js";
+import { defined, sortKeys } from "./params.js";
 import {
 	type Components,
 	componentsFrom,
 	isPronunciationOf,
+	paramsOf,
 	position,
 	pronunciationOf,
 	type Shape,
@@ -16,7 +17,7 @@ import {
 } from "./phonetics.js";
 
 /** The kind of each component of N, in the order of RFC 9554 2.2. */
-const NAME_KINDS = [
+export const NAME_KINDS = [
 	"surname",
 	"given",
 	"given2",
@@ -30,7 +31,7 @@ const NAME_KINDS = [
  * RFC 9554 2.2: a secondary surname is written among the family names too, and a generation
  * among the suffixes, for the readers that know five components. It is read where it is said best.
  */
-const REPEATED_IN: ReadonlyMap<number, number> = new Map([
+export const REPEATED_IN: ReadonlyMap<number, number> = new Map([
 	[0, 5],
 	[4, 6],
 ]);
@@ -84,7 +85,7 @@ const name: Handler = (p, ctx) => {
 	if (p !== picked) return isPronunciationOf(picked, p, NAME, ctx);
 	const pronunciation = pronunciationOf(p, NAME, ctx);
 	const components: NameComponent[] = componentsFrom(slotsOf(p, NAME) ?? [], pronunciation);
-	const params = new ParamReader(p);
+	const params = paramsOf(p, pronunciation, ctx);
 	const sortAs = params.takeList("SORT-AS", (keys) => sortAsOf(keys, components));
 	// FN may have made the Name already: `isOrdered` stays unset, JSCOMPS not being read.
 	ctx.card.name ??= {};

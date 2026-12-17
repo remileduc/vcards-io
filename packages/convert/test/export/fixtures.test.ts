@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
-import { type Card, diffCards, jsonPointer, validateCard } from "@vcards-io/jscontact";
+import { type Card, validateCard } from "@vcards-io/jscontact";
 import { describe, expect, test } from "vitest";
 import { EXPORT_PROFILES, exportVCards, importVCards } from "../../src/index.js";
-import { pointers } from "../helpers/export.js";
+import { expectRoundTrip } from "../helpers/export.js";
 import { vcardFixtures as files, readFigures, fixtureRoot as root } from "../helpers/fixtures.js";
 
 // What stops a line from being written, per fixture and in every profile. A fixture not listed
@@ -11,26 +11,6 @@ const EXPECTED_ERRORS: Record<string, string[]> = {
 	// `\nArbitrary_String: Another custom field`, a name no line holds: the writer leaves it out.
 	"google/cozy-google-full.vcf": ["property-not-written"],
 };
-
-/**
- * A Card written through rfc and read again: no change but under the pointers the export said
- * something of, each of which names a value the Card has, so that it hides no other change.
- */
-function expectRoundTrip(cards: readonly Card[]): void {
-	const { text, issues } = exportVCards(cards, { profile: "rfc" });
-	const again = importVCards(text).cards;
-	expect(again).toHaveLength(cards.length);
-	for (const [index, card] of cards.entries()) {
-		const ignore = pointers(issues, index);
-		expect(
-			ignore.filter((path) => jsonPointer.get(card, path) === undefined),
-			`card ${index}: pointers to nothing`,
-		).toEqual([]);
-		expect(diffCards(card, again[index] ?? { ...card }, { ignore }), `card ${index}`).toEqual(
-			[],
-		);
-	}
-}
 
 describe("every vCard fixture exports through every profile", () => {
 	const imported = new Map(

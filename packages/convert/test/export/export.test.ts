@@ -26,7 +26,7 @@ describe("exportVCards", () => {
 				"END:VCARD",
 				"BEGIN:VCARD",
 				"VERSION:4.0",
-				"FN;DERIVED=TRUE:(no name)",
+				"FN;DERIVED=TRUE:",
 				"UID;VALUE=text:second",
 				"END:VCARD",
 				"",

@@ -14,8 +14,15 @@ describe("places", () => {
 		const ctx = contextOf();
 		for (const place of PLACES.toReversed()) ctx.add(place, `/${place}`, text(place));
 		const { properties, paths } = ctx.close();
-		expect(properties.map((p) => p.name)).toEqual([...PLACES]);
-		expect(paths).toEqual(PLACES.map((place) => `/${place}`));
+		// The order of "Human-readable output rules", written out: a place moved is a decision.
+		const order = [
+			...["FN", "N", "NICKNAME", "GRAMGENDER", "ORG", "TEL", "EMAIL", "ADR", "URL", "IMPP"],
+			...["LANG", "CALURI", "BDAY", "RELATED", "EXPERTISE", "NOTE", "CATEGORIES", "KIND"],
+			...["MEMBER", "LANGUAGE", "SOURCE", "UID", "CREATED", "REV", "PRODID", "X", "KEY"],
+			...["LOGO", "SOUND", "PHOTO"],
+		];
+		expect(properties.map((p) => p.name)).toEqual(order);
+		expect(paths).toEqual(order.map((place) => `/${place}`));
 	});
 
 	test("a place keeps what it was given in the order it came, each with its pointer", () => {
@@ -43,7 +50,8 @@ describe("places", () => {
 
 	test("the readable order ends on the photo, after what was kept as it came", () => {
 		expect(PLACES.slice(0, 2)).toEqual(["FN", "N"]);
-		expect(PLACES.slice(-2)).toEqual(["X", "PHOTO"]);
+		// A key, a logo and a sound may be a block of base64 as well: they follow what was kept.
+		expect(PLACES.slice(-5)).toEqual(["X", "KEY", "LOGO", "SOUND", "PHOTO"]);
 		expect(new Set(PLACES).size).toBe(PLACES.length);
 	});
 });

@@ -1,5 +1,11 @@
-import type { Card } from "@vcards-io/jscontact";
-import { type ConvertIssue, type ExportProfile, exportVCards } from "../../src/index.js";
+import { type Card, diffCards, jsonEqual, jsonPointer } from "@vcards-io/jscontact";
+import { expect } from "vitest";
+import {
+	type ConvertIssue,
+	type ExportProfile,
+	exportVCards,
+	importVCards,
+} from "../../src/index.js";
 import { CARD } from "./fixtures.js";
 
 /** A Card of the members given. */
@@ -34,4 +40,61 @@ export function pointers(issues: readonly ConvertIssue[], card: number): string[
 	return issues.flatMap((issue) =>
 		issue.card === card && issue.path !== undefined ? [issue.path] : [],
 	);
+}
+
+type Members = Record<string, unknown>;
+
+function isRecord(value: unknown): value is Members {
+	return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * The pointers under `base` where one JSON value differs from another: the members of two
+ * objects one by one, any other value whole. No object is an empty one, as the diff has it.
+ */
+function differences(a: unknown, b: unknown, base: string): string[] {
+	const [before, after] = [a ?? (isRecord(b) ? {} : a), b ?? (isRecord(a) ? {} : b)];
+	if (!isRecord(before) || !isRecord(after)) return jsonEqual(before, after) ? [] : [base];
+	const members = new Set([...Object.keys(before), ...Object.keys(after)]);
+	return [...members]
+		.filter((member) => member !== "@type")
+		.flatMap((member) =>
+			differences(before[member], after[member], `${base}/${jsonPointer.escape(member)}`),
+		);
+}
+
+const mapOf = (path: string) => path.slice(0, path.lastIndexOf("/"));
+
+/**
+ * A Card written through rfc and read again: no change but under the pointers the export said
+ * something of, each of which names a value the Card has, so that it hides no other change.
+ */
+export function expectRoundTrip(cards: readonly Card[]): void {
+	const { text, issues } = exportVCards(cards, { profile: "rfc" });
+	const again = importVCards(text).cards;
+	expect(again).toHaveLength(cards.length);
+	for (const [index, card] of cards.entries()) {
+		const ignore = pointers(issues, index);
+		expect(
+			ignore.filter((path) => jsonPointer.get(card, path) === undefined),
+			`card ${index}: pointers to nothing`,
+		).toEqual([]);
+		const isSaid = (path: string) =>
+			ignore.some((pointer) => path === pointer || path.startsWith(`${pointer}/`));
+		const changes = diffCards(card, again[index] ?? { ...card }, { ignore: [] });
+		const removed = changes.filter(({ op }) => op === "remove");
+		const unsaid = new Set(changes.filter(({ path }) => !isSaid(path)));
+		for (const added of [...unsaid].filter(({ op }) => op === "add")) {
+			const at = removed.findIndex(
+				({ path, before }) =>
+					mapOf(path) === mapOf(added.path) &&
+					differences(before, added.after, path).every(isSaid),
+			);
+			const [gone] = at === -1 ? [] : removed.splice(at, 1);
+			if (gone === undefined) continue;
+			unsaid.delete(added);
+			unsaid.delete(gone);
+		}
+		expect([...unsaid], `card ${index}`).toEqual([]);
+	}
 }

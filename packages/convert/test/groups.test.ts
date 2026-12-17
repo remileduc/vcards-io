@@ -13,6 +13,19 @@ describe("the group of a converted property", () => {
 		});
 	});
 
+	test("is not kept for a property that says it is derived, which is not read at all", () => {
+		// Neither as one more of the group, nor as the label that would make two of them.
+		expect(cardOf("item1.TEL:1", "item1.NOTE;DERIVED=TRUE:a").phones).toEqual({
+			tel1: { number: "1" },
+		});
+		const labelled = cardOf(
+			"item1.TEL:1",
+			"item1.X-ABLabel:Boat",
+			"item1.X-FOO;DERIVED=TRUE:a",
+		);
+		expect(labelled.phones).toEqual({ tel1: { number: "1", label: "Boat" } });
+	});
+
 	test("is kept on each object when two converted properties share it", () => {
 		expect(cardOf("item1.TEL:1", "item1.NOTE:Not after 9 pm", "item2.TEL:2")).toEqual({
 			...CARD,

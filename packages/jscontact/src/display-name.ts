@@ -20,11 +20,15 @@ const NO_PREF = Number.MAX_VALUE;
  * nickname, an organization, a job title, a phone number, an email address, "(no name)".
  */
 export function cardDisplayName(card: Card): string {
+	return displayLine(card) ?? "(no name)";
+}
+
+/** The line without its placeholder: undefined for a Card that has nothing to show. */
+export function displayLine(card: Card): string | undefined {
 	return (
 		nameLine(card) ??
 		firstText(byPreference(card.phones).map((phone) => phone.number)) ??
-		firstText(byPreference(card.emails).map((email) => email.address)) ??
-		"(no name)"
+		firstText(byPreference(card.emails).map((email) => email.address))
 	);
 }
 

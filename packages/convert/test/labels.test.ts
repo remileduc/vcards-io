@@ -7,7 +7,7 @@ import {
 } from "@vcards-io/jscontact";
 import { describe, expect, test } from "vitest";
 import { importVCards } from "../src/index.js";
-import { CARD, cardOf } from "./helpers/fixtures.js";
+import { CARD, cardOf, vcard } from "./helpers/fixtures.js";
 
 const GROUP = { vCardParams: { group: "item1" } };
 
@@ -152,6 +152,18 @@ describe("X-ABLabel", () => {
 		const two = cardOf("item1.TEL:1", "item1.X-ABLabel:Boat", "item1.X-ABLabel:Ship");
 		expect(two.phones).toEqual({ tel1: { number: "1", ...GROUP } });
 		expect(two.vCardProps).toHaveLength(2);
+	});
+
+	test("is read when the Card keeps none of its parameters: what it said besides is lost, and said", () => {
+		const { cards, issues } = importVCards(
+			vcard("FN:A", "item1.TEL:1", "item1.X-ABLabel;GROUP=g;__PROTO__=1:Boat"),
+		);
+		expect(cards[0]?.phones).toEqual({ tel1: { number: "1", label: "Boat" } });
+		expect(cards[0]?.vCardProps).toBeUndefined();
+		expect(issues.map(({ severity, code }) => [severity, code])).toEqual([
+			["warning", "parameter-dropped"],
+			["warning", "parameter-dropped"],
+		]);
 	});
 
 	test("is not read when its copies would weigh more than any label does", () => {

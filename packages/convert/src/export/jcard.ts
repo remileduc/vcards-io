@@ -12,8 +12,9 @@ import {
 	type VProperty,
 	type VValue,
 } from "@vcards-io/vcard";
+import { vcardToJSContact } from "../to-jscontact.js";
 import { isEmptyValue } from "../values.js";
-import type { Emitter } from "./context.js";
+import type { Emitter, ExportContext, Place } from "./context.js";
 import { fromJCardParams } from "./params.js";
 
 /**
@@ -99,11 +100,55 @@ function readsBack({ name, value }: VProperty, version: VCardVersion): boolean {
 	return value.kind === read || (value.kind === "text" && read === "text-list");
 }
 
+/** The properties that hold a picture, a sound or a key: a kept one goes last with them. */
+const LAST: ReadonlyMap<string, Place> = new Map([
+	["KEY", "KEY"],
+	["LOGO", "LOGO"],
+	["SOUND", "SOUND"],
+	["PHOTO", "PHOTO"],
+]);
+
+/** The properties the Card holds one value of: the first of a file is read, a later one kept. */
+const SINGLE: ReadonlySet<string> = new Set([
+	...["UID", "KIND", "PRODID", "CREATED", "REV", "LANGUAGE", "FN", "GRAMGENDER", "N"],
+]);
+
+/**
+ * Whether the reader of `version` makes a typed value of any text under a property: a URI or
+ * a text, where a date or a number is typed only when it reads as one.
+ */
+function typesAnyText(name: string, version: VCardVersion): boolean {
+	const known = nearestValueKind(name, version);
+	return known === "uri" || (known !== undefined && TEXT_FAMILY.has(known));
+}
+
+/**
+ * The properties whose values the Card holds as one set, with no parameter of theirs: the
+ * base of an ALTID set loses its ALTID, and the member kept beside it would be read alone.
+ */
+const SETS: ReadonlySet<string> = new Set(["CATEGORIES", "MEMBER"]);
+
+/** The ALTID of a kept member of such a set; undefined for any other property. */
+function setOf(kept: VProperty): string | undefined {
+	const [altId, ...others] = kept.params.get("ALTID") ?? [];
+	return SETS.has(kept.name) && others.length === 0 ? altId : undefined;
+}
+
+/**
+ * Whether the import would read a kept property as the Card's own value: one of `SINGLE` that
+ * a handler takes, in a file where no property of its name is read before it.
+ */
+function isReadAsOwn(kept: VProperty, ctx: ExportContext): boolean {
+	if (!SINGLE.has(kept.name) || ctx.holds(kept.name)) return false;
+	const alone = vcardToJSContact({ version: "4.0", properties: [kept] });
+	return alone.card.vCardProps === undefined;
+}
+
 /**
  * Writes `vCardProps` back, where the canonical order puts the `X-` properties. A property
  * whose emitter is `pending` waits with it: read without the one the Card took, it takes its place.
  */
-export function keptProperties(version: VCardVersion, pending: ReadonlySet<string>): Emitter {
+export function keptProperties(version: "3.0" | "4.0", pending: ReadonlySet<string>): Emitter {
 	return {
 		members: ["vCardProps"],
 		emit(card, ctx) {
@@ -127,12 +172,33 @@ export function keptProperties(version: VCardVersion, pending: ReadonlySet<strin
 					ctx.report("info", "not-exported", message, path);
 					continue;
 				}
-				if (!readsBack(kept, version)) {
+				// A text the reader of another version could not type, which this one would: as a
+				// URI, a handler would read it. Said to be a text, it stays where it is.
+				const isRetyped =
+					kept.value.kind === "unknown" &&
+					!kept.params.has("VALUE") &&
+					typesAnyText(kept.name, version);
+				if (isRetyped) kept.params.set("VALUE", ["text"]);
+				if (isRetyped || !readsBack(kept, version)) {
 					// No file gives such an entry: a Card written by hand, or by another tool.
 					const message = `${excerpt(kept.name)} is written as held, in a shape or a type its reader takes for another: it reads back otherwise`;
 					ctx.report("info", "export-altered", message, path);
 				}
-				ctx.add("X", path, kept);
+				if (isReadAsOwn(kept, ctx)) {
+					// A Card edited to have none of its own, or written by hand: no import makes it.
+					const message = `The vCardProps entry ${kept.name} reads back as a value of the Card, which has none of its own`;
+					ctx.report("info", "export-altered", message, path);
+				}
+				// The property of the Card takes the ALTID back, and is the base of the set again.
+				const altId = setOf(kept);
+				if (altId !== undefined && !ctx.lendAltId(kept.name, altId)) {
+					const message = `The vCardProps entry ${kept.name} reads back as a value of the Card: nothing of the Card stands first in its ALTID set`;
+					ctx.report("info", "export-altered", message, path);
+				}
+				// A line the writer leaves out ties nothing: asked of the few that are in a group.
+				const tie = kept.group !== null && ctx.isRefused(kept) ? "none" : "member";
+				// After those of the Card, so that the first of an ALTID set is still the first.
+				ctx.add(LAST.get(kept.name) ?? "X", path, kept, tie);
 			}
 		},
 	};

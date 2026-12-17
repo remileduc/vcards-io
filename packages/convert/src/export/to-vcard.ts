@@ -42,7 +42,7 @@ export function emitCard(
 	profile: Profile,
 	options: ExportOptions,
 ): Emitted & { issues: ConvertIssue[] } {
-	const ctx = new ExportContext(card, options.profile, options.prodId);
+	const ctx = new ExportContext(card, options.profile, options.prodId, profile.version);
 	if (card.version !== READ_AS) {
 		const message = `The version ${excerpt(card.version)} of the Card is not written: a file is read as a Card of version ${READ_AS}`;
 		ctx.report("info", "not-exported", message, "/version");

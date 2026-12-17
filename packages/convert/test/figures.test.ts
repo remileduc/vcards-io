@@ -49,7 +49,7 @@ const OWN: Record<string, Card> = {
 			],
 			phoneticSystem: "jyut",
 			phoneticScript: "Latn",
-			vCardParams: { altid: "1", language: "zh-Hant" },
+			vCardParams: { language: "zh-Hant" },
 		},
 	},
 	// A PROP-ID is no Id here: it stays a parameter (2026-12-02).

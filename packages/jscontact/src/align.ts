@@ -27,11 +27,13 @@ const { date: DATE } = PROPERTIES.Anniversary;
 
 /** The identity of an entry of each Id map: the table of docs/plan.md, "Aligning the entries". */
 const IDENTITIES: { readonly [C in IdCollection]: Identity<Entry<C>> } = {
-	addresses: ({ components = [], full }) => {
+	addresses: ({ components = [], full, isOrdered }) => {
 		const values = components
 			.filter(({ kind }) => kind !== "separator")
 			.map(({ value }) => textKey(value))
 			.filter((value) => value !== "");
+		// As the diff reads them: a set, where the Address states no order.
+		if (isOrdered !== true) values.sort();
 		if (values.length > 0) return parts("components", ...values);
 		return textKey(full) === "" ? undefined : parts("full", textKey(full));
 	},

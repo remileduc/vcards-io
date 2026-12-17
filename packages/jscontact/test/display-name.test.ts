@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { type Card, cardDisplayName, type Name } from "../src/index.js";
+import { type Card, cardDisplayName, displayLine, type Name } from "../src/index.js";
 import { readFixture } from "./helpers/fixtures.js";
 
 const figures = readFixture<Record<string, Card>>("rfc9553-figures.json");
@@ -173,5 +173,16 @@ describe("cardDisplayName", () => {
 			cardDisplayName(card({ name: { components: [] }, organizations: {}, phones: {} })),
 		).toBe("(no name)");
 		expect(cardDisplayName(card({ notes: { n1: { note: "Johnny" } } }))).toBe("(no name)");
+	});
+});
+
+describe("displayLine", () => {
+	test("is the line without its placeholder: undefined for a Card that shows nothing", () => {
+		expect(displayLine(card({}))).toBeUndefined();
+		expect(displayLine(card({ notes: { n1: { note: "Johnny" } } }))).toBeUndefined();
+		expect(displayLine(card({ phones: { p1: { number: "+1 555 0100" } } }))).toBe(
+			"+1 555 0100",
+		);
+		expect(displayLine(card({ name: { full: "(no name)" } }))).toBe("(no name)");
 	});
 });

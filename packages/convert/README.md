@@ -9,11 +9,14 @@ no dependency but its two siblings. Part of
 specification is `docs/plan.md` at the repository root.
 
 The other direction, JSContact to vCard with the `android`, `apple` and
-`rfc` export profiles, is being built (milestone 5). `exportVCards` and
-`jscontactToVCard` are there and write a file that reads, but of a Card
-they only write the name it shows, its keywords, its record (`uid`,
-`updated` and the like) and `vCardProps` so far: every other part is
-left out and reported (`not-exported`). Not for use yet.
+`rfc` export profiles, is being built (milestone 5). The `rfc` profile
+is written: `exportVCards(cards, { profile: "rfc" })` gives a vCard 4.0
+file that holds a Card whole, RFC 9555 read the other way, and says
+what it could not write, each issue with the JSON Pointer of the value.
+The two phone profiles are next: so far they only write the name a Card
+shows, its keywords, its record (`uid`, `updated` and the like) and
+`vCardProps`, and report every other part as left out (`not-exported`).
+Not for use yet.
 
 Install
 -------

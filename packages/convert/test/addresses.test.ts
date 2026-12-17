@@ -212,6 +212,25 @@ describe("TZ", () => {
 	});
 });
 
+describe("TZ of an older card, where the value is an offset", () => {
+	const older = (version: string, line: string) =>
+		importVCards(["BEGIN:VCARD", `VERSION:${version}`, line, "END:VCARD", ""].join("\r\n"));
+
+	test.each(["2.1", "3.0"])("a name of the database is read all the same, in %s", (version) => {
+		const { cards, issues } = older(version, "TZ:Europe/Paris");
+		expect(cards[0]?.addresses).toEqual({ adr1: { timeZone: "Europe/Paris" } });
+		expect(cards[0]?.vCardProps).toBeUndefined();
+		// The reader says it is no offset; the converter has nothing to add.
+		expect(issues.map((issue) => issue.code)).toEqual(["invalid-value"]);
+	});
+
+	test("what is neither is kept as it is", () => {
+		const { cards } = older("3.0", "TZ:Raleigh; North America");
+		expect(cards[0]?.addresses).toBeUndefined();
+		expect(cards[0]?.vCardProps).toEqual([["tz", {}, "unknown", "Raleigh; North America"]]);
+	});
+});
+
 describe("GEO", () => {
 	test("is the coordinates of an Address when it is a geo: URI", () => {
 		expect(cardOf("GEO:geo:37.386013,-122.082932").addresses).toEqual({

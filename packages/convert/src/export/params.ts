@@ -31,3 +31,68 @@ export function fromJCardParams(source: VCardParams): ModelParams {
 	}
 	return { group, params };
 }
+
+const TYPE = "TYPE";
+
+/**
+ * The parameters of one property while its emitter writes them, `ParamReader` the other way:
+ * those the emitter sets come first, then what the object kept in `vCardParams`.
+ */
+export class ParamWriter {
+	/** The group of the property: the one the object kept, until its emitter gives another. */
+	group: string | null;
+	/** The group the object kept in `vCardParams`. */
+	readonly keptGroup: string | null;
+	private readonly kept: VParams;
+	private readonly own: VParams = new Map();
+
+	constructor(private readonly source: VCardParams = {}) {
+		({ group: this.group, params: this.kept } = fromJCardParams(source));
+		this.keptGroup = this.group;
+	}
+
+	/** The value the object kept of a parameter, when it has exactly one. */
+	keptValue(name: string): string | undefined {
+		const [only, ...others] = this.kept.get(name) ?? [];
+		return others.length === 0 ? only : undefined;
+	}
+
+	/** The values the object kept of a parameter. */
+	keptValues(name: string): readonly string[] | undefined {
+		return this.kept.get(name);
+	}
+
+	/** Leaves out a parameter the object kept: the emitter says why. */
+	drop(name: string): void {
+		this.kept.delete(name);
+	}
+
+	/** Sets a parameter of the emitter's own; nothing for no value. */
+	set(name: string, ...values: readonly (string | undefined)[]): void {
+		const said = values.filter((value) => value !== undefined);
+		if (said.length > 0) this.own.set(name, said);
+	}
+
+	/** Words of TYPE: those of the emitter stand before the ones the object kept. */
+	addTypes(words: readonly string[]): void {
+		if (words.length > 0) this.own.set(TYPE, [...(this.own.get(TYPE) ?? []), ...words]);
+	}
+
+	/** The keys of `vCardParams` that give way to a parameter the emitter sets itself. */
+	get overridden(): string[] {
+		return Object.keys(this.source).filter((key) => {
+			const name = key.toUpperCase();
+			return name !== TYPE && key !== GROUP && this.own.has(name);
+		});
+	}
+
+	/** The parameters as the model holds them. */
+	build(): VParams {
+		const params: VParams = new Map(this.own);
+		for (const [name, values] of this.kept) {
+			if (name === TYPE) params.set(TYPE, [...(params.get(TYPE) ?? []), ...values]);
+			else if (!params.has(name)) params.set(name, values);
+		}
+		return params;
+	}
+}

@@ -2,7 +2,7 @@
 // conflict for each single value they do not agree on. docs/plan.md, "Match, diff, merge".
 
 import { alignCards, RECORD } from "./align.js";
-import { canonical } from "./canonical.js";
+import { canonical, canonicalMember } from "./canonical.js";
 import { type Change, diffSingle } from "./diff.js";
 import type { CardIssue } from "./issues.js";
 import { cloneJson, define, escapeToken, isRecord, member } from "./json.js";
@@ -11,6 +11,7 @@ import {
 	heldNames,
 	isImpliedType,
 	isMap,
+	isUnordered,
 	type ObjectTypes,
 	PROPERTIES,
 	type Shape,
@@ -91,11 +92,13 @@ function mergeObject(
 function isSplit(mine: Side, theirs: Side, types: ObjectTypes): boolean {
 	const { components } = PROPERTIES[typeOf(mine, types)];
 	const [ours, other] = [member(mine, "components"), member(theirs, "components")];
+	if (components === undefined || ours === undefined || other === undefined) return false;
+	// Read as the diff reads them: a set where neither side states an order, a list otherwise.
+	if (!isUnordered(mine, "components") || !isUnordered(theirs, "components")) {
+		return canonical(ours, components) !== canonical(other, components);
+	}
 	return (
-		components !== undefined &&
-		ours !== undefined &&
-		other !== undefined &&
-		canonical(ours, components) !== canonical(other, components)
+		canonicalMember(mine, "components", types) !== canonicalMember(theirs, "components", types)
 	);
 }
 
@@ -122,6 +125,8 @@ function mergeValue(
 		!isSplit(mine, theirs, shape.object)
 	) {
 		mergeObject(mine, theirs, shape.object, path, merge);
+	} else if (name === "components" && shape !== undefined) {
+		// Those of a Name or an Address, which `isSplit` let through: they hold the same.
 	} else if (canonical(mine, shape) !== canonical(theirs, shape)) {
 		// A list is one value, and so is a split Name: half of each side is a name nobody wrote.
 		settle(ours, name, theirs, path, merge);

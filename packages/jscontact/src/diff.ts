@@ -6,9 +6,11 @@ import { canonical } from "./canonical.js";
 import { escapeToken, isRecord, jsonEqual, member } from "./json.js";
 import { pairFirst } from "./keys.js";
 import {
+	defaultsOf,
 	heldNames,
 	isImpliedType,
 	isMap,
+	isUnordered,
 	type ObjectTypes,
 	PROPERTIES,
 	type Shape,
@@ -107,13 +109,34 @@ function diffEntry(
 function diffObject(a: Side, b: Side, types: ObjectTypes, path: string, changes: Change[]): void {
 	// One type for both: entries are paired with their date, the one object of several types.
 	const shapes = PROPERTIES[typeOf(a, types)];
+	const defaults = defaultsOf(types);
 	for (const name of heldNames(shapes, a, b)) {
 		const read = (side: Side): unknown => {
-			const value = member(side, name);
+			// A property left to its default says what the default says.
+			const value = member(side, name) ?? member(defaults, name);
 			return isImpliedType(name, value, types) ? undefined : value;
 		};
-		diffValue(read(a), read(b), shapeOf(shapes, name), `${path}/${escapeToken(name)}`, changes);
+		const shape = shapeOf(shapes, name);
+		const isSet = isUnordered(a, name) && isUnordered(b, name);
+		const [before, after] = isSet ? inOrderOf(read(a), read(b), shape) : [read(a), read(b)];
+		diffValue(before, after, shape, `${path}/${escapeToken(name)}`, changes);
 	}
+}
+
+/**
+ * Two lists read as sets, the second in the order of the first: an item of B stands where
+ * the equal item of A stands, first with first, and the others where a place is left.
+ */
+function inOrderOf(a: unknown, b: unknown, shape: Shape | undefined): [unknown, unknown] {
+	const isList = typeof shape === "object" && "list" in shape;
+	if (!isList || !Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return [a, b];
+	const keyOf = ([, item]: readonly [number, unknown]) =>
+		canonical(item, { object: [shape.list] });
+	const { pairs, onlyA, onlyB } = pairFirst([...a.entries()], [...b.entries()], keyOf);
+	const placed: unknown[] = [];
+	for (const [[index], [, item]] of pairs) placed[index] = item;
+	for (const [at, [index]] of onlyA.entries()) placed[index] = onlyB[at]?.[1];
+	return [a, placed];
 }
 
 /**

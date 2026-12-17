@@ -83,10 +83,47 @@ describe("the canonical string of a value", () => {
 		);
 		const given = { kind: "given", value: "A" };
 		const surname = { kind: "surname", value: "B" };
-		expect(canonical({ components: [given, surname] }, name)).not.toBe(
-			canonical({ components: [surname, given] }, name),
+		const ordered = (components: object[]) => ({ components, isOrdered: true });
+		expect(canonical(ordered([given, surname]), name)).not.toBe(
+			canonical(ordered([surname, given]), name),
+		);
+		const { units } = PROPERTIES.Organization;
+		expect(canonical([{ name: "A" }, { name: "B" }], units)).not.toBe(
+			canonical([{ name: "B" }, { name: "A" }], units),
 		);
 		expect(canonical({ components: [] }, name)).toBe('{"components":[]}');
+	});
+
+	test("reads the components of a Name or an Address that states no order as a set", () => {
+		const given = { kind: "given", value: "A" };
+		const surname = { kind: "surname", value: "B" };
+		for (const isOrdered of [undefined, false]) {
+			const held = (components: object[]) =>
+				isOrdered === undefined ? { components } : { components, isOrdered };
+			expect(canonical(held([given, surname]), name)).toBe(
+				canonical(held([surname, given]), name),
+			);
+		}
+		const { addresses } = PROPERTIES.Card;
+		const locality = { kind: "locality", value: "Town" };
+		const country = { kind: "country", value: "Land" };
+		expect(canonical({ a: { components: [locality, country] } }, addresses)).toBe(
+			canonical({ a: { components: [country, locality] } }, addresses),
+		);
+		// One more of the same is one more.
+		expect(canonical({ components: [given, given] }, name)).not.toBe(
+			canonical({ components: [given] }, name),
+		);
+	});
+
+	test("reads a Title that leaves its kind to the default as one that states it", () => {
+		const { titles } = PROPERTIES.Card;
+		expect(canonical({ t: { name: "Boss" } }, titles)).toBe(
+			canonical({ t: { name: "Boss", kind: "title" } }, titles),
+		);
+		expect(canonical({ t: { name: "Boss" } }, titles)).not.toBe(
+			canonical({ t: { name: "Boss", kind: "role" } }, titles),
+		);
 	});
 
 	test("leaves a value the schema does not know as it is, an empty object included", () => {
@@ -229,12 +266,7 @@ describe("pairing the entries of two Cards", () => {
 			{ units: [{ name: "r&d" }, { name: "Lab" }], sortAs: "x" },
 			["replace /units/0/name", "add /sortAs"],
 		],
-		[
-			"titles",
-			{ name: "Boss" },
-			{ name: "boss", kind: "title" },
-			["replace /name", "add /kind"],
-		],
+		["titles", { name: "Boss" }, { name: "boss", kind: "title" }, ["replace /name"]],
 		[
 			"notes",
 			{ note: "Hello  world" },
@@ -574,6 +606,74 @@ describe("the copy of B that takes the Ids of A", () => {
 		const start = performance.now();
 		expect(diffCards(a, b)).toEqual([]);
 		expect(performance.now() - start).toBeLessThan(10_000);
+	});
+});
+
+describe("components that state no order, and a Title of no kind", () => {
+	const given = { kind: "given", value: "John" } as const;
+	const surname = { kind: "surname", value: "Smith" } as const;
+	const title = { kind: "title", value: "Dr." } as const;
+
+	test("the components of a Name in another order are no change", () => {
+		const a = card({ name: { components: [title, given, surname] } });
+		const b = card({ name: { components: [surname, given, title] } });
+		expect(diffCards(a, b)).toEqual([]);
+		expect(diffCards(b, a)).toEqual([]);
+	});
+
+	test("one that differs is told where A has it, the others standing where theirs stand", () => {
+		const a = card({ name: { components: [title, given, surname] } });
+		const b = card({ name: { components: [surname, { kind: "given", value: "Jon" }, title] } });
+		expect(diffCards(a, b)).toEqual([
+			{ path: "/name/components/1/value", op: "replace", before: "John", after: "Jon" },
+		]);
+	});
+
+	test("in a Name that states an order, on either side, the order is told", () => {
+		const a = card({ name: { components: [given, surname], isOrdered: true } });
+		const b = card({ name: { components: [surname, given], isOrdered: true } });
+		expect(told(diffCards(a, b)).length).toBeGreaterThan(0);
+		const unordered = card({ name: { components: [surname, given] } });
+		expect(told(diffCards(a, unordered))).toContain("remove /name/isOrdered");
+		expect(told(diffCards(a, unordered)).length).toBeGreaterThan(1);
+	});
+
+	test("an Address pairs by its components whatever their order, and tells none", () => {
+		const locality = { kind: "locality", value: "Reston" } as const;
+		const country = { kind: "country", value: "USA" } as const;
+		const a = holding("addresses", { a1: { components: [locality, country] } });
+		const b = holding("addresses", { x9: { components: [country, locality], pref: 1 } });
+		expect(told(diffCards(a, b))).toEqual(["add /addresses/a1/pref"]);
+		// One that states its order is another address in another order.
+		const ordered = holding("addresses", {
+			x9: { components: [country, locality], isOrdered: true },
+		});
+		const stated = holding("addresses", {
+			a1: { components: [locality, country], isOrdered: true },
+		});
+		expect(told(diffCards(stated, ordered))).toEqual([
+			"remove /addresses/a1",
+			"add /addresses/x9",
+		]);
+	});
+
+	test("a Title that leaves its kind to the default is the one that states it", () => {
+		const a = holding("titles", { t1: { name: "Boss" } });
+		const b = holding("titles", { t1: { name: "Boss", kind: "title" } });
+		expect(diffCards(a, b)).toEqual([]);
+		expect(diffCards(b, a)).toEqual([]);
+	});
+
+	test("the two merge without a conflict, the Name of A as A has it", () => {
+		const a = card({ name: { components: [given, surname], full: "John Smith" } });
+		const b = card({ name: { components: [surname, given], sortAs: { surname: "Smith" } } });
+		const { card: merged, conflicts } = mergeCards(a, b);
+		expect(conflicts).toEqual([]);
+		expect(merged?.name).toEqual({
+			components: [given, surname],
+			full: "John Smith",
+			sortAs: { surname: "Smith" },
+		});
 	});
 });
 

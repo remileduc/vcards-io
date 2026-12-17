@@ -64,7 +64,9 @@ export class ConvertContext {
 	private readonly counters = new Map<IdCollection, number>();
 
 	constructor(private readonly source: VCard) {
-		this.groups = groupIndex(source);
+		// A derived property is not read at all: it is of no group, as it is of no ALTID set.
+		const read = source.properties.filter((p) => !isDerived(p));
+		this.groups = groupIndex({ ...source, properties: read });
 		this.links = new GroupLinks(this.groups);
 		this.alternatives = new AlternativeSets(source);
 	}

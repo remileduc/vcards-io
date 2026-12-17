@@ -421,6 +421,18 @@ describe("RELATED", () => {
 		});
 	});
 
+	test("what a second line says more is told by the parameters the Card keeps", () => {
+		// `GROUP` cannot be kept, and is dropped with a warning: the line then says a kind only.
+		const { card, issues } = convert(
+			"RELATED;VALUE=text:Alex",
+			"RELATED;TYPE=friend;GROUP=g;VALUE=text:Alex",
+		);
+		expect(card).toEqual({ ...CARD, relatedTo: { Alex: { relation: { friend: true } } } });
+		expect(issues.map(({ severity, code }) => [severity, code])).toEqual([
+			["warning", "parameter-dropped"],
+		]);
+	});
+
 	test("the two relations Android holds to one name are one Relation", () => {
 		const row = (type: number) =>
 			`X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Alex;${type};;;;;;;;;;;;;`;

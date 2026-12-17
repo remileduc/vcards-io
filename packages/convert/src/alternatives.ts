@@ -14,6 +14,7 @@ const LANGUAGE = "LANGUAGE";
 export class AlternativeSets {
 	private readonly bases = new Map<VProperty, VProperty>();
 	private readonly pronunciations = new Map<VProperty, VProperty>();
+	private readonly pairs = new Set<VProperty>();
 
 	constructor(card: VCard) {
 		const byName = setsByName(card);
@@ -51,6 +52,7 @@ export class AlternativeSets {
 		// Of several written members, nothing says which one is pronounced: none is.
 		const pronunciation = written.length === 1 ? members.find(isPhonetic) : undefined;
 		if (pronunciation !== undefined) this.pronunciations.set(base, pronunciation);
+		if (pronunciation !== undefined && members.length === 2) this.pairs.add(base);
 	}
 
 	/** The property a member of a set says again; undefined for the base and outside a set. */
@@ -61,6 +63,11 @@ export class AlternativeSets {
 	/** The first PHONETIC member of a set, when its base is the only one written. */
 	pronunciationOf(base: VProperty): VProperty | undefined {
 		return this.pronunciations.get(base);
+	}
+
+	/** Whether the set of a base holds it and its pronunciation, and nothing else. */
+	isPair(base: VProperty): boolean {
+		return this.pairs.has(base);
 	}
 
 	/** Whether a property says in another language what its base says: it is kept as it is. */

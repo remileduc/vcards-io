@@ -2,26 +2,16 @@
 // `card-values.ts` read the other way.
 
 import { CARD_KINDS, type Card, isListed, jsonPointer } from "@vcards-io/jscontact";
-import { excerpt, LANGUAGE_TAG, parseTimestamp, URI_SCHEME } from "@vcards-io/vcard";
-import { isUnsafeKey, MAX_KEY_LENGTH } from "../keys.js";
-import { type Emitter, type ExportContext, hasText, type Place, property } from "./context.js";
-
-/** Whether a key of a set is one the import reads back as a key: else left out, and said. */
-function isKey(key: string, path: string, ctx: ExportContext): boolean {
-	if (!hasText(key, path, ctx)) return false;
-	if (!isUnsafeKey(key)) return true;
-	// Written, it would cost the whole line: the import keeps a CATEGORIES of such a key as it is.
-	const message = `The key ${excerpt(key)} is not written: the import reads no key over ${MAX_KEY_LENGTH} characters`;
-	ctx.report("error", "not-exported", message, path);
-	return false;
-}
+import { excerpt, LANGUAGE_TAG } from "@vcards-io/vcard";
+import { type Emitter, hasText, type Place, property } from "./context.js";
+import { isKey, isUri, utcTimestamp } from "./values.js";
 
 export const uid: Emitter = {
 	members: ["uid"],
 	emit(card, ctx) {
 		if (!hasText(card.uid, "/uid", ctx)) return;
 		// A URI as in 4.0, which the writer makes a text again in 3.0; else a text, said so.
-		const kind = URI_SCHEME.test(card.uid) ? "uri" : "text";
+		const kind = isUri(card.uid) ? "uri" : "text";
 		ctx.add("UID", "/uid", property("UID", { kind, value: card.uid }));
 	},
 };
@@ -100,9 +90,6 @@ export const prodId: Emitter = {
 export const created = timestamp("created", "CREATED");
 export const updated = timestamp("updated", "REV");
 
-/** A UTCDateTime (RFC 9553 1.4.5): the date and time apart from the fraction of a second. */
-const UTC_DATE_TIME = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(\.\d+)?Z$/;
-
 function timestamp(member: "created" | "updated", name: Place & ("CREATED" | "REV")): Emitter {
 	return {
 		members: [member],
@@ -110,21 +97,8 @@ function timestamp(member: "created" | "updated", name: Place & ("CREATED" | "RE
 			const text = card[member];
 			if (text === undefined) return;
 			const path = `/${member}`;
-			const [, seconds, fraction] = UTC_DATE_TIME.exec(text) ?? [];
-			const value = seconds === undefined ? null : parseTimestamp(`${seconds}Z`);
-			if (value === null) {
-				const message = `${excerpt(text)} is not written as ${name}: it is no date and time in UTC`;
-				ctx.report("error", "not-exported", message, path);
-				return;
-			}
-			if (fraction !== undefined) {
-				const message = `${name} is written to the second: vCard has no fraction of one`;
-				ctx.report("warning", "export-altered", message, path);
-			}
-			if (value.second === 60) {
-				const message = `${name} is a leap second: the import reads it as the second after`;
-				ctx.report("warning", "export-altered", message, path);
-			}
+			const value = utcTimestamp(text, name, path, ctx);
+			if (value === undefined) return;
 			ctx.add(name, path, property(name, { kind: "timestamp", value, raw: text }));
 		},
 	};

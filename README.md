@@ -31,8 +31,10 @@ phone (`X-ABLabel`, Android's `TYPE=X-...`), its relations and its
 Cards apart (`diffCards`), makes one of two (`mergeCards`) and says which
 card of a backup is which card of another (`matchCardSets`,
 `diffCardSets`). The export profiles (milestone 5) are being built: the
-skeleton is there, which writes the record of a Card and reports the
-rest as not written yet. The specification, architecture and milestones
+`rfc` profile writes a whole Card as vCard 4.0, and a file read, written
+through it and read again gives the same Cards; the `android` and
+`apple` profiles still write the record of a Card and report the rest
+as not written yet. The specification, architecture and milestones
 are in `docs/plan.md`; device behaviour in `docs/interop.md`; decisions
 in `docs/decisions.md`.
 

@@ -28,10 +28,17 @@ describe("uid", () => {
 		expect(lines({ uid: "a;b,c" }, "android")).toEqual([String.raw`UID:a\;b\,c`]);
 	});
 
-	test("a UID the writer leaves out is told at the pointer of the uid", () => {
-		const { issues } = written({ uid: "urn:a\nX-FORGED:1" });
+	test("a uid with a scheme and a space or a line break is a text, which has an escape for it", () => {
+		const { lines: all, issues } = written({ uid: "urn:a\nX-FORGED:1" });
+		expect(all.slice(1)).toEqual([String.raw`UID;VALUE=text:urn:a\nX-FORGED:1`]);
+		expect(issues).toEqual([]);
+	});
+
+	test("a line the writer leaves out is told at the pointer of its value", () => {
+		const members = { "urn:a\nX-FORGED:1": true } as const;
+		const { issues } = written({ kind: "group", members });
 		expect(said(issues)).toEqual([
-			{ severity: "error", code: "property-not-written", path: "/uid" },
+			{ severity: "error", code: "property-not-written", path: "/members/urn:a\nX-FORGED:1" },
 		]);
 	});
 
@@ -87,7 +94,7 @@ describe("members", () => {
 
 	test("an empty set is nothing to say", () => {
 		expect(written({ members: {} })).toEqual({
-			lines: ["FN;DERIVED=TRUE:(no name)"],
+			lines: ["FN;DERIVED=TRUE:"],
 			issues: [],
 		});
 	});
