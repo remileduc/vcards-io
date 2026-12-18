@@ -39,14 +39,14 @@ export function inverse<Word extends string, Value extends string>(
 }
 
 export const TYPE_OF_CONTEXT = inverse(CONTEXT_OF_TYPE);
-const TYPE_OF_FEATURE = inverse(FEATURE_OF_TYPE);
+export const TYPE_OF_FEATURE = inverse(FEATURE_OF_TYPE);
 const WORD_OF_LEVEL = inverse(EXPERTISE_LEVELS);
 
 /** The maps of a Card whose entries are written one by one. */
 type Collection = Exclude<keyof Entries, "pronouns">;
 
 /** The emitter of a map of the Card: `write` files each entry, or says why not. */
-function entries<C extends Collection>(
+export function entries<C extends Collection>(
 	member: C,
 	write: (source: Source<Entries[C]>) => void,
 ): Emitter {
@@ -62,8 +62,8 @@ function entries<C extends Collection>(
 	};
 }
 
-const text = (value: string): VValue => ({ kind: "text", value });
-const uri = (value: string): VValue => ({ kind: "uri", value });
+export const text = (value: string): VValue => ({ kind: "text", value });
+export const uri = (value: string): VValue => ({ kind: "uri", value });
 
 export const nicknames = entries("nicknames", (source) => {
 	const name = source.required("name");
@@ -100,7 +100,7 @@ export const phones = entries("phones", (source) => {
 	source.file("TEL", "TEL", isUri(number) ? uri(number) : text(number));
 });
 
-const IMPP = "impp";
+export const IMPP = "impp";
 
 /** Whether the import drops a label for saying the service again, as Apple's files do. */
 function repeatsService(label: string | undefined, service: string | undefined): boolean {
@@ -266,7 +266,7 @@ export const personalInfo = entries("personalInfo", (source) => {
 });
 
 /** The word of TYPE a kind of relation is written as: `x-mother` for one of the phones. */
-function typeOfRelation(kind: string): string | undefined {
+export function typeOfRelation(kind: string): string | undefined {
 	if (isListed(RELATION_TYPES, kind)) return kind;
 	const name = kind.startsWith(VENDOR_PREFIX) ? kind.slice(VENDOR_PREFIX.length) : undefined;
 	return isListed(VENDOR_RELATIONS, name) ? `x-${name}` : undefined;
@@ -345,35 +345,44 @@ export function sortAsParam(keys: readonly string[]): string | undefined {
 
 /**
  * The name and the sort key of an organization or of a unit, as a component of ORG. An empty
- * name is said by `sayEmpty`: of a unit it is told at the list, the unit not being written.
+ * name is said by `sayEmpty`, a unit telling it at the list; the key is taken with `hasKeys`.
  */
 function orgPart(
 	source: Source<{ name?: string; sortAs?: string }>,
-	sayEmpty = true,
+	sayEmpty: boolean,
+	hasKeys: boolean,
 ): { name: string; key: string } {
 	const name = (sayEmpty ? source.text("name") : source.take("name")) ?? "";
-	const sortAs = source.take("sortAs");
+	const sortAs = hasKeys ? source.take("sortAs") : undefined;
 	if (sortAs === undefined) return { name, key: "" };
 	const key = name === "" ? undefined : sortKey(sortAs, source.at("sortAs"), source.ctx);
 	if (name === "") source.notWritten("sortAs", "The sort key", "it is the key of no name");
 	return { name, key: key ?? "" };
 }
 
-/** The value of ORG, and its sort keys set; undefined when it names nothing. */
-function organizationValue(source: Source<Organization>): VValue | undefined {
+/**
+ * The value of ORG, undefined when it names nothing. With `hasKeys` its sort keys are set as
+ * SORT-AS; a phone, which reads one as a pronunciation, gets none.
+ */
+export function organizationValue(
+	source: Source<Organization>,
+	hasKeys = true,
+): VValue | undefined {
 	const units = (source.take("units") ?? []).map((unit, index) => {
 		const held = new Source(unit, `${source.at("units")}/${index}`, source.ctx);
-		const part = orgPart(held, false);
+		const part = orgPart(held, false, hasKeys);
 		held.end();
 		return part;
 	});
 	// The import reads a unit by its name: one without a name would move those after it.
-	const parts = [orgPart(source), ...units.filter((unit) => unit.name !== "")];
+	const parts = [orgPart(source, true, hasKeys), ...units.filter((unit) => unit.name !== "")];
 	if (parts.length <= units.length) {
 		const message = "A unit of no name is not written";
 		source.ctx.report("info", "not-exported", message, source.at("units"));
 	}
 	if (parts.every((part) => part.name === "")) return undefined;
+	const value: VValue = { kind: "structured", components: parts.map((part) => [part.name]) };
+	if (!hasKeys) return value;
 	source.params.set("SORT-AS", sortAsParam(parts.map((part) => part.key)));
 	// Keys the import could not read, for one of a component that had no name: that one is
 	// not written, so the keys would now be read, each against the component before its own.
@@ -385,7 +394,7 @@ function organizationValue(source: Source<Organization>): VValue | undefined {
 			"The parameter SORT-AS of vCardParams is not written: its keys are those of other components than the file has";
 		source.ctx.report("info", "not-exported", message, `${source.at("vCardParams")}/sort-as`);
 	}
-	return { kind: "structured", components: parts.map((part) => [part.name]) };
+	return value;
 }
 
 /** A title while the organizations are written: where it is to go is told by them. */

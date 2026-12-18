@@ -24,7 +24,8 @@ import {
 	relationMappingForLabel,
 } from "./relations.js";
 
-const ANDROID_MIME = "vnd.android.cursor.item/";
+/** What the MIME type of every `X-ANDROID-CUSTOM` row this package reads starts with. */
+export const ANDROID_MIME = "vnd.android.cursor.item/";
 /** A label of Apple's own list, `_$!<Mother>!$_`: the word is what a custom label would say. */
 export const APPLE_BUILTIN_LABEL = /^_\$!<(.*)>!\$_$/;
 /** The parameter of a NICKNAME that says the type of an Android nickname. */
@@ -35,8 +36,11 @@ const APPLE_PLACEHOLDER_YEAR = 1604;
 // RFC 3986 pchar plus `/`: what a handle may contain verbatim in the path of its IMPP URI.
 const HANDLE_SAFE = /^[A-Za-z0-9\-._~!$&'()*+,;=:@/]$/;
 
-/** `vnd.android.cursor.item/nickname` type numbers and the vendor Nickname kind each means. */
-const ANDROID_NICKNAME_KINDS: ReadonlyMap<number, string | null> = new Map([
+/**
+ * `vnd.android.cursor.item/nickname` type numbers and the vendor Nickname kind each means;
+ * null for the default, a nickname of no kind.
+ */
+export const ANDROID_NICKNAME_KINDS: ReadonlyMap<number, string | null> = new Map([
 	[0, "custom"],
 	[1, null],
 	[2, "other"],
@@ -45,21 +49,24 @@ const ANDROID_NICKNAME_KINDS: ReadonlyMap<number, string | null> = new Map([
 	[5, "initials"],
 ]);
 
-/** `vnd.android.cursor.item/contact_event` type numbers: "other" and custom take Apple's shape. */
+/** `vnd.android.cursor.item/contact_event` type numbers; a custom event is told by its label. */
+export const ANDROID_EVENT_TYPES = { custom: 0, anniversary: 1, other: 2, birthday: 3 } as const;
+
+/** The property each event type becomes: "other" and custom take Apple's shape. */
 const ANDROID_EVENT_TARGETS: ReadonlyMap<number, string> = new Map([
-	[0, "X-ABDATE"],
-	[1, "ANNIVERSARY"],
-	[2, "X-ABDATE"],
-	[3, "BDAY"],
+	[ANDROID_EVENT_TYPES.custom, "X-ABDATE"],
+	[ANDROID_EVENT_TYPES.anniversary, "ANNIVERSARY"],
+	[ANDROID_EVENT_TYPES.other, "X-ABDATE"],
+	[ANDROID_EVENT_TYPES.birthday, "BDAY"],
 ]);
 
-interface LegacyIm {
-	scheme: string;
-	service?: string;
+export interface LegacyIm {
+	readonly scheme: string;
+	readonly service?: string;
 }
 
 /** Legacy IM properties: the URI scheme and SERVICE-TYPE each becomes; X-SIP's scheme says it all. */
-const LEGACY_IM: ReadonlyMap<string, LegacyIm> = new Map<LegacyImProperty, LegacyIm>([
+export const LEGACY_IM: ReadonlyMap<string, LegacyIm> = new Map<LegacyImProperty, LegacyIm>([
 	["X-SIP", { scheme: "sip" }],
 	["X-AIM", { service: "AIM", scheme: "aim" }],
 	["X-MSN", { service: "MSN", scheme: "msnim" }],
@@ -275,20 +282,23 @@ function androidRelation(
 }
 
 /**
- * `X-OTHER` is how Android writes its Other type, on an ADR above all: no label of the user,
- * and the word Apple's Other label becomes, so both phones say it the same way.
+ * `X-OTHER` on an ADR is how Android writes its Other type, the word Apple's Other label
+ * becomes. On any other property Android writes no such word: there it is a label like another.
  */
 const androidOtherType: Rule = (card, ctx) => {
 	for (const p of card.properties) {
+		if (p.name !== "ADR") continue;
 		if (removeTypes(p, (type) => type.toLowerCase() === "x-other").length === 0) continue;
 		addType(p, "other");
 		ctx.info("android-other-type", "TYPE=X-OTHER rewritten as TYPE=other", p);
 	}
 };
 
-// The handle is literal text: `#`, `?` and `%` are encoded too, so the URI decodes back to it.
-// A lone surrogate has no UTF-8 form and makes encodeURIComponent throw.
-function handleToUri(scheme: string, handle: string): string | undefined {
+/**
+ * The URI of a handle of a legacy IM property; undefined for a lone surrogate, which has no
+ * UTF-8 form. The handle is literal text: `#`, `?` and `%` are encoded, so the URI decodes back.
+ */
+export function handleToUri(scheme: string, handle: string): string | undefined {
 	const trimmed = handle.trim();
 	if (trimmed.toLowerCase().startsWith(`${scheme}:`)) return trimmed;
 	try {

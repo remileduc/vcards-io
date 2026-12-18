@@ -154,6 +154,49 @@ One card per raw contact, CRLF, no separator between cards.
 | NOTE, URL    | one per row, no params                                                      |
 | Not exported | groups, starred, UID, REV, PRODID, website type, SIP type, extra birthdays  |
 
+The real export of 2026-12 (LineageOS 23) is this 2.1 output. It holds a
+custom label on a phone as `TEL;X-<label>` and one on an email as
+`EMAIL;X-other`: `X-` and the label as held, in its case.
+
+Android: what the `android` profile relies on
+---------------------------------------------
+
+The profile writes vCard 3.0 for the importer above (plan.md, "JSContact →
+vCard: profiles"). Each row is read from the AOSP source or from memory of
+it, none from a device: device run #1 confirms or corrects them.
+
+| The profile writes                           | Relying on                                      |
+| -------------------------------------------- | ----------------------------------------------- |
+| `N:;;;;` and `FN:` for a contact of no name  | the 3.0 parser taking both empty, and making no |
+|                                              | name of them                                    |
+| `N` values of one component as `a,b`         | AOSP not splitting a component at a comma       |
+| `TEL;TYPE=WORK;TYPE=CELL`, the context first | AOSP showing the first word it knows            |
+| `TEL;TYPE=OTHER` for a kept `other`          | `OTHER` being a word AOSP knows for a phone     |
+| `TEL;TYPE=PREF` and no other word            | AOSP reading it as Main, and writing Main so    |
+| `TEL;TYPE=MAIN`, `TEXT`, `VIDEO`             | an unknown word shown as a custom label         |
+| `TYPE=X-<label>`, a space or an accent in it | the 3.0 parser reading the value to the next    |
+|                                              | `;` or `:`, and stripping `X-`                  |
+| a label beside `HOME`, `WORK` or `CELL`      | AOSP then showing the type: the label is lost   |
+|                                              | on the phone, and said by the export            |
+| a label after `TEXT`, `BILLING` and the like | AOSP showing the first word it does not know    |
+|                                              | as the label: the same loss, said the same way  |
+| `EMAIL` of no type for a kept `other`        | none being shown as Other                       |
+| `ADR;TYPE=X-OTHER`                           | AOSP reading its own word as its type Other, or |
+|                                              | as a custom label "OTHER": Home without it      |
+| `ORG`, then the `TITLE` that names it, the   | a title going to the first organization that    |
+| organizations of no title last               | has none                                        |
+| an extended address in its component         | AOSP showing it at the end of the street        |
+| a second `BDAY` as a `contact_event` row of  | AOSP keeping the last `BDAY` only, and reading  |
+| type 3                                       | every row                                       |
+| `X-ANDROID-CUSTOM` rows of 16 columns,       | 3.0 unfolding, and `\,` unescaped before the    |
+| folded at 75 octets, a `,` escaped           | row is split at `;`                             |
+| `X-AIM` and the like with `TYPE=X-<label>`   | the label being ignored, as in AOSP's own file  |
+| `X-JABBER` for an `IMPP:xmpp:` of no service | AOSP reading the property, and of an `IMPP`     |
+|                                              | a `sip:` address alone                          |
+| `PHOTO;ENCODING=b;TYPE=PNG` or `JPEG`        | the bytes stored whatever the first `TYPE` says |
+| no kept second `FN` or `N`                   | AOSP taking the last of each for the name       |
+| `CATEGORIES`, `UID`, `REV`, `PRODID`, groups | each being dropped without harm                 |
+
 Apple Contacts (iOS / macOS)
 ----------------------------
 
@@ -245,10 +288,31 @@ exported again by the phone, and `diffCardSets` of the two says what the
 phone did not take (plan.md, M5, "Device run"). What a diff cannot see
 (the type a number shows, the photo) is checked with the phone in hand.
 
+```
+pnpm repl scripts/device-run.ts write android device-run.vcf        # the checks
+pnpm repl scripts/device-run.ts write android bulk.vcf 1200         # the large file
+pnpm repl scripts/device-run.ts diff device-run.vcf from-phone.vcf  # what came back
+```
+
+The contacts are `fixtures/jscontact/device-run.json`, each named `Check`
+and what to look at. Import the file into an empty account or a spare
+phone: Android has no de-duplication, and the export of the phone is then
+those contacts alone. To look at with the phone in hand, on top of the
+diff: whether the types AOSP exports without a word of their own come out
+as expected (`TEL;TYPE=MAIN` as a custom label), the custom labels with a
+space or an accent, the square of two colours of `Check Photo`, the
+department of `Check Organisation`, the second birthday of `Check
+Dates`, and the two contacts about a comma: whether `Check Second-Given
+Two Givens` shows its two given names with a comma between them, and how
+the phone writes back the commas of `Check Comma, In Field Jr., M.D.`
+(as one value of a component, or as two).
+
 | Check                                            | Android | Apple |
 | ------------------------------------------------ | ------- | ----- |
 | File imports without error                       |         |       |
 | Name, prefix/suffix, phonetic                    |         |       |
+| Two values in one name component                 |         |       |
+| A comma typed in a name field                    |         |       |
 | Every phone with the right type and primary flag |         |       |
 | Custom phone/email labels                        |         |       |
 | Emails, addresses with type and country          |         |       |

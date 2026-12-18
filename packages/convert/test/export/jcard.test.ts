@@ -3,7 +3,14 @@ import { serializeVCards, type VProperty } from "@vcards-io/vcard";
 import { describe, expect, test } from "vitest";
 import { fromJCardProp } from "../../src/export/jcard.js";
 import { exportVCards, importVCards } from "../../src/index.js";
-import { cardOf, contentLines, expectRoundTrip, said, written } from "../helpers/export.js";
+import {
+	besideName,
+	cardOf,
+	contentLines,
+	expectRoundTrip,
+	said,
+	written,
+} from "../helpers/export.js";
 import { vCardPropsOf, vcard } from "../helpers/fixtures.js";
 
 /** The lines the entries of `vCardProps` are written as, in 4.0. */
@@ -75,7 +82,7 @@ describe("a property kept in vCardProps is written back as the line it was", () 
 			"X-B;VALUE=timestamp:19951031T222710Z",
 			"X-C;VALUE=utc-offset:-0500",
 		]);
-		expect(written({ vCardProps }, "android").lines.slice(1)).toEqual([
+		expect(besideName(written({ vCardProps }, "android").lines)).toEqual([
 			"X-A;VALUE=date:1996-04-15",
 			"X-B;VALUE=date-time:1995-10-31T22:27:10Z",
 			"X-C;VALUE=utc-offset:-05:00",
@@ -313,6 +320,17 @@ describe("the entries of a Card", () => {
 		expect(issues).toEqual([]);
 	});
 
+	test("rfc writes kept X-PHONETIC lines back, two of one name too: a phone alone misreads them", () => {
+		const vCardProps: JCardProp[] = [
+			["x-phonetic-first-name", {}, "text", "A"],
+			["x-phonetic-first-name", {}, "text", "B"],
+		];
+		expect(written({ vCardProps }, "rfc")).toEqual({
+			lines: ["FN;DERIVED=TRUE:", "X-PHONETIC-FIRST-NAME:A", "X-PHONETIC-FIRST-NAME:B"],
+			issues: [],
+		});
+	});
+
 	test("a phone gets no entry of an ALTID set, which 3.0 has not; rfc writes it", () => {
 		const vCardProps: JCardProp[] = [
 			["x-foo", { altid: "1", language: "fr" }, "unknown", "un"],
@@ -330,7 +348,7 @@ describe("the entries of a Card", () => {
 		});
 		for (const profile of ["android", "apple"] as const) {
 			const { lines, issues } = written({ vCardProps }, profile);
-			expect(lines).toEqual(["FN:", "X-BAR;LANGUAGE=en:kept"]);
+			expect(besideName(lines)).toEqual(["X-BAR;LANGUAGE=en:kept"]);
 			expect(issues).toEqual(
 				[0, 1].map((index) => ({
 					severity: "info",

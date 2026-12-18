@@ -6,7 +6,7 @@ import {
 	exportVCards,
 	jscontactToVCard,
 } from "../../src/index.js";
-import { cardOf } from "../helpers/export.js";
+import { cardOf, vcardOf } from "../helpers/export.js";
 
 const FULL = cardOf({
 	prodId: "p",
@@ -24,7 +24,7 @@ const FULL = cardOf({
 describe("jscontactToVCard", () => {
 	test("gives a card of 4.0 semantics whatever the profile: the writer gives it its version", () => {
 		for (const profile of EXPORT_PROFILES) {
-			const { card } = jscontactToVCard(cardOf({ uid: "urn:uuid:1" }), { profile });
+			const { card } = vcardOf(cardOf({ uid: "urn:uuid:1" }), { profile });
 			expect(card.version).toBe("4.0");
 			expect(card.properties.at(-1)).toEqual({
 				group: null,
@@ -36,7 +36,7 @@ describe("jscontactToVCard", () => {
 	});
 
 	test("writes the properties in the canonical order, whatever the order of the Card", () => {
-		const { card, issues } = jscontactToVCard(FULL, { profile: "rfc" });
+		const { card, issues } = vcardOf(FULL, { profile: "rfc" });
 		expect(card.properties.map((p) => p.name)).toEqual([
 			"FN",
 			"CATEGORIES",
@@ -62,10 +62,27 @@ describe("jscontactToVCard", () => {
 
 	test("makes no property of what the Card says of itself, and has nothing to say of it", () => {
 		for (const profile of EXPORT_PROFILES) {
-			const { card: vcard, issues } = jscontactToVCard(cardOf(), { profile });
-			expect(vcard.properties.map((p) => p.name)).toEqual(["FN"]);
+			const { card: vcard, issues } = vcardOf(cardOf(), { profile });
+			// The name alone, which every profile writes: android with its N.
+			const names = profile === "android" ? ["FN", "N"] : ["FN"];
+			expect(vcard.properties.map((p) => p.name)).toEqual(names);
 			expect(issues).toEqual([]);
 		}
+	});
+
+	test("gives no vCard for a Card the profile leaves out whole, and says so of the Card", () => {
+		expect(jscontactToVCard(FULL, { profile: "android" })).toEqual({
+			card: undefined,
+			issues: [
+				{
+					severity: "warning",
+					code: "not-exported",
+					message:
+						"The card is not written: it is a group, which Android would import as a contact",
+					path: "",
+				},
+			],
+		});
 	});
 
 	test("says that a Card of another version is read back as one of 2.0", () => {
@@ -109,8 +126,10 @@ describe("jscontactToVCard", () => {
 	test("a phone has no place for created and language, which rfc writes", () => {
 		const card = cardOf({ created: "1994-09-30T14:00:00Z", language: "en" });
 		for (const profile of ["android", "apple"] as const) {
-			const { card: vcard, issues } = jscontactToVCard(card, { profile });
-			expect(vcard.properties.map((p) => p.name)).toEqual(["FN"]);
+			const { card: vcard, issues } = vcardOf(card, { profile });
+			expect(vcard.properties.map((p) => p.name).filter((name) => name !== "N")).toEqual([
+				"FN",
+			]);
 			expect(issues.map(({ severity, code, path }) => ({ severity, code, path }))).toEqual([
 				{ severity: "info", code: "not-exported", path: "/created" },
 				{ severity: "info", code: "not-exported", path: "/language" },

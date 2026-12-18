@@ -1,11 +1,18 @@
 // The Name of a Card back to its properties, FN and N: `names.ts` read the other way.
 
 import { type Card, jsonPointer, type Name } from "@vcards-io/jscontact";
-import { excerpt, type VParams } from "@vcards-io/vcard";
-import { NAME_KINDS, REPEATED_IN } from "../names.js";
+import { excerpt, type VParams, type VProperty } from "@vcards-io/vcard";
+import { NAME_KINDS, PHONETIC_LINES, REPEATED_IN, scriptOf } from "../names.js";
 import { type Emitter, type ExportContext, hasText, property } from "./context.js";
 import { sortAsParam, sortKey, trimEnd } from "./entries.js";
-import { type Layout, saysAgain, structured, writeComponents } from "./phonetics.js";
+import {
+	type Layout,
+	placeComponents,
+	saysAgain,
+	structured,
+	sweepPhonetics,
+	writeComponents,
+} from "./phonetics.js";
 import { Source } from "./source.js";
 
 const FULL = "/name/full";
@@ -32,10 +39,69 @@ function writeFullName(
 		const message = `FN is made of the rest of the Card, ${excerpt(derived)}: the file reads back with it as the full name`;
 		ctx.report("info", "export-altered", message, FULL);
 	}
-	// Both versions want an FN, and a phone with no name to show reads an empty one. A derived
-	// one is not read: it stands for no empty FN the Card kept.
-	if (derived === "" && !isMarked) ctx.wroteEmpty("FN");
+	// Both versions want an FN, and a phone with no name to show reads an empty one as none.
 	ctx.add("FN", FULL, property("FN", { kind: "text", value: derived }, params));
+}
+
+/**
+ * The X-PHONETIC lines of a Name, by the kind each says: the `phonetic` of the given name, of
+ * the second one and of the surname. Takes `phoneticScript`, which the import reads off them.
+ */
+function phoneticLines(source: Source<Name>, written: readonly string[][]): VProperty[] {
+	const { ctx } = source;
+	const components = (source.object.components ?? []).filter(({ value }) => value !== "");
+	const script = source.take("phoneticScript");
+	const lines: VProperty[] = [];
+	let isRead = true;
+	for (const [name, kind] of PHONETIC_LINES) {
+		const said = components.filter((component) => component.kind === kind);
+		const spoken = said.flatMap(({ phonetic = "" }) => (phonetic === "" ? [] : [phonetic]));
+		if (spoken.length === 0) continue;
+		// The import reads a line as the pronunciation of the one value N has for its kind.
+		if (written[NAME.indexOf.get(kind) ?? -1]?.length !== 1) isRead = false;
+		lines.push(property(name, { kind: "text", value: spoken.join(" ") }));
+	}
+	sweepPhonetics(source, (kind) => [...PHONETIC_LINES.values()].some((said) => said === kind));
+	const texts = lines.map(({ value }) => (value.kind === "text" ? value.value : ""));
+	const read = isRead ? scriptOf(texts.join(" ")) : undefined;
+	if (lines.length === 0) {
+		if (script !== undefined) ctx.noPlace("The phonetic script", source.at("phoneticScript"));
+	} else if (read === undefined) {
+		const message =
+			"The pronunciation is written as a phone reads it, and reads back in vCardProps: its lines say no one script, or more than one component each";
+		ctx.report("warning", "export-altered", message, source.at("components"));
+		if (script !== undefined) ctx.noPlace("The phonetic script", source.at("phoneticScript"));
+	} else if (script !== undefined && script !== read) {
+		const message = `The phonetic script ${excerpt(script)} reads back as ${read}, the script of the letters`;
+		ctx.report("info", "export-altered", message, source.at("phoneticScript"));
+	}
+	return lines;
+}
+
+/**
+ * FN and N as a phone reads them: both always, N in the five components of vCard 3.0, and
+ * the pronunciation in the X-PHONETIC lines. A sort key has no place: AOSP reads it as one.
+ */
+export function phoneName(derive: (card: Card) => string | undefined): Emitter {
+	return {
+		members: ["name"],
+		emit(card, ctx) {
+			writeFullName(card, ctx, derive, false);
+			const source = new Source<Name>(card.name ?? {}, "/name", ctx);
+			source.take("full");
+			const { values } = placeComponents(source, NAME);
+			if (values.slice(LEGACY_COUNT).some((items) => items.length > 0)) {
+				const message =
+					"A secondary surname reads back as a surname, and a generation as a credential: vCard 3.0 has five components";
+				ctx.report("warning", "export-altered", message, source.at("components"));
+			}
+			const written = saidAgain(values).slice(0, LEGACY_COUNT);
+			const lines = phoneticLines(source, written);
+			// Written for no component too: 3.0 wants an N, and an empty one names nobody.
+			source.file("N", "N", structured(written));
+			for (const line of lines) ctx.add("N", source.at("components"), line);
+		},
+	};
 }
 
 /** FN alone, for a phone until its N is written: what a Name holds besides `full` is said. */

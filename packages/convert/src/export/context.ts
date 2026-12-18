@@ -91,7 +91,7 @@ export class ExportContext {
 	private allocate: (() => string) | undefined;
 	private altIds: Set<string> | undefined;
 	private lastAltId = 0;
-	private readonly writtenEmpty = new Set<string>();
+	private leftOut = false;
 	private readonly read = new Set<string>();
 	private readonly sets = new Set<string>();
 	private groupLabels: Map<string, string | null> | undefined;
@@ -144,14 +144,14 @@ export class ExportContext {
 		return this.read.has(name);
 	}
 
-	/** Notes that the profile itself wrote an empty property of that name, as a phone wants one. */
-	wroteEmpty(name: string): void {
-		this.writtenEmpty.add(name);
+	/** Leaves the whole Card out of the file, which is said of the Card: no emitter runs after. */
+	leaveOut(why: string): void {
+		this.leftOut = true;
+		this.report("warning", "not-exported", `The card is not written: ${why}`, "");
 	}
 
-	/** Whether one kept empty property of that name is the one the profile wrote: true once. */
-	tookEmpty(name: string): boolean {
-		return this.writtenEmpty.delete(name);
+	get isLeftOut(): boolean {
+		return this.leftOut;
 	}
 
 	/** An `itemN` group that no property of the Card names and that was not given before. */

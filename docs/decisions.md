@@ -3653,3 +3653,269 @@ code.
 - An anniversary whose Timestamp is a leap second: said to read back
   as the second after, it reads back as a date without a time.
 
+
+2026-12-17 M5 checkpoint 3: the `android` profile
+-------------------------------------------------
+
+Built on the `rfc` profile of the day before, nothing added to
+`package.json`. `vcard` exports five more of its tables, and the
+import of `convert` changed in two places. What the checkpoint decided
+on the way; plan.md says what is built ("As built: the `android`
+profile").
+
+**The promise holds on the fixtures.** The four committed exports of
+Android and the real one (140 cards) are imported, written through
+`android` and imported again: the same Cards, one for one, and the
+same file when written a second time. Two things are said in all: one
+`X-QQ` account, which AOSP writes and does not read, and one email of
+the real export whose custom label is "other" (below). The file is
+standard 3.0 where AOSP reads it; the rows of `X-ANDROID-CUSTOM` and
+the `X-AIM` family are the only extensions, as planned.
+
+**A Card left out whole is no vCard** (handed on by the skeleton).
+`jscontactToVCard` returns `ConvertResult<VCard | undefined>`: no
+vCard for a group through `android`, and a `warning` at the path `""`,
+the pointer of the Card itself. Not taken: a vCard of no property,
+which a caller would write as an empty contact with nothing to stop
+it, and a flag beside a vCard, which says the same in two places.
+`exportVCards` writes one vCard less, and gives the issues of the
+writer the index of the Card of the caller, the writer counting the
+vCards it was given.
+
+**An empty FN or N is no name, to the import** (handed on by the
+skeleton: "the empty `FN:` a phone profile gives a Card that kept
+none"). The table has `android` write both lines for every contact,
+empty for one of no name; AOSP's own 2.1 export writes neither. The
+import kept an empty `FN:` and `N:;;;;` in `vCardProps`, so such a
+contact came back with two entries more than it had: the promise
+failed on the first contact without a name. An `FN` or an `N` that
+holds nothing and says nothing more (no parameter, no group) is now
+read as no name and not kept, with an `info` (`empty-name-dropped`, a
+new code: the fuzz holds that a line taken out changes the Card or the
+issues). `ctx.wroteEmpty` and `ctx.tookEmpty`, which kept the file
+stable and not the Card, are gone. Not taken: writing no N and no FN
+for such a contact, against RFC 2426 and the table. The `ORG:` of the
+same hand-off needed nothing: the profile writes no empty ORG.
+
+**The phonetic lines are read by `convert`**, as settled on
+2026-12-15. Each of the three names has a handler, the three decide
+together the first time one is met (`readPhoneticNames`), and the
+pronunciations join the components once every property is read, the
+N being free to come after them. Two snapshots changed, the full
+exports of Android and of Apple: three `vCardProps` entries less
+each, three `phonetic` and a `phoneticScript` of `Latn` more. A line
+that is not read is said (`not-converted`), a handler having declined
+it.
+
+**Decided beside the table of plan.md**, each a cell or a rule the
+checkpoint changed or filled in:
+
+- A kept `other` is `OTHER` on a TEL, where the table said no type:
+  AOSP knows the word for a phone, and the file gives it back. On an
+  EMAIL it is left out and said, as the table had it.
+- A feature AOSP has no type for (`text`, `video`, `textphone`,
+  `main-number`) is written as its word and said: the phone shows a
+  custom label of that text, and the file gives the feature back.
+  `MAIN` for a main number, the word Apple writes, not `MAIN-NUMBER`.
+- A label beside a type AOSP knows is written and said to be hidden by
+  the type on the phone. Not taken: leaving the type out to show the
+  label, which loses in the file what the phone would have shown.
+- The label of an IM account is written as AOSP writes it, though it
+  reads none.
+- The rank of a preference that is not the first is said at `pref`,
+  not left to the writer, which says it of the whole line.
+- A parameter AOSP does not read is not written, and said: the
+  contexts and the rank of a link, of a nickname, of an organization,
+  of a photo. First written, 3.0 having them and the file giving them
+  back; taken back after the review, a loss report that names the
+  label of a link and not its type being no report. The words an entry
+  kept are written back as they came.
+- The titles: no empty `ORG:` is written before a title of no
+  organization, and the import does not read the order of the lines.
+  So a Card of two organizations, each with its title, restores the
+  phone and reads back with two titles of none, which is said.
+- A relation of kinds Android has no type for is one custom row
+  labelled with the label or the kinds; beside a typed row such a kind
+  has no place, a second labelled row being kept apart by the import.
+- A semicolon is written as a space in every column of a row, not in
+  the name of a relation alone.
+- A kept `FN`, `N` or `SORT-STRING` is not written to a phone: AOSP
+  takes the last `FN` and the last `N` for the name, and a sort key
+  for a pronunciation (from the source, as remembered: unverified).
+- A loss that changes what pairs an entry is said at the entry, as
+  the rule of the pointers has it: a `tel:` URI written as its number,
+  a point in time written as its day, the details of an address
+  joined. Found by running the lists of examples through the profile:
+  each was said at the member, and the diff told an entry removed.
+- The tables of the normaliser are exported as they were, as maps, and
+  read backwards; only the event types became named constants
+  (`ANDROID_EVENT_TYPES`), two rows of the old map sharing a target.
+
+**Found by the cold review** (one agent on the emitters against the
+spec, with probes; a second took each rule out to see a test fail).
+Cost and safety held: linear up to 40 000 entries a collection, no
+throw on some 150 odd Cards, no `Map` keyed by a text of the input.
+Fixed:
+
+- An organization of no title written before one a title names: AOSP
+  gave the title to the first. Those a title names go first.
+- A link, a nickname and an organization were written with contexts
+  and a rank AOSP reads none of, with nothing said (above).
+- An extended address, which AOSP joins to the street, is said.
+- A surname beside a secondary surname, with a pronunciation: N has
+  two values where the import reads the line of one. Counted in the N
+  written, and said. A kept `X-PHONETIC` line beside the one the name
+  says made two, of which the import read neither: not written.
+- A kept `RELATED`, the second relation to one name, went to the
+  phone as a line it does not read, with nothing said: said (below,
+  open).
+- The numbers of the device-run file had spaces, which the phone
+  formats its own way: every one would have come back as a change.
+- A label made of the kinds of a relation was said at the pointer of
+  a label the Card has not.
+
+The second agent ran 303 mutations of the rules of the checkpoint on
+a copy of the tree: 51 left every test green, 6 of them changing no
+output. The 45 others each have a test now: the words AOSP knows a
+type by (two of thirteen were held), the scripts of a pronunciation
+(seven of twelve were not), the titles of one organization after the
+first, which a mutant dropped with nothing said, the media type of a
+photo, and a dozen conditions on a case or an empty text.
+
+Left as they are, each with its input in the report of the review:
+
+- A fax beside a custom label is shown as the label, the fax lost;
+  a label that ends on a space reads back without it.
+- A photo whose `data:` URI is no base64, or says no type, reads back
+  as another URI; one of bad base64 is said to be no `data:` URI.
+- A kept entry the import reads once the Card's own is not written (a
+  second RELATED to a card, whose relation has no place).
+- `handleOf` decodes a URI as `accountKey` of the normaliser does.
+
+**The device run.** The contacts are a fixture
+(`fixtures/jscontact/device-run.json`), one Card per row of the
+checklist, and the file `android` makes of them is a snapshot: what
+goes to the phone is what was reviewed. `scripts/device-run.ts` writes
+it, writes a file of any number of plain contacts for the row of a
+large file, and prints the diff of a file and of what the phone
+exported of it. The photo is a PNG made for the fixture, there being
+no JPEG encoder at hand: AOSP stores the bytes whatever their format.
+What the profile relies on and no device has shown is listed in
+interop.md ("Android: what the `android` profile relies on").
+
+**Open with the user.**
+
+- Two relations to one name, one of them custom (a spouse who is also
+  "Emergency"). The Card holds one Relation a name: the second row is
+  kept as its line in `vCardProps`, written back as a RELATED no phone
+  reads, and said. Closing it takes the import reading a labelled
+  second row as the label of the first, and the export writing a
+  custom row beside the typed ones: a Relation would be its kinds and
+  one label, each a row. Rare, and the one case found where an export
+  of Android does not restore the phone.
+
+- `EMAIL;X-other` of the real export (settled on 2026-12-18, below).
+  By the decision of 2026-12-04
+  the normaliser reads `X-OTHER` on any property as the type Other,
+  and the profile writes an email of that type without a type, which
+  AOSP shows as Other: the custom label "other" becomes the built-in
+  Other, and the Card loses a word (`vCardParams.type`), said by an
+  `info`. The other way is to read `X-OTHER` as the type on an ADR
+  alone, where Android writes it for its own type: the email would
+  keep a label "other", in its case, and come back as it was.
+- A contact of several organizations with titles: closing it in the
+  Card takes the import reading a TITLE as that of the ORG before it,
+  which changes what every file of several organizations imports as.
+- Two values of one component (two given names from a 4.0 file) show
+  on the phone with a comma. Joining them by a space shows better and
+  reads back as one value.
+
+2026-12-18 X-OTHER is Android's Other type on an address alone
+--------------------------------------------------------------
+
+Decision of the user, on the first point left open by checkpoint 3 of
+M5. Since 2026-12-04 the normaliser read `X-OTHER` on any property as
+the type Other. Android writes the word for its own type on an ADR
+only: an email of type Other has no type in its file, a phone of type
+Other has `VOICE`. On those `X-other` is a label the phone holds, and
+the real export has one on an email: it came in as a word of
+`vCardParams.type`, went out as an email of no type, and the Card lost
+the word, which the profile had to say of an export it had not
+changed.
+
+The rule of the normaliser now runs on ADR lines alone. Elsewhere the
+word is a label like another, read with its case (`label: "other"`),
+and written back as `TYPE=X-other`. The real export comes back through
+`android` with nothing said but its one `X-QQ` account, and the test
+of the round trips allows nothing else. This narrows the entry of
+2026-12-04 and does not undo it: `ADR;X-OTHER` and Apple's
+`_$!<Other>!$_` are still one type, two Cards no more.
+
+Unchanged: a kept `other`, which now comes from Apple's label or from
+an address, is `X-OTHER` on an ADR and `OTHER` on a TEL, and is left
+out of an EMAIL with an `info`, AOSP showing Other for an email of no
+type. The label "Other" of an address still reads back as the type,
+which the export says. Changed with it: one test of the normaliser,
+one of the labels, the snapshot of the real export by one entry.
+
+2026-12-18 Two contacts more in the device run
+----------------------------------------------
+
+Asked by the user, for the last point left open by checkpoint 3 of M5
+(two values of one name component show on the phone with a comma).
+The file of the device run gets one contact of two given names, which
+`android` writes as `Check,Second-Given`, and one with a comma typed
+in its surname and in its suffix, written escaped. The first shows
+what AOSP makes of a list in a component; the second, read back from
+the export of the phone, shows whether a comma the user typed comes
+back as one value or as two. The rule of the profile waits for both:
+a list stays a list until the phone says otherwise.
+
+2026-12-18 Review of the staged `android` checkpoint: what was fixed, what was left
+----------------------------------------------------------------------------------
+
+A code review of the staged change gave six findings. Two were fixed,
+by the rule of the review of 2026-12-17: an input is mostly the file
+of another tool, and a rare shape is not worth much code. No row of
+AOSP below is confirmed on a device; device run #1 is still due.
+
+**Fixed.**
+
+- A label is said to be lost on the phone beside any word AOSP shows
+  in its place, not only a type it knows: with no such type AOSP
+  takes the first word it does not know as the custom label, and the
+  profile writes a feature or a context before the label
+  (`TEL;TYPE=TEXT;TYPE=X-Mom`, `ADR;TYPE=BILLING;TYPE=X-Barn`). The
+  order of the words is unchanged.
+- An IM account that names no service is written as the property AOSP
+  reads for the scheme of its address, the first of the seven that
+  has it: `IMPP:xmpp:…`, which is what a file with no `SERVICE-TYPE`
+  holds, was left out as "a service Android has no property for". It
+  reads back with the service of the property (`Jabber`), said at the
+  entry. An account that names a service the table has not is still
+  left out, whatever its scheme: Apple writes a Facebook account
+  under `xmpp:`.
+
+**Left as it is, by design.**
+
+- A preferred number of no type is `TEL;TYPE=PREF`, which AOSP reads
+  as its type Main. It is the form AOSP writes a Main number in, so a
+  number of the phone comes back as it was; `VOICE` beside it would
+  make every one of them Other. A row of interop.md now says so.
+
+**Left as they are**, each a Card no import makes, or a file no tool
+writes:
+
+- A title of no name before another of the same organization, which
+  leaves its place after the `ORG` to the title of another; and a
+  second title of an organization, which AOSP would give to the next
+  organization that has none. A warning for the second would stand on
+  a rule interop.md marks unverified.
+- A `BDAY` kept in `vCardProps` beside a birth of the Card (two `BDAY`
+  in one card, the second no date): it is written after the Card's
+  own, and AOSP keeps the last.
+- A `sip:` address whose scheme is in capitals, written as held: AOSP
+  matches the scheme in small letters (from memory of its source).
+- The contexts `billing` and `delivery` of an address, shown as a
+  custom label with nothing said where a feature of a phone has a
+  warning: the phone shows the word, and nothing is lost.

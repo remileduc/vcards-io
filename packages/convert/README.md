@@ -13,10 +13,14 @@ The other direction, JSContact to vCard with the `android`, `apple` and
 is written: `exportVCards(cards, { profile: "rfc" })` gives a vCard 4.0
 file that holds a Card whole, RFC 9555 read the other way, and says
 what it could not write, each issue with the JSON Pointer of the value.
-The two phone profiles are next: so far they only write the name a Card
-shows, its keywords, its record (`uid`, `updated` and the like) and
-`vCardProps`, and report every other part as left out (`not-exported`).
-Not for use yet.
+The `android` profile is written too: vCard 3.0 as the importer of
+Android reads it (`X-ANDROID-CUSTOM` rows for relations, events and
+kinded nicknames, the legacy `X-AIM` family, `TYPE=X-<label>`), so that
+a backup of a phone restores that phone. It has not been run against a
+device yet. The `apple` profile is next: so far it only writes the name
+a Card shows, its keywords, its record (`uid`, `updated` and the like)
+and `vCardProps`, and reports every other part as left out
+(`not-exported`). Not for use yet.
 
 Install
 -------
@@ -122,6 +126,8 @@ interface ConvertIssue { severity; code; message: string; line?: number; propert
 |                     | warning  | a parameter no Card can name (`__proto__`,  |
 |                     |          | `GROUP`, over 255 characters)               |
 | `derived-skipped`   | info     | a property that says `DERIVED=true`         |
+| `empty-name-dropped`| info     | an `FN` or an `N` that holds nothing: what  |
+|                     |          | a phone writes for a contact of no name     |
 | `not-converted`     | warning  | a property the Card has a place for, kept   |
 |                     |          | in `vCardProps`: its value cannot be read,  |
 |                     |          | or the Card already holds its one value     |
@@ -136,6 +142,8 @@ interface ConvertIssue { severity; code; message: string; line?: number; propert
 | `card-invalid`      | error    | a Card the validator refuses: a bug here    |
 | `not-exported`      | info     | export: a value the profile has no place    |
 |                     |          | for, left out                               |
+|                     | warning  | export: a whole Card left out (a group,     |
+|                     |          | through `android`), at the path `""`        |
 |                     | error    | export: a value that cannot be written (a   |
 |                     |          | date of a month 13)                         |
 | `export-altered`    | warning  | export: a value written that the target     |
@@ -176,3 +184,5 @@ phones and `docs/interop.md`, and may be refined in a minor release:
 The export half is exported while it is built and joins the contract
 when milestone 5 is done: `exportVCards`, `ExportResult`,
 `jscontactToVCard`, `ExportOptions`, `EXPORT_PROFILES`, `ExportProfile`.
+`jscontactToVCard` gives `card: undefined` for a Card its profile leaves
+out whole, and `exportVCards` writes no vCard for it.

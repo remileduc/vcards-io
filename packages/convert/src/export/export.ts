@@ -4,7 +4,10 @@ import type { ConvertCode, ConvertIssue } from "../issues.js";
 import { type ExportOptions, emitCard, profileOf } from "./to-vcard.js";
 
 export interface ExportResult {
-	/** The file: one vCard per Card, in their order, in the version of the profile. */
+	/**
+	 * The file, in the version of the profile: one vCard per Card, in their order, but for a
+	 * Card the profile leaves out whole, which a `warning` at the path `""` says.
+	 */
 	text: string;
 	/** Those of each Card in turn, then the writer's; `card` is the index in `cards`. */
 	issues: ConvertIssue[];
@@ -18,19 +21,23 @@ export function exportVCards(cards: readonly Card[], options: ExportOptions): Ex
 	const profile = profileOf(options);
 	// One cap for the whole file, as on import: each stage only caps what it is given.
 	const issues = new IssueCollector<ConvertCode>();
-	const paths: string[][] = [];
-	const vcards = cards.map((card, index): VCard => {
-		const emitted = emitCard(card, profile, options);
-		for (const found of emitted.issues) issues.push({ ...found, card: index });
-		paths.push(emitted.paths);
-		return { version: "4.0", properties: emitted.properties };
-	});
+	const vcards: VCard[] = [];
+	/** The Card each vCard was made of, and the pointer of each of its properties. */
+	const sources: { index: number; paths: string[] }[] = [];
+	for (const [index, card] of cards.entries()) {
+		const { emitted, issues: found } = emitCard(card, profile, options);
+		for (const said of found) issues.push({ ...said, card: index });
+		if (emitted === undefined) continue;
+		vcards.push({ version: "4.0", properties: emitted.properties });
+		sources.push({ index, paths: emitted.paths });
+	}
 	const written = serializeVCards(vcards, { version: profile.version });
 	for (const { propertyIndex, ...found } of written.issues) {
-		// The index is into a model the caller never sees: the pointer says the same of the Card.
+		// The indexes are into a model the caller never sees: the Card and the pointer say the same.
 		const filed: ConvertIssue = found;
-		const path =
-			propertyIndex === undefined ? undefined : paths[found.card ?? -1]?.[propertyIndex];
+		const source = sources[found.card ?? -1];
+		const path = propertyIndex === undefined ? undefined : source?.paths[propertyIndex];
+		if (source !== undefined) filed.card = source.index;
 		if (path !== undefined) filed.path = path;
 		issues.push(filed);
 	}

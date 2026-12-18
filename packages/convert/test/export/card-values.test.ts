@@ -1,12 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { type ExportProfile, exportVCards, importVCards } from "../../src/index.js";
-import { cardOf, contentLines, said, written } from "../helpers/export.js";
+import { besideName, cardOf, contentLines, said, written } from "../helpers/export.js";
 
 const PHONES: readonly ExportProfile[] = ["android", "apple"];
 const ALL: readonly ExportProfile[] = [...PHONES, "rfc"];
 
-/** The lines of a Card but its FN, which every card has. */
-const lines = (...args: Parameters<typeof written>) => written(...args).lines.slice(1);
+/** The lines of a Card but those of its name, which every card has. */
+const lines = (...args: Parameters<typeof written>) => besideName(written(...args).lines);
 const empty = (path: string) => ({ severity: "info", code: "not-exported", path });
 
 describe("uid", () => {

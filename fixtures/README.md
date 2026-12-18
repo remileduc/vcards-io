@@ -94,6 +94,7 @@ converter.
 | `rfc9553-registry.json`    | RFC 9553 section 3: types, properties, enums    |
 | `constraints-invalid.json` | one Card per rule of the RFC, breaking it       |
 | `constraints-valid.json`   | Cards a validator must accept                   |
+| `device-run.json`          | made-up Cards for a phone, one per check        |
 
 `rfc9553-figures.json` holds the JSON of every figure of RFC 9553, cut
 from the RFC text and re-indented. Most figures print the members of a
@@ -151,3 +152,11 @@ the rows of `docs/jscontact-constraints.md`, and a test keeps both in
 step. Add a case to the file and its row to the document together; the
 row of an invalid case also says whether `validateCard` checks the rule
 (`yes`, `patch` or `no`), which the files do not repeat.
+
+`device-run.json` holds the contacts of the device run (docs/plan.md, M5),
+keyed by the row of the checklist of docs/interop.md each one is for and
+named after what to look at on the phone. Nothing in it is of a real
+person: the numbers are of the `555` kind, the domains `example.org`, and
+the photo a square of two colours made for it. `scripts/device-run.ts`
+writes them through an export profile; the file `android` makes of them is
+the snapshot `packages/convert/test/export/snapshots/android/device-run.vcf`.

@@ -72,7 +72,13 @@ export {
 	relationMappingForLabel,
 } from "./upgrade/relations.js";
 export {
+	ANDROID_EVENT_TYPES,
+	ANDROID_MIME,
+	ANDROID_NICKNAME_KINDS,
 	APPLE_BUILTIN_LABEL,
+	handleToUri,
+	LEGACY_IM,
+	type LegacyIm,
 	NICKNAME_KIND_PARAM,
 	SKYPE_NUMBER_TYPE,
 } from "./upgrade/vendor.js";

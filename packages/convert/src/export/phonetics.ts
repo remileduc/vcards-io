@@ -112,6 +112,44 @@ export function sweepComponents(
 	}
 }
 
+/** Takes the components of a Name or of an Address, places them, and says what has no place. */
+export function placeComponents(
+	source: Source<{ components?: readonly Component[]; isOrdered?: boolean }>,
+	layout: Layout,
+): Placed {
+	const { ctx } = source;
+	const components = source.take("components") ?? [];
+	const path = source.at("components");
+	const placed = place(components, layout);
+	sweepComponents(source, components);
+	if (placed.unplaced > 0) {
+		const message = `${placed.unplaced} of the components are not written: the property has no place for a separator, an empty value or a kind vCard has not`;
+		ctx.report("info", "not-exported", message, path);
+	}
+	// Where no order is stated there is none to lose: the diff reads such a list as a set.
+	if (placed.isReordered && source.object.isOrdered === true) {
+		const message =
+			"The components read back in the order of the property, not in that of the Card";
+		ctx.report("info", "export-altered", message, path);
+	}
+	return placed;
+}
+
+/**
+ * Says that the pronunciation of a component has no place, for each one `isSaid` does not
+ * hold: a phone has a line for three kinds of a name, and none for an address.
+ */
+export function sweepPhonetics(
+	source: Source<{ components?: readonly Component[] }>,
+	isSaid: (kind: string) => boolean = () => false,
+): void {
+	for (const [index, { kind, phonetic = "" }] of (source.object.components ?? []).entries()) {
+		if (phonetic === "" || isSaid(kind)) continue;
+		const path = `${source.at("components")}/${index}/phonetic`;
+		source.ctx.noPlace(`The pronunciation of a component of kind ${excerpt(kind)}`, path);
+	}
+}
+
 /** What the components of an object are written as, and what is said of them on the way. */
 export interface Written {
 	placed: Placed;
@@ -133,20 +171,8 @@ export function writeComponents(
 	layout: Layout,
 ): Written {
 	const { ctx } = source;
-	const components = source.take("components") ?? [];
 	const path = source.at("components");
-	const placed = place(components, layout);
-	sweepComponents(source, components);
-	if (placed.unplaced > 0) {
-		const message = `${placed.unplaced} of the components are not written: the property has no place for a separator, an empty value or a kind vCard has not`;
-		ctx.report("info", "not-exported", message, path);
-	}
-	// Where no order is stated there is none to lose: the diff reads such a list as a set.
-	if (placed.isReordered && source.object.isOrdered === true) {
-		const message =
-			"The components read back in the order of the property, not in that of the Card";
-		ctx.report("info", "export-altered", message, path);
-	}
+	const placed = placeComponents(source, layout);
 	const params = pronunciationParams(source, placed.hasPhonetic);
 	if (placed.hasPhonetic && params === undefined) {
 		const message =

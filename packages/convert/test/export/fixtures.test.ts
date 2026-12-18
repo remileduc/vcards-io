@@ -22,7 +22,12 @@ describe("every vCard fixture exports through every profile", () => {
 		test.each(files)("%s", (file) => {
 			const cards = cardsOf(file);
 			const { text, issues } = exportVCards(cards, { profile });
-			expect(text.match(/^BEGIN:VCARD\r$/gm) ?? []).toHaveLength(cards.length);
+			// A vCard per Card, but for one the profile leaves out whole, which it says.
+			const leftOut = issues.filter((issue) => issue.path === "");
+			expect(leftOut.every((issue) => issue.severity === "warning")).toBe(true);
+			expect(text.match(/^BEGIN:VCARD\r$/gm) ?? []).toHaveLength(
+				cards.length - leftOut.length,
+			);
 			expect(
 				issues.filter((issue) => issue.severity === "error").map((issue) => issue.code),
 			).toEqual(EXPECTED_ERRORS[file] ?? []);

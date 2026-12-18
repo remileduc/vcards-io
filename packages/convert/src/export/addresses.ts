@@ -18,12 +18,12 @@ import { inverse, trimEnd } from "./entries.js";
 import { type Layout, structured, writeComponents } from "./phonetics.js";
 import { Source } from "./source.js";
 
-const TYPE_OF_ADDRESS_CONTEXT = inverse(ADDRESS_CONTEXT_OF_TYPE);
+export const TYPE_OF_ADDRESS_CONTEXT = inverse(ADDRESS_CONTEXT_OF_TYPE);
 
 /** The components of RFC 6350, in the order of which the import reads the details of each. */
 const LEGACY = [0, 1, 2, 3, 4, 5, 6];
 
-const ADDRESS: Layout = {
+export const ADDRESS: Layout = {
 	count: ADDRESS_KINDS.length,
 	// A kind RFC 9554 gave a component of its own goes there: the last index of its kind.
 	indexOf: new Map(ADDRESS_KINDS.map((kind, index) => [kind, index])),
@@ -34,14 +34,14 @@ const ADDRESS: Layout = {
  * ADR as RFC 6350 has it: seven components, the extended address read as an apartment and the
  * street as a name. What an Address of those kinds alone is written in.
  */
-const SHORT: Layout = {
+export const SHORT: Layout = {
 	count: LEGACY.length,
 	indexOf: new Map(ADDRESS_KINDS.slice(0, LEGACY.length).map((kind, index) => [kind, index])),
 	readOrder: LEGACY,
 };
 
 /** Whether an Address holds a component of a kind RFC 9554 added: it then takes its eighteen. */
-function hasDetails({ components = [] }: Address): boolean {
+export function hasDetails({ components = [] }: Address): boolean {
 	return components.some(({ kind }) => ADDRESS.indexOf.has(kind) && !SHORT.indexOf.has(kind));
 }
 
@@ -49,7 +49,7 @@ function hasDetails({ components = [] }: Address): boolean {
  * The extended address and the street of RFC 6350, each made of its details (RFC 9554 2.1).
  * Joined by a space alone: a word the details have not would be read as one more component.
  */
-function withLegacy(values: readonly (readonly string[])[], address: Address): string[][] {
+export function withLegacy(values: readonly (readonly string[])[], address: Address): string[][] {
 	const said = values.map((items) => [...items]);
 	const { components = [], isOrdered } = address;
 	for (const [legacy, details] of DETAILS_OF) {

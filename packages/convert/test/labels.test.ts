@@ -229,22 +229,17 @@ describe("a custom label in TYPE", () => {
 		});
 	});
 
-	test("is not Android's Other type, which reads as Apple's Other label does", () => {
-		const android = cardOf(
-			"ADR;TYPE=X-OTHER:;;1 Main St;;;;",
-			"EMAIL;TYPE=x-other:a@b.example",
-		);
-		const apple = cardOf(
-			"item1.ADR:;;1 Main St;;;;",
-			"item1.X-ABLabel:_$!<Other>!$_",
-			"item2.EMAIL:a@b.example",
-			"item2.X-ABLabel:_$!<Other>!$_",
-		);
+	test("is not Android's Other type of an address, which reads as Apple's Other label does", () => {
+		const android = cardOf("ADR;TYPE=X-OTHER:;;1 Main St;;;;");
+		const apple = cardOf("item1.ADR:;;1 Main St;;;;", "item1.X-ABLabel:_$!<Other>!$_");
 		expect(android).toEqual(apple);
 		expect(android.addresses).toMatchObject({ adr1: { vCardParams: { type: "other" } } });
-		expect(android.emails).toEqual({
-			email1: { address: "a@b.example", vCardParams: { type: "other" } },
-		});
+	});
+
+	test("is the label other anywhere else, in its case: Android writes X-OTHER for an ADR alone", () => {
+		const card = cardOf("EMAIL;TYPE=x-other:a@b.example", "TEL;TYPE=X-Other:1");
+		expect(card.emails).toEqual({ email1: { address: "a@b.example", label: "other" } });
+		expect(card.phones).toEqual({ tel1: { number: "1", label: "Other" } });
 	});
 
 	test("is not the word the normaliser writes for a Skype number", () => {

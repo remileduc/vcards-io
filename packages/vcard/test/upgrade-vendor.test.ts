@@ -452,13 +452,19 @@ describe("Apple dates", () => {
 });
 
 describe("Android's Other type", () => {
-	test("X-OTHER is TYPE=other on any property, as Apple's Other label is", () => {
+	test("X-OTHER on any other property is a label like another: Android writes it for none", () => {
+		const { props, issues } = upgrade("2.1", "EMAIL;X-other;HOME:a@b.example", "TEL;X-OTHER:1");
+		expect(props.map(params)).toEqual([{ TYPE: ["X-other", "home"] }, { TYPE: ["X-OTHER"] }]);
+		expect(codes(issues)).not.toContain("android-other-type");
+	});
+
+	test("X-OTHER on an ADR is TYPE=other, as Apple's Other label is, in any case", () => {
 		const { props, issues } = upgrade(
 			"2.1",
 			"ADR;X-OTHER;PREF:;;1 Main St;;;;",
-			"EMAIL;X-other;HOME:a@b.example",
-			"TEL;OTHER;X-OTHER:1",
-			"TEL;X-OTHERS:2",
+			"ADR;x-Other;HOME:;;2 Main St;;;;",
+			"ADR;OTHER;X-OTHER:;;3 Main St;;;;",
+			"ADR;X-OTHERS:;;4 Main St;;;;",
 		);
 		expect(props.map(params)).toEqual([
 			{ PREF: ["1"], TYPE: ["other"] },

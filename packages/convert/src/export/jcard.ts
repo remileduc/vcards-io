@@ -12,8 +12,8 @@ import {
 	type VProperty,
 	type VValue,
 } from "@vcards-io/vcard";
-import { vcardToJSContact } from "../to-jscontact.js";
-import { isEmptyValue } from "../values.js";
+import { PHONETIC_LINES } from "../names.js";
+import { isNoName, vcardToJSContact } from "../to-jscontact.js";
 import type { Emitter, ExportContext, Place } from "./context.js";
 import { fromJCardParams } from "./params.js";
 
@@ -100,6 +100,18 @@ function readsBack({ name, value }: VProperty, version: VCardVersion): boolean {
 	return value.kind === read || (value.kind === "text" && read === "text-list");
 }
 
+const RELATED = "RELATED";
+
+/**
+ * What AOSP makes of a kept line that the Card does not say: it takes the last FN and the last
+ * N of a card, and reads a sort key as how the name is pronounced.
+ */
+const MISREAD_BY_A_PHONE: ReadonlyMap<string, string> = new Map([
+	["FN", "the name of the contact"],
+	["N", "the name of the contact"],
+	["SORT-STRING", "the pronunciation of the name"],
+]);
+
 /** The properties that hold a picture, a sound or a key: a kept one goes last with them. */
 const LAST: ReadonlyMap<string, Place> = new Map([
 	["KEY", "KEY"],
@@ -164,8 +176,27 @@ export function keptProperties(version: "3.0" | "4.0", pending: ReadonlySet<stri
 					ctx.noPlace(`The vCardProps entry ${kept.name}`, path);
 					continue;
 				}
-				// The empty FN of a phone, which the import kept: the profile has written it again.
-				if (isEmptyValue(kept) && ctx.tookEmpty(kept.name)) continue;
+				if (isNoName(kept)) {
+					// No import keeps one: a Card written by hand.
+					const message = `The vCardProps entry ${kept.name} is not written: an empty one names nobody, and the import reads none`;
+					ctx.report("info", "not-exported", message, path);
+					continue;
+				}
+				const misread = version === "3.0" ? MISREAD_BY_A_PHONE.get(kept.name) : undefined;
+				// A second line of a pronunciation the name says: the import would read neither.
+				const isSaidTwice = PHONETIC_LINES.has(kept.name) && ctx.holds(kept.name);
+				if (misread !== undefined || (version === "3.0" && isSaidTwice)) {
+					const why = misread ?? "the pronunciation of the name, which the Card says";
+					const message = `The vCardProps entry ${kept.name} is not written: a phone would take it for ${why}`;
+					ctx.report("info", "not-exported", message, path);
+					continue;
+				}
+				if (version === "3.0" && kept.name === RELATED) {
+					// A second relation to one name, which the Card keeps as its line: no row is made.
+					const message =
+						"The vCardProps entry RELATED is written as it came, and no phone reads a RELATED: the relation does not reach it";
+					ctx.report("warning", "export-altered", message, path);
+				}
 				if (version === "3.0" && kept.params.has("ALTID")) {
 					// 3.0 has no ALTID: a phone would show the other language as one more value.
 					const message = `The vCardProps entry ${excerpt(kept.name)} is not written: it is one of an ALTID set, which vCard 3.0 has not`;

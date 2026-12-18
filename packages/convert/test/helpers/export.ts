@@ -1,16 +1,34 @@
 import { type Card, diffCards, jsonEqual, jsonPointer } from "@vcards-io/jscontact";
+import type { VCard } from "@vcards-io/vcard";
 import { expect } from "vitest";
 import {
 	type ConvertIssue,
+	type ExportOptions,
 	type ExportProfile,
 	exportVCards,
 	importVCards,
+	jscontactToVCard,
 } from "../../src/index.js";
 import { CARD } from "./fixtures.js";
 
 /** A Card of the members given. */
 export function cardOf(members: Partial<Card> = {}): Card {
 	return { ...CARD, ...members };
+}
+
+/** The vCard of a Card its profile writes; throws for one the profile leaves out whole. */
+export function vcardOf(
+	card: Card,
+	options: ExportOptions,
+): { card: VCard; issues: ConvertIssue[] } {
+	const { card: vcard, issues } = jscontactToVCard(card, options);
+	if (vcard === undefined) throw new Error("the profile left the Card out");
+	return { card: vcard, issues };
+}
+
+/** The lines of a card but those of its name, FN and N, which every card has. */
+export function besideName(lines: readonly string[]): string[] {
+	return lines.filter((line) => !/^(?:FN|N)[;:]/.test(line));
 }
 
 /** The content lines of a file, unfolded, without the BEGIN, VERSION and END of its cards. */

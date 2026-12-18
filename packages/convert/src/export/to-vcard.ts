@@ -19,12 +19,17 @@ const NOT_DATA: readonly string[] = ["@type", "version"];
 const READ_AS = "2.0";
 
 /**
- * A valid Card as a vCard of 4.0 semantics, to be written in the version of the profile; what
- * is left out is an issue with its `path`. RangeError for options that make no sense.
+ * A valid Card as a vCard of 4.0 semantics, what is left out an issue with its `path`; no
+ * vCard for a Card left out whole, said at the path `""`. RangeError for options of no sense.
  */
-export function jscontactToVCard(card: Card, options: ExportOptions): ConvertResult<VCard> {
-	const { properties, issues } = emitCard(card, profileOf(options), options);
-	return { card: { version: "4.0", properties }, issues };
+export function jscontactToVCard(
+	card: Card,
+	options: ExportOptions,
+): ConvertResult<VCard | undefined> {
+	const { emitted, issues } = emitCard(card, profileOf(options), options);
+	const vcard: VCard | undefined =
+		emitted === undefined ? undefined : { version: "4.0", properties: emitted.properties };
+	return { card: vcard, issues };
 }
 
 /** The profile the options name. Throws a RangeError: they come from settings at runtime. */
@@ -36,12 +41,15 @@ export function profileOf(options: ExportOptions): Profile {
 	return PROFILES[options.profile];
 }
 
-/** The properties of one Card, with the pointer of each for the issues of the writer. */
+/**
+ * The properties of one Card, with the pointer of each for the issues of the writer; none for
+ * a Card an emitter leaves out whole.
+ */
 export function emitCard(
 	card: Card,
 	profile: Profile,
 	options: ExportOptions,
-): Emitted & { issues: ConvertIssue[] } {
+): { emitted: Emitted | undefined; issues: ConvertIssue[] } {
 	const ctx = new ExportContext(card, options.profile, options.prodId, profile.version);
 	if (card.version !== READ_AS) {
 		const message = `The version ${excerpt(card.version)} of the Card is not written: a file is read as a Card of version ${READ_AS}`;
@@ -50,11 +58,12 @@ export function emitCard(
 	const written = new Set(NOT_DATA);
 	for (const emitter of profile.emitters) {
 		emitter.emit(card, ctx);
+		if (ctx.isLeftOut) return { emitted: undefined, issues: ctx.issues };
 		for (const member of emitter.members) written.add(member);
 	}
 	// What no emitter of the profile names: a part it has no place for, a vendor property.
 	for (const member of Object.keys(card)) {
 		if (!written.has(member)) ctx.noPlace(excerpt(member), `/${jsonPointer.escape(member)}`);
 	}
-	return { ...ctx.close(), issues: ctx.issues };
+	return { emitted: ctx.close(), issues: ctx.issues };
 }

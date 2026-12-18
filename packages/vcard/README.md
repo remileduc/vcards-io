@@ -210,6 +210,10 @@ change in any release; pin an exact version if you depend on them.
 | Dates                | `assertDateAndOrTimeInRange` (the formatters' range check) |
 | Normaliser's words   | `NICKNAME_KIND_PARAM` (`X-KIND`), `CUSTOM_RELATION_TYPE`   |
 |                      | (`x-custom`), `SKYPE_NUMBER_TYPE` (`x-skype`)              |
+| Android's tables     | `ANDROID_MIME`, `ANDROID_NICKNAME_KINDS`,                  |
+|                      | `ANDROID_EVENT_TYPES` (the `X-ANDROID-CUSTOM` rows),       |
+|                      | `LEGACY_IM`, `LegacyIm`, `handleToUri` (`X-AIM` and the    |
+|                      | like): what an export reads backwards                      |
 
 There is no public unfolder and no quoted-printable encoder: unfolding is
 the parser's job (a plain RFC 6350 unfolder would disagree with it on 2.1

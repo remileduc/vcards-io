@@ -9,13 +9,39 @@ describe("the handlers table", () => {
 		for (const name of HANDLERS.keys()) {
 			expect(PROPERTY_REGISTRY.get(name)?.versions, name).toContain("4.0");
 		}
-		expect(HANDLERS.size).toBe(46);
+		expect(HANDLERS.size).toBe(49);
 	});
 
-	test.each([...HANDLERS.keys()])("%s without a value makes nothing and is kept", (name) => {
-		const card = cardOf(`${name}:`);
-		expect(Object.keys(card)).toEqual(["@type", "version", "vCardProps"]);
-		expect(card.vCardProps).toHaveLength(1);
+	/** The two a phone writes empty for a contact it has no name for: they name nobody. */
+	const NAMES = ["FN", "N"];
+
+	test.each([...HANDLERS.keys()].filter((name) => !NAMES.includes(name)))(
+		"%s without a value makes nothing and is kept",
+		(name) => {
+			const card = cardOf(`${name}:`);
+			expect(Object.keys(card)).toEqual(["@type", "version", "vCardProps"]);
+			expect(card.vCardProps).toHaveLength(1);
+		},
+	);
+
+	test.each(NAMES)("%s without a value is no name, and is not kept", (name) => {
+		const { card, issues } = convert(`${name}:`);
+		expect(card).toEqual(CARD);
+		expect(issues).toEqual([
+			{
+				severity: "info",
+				code: "empty-name-dropped",
+				message: `${name} is empty and names nobody: dropped`,
+				line: 3,
+				property: name,
+			},
+		]);
+	});
+
+	test.each(NAMES)("an empty %s that says more, by a parameter or a group, is kept", (name) => {
+		for (const line of [`${name};LANGUAGE=en:`, `item1.${name}:`]) {
+			expect(cardOf(line).vCardProps, line).toHaveLength(1);
+		}
 	});
 });
 

@@ -8,6 +8,10 @@ import { isCustomType } from "../params.js";
 import { type ExportContext, hasText, LABEL, type Place } from "./context.js";
 import { ParamWriter } from "./params.js";
 
+/** What Android writes before a custom type, and the word it writes for its own type Other. */
+const CUSTOM_TYPE_PREFIX = "X-";
+const OTHER_TYPE = "x-other";
+
 /** The longest INDEX the import reads: nine digits. */
 const MAX_INDEX = 999_999_999;
 
@@ -17,6 +21,7 @@ export class Source<T extends JSContactObject> {
 	private readonly taken = new Set<string>(["@type", "vCardParams"]);
 	private labelled: { text: string; path: string } | undefined;
 	private holdsLabel = false;
+	private hasTypeLabel = false;
 
 	constructor(
 		readonly object: T,
@@ -71,7 +76,7 @@ export class Source<T extends JSContactObject> {
 		for (const key of Object.keys(this.take(member) ?? {})) {
 			const word = wordOf(key);
 			if (word !== undefined) words.push(word);
-			else this.noPlace(`${this.at(member)}/${jsonPointer.escape(key)}`, key);
+			else this.noPlace(`${this.at(member)}/${jsonPointer.escape(key)}`, excerpt(key));
 		}
 		return words;
 	}
@@ -84,6 +89,15 @@ export class Source<T extends JSContactObject> {
 	/** `pref` as PREF, which counts from 1 to 100. */
 	pref(this: Source<{ pref?: number }>): void {
 		this.params.set("PREF", this.count("pref", 100));
+	}
+
+	/** `pref` as the one mark vCard 3.0 has, for the most preferred: any other rank has no place. */
+	mostPreferred(this: Source<{ pref?: number }>): void {
+		const pref = this.take("pref");
+		if (pref === 1) this.params.set("PREF", "1");
+		else if (pref !== undefined) {
+			this.noPlace(this.at("pref"), `The rank ${excerpt(String(pref))} of a preference`);
+		}
 	}
 
 	/** `listAs` as INDEX. */
@@ -116,13 +130,39 @@ export class Source<T extends JSContactObject> {
 		else this.notWritten(member, `The label ${excerpt(label)}`, refusal);
 	}
 
+	/**
+	 * Takes the label of the object, to be written as a word of TYPE, `X-<label>`: how Android
+	 * says a custom type. Returns the word; undefined when none is written, one no word can
+	 * hold being said.
+	 */
+	typeLabel<K extends keyof T & string>(member: K, name: string): string | undefined {
+		this.holdsLabel = true;
+		const label = this.text(member);
+		if (label === undefined) return undefined;
+		if (label.trim() === "" || /[,"\p{Cc}]/u.test(label)) {
+			const why =
+				"a word of TYPE is not blank, and holds no comma, quote or control character";
+			this.notWritten(member, `The label ${excerpt(label)}`, why);
+			return undefined;
+		}
+		const word = `${CUSTOM_TYPE_PREFIX}${label}`;
+		if (!isLabelWord(word, name)) {
+			// `X-Other` is the type Other of an ADR, `X-Skype` the word of a Skype number.
+			const message = `The label ${excerpt(label)} reads back as a word of TYPE and no label`;
+			this.ctx.report("info", "export-altered", message, this.at(member));
+		}
+		this.params.addTypes([word]);
+		this.hasTypeLabel = true;
+		return word;
+	}
+
 	/** Says that a member which has a place cannot be written, and why. */
 	notWritten(member: string, what: string, why: string): void {
 		this.ctx.report("error", "not-exported", `${what} is not written: ${why}`, this.at(member));
 	}
 
-	private noPlace(path: string, name: string): void {
-		this.ctx.noPlace(excerpt(name), path);
+	private noPlace(path: string, what: string): void {
+		this.ctx.noPlace(what, path);
 	}
 
 	/**
@@ -163,8 +203,9 @@ export class Source<T extends JSContactObject> {
 		// Of the words the object kept: a handler reads its own first, `x-mother` as a relation.
 		const kept = params.keptValues("TYPE");
 		const isLabelled = group !== null && ctx.hasKeptLabel(group);
-		const word =
-			this.holdsLabel && labelled === undefined && !isLabelled && kept?.find(isCustomType);
+		const hasLabel = labelled !== undefined || this.hasTypeLabel;
+		const isLabel = (type: string) => isLabelWord(type, name);
+		const word = this.holdsLabel && !hasLabel && !isLabelled && kept?.find(isLabel);
 		if (typeof word === "string") {
 			// What Android writes for a custom label: without an X-ABLabel, the import reads it so.
 			const message = `The word ${excerpt(word)} of TYPE reads back as the label of the entry`;
@@ -196,9 +237,14 @@ export class Source<T extends JSContactObject> {
 			this.noPlace(this.at("vCardParams"), "vCardParams");
 		}
 		for (const member of Object.keys(this.object)) {
-			if (!this.taken.has(member)) this.noPlace(this.at(member), member);
+			if (!this.taken.has(member)) this.noPlace(this.at(member), excerpt(member));
 		}
 	}
+}
+
+/** Whether the import reads a word of TYPE as a label: on an ADR, `X-OTHER` is the type Other. */
+function isLabelWord(word: string, name: string): boolean {
+	return isCustomType(word) && !(name === "ADR" && word.toLowerCase() === OTHER_TYPE);
 }
 
 /** Why the import would not give a label back as it is; undefined when it would. */

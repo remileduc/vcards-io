@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { type Card, type JCardProp, validateCard } from "@vcards-io/jscontact";
 import { describe, expect, test } from "vitest";
 import { HANDLERS } from "../../src/handlers.js";
-import { EXPORT_PROFILES, type ExportProfile, jscontactToVCard } from "../../src/index.js";
+import { EXPORT_PROFILES, type ExportProfile } from "../../src/index.js";
+import { vcardOf } from "../helpers/export.js";
 import { fixtureRoot } from "../helpers/fixtures.js";
 
 // What M5 has still to write. A checkpoint that writes a part takes it off these lists, and
@@ -15,7 +16,7 @@ const PHONE_MEMBERS = [
 
 /** The members of a Card no emitter of the profile names yet. */
 const PENDING_MEMBERS: Record<ExportProfile, string[]> = {
-	android: PHONE_MEMBERS,
+	android: [],
 	apple: PHONE_MEMBERS,
 	rfc: [],
 };
@@ -31,7 +32,8 @@ const PHONE_NO_PLACE = [
 
 /** The members of a Card a profile has no place for: the "no place" cells of plan.md. */
 const NO_PLACE: Record<ExportProfile, string[]> = {
-	android: PHONE_NO_PLACE,
+	// A group is left out whole: the Card of the test is of another kind, which has no place.
+	android: [...PHONE_NO_PLACE, "kind", "members"],
 	apple: PHONE_NO_PLACE,
 	rfc: ["localizations", ...OF_NO_PROPERTY],
 };
@@ -42,22 +44,28 @@ const PHONE_NAME = [
 	...["sortAs", "vCardName", "vCardParams"],
 ];
 
+/** What N has no place for, the script and the system being those of no pronunciation. */
+const NAME_NO_PLACE = [
+	...["defaultSeparator", "isOrdered", "phoneticScript", "phoneticSystem", "vCardName"],
+];
+
 /**
- * What is left out of a Name that holds every member: for a phone, what waits for its N; for
- * rfc, what N has no place for, the script and the system being those of no pronunciation.
+ * What is left out of a Name that holds every member: for apple, what waits for its N; for
+ * the two others, what N has no place for, and on a phone the sort keys.
  */
 const NAME_LEFT_OUT: Record<ExportProfile, string[]> = {
-	android: PHONE_NAME,
+	android: [...NAME_NO_PLACE, "sortAs"].sort(),
 	apple: PHONE_NAME,
-	rfc: ["defaultSeparator", "isOrdered", "phoneticScript", "phoneticSystem", "vCardName"],
+	rfc: NAME_NO_PLACE,
 };
 
-const PHONE_WRITTEN = ["CATEGORIES", "FN", "PRODID", "REV", "UID"];
-
-/** The properties that have a handler and whose emitter a profile has. */
+/**
+ * The properties that have a handler and are written back from `vCardProps`: all of them,
+ * but for a profile that has still to write its own.
+ */
 const WRITTEN: Record<ExportProfile, string[]> = {
-	android: PHONE_WRITTEN,
-	apple: PHONE_WRITTEN,
+	android: [...HANDLERS.keys()].sort(),
+	apple: ["CATEGORIES", "FN", "PRODID", "REV", "UID"],
 	rfc: [...HANDLERS.keys()].sort(),
 };
 
@@ -80,15 +88,17 @@ function holding(type: string, values: Record<string, unknown> = {}): Record<str
 }
 
 /** A valid Card that holds every member a Card has, each with as little as it may. */
-const FULL = {
-	...holding("Card", { kind: "group", language: "en" }),
-	"@type": "Card",
-	version: "2.0",
-} as Card;
+function full(kind: string): Card {
+	return {
+		...holding("Card", { kind, language: "en" }),
+		"@type": "Card",
+		version: "2.0",
+	} as Card;
+}
 
 /** The pointers of what an export leaves out, without its first `/`. */
 function leftOut(card: Card, profile: ExportProfile, under = "/"): string[] {
-	return jscontactToVCard(card, { profile })
+	return vcardOf(card, { profile })
 		.issues.filter(({ code, path }) => code === "not-exported" && path?.startsWith(under))
 		.map(({ path }) => path?.slice(under.length) ?? "")
 		.sort();
@@ -96,9 +106,10 @@ function leftOut(card: Card, profile: ExportProfile, under = "/"): string[] {
 
 describe.each(EXPORT_PROFILES)("what %s has still to write", (profile) => {
 	test("the members of a Card that have no emitter yet, and those that never will", () => {
-		expect(validateCard(FULL).issues).toEqual([]);
+		const card = full(profile === "android" ? "org" : "group");
+		expect(validateCard(card).issues).toEqual([]);
 		const unwritten = [...PENDING_MEMBERS[profile], ...NO_PLACE[profile]];
-		expect(leftOut(FULL, profile)).toEqual(unwritten.sort());
+		expect(leftOut(card, profile)).toEqual(unwritten.sort());
 	});
 
 	test("the members of a Name that holds them all", () => {
@@ -110,17 +121,26 @@ describe.each(EXPORT_PROFILES)("what %s has still to write", (profile) => {
 	test("a kept property whose emitter is not written waits for it in vCardProps", () => {
 		const names = [...HANDLERS.keys()].sort();
 		const vCardProps = names.map((name): JCardProp => [name.toLowerCase(), {}, "unknown", "x"]);
-		const { card, issues } = jscontactToVCard(
+		const { card, issues } = vcardOf(
 			{ "@type": "Card", version: "2.0", vCardProps },
 			{ profile },
 		);
-		// FN is written twice: the one of the Card, and the one that was kept.
-		const written = card.properties.map((p) => p.name).filter((name) => name !== "FN");
-		expect(written.toSorted()).toEqual(WRITTEN[profile].filter((name) => name !== "FN"));
+		// The name is written twice: the lines of the Card, and those that were kept.
+		const isName = (name: string) => name === "FN" || name === "N";
+		const written = card.properties.map((p) => p.name).filter((name) => !isName(name));
+		expect(written.toSorted()).toEqual(WRITTEN[profile].filter((name) => !isName(name)));
 		const waiting = issues
 			.filter(({ code }) => code === "not-exported")
-			.map(({ path }) => names[Number(path?.split("/").at(-1))]);
-		expect([...written, ...waiting].sort()).toEqual(names.filter((name) => name !== "FN"));
-		expect(issues.every(({ severity }) => severity === "info")).toBe(true);
+			.map(({ path }) => names[Number(path?.split("/").at(-1))] ?? "");
+		expect([...written, ...waiting].filter((name) => !isName(name)).sort()).toEqual(
+			names.filter((name) => !isName(name)),
+		);
+		// A kept RELATED is written to a phone that reads none, which is a warning.
+		const louder = issues.filter(({ severity }) => severity !== "info");
+		expect(louder.map(({ code, path }) => ({ code, path }))).toEqual(
+			profile === "android"
+				? [{ code: "export-altered", path: `/vCardProps/${names.indexOf("RELATED")}` }]
+				: [],
+		);
 	});
 });

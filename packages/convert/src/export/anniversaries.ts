@@ -31,7 +31,7 @@ const GREGORIAN = "gregorian";
 const PLACEHOLDER_YEAR = 1604;
 
 /** A date as the model holds it, with the text the writer would make of it. */
-function dateValue(value: DateAndOrTime): VValue | undefined {
+export function dateValue(value: DateAndOrTime): VValue | undefined {
 	try {
 		return { kind: "date-and-or-time", value, raw: formatDateAndOrTime(value) };
 	} catch (error) {
@@ -43,15 +43,18 @@ function dateValue(value: DateAndOrTime): VValue | undefined {
 
 /**
  * The date of a PartialDate, when it is one of the four shapes RFC 9553 gives it; `entry` is
- * its anniversary, whose line says the calendar.
+ * its anniversary, when it is written as a line that can say the calendar.
  */
-function partialDate(source: Source<PartialDate>, entry: Source<Anniversary>): VValue | undefined {
+export function partialDate(
+	source: Source<PartialDate>,
+	entry?: Source<Anniversary>,
+): VValue | undefined {
 	const [year, month, day] = [source.take("year"), source.take("month"), source.take("day")];
 	// A month alone, a day alone and a year with a day are no date: the import reads none.
 	const isDate = day === undefined ? year !== undefined : month !== undefined;
 	const value = isDate ? dateValue({ year, month, day } as DateAndOrTime) : undefined;
 	const scale = source.take("calendarScale");
-	if (scale === GREGORIAN) entry.params.set("CALSCALE", GREGORIAN);
+	if (scale === GREGORIAN && entry !== undefined) entry.params.set("CALSCALE", GREGORIAN);
 	else if (scale !== undefined) {
 		// The numbers are Gregorian whatever the calendar they were entered in.
 		source.ctx.noPlace(`The calendar ${excerpt(scale)}`, source.at("calendarScale"));
@@ -63,7 +66,7 @@ function partialDate(source: Source<PartialDate>, entry: Source<Anniversary>): V
  * Whether the import reads the year of a date as none: Apple's placeholder, with a month. A
  * kept X-APPLE-OMIT-YEAR names another placeholder.
  */
-function isPlaceholderYear(value: VValue, entry: Source<Anniversary>): boolean {
+export function isPlaceholderYear(value: VValue, entry: Source<Anniversary>): boolean {
 	if (value.kind !== "date-and-or-time") return false;
 	const omitted = entry.params.keptValue("X-APPLE-OMIT-YEAR");
 	const placeholder = omitted === undefined ? PLACEHOLDER_YEAR : Number(omitted);

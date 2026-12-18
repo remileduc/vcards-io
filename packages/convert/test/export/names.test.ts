@@ -118,42 +118,46 @@ describe("FN", () => {
 	test("the type a Name states of itself is no data: nothing is said of it", () => {
 		for (const profile of ALL) {
 			const { lines, issues } = written({ name: { "@type": "Name", full: "A" } }, profile);
-			expect(lines).toEqual(["FN:A"]);
+			expect(lines).toEqual(profile === "android" ? ["FN:A", "N:;;;;"] : ["FN:A"]);
 			expect(issues).toEqual([]);
 		}
 	});
 
-	describe("the empty FN of a phone, which the import keeps in vCardProps", () => {
-		const kept: Partial<Card> = {
-			phones: { tel1: { number: "1" } },
-			vCardProps: [["fn", {}, "text", ""]],
-		};
+	describe("the empty FN and N a phone gets for a contact of no name", () => {
+		test("come back as no name: the Card is the same, and so is the file written again", () => {
+			const card = cardOf({ uid: "urn:uuid:1" });
+			const { text, issues } = exportVCards([card], { profile: "android" });
+			expect(contentLines(text)).toEqual(["FN:", "N:;;;;", "UID:urn:uuid:1"]);
+			expect(issues).toEqual([]);
+			const again = importVCards(text).cards;
+			expect(again).toEqual([card]);
+			expect(exportVCards(again, { profile: "android" }).text).toBe(text);
+		});
 
-		test("is written once: the profile writes it, and not the kept one a second time", () => {
-			for (const profile of ["android", "apple"] as const) {
-				expect(written(kept, profile).lines).toEqual(["FN:"]);
+		test("a kept one, which no import makes, is not written a second time: said", () => {
+			const vCardProps: JCardProp[] = [
+				["fn", {}, "text", ""],
+				["n", {}, "text", ["", "", "", "", ""]],
+				["fn", { language: "en" }, "text", ""],
+			];
+			for (const profile of ALL) {
+				const { lines, issues } = written({ vCardProps }, profile);
+				expect(lines.filter((line) => /^(?:FN|N):/.test(line))).toEqual(
+					profile === "android" ? ["FN:", "N:;;;;"] : profile === "apple" ? ["FN:"] : [],
+				);
+				// One that says more, by a parameter, is kept by the import: rfc writes it back. A
+				// phone gets no kept FN or N at all: it would take the last one for the name.
+				const kept = profile === "rfc" ? ["FN;LANGUAGE=en:"] : [];
+				expect(lines.filter((line) => line.startsWith("FN;LANGUAGE"))).toEqual(kept);
+				const paths = ["/vCardProps/0", "/vCardProps/1", "/vCardProps/2"];
+				expect(said(issues)).toEqual(
+					paths.slice(0, profile === "rfc" ? 2 : 3).map((path) => ({
+						severity: "info",
+						code: "not-exported",
+						path,
+					})),
+				);
 			}
-		});
-
-		test("so a file written and read again is written the same, however many times", () => {
-			let text = exportVCards([cardOf({ uid: "urn:uuid:1" })], { profile: "android" }).text;
-			for (let cycle = 0; cycle < 3; cycle++) {
-				const again = exportVCards(importVCards(text).cards, { profile: "android" }).text;
-				expect(again).toBe(text);
-				text = again;
-			}
-			expect(contentLines(text)).toEqual(["FN:", "UID:urn:uuid:1"]);
-		});
-
-		test("stays beside the FN of a contact that has a name, or one derived by rfc", () => {
-			const named = { ...kept, name: { full: "Jane" } };
-			expect(written(named, "android").lines).toEqual(["FN:Jane", "FN:"]);
-			expect(written(kept, "rfc").lines).toEqual(["FN;DERIVED=TRUE:1", "TEL:1", "FN:"]);
-		});
-
-		test("one alone stands for the one the profile wrote: a second kept one is written", () => {
-			const twice = { vCardProps: [...(kept.vCardProps ?? []), ...(kept.vCardProps ?? [])] };
-			expect(written(twice, "apple").lines).toEqual(["FN:", "FN:"]);
 		});
 	});
 

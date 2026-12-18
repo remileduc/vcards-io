@@ -67,6 +67,18 @@ export class ParamWriter {
 		this.kept.delete(name);
 	}
 
+	/** Every word of TYPE so far: those of the emitter, then those the object kept. */
+	get types(): readonly string[] {
+		return [...(this.own.get(TYPE) ?? []), ...(this.kept.get(TYPE) ?? [])];
+	}
+
+	/** Writes each word of TYPE the object kept as `rewrite` gives it, and none for undefined. */
+	mapKeptTypes(rewrite: (word: string) => string | undefined): void {
+		const words = (this.kept.get(TYPE) ?? []).flatMap((word) => rewrite(word) ?? []);
+		if (words.length > 0) this.kept.set(TYPE, words);
+		else this.kept.delete(TYPE);
+	}
+
 	/** Sets a parameter of the emitter's own; nothing for no value. */
 	set(name: string, ...values: readonly (string | undefined)[]): void {
 		const said = values.filter((value) => value !== undefined);
