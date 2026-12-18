@@ -210,10 +210,16 @@ changed.
 |                                | many, else as one value                  |
 | `localizations`                | language by language, a PatchObject as   |
 |                                | one value                                |
-| `vCardProps`                   | as a multiset of entries of equal value  |
+| `vCardProps`                   | as a multiset of entries of equal value; |
+|                                | of what is left, an entry of each side   |
+|                                | of one property is that entry replaced   |
 
 No difference: the order of keys, an `@type` that only says what the
-property implies, an empty map, an object with nothing in it. An entry
+property implies, an empty map, an object with nothing in it, a Title
+that leaves its `kind` to the default beside one that says `title`,
+and the order of the components of a Name or of an Address that states
+none (`isOrdered`): such components are a set, and one that differs is
+told where `a` has it. An entry
 whose identity changes (a phone number, the name of an organization) is
 an entry removed and another added; a Title that named the organization
 then names the new Id.
@@ -451,6 +457,10 @@ them; pin an exact version if you depend on it.
 |                      | `WEAK_EVIDENCE`, `MatchEvidence`, `MatchResult`,    |
 |                      | `CardPair`, `AmbiguousGroup`, `CardSetDiff`,        |
 |                      | `CardPairDiff`                                      |
+| Names                | `nameLine` (the line of a Card when it names the    |
+|                      | contact), `componentsName` (the components of a     |
+|                      | Name in reading order), `displayLine` (the line     |
+|                      | of `cardDisplayName` without its placeholder)       |
 
 Ids are never random: `nextId(card, collection)` gives the smallest
 `<prefix><n>` not in use in the Card (`tel1`, `tel2`), so the same

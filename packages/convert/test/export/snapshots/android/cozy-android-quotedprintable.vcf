@@ -1,0 +1,18 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:Testé de Cozy
+N:de Cozy;Testé;;;
+NICKNAME:Cozypseudo
+ORG:Société Cozycloud
+TITLE:Tésteur Fou
+TEL;TYPE=CELL:060-000-0000
+EMAIL;TYPE=WORK:cozytest@cozycloud.cc
+EMAIL;TYPE=HOME:cozytest2@cozycloud.cc
+ADR;TYPE=HOME:;;1\, rue Accentuée 75010 Paris;;;;
+ADR;TYPE=HOME:;;2 Sample Adress 75001 Paris;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/contact_event;2013-01-01;0;Date
+  Perso;;;;;;;;;;;;
+BDAY:1989-02-02
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Cozypouet;1;;;;;;;;;;;;;
+NOTE:Something
+END:VCARD

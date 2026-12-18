@@ -30,9 +30,15 @@ phone (`X-ABLabel`, Android's `TYPE=X-...`), its relations and its
 "other" dates. Since milestone 4.5 `@vcards-io/jscontact` also tells two
 Cards apart (`diffCards`), makes one of two (`mergeCards`) and says which
 card of a backup is which card of another (`matchCardSets`,
-`diffCardSets`). Next are the export profiles (milestone 5). The
-specification, architecture and milestones are in `docs/plan.md`; device
-behaviour in `docs/interop.md`; decisions in `docs/decisions.md`.
+`diffCardSets`). The export profiles (milestone 5) are being built: the
+`rfc` profile writes a whole Card as vCard 4.0, and a file read, written
+through it and read again gives the same Cards; the `android` profile
+writes the vCard 3.0 the importer of Android reads, and an export of
+Android comes back through it as the same Cards (to be confirmed on a
+phone); the `apple` profile still writes the record of a Card and
+reports the rest as not written yet. The specification, architecture and milestones
+are in `docs/plan.md`; device behaviour in `docs/interop.md`; decisions
+in `docs/decisions.md`.
 
 Specifications
 --------------

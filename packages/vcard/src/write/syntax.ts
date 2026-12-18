@@ -36,20 +36,18 @@ export interface SyntaxTable {
 }
 
 /**
- * The VALUE parameter to write: none when the kind is the property's default in this version
- * (unknown properties default to text), the version's token otherwise. An `unknown` value keeps
- * the declared parameter. A `binary` one needs none on a media or unknown property (ENCODING
- * says it) but must say so on a text property, where readers take base64 as a transfer
- * encoding. Deriving it rather than copying it keeps the output canonical whatever the
- * caller's model declared.
+ * The VALUE parameter to write, derived from the value so that the output is canonical: none
+ * for the property's default kind. A property the registry does not know has no default kind.
  */
 export function valueParam(table: SyntaxTable, p: VProperty, value: VValue): string | undefined {
 	if (value.kind === "unknown") return firstParam(p, "VALUE");
 	const known = nearestValueKind(p.name, table.version);
 	if (value.kind === "binary") {
+		// ENCODING says it, but on a text property a reader takes base64 for a transfer encoding.
 		return known === undefined || known === "binary" ? undefined : table.valueToken(value);
 	}
-	return sameValueKind(value.kind, known ?? "text") ? undefined : table.valueToken(value);
+	const isDefault = known !== undefined && sameValueKind(value.kind, known);
+	return isDefault ? undefined : table.valueToken(value);
 }
 
 /** True for a C0 control (tab excepted) or DEL: a parameter value has no encoding for them. */

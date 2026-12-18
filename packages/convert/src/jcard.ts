@@ -59,6 +59,11 @@ export function toJCardParams(
 	return params;
 }
 
+/** Whether `vCardParams` can hold a parameter of that name: one it cannot is dropped, and said. */
+export function isKeptParam(name: string): boolean {
+	return refused(name.toLowerCase()) === undefined;
+}
+
 /** Why a parameter cannot be kept under its name; undefined when it can. */
 function refused(key: string): string | undefined {
 	// Kept, it would be read back as the group of the property.

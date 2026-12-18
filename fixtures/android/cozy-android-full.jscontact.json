@@ -78,15 +78,18 @@
 			"components": [
 				{
 					"value": "Smith",
-					"kind": "surname"
+					"kind": "surname",
+					"phonetic": "Smiss"
 				},
 				{
 					"value": "Jhon",
-					"kind": "given"
+					"kind": "given",
+					"phonetic": "Jon"
 				},
 				{
 					"value": "Middle",
-					"kind": "given2"
+					"kind": "given2",
+					"phonetic": "Middle"
 				},
 				{
 					"value": "Dr.",
@@ -97,7 +100,8 @@
 					"kind": "credential"
 				}
 			],
-			"full": "Dr. Jhon middle 2, Suffix"
+			"full": "Dr. Jhon middle 2, Suffix",
+			"phoneticScript": "Latn"
 		},
 		"nicknames": {
 			"nick1": {
@@ -358,26 +362,6 @@
 				"note": "Notes"
 			}
 		},
-		"vCardProps": [
-			[
-				"x-phonetic-first-name",
-				{},
-				"text",
-				"Jon"
-			],
-			[
-				"x-phonetic-middle-name",
-				{},
-				"text",
-				"Middle"
-			],
-			[
-				"x-phonetic-last-name",
-				{},
-				"text",
-				"Smiss"
-			]
-		],
 		"remileduc.github.io:formatVersion": 1
 	}
 ]

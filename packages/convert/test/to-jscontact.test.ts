@@ -71,18 +71,31 @@ describe("vcardToJSContact", () => {
 	});
 
 	test("keeps an empty property without a word: the Card misses nothing of it", () => {
-		// What a phone writes for a company, or a field left blank.
-		const lines = ["N:;;;;", "FN:", "ORG:", "ADR;TYPE=home:;;;;;;", "CATEGORIES:", "BDAY:"];
+		// A field left blank.
+		const lines = ["ORG:", "ADR;TYPE=home:;;;;;;", "CATEGORIES:", "BDAY:"];
 		const { card, issues } = vcardToJSContact(parsed(...lines));
 		expect(card.vCardProps?.map(([name]) => name)).toEqual([
-			"n",
-			"fn",
 			"org",
 			"adr",
 			"categories",
 			"bday",
 		]);
 		expect(issues).toEqual([]);
+	});
+
+	test("keeps no empty FN and no empty N: what a phone writes for a contact of no name", () => {
+		const { card, issues } = vcardToJSContact(parsed("N:;;;;", "FN:", "TEL:1"));
+		expect(card).toEqual({
+			"@type": "Card",
+			version: "2.0",
+			phones: { tel1: { number: "1" } },
+		});
+		expect(
+			issues.map(({ severity, code, property }) => ({ severity, code, property })),
+		).toEqual([
+			{ severity: "info", code: "empty-name-dropped", property: "N" },
+			{ severity: "info", code: "empty-name-dropped", property: "FN" },
+		]);
 	});
 
 	test("does not convert a property that says it is derived, with an info", () => {

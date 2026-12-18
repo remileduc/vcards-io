@@ -22,6 +22,7 @@ import { AlternativeSets } from "./alternatives.js";
 import { GroupLinks, type LabelKey, type Labelled } from "./groups.js";
 import type { ConvertIssueCode } from "./issue-codes.js";
 import type { ConvertCode, ConvertIssue } from "./issues.js";
+import type { PhoneticNames } from "./names.js";
 import { isDerived, type ParamReader } from "./params.js";
 
 /** The entry each Id map holds. */
@@ -58,13 +59,17 @@ export class ConvertContext {
 	/** The Address each ADR became, and the GEO and TZ read: they join once every ADR is known. */
 	readonly addressOf = new Map<VProperty, Address>();
 	readonly locations: Location[] = [];
+	/** What the X-PHONETIC lines say of the name, once one is met: null when they are not read. */
+	phoneticNames?: PhoneticNames | null;
 	private readonly picked = new Map<string, Map<unknown, VProperty | undefined>>();
 	// Same cap as the parser: a card of a million odd lines must not cost a million messages.
 	private readonly collector = new IssueCollector<ConvertCode>();
 	private readonly counters = new Map<IdCollection, number>();
 
 	constructor(private readonly source: VCard) {
-		this.groups = groupIndex(source);
+		// A derived property is not read at all: it is of no group, as it is of no ALTID set.
+		const read = source.properties.filter((p) => !isDerived(p));
+		this.groups = groupIndex({ ...source, properties: read });
 		this.links = new GroupLinks(this.groups);
 		this.alternatives = new AlternativeSets(source);
 	}

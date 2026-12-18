@@ -44,6 +44,27 @@ const unescapeLegacyText: Rule = (card, ctx) => {
 	}
 };
 
+const CARRIAGE_RETURN = /\r\n?/g;
+
+// 4.0 has one line break in a text, `\n`: the `=0D=0A` of a quoted-printable value is that one.
+// No issue: the text says the same, and the writer could not write it back otherwise.
+const lineFeedsOnly: Rule = (card) => {
+	const fix = (text: string) => text.replace(CARRIAGE_RETURN, "\n");
+	for (const p of card.properties) {
+		const { value } = p;
+		if (value.kind === "text" && value.value.includes("\r")) {
+			p.value = { kind: "text", value: fix(value.value) };
+		} else if (value.kind === "text-list" && value.values.some((item) => item.includes("\r"))) {
+			p.value = { kind: "text-list", values: value.values.map(fix) };
+		} else if (
+			value.kind === "structured" &&
+			value.components.flat().some((item) => item.includes("\r"))
+		) {
+			p.value = { kind: "structured", components: value.components.map((c) => c.map(fix)) };
+		}
+	}
+};
+
 /** CHARSET and ENCODING described bytes the parser already decoded; CONTEXT (RFC 2425) has no 4.0 meaning. */
 const dropTransportParams: Rule = (card, ctx) => {
 	for (const p of card.properties) {
@@ -354,6 +375,7 @@ const padComponents: Rule = (card) => {
 export const STANDARD_RULES: readonly Rule[] = [
 	dropVersionProperty,
 	unescapeLegacyText,
+	lineFeedsOnly,
 	dropTransportParams,
 	prefToParam,
 	binaryToDataUri,

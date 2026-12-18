@@ -1,7 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import {
-	escapeText,
 	parseVCards,
 	serializeVCards,
 	upgradeTo40,
@@ -92,8 +91,8 @@ describe("writer round trip", () => {
 					version: "4.0",
 					properties: c.properties.map((p) => ({
 						...p,
-						params: new Map([...p.params].map(([k, v]) => [k.toUpperCase(), v])),
-						value: expectedValue(p),
+						params: expectedParams(p),
+						value: normaliseNewlines(p.value),
 					})),
 				};
 				expect(stripLines(back.cards[0] as VCard)).toEqual(expected);
@@ -262,18 +261,14 @@ describe("writer round trip", () => {
 	});
 });
 
-/**
- * What the parser gives back: \r\n becomes \n (the one thing `\n` escaping cannot tell apart)
- * and a property outside the registry is `unknown` text with its escapes kept.
- */
-function expectedValue(p: VProperty): VValue {
-	const value = normaliseNewlines(p.value);
-	if (p.name.startsWith("X-") && value.kind === "text") {
-		return { kind: "unknown", raw: escapeText(value.value) };
-	}
-	return value;
+/** The parameters read back: a property outside the registry is typed by the VALUE the writer states. */
+function expectedParams(p: VProperty): VParams {
+	const params: VParams = new Map(p.name.startsWith("X-Z-") ? [["VALUE", ["text"]]] : []);
+	for (const [name, values] of p.params) params.set(name.toUpperCase(), values);
+	return params;
 }
 
+/** What the parser gives back: \r\n becomes \n, the one thing `\n` escaping cannot tell apart. */
 function normaliseNewlines(value: VValue): VValue {
 	const fix = (s: string) => s.replace(/\r\n?/g, "\n");
 	switch (value.kind) {

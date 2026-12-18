@@ -1,7 +1,7 @@
 import type { Context, Contexts, VCardParams } from "@vcards-io/jscontact";
 import { excerpt, SKYPE_NUMBER_TYPE, type VParams, type VProperty } from "@vcards-io/vcard";
 import type { ConvertContext } from "./context.js";
-import { toJCardParams } from "./jcard.js";
+import { isKeptParam, toJCardParams } from "./jcard.js";
 
 /**
  * The parameters of one property while its handler reads them: what it takes is gone, and
@@ -20,6 +20,14 @@ export class ParamReader {
 	/** The parameters no handler took. */
 	get rest(): ReadonlyMap<string, readonly string[]> {
 		return this.left;
+	}
+
+	/**
+	 * The parameters no handler took that the Card can keep. What a handler decides by what a
+	 * line says besides, it decides by these: a file written back has no other.
+	 */
+	get kept(): (readonly string[])[] {
+		return [...this.left].filter(([name]) => isKeptParam(name)).map(([, values]) => values);
 	}
 
 	/**
@@ -84,7 +92,7 @@ export class ParamReader {
 const CUSTOM_TYPE_PREFIX = "x-";
 
 /** A word a user wrote: the prefix alone is none, nor is the normaliser's own for a Skype number. */
-function isCustomType(type: string): boolean {
+export function isCustomType(type: string): boolean {
 	const word = type.toLowerCase();
 	if (word === CUSTOM_TYPE_PREFIX || word === SKYPE_NUMBER_TYPE) return false;
 	return word.startsWith(CUSTOM_TYPE_PREFIX);

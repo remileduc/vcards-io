@@ -10,7 +10,7 @@ import { describe, expect, test } from "vitest";
 import { CONVERT_ISSUE_CODES } from "../src/index.js";
 
 const SRC = fileURLToPath(new URL("../src/", import.meta.url));
-const sources = readdirSync(SRC)
+const sources = readdirSync(SRC, { recursive: true, encoding: "utf-8" })
 	.filter((file) => file.endsWith(".ts"))
 	.map((file) => readFileSync(`${SRC}${file}`, "utf-8"))
 	.join("\n");

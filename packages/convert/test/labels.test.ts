@@ -7,7 +7,7 @@ import {
 } from "@vcards-io/jscontact";
 import { describe, expect, test } from "vitest";
 import { importVCards } from "../src/index.js";
-import { CARD, cardOf } from "./helpers/fixtures.js";
+import { CARD, cardOf, vcard } from "./helpers/fixtures.js";
 
 const GROUP = { vCardParams: { group: "item1" } };
 
@@ -154,6 +154,18 @@ describe("X-ABLabel", () => {
 		expect(two.vCardProps).toHaveLength(2);
 	});
 
+	test("is read when the Card keeps none of its parameters: what it said besides is lost, and said", () => {
+		const { cards, issues } = importVCards(
+			vcard("FN:A", "item1.TEL:1", "item1.X-ABLabel;GROUP=g;__PROTO__=1:Boat"),
+		);
+		expect(cards[0]?.phones).toEqual({ tel1: { number: "1", label: "Boat" } });
+		expect(cards[0]?.vCardProps).toBeUndefined();
+		expect(issues.map(({ severity, code }) => [severity, code])).toEqual([
+			["warning", "parameter-dropped"],
+			["warning", "parameter-dropped"],
+		]);
+	});
+
 	test("is not read when its copies would weigh more than any label does", () => {
 		const phones = Array.from({ length: 600 }, (_, i) => `g.TEL:${i}`);
 		const long = "x".repeat(200);
@@ -217,22 +229,17 @@ describe("a custom label in TYPE", () => {
 		});
 	});
 
-	test("is not Android's Other type, which reads as Apple's Other label does", () => {
-		const android = cardOf(
-			"ADR;TYPE=X-OTHER:;;1 Main St;;;;",
-			"EMAIL;TYPE=x-other:a@b.example",
-		);
-		const apple = cardOf(
-			"item1.ADR:;;1 Main St;;;;",
-			"item1.X-ABLabel:_$!<Other>!$_",
-			"item2.EMAIL:a@b.example",
-			"item2.X-ABLabel:_$!<Other>!$_",
-		);
+	test("is not Android's Other type of an address, which reads as Apple's Other label does", () => {
+		const android = cardOf("ADR;TYPE=X-OTHER:;;1 Main St;;;;");
+		const apple = cardOf("item1.ADR:;;1 Main St;;;;", "item1.X-ABLabel:_$!<Other>!$_");
 		expect(android).toEqual(apple);
 		expect(android.addresses).toMatchObject({ adr1: { vCardParams: { type: "other" } } });
-		expect(android.emails).toEqual({
-			email1: { address: "a@b.example", vCardParams: { type: "other" } },
-		});
+	});
+
+	test("is the label other anywhere else, in its case: Android writes X-OTHER for an ADR alone", () => {
+		const card = cardOf("EMAIL;TYPE=x-other:a@b.example", "TEL;TYPE=X-Other:1");
+		expect(card.emails).toEqual({ email1: { address: "a@b.example", label: "other" } });
+		expect(card.phones).toEqual({ tel1: { number: "1", label: "Other" } });
 	});
 
 	test("is not the word the normaliser writes for a Skype number", () => {

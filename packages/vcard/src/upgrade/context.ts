@@ -129,18 +129,21 @@ export function groupOf(index: GroupIndex, p: VProperty): Group | undefined {
 	return p.group === null ? undefined : index.get(p.group);
 }
 
-/** Hands out unused `itemN` groups, for properties that need a label of their own. */
-export function groupAllocator(card: VCard): () => string {
+/** A name the allocator could give: the others are not kept, so no long text is a key. */
+const ITEM_GROUP = /^item(\d{1,15})$/;
+
+/** Hands out `itemN` groups that are none of `groups`, for properties that need a label of their own. */
+export function groupAllocator(groups: Iterable<string | null>): () => string {
 	const taken = new Set<string>();
 	let max = 0;
-	for (const p of card.properties) {
-		if (p.group === null) continue;
-		taken.add(p.group);
-		const m = /^item(\d{1,9})$/.exec(p.group);
-		if (m) max = Math.max(max, Number(m[1]));
+	for (const group of groups) {
+		const digits = group === null ? undefined : ITEM_GROUP.exec(group)?.[1];
+		if (group === null || digits === undefined) continue;
+		taken.add(group);
+		// A longer number is not counted, a double losing its last digits: it is stepped over.
+		if (digits.length <= 9) max = Math.max(max, Number(digits));
 	}
 	return () => {
-		// A longer number is not counted, a double losing its last digits, so it is stepped over.
 		do max++;
 		while (taken.has(`item${max}`));
 		return `item${max}`;

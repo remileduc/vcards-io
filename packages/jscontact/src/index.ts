@@ -13,7 +13,7 @@ export {
 	serializeCards,
 } from "./backup.js";
 export { type Change, type DiffOptions, diffCards } from "./diff.js";
-export { cardDisplayName } from "./display-name.js";
+export { cardDisplayName, componentsName, displayLine, nameLine } from "./display-name.js";
 export {
 	ADDRESS_COMPONENT_KINDS,
 	ADDRESS_CONTEXTS,

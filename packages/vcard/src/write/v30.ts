@@ -162,10 +162,14 @@ function dateToken(d: DateAndOrTime): string {
 	return hasTime ? "time" : "date";
 }
 
+/** No word that repeats is that long, and a long text of the input is no key of a Set. */
+const MAX_DEDUPED_LENGTH = 255;
+
 /** Case-insensitive, first spelling wins: the media word may repeat a TYPE already there. */
 function dedupe(types: readonly string[]): string[] {
 	const seen = new Set<string>();
 	return types.filter((t) => {
+		if (t.length > MAX_DEDUPED_LENGTH) return true;
 		const key = t.toLowerCase();
 		if (seen.has(key)) return false;
 		seen.add(key);

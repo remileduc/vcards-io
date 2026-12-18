@@ -20,7 +20,21 @@ describe("IssueCollector", () => {
 			"issues-truncated:Mo",
 			"issues-truncated:Mo",
 		]);
-		expect(sink.issues[4]?.message).toContain('"invalid-line"');
+		expect(sink.issues[4]?.message).toContain('warning "invalid-line"');
+	});
+
+	test("counts each severity of a code apart: its infos never hide its errors", () => {
+		const sink = new IssueCollector(2);
+		for (let i = 0; i < 3; i++) {
+			sink.push({ severity: "info", code: "invalid-line", message: `a${i}` });
+		}
+		sink.push({ severity: "error", code: "invalid-line", message: "b" });
+		expect(sink.issues.map((i) => `${i.severity}:${i.message.slice(0, 2)}`)).toEqual([
+			"info:a0",
+			"info:a1",
+			"warning:Mo",
+			"error:b",
+		]);
 	});
 
 	test("bounds memory on a file that warns on every line", () => {

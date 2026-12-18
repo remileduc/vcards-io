@@ -414,9 +414,24 @@ describe("VALUE parameter", () => {
 		);
 	});
 
-	test("defaults an unknown property to text", () => {
-		expect(line(prop("X-FOO", text("a")))).toBe("X-FOO:a");
+	test("states the VALUE of any typed value on a property the registry does not know", () => {
+		// The reader types such a property under a stated VALUE only: a text without one is raw.
+		expect(line(prop("X-FOO", text("a, b")))).toBe(String.raw`X-FOO;VALUE=text:a\, b`);
+		expect(line(prop("X-FOO", text("a, b")), { version: "3.0" })).toBe(
+			String.raw`X-FOO;VALUE=text:a\, b`,
+		);
 		expect(line(prop("X-FOO", uri("http://a")))).toBe("X-FOO;VALUE=uri:http://a");
+		expect(line(prop("X-FOO", { kind: "unknown", raw: String.raw`a\, b` }))).toBe(
+			String.raw`X-FOO:a\, b`,
+		);
+		for (const source of [String.raw`X-FOO;VALUE=text:a\, b`, String.raw`X-FOO:a\, b`]) {
+			const [parsed] = parseVCards(
+				`BEGIN:VCARD\r\nVERSION:4.0\r\n${source}\r\nEND:VCARD\r\n`,
+			).cards;
+			expect(
+				serializeVCards(parsed === undefined ? [] : [parsed], { version: "4.0" }).text,
+			).toContain(`\r\n${source}\r\n`);
+		}
 	});
 });
 
@@ -850,6 +865,21 @@ describe("size", () => {
 			expect(performance.now() - start).toBeLessThan(5000);
 			expect(out.length).toBeGreaterThan(10 * 1024 * 1024);
 		}
+	}, 30_000);
+
+	test("4000 long TYPE words of one length write in 3.0 as they came, none compared", () => {
+		const long = "x-".padEnd(17_000, "y");
+		const types = Array.from({ length: 4000 }, (_, i) => `${long}${i + 1000}`);
+		const start = performance.now();
+		const out = serializeVCards(
+			[card(prop("TEL", text("1"), { TYPE: [...types, "CELL", "cell"] }))],
+			{
+				version: "3.0",
+				foldAt: "none",
+			},
+		).text;
+		expect(performance.now() - start).toBeLessThan(3000);
+		expect(out.match(/;TYPE=/g)).toHaveLength(4001);
 	}, 30_000);
 });
 

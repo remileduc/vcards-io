@@ -9,7 +9,18 @@ no dependency but its two siblings. Part of
 specification is `docs/plan.md` at the repository root.
 
 The other direction, JSContact to vCard with the `android`, `apple` and
-`rfc` export profiles, is planned (milestone 5) and not there yet.
+`rfc` export profiles, is being built (milestone 5). The `rfc` profile
+is written: `exportVCards(cards, { profile: "rfc" })` gives a vCard 4.0
+file that holds a Card whole, RFC 9555 read the other way, and says
+what it could not write, each issue with the JSON Pointer of the value.
+The `android` profile is written too: vCard 3.0 as the importer of
+Android reads it (`X-ANDROID-CUSTOM` rows for relations, events and
+kinded nicknames, the legacy `X-AIM` family, `TYPE=X-<label>`), so that
+a backup of a phone restores that phone. It has not been run against a
+device yet. The `apple` profile is next: so far it only writes the name
+a Card shows, its keywords, its record (`uid`, `updated` and the like)
+and `vCardProps`, and reports every other part as left out
+(`not-exported`). Not for use yet.
 
 Install
 -------
@@ -115,6 +126,8 @@ interface ConvertIssue { severity; code; message: string; line?: number; propert
 |                     | warning  | a parameter no Card can name (`__proto__`,  |
 |                     |          | `GROUP`, over 255 characters)               |
 | `derived-skipped`   | info     | a property that says `DERIVED=true`         |
+| `empty-name-dropped`| info     | an `FN` or an `N` that holds nothing: what  |
+|                     |          | a phone writes for a contact of no name     |
 | `not-converted`     | warning  | a property the Card has a place for, kept   |
 |                     |          | in `vCardProps`: its value cannot be read,  |
 |                     |          | or the Card already holds its one value     |
@@ -127,10 +140,21 @@ interface ConvertIssue { severity; code; message: string; line?: number; propert
 | `card-truncated`    | error    | a card too large for one Card, cut after    |
 |                     |          | the last property that fits                 |
 | `card-invalid`      | error    | a Card the validator refuses: a bug here    |
+| `not-exported`      | info     | export: a value the profile has no place    |
+|                     |          | for, left out                               |
+|                     | warning  | export: a whole Card left out (a group,     |
+|                     |          | through `android`), at the path `""`        |
+|                     | error    | export: a value that cannot be written (a   |
+|                     |          | date of a month 13)                         |
+| `export-altered`    | warning  | export: a value written that the target     |
+|                     |          | reads as another                            |
+|                     | info     | export: the file says what the Card does    |
+|                     |          | not (an `FN` derived for a phone)           |
 
-`path` is a JSON Pointer into the Card, on a `card-invalid` issue. Past
-1000 issues of one code, one `issues-truncated` warning stands for the
-rest.
+`path` is a JSON Pointer into the Card: on a `card-invalid` issue, and on
+every issue of an export, the writer's included, where it names the value
+the issue is about. Past 1000 issues of one code, one `issues-truncated`
+warning stands for the rest.
 
 Every Card returned is one `validateCard` accepts. The validator caps a
 Card at 100 000 values, which some 20 000 lines in one card go over: such
@@ -156,3 +180,9 @@ indexes (the codes of `@vcards-io/vcard` and the converter's own), stops
 compiling when the union changes. Which property of a Card a vCard property becomes follows the
 phones and `docs/interop.md`, and may be refined in a minor release:
 `vCardProps` and `vCardParams` are where data waits for a mapping.
+
+The export half is exported while it is built and joins the contract
+when milestone 5 is done: `exportVCards`, `ExportResult`,
+`jscontactToVCard`, `ExportOptions`, `EXPORT_PROFILES`, `ExportProfile`.
+`jscontactToVCard` gives `card: undefined` for a Card its profile leaves
+out whole, and `exportVCards` writes no vCard for it.

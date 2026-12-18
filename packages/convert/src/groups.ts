@@ -11,7 +11,7 @@ import type {
 } from "@vcards-io/jscontact";
 import { APPLE_BUILTIN_LABEL, type GroupIndex, type VProperty } from "@vcards-io/vcard";
 import { GROUP } from "./jcard.js";
-import { nonEmpty, ParamReader } from "./params.js";
+import { nonEmpty } from "./params.js";
 import { stringOf } from "./values.js";
 
 /** Where an object keeps the label of the phone: RFC 9553's own, or the project's without one. */
@@ -19,7 +19,7 @@ export type LabelKey = "label" | typeof VENDOR_LABEL;
 export type Labelled = JSContactObject & { [K in LabelKey]?: string };
 
 /** Most characters a label may cost, written on each object of its group: no label is as long. */
-const MAX_LABEL_COPIES = 100_000;
+export const MAX_LABEL_COPIES = 100_000;
 
 /** An object made of a property of a group and, for an entry of an Id map, where it is. */
 export interface GroupMember {
@@ -88,7 +88,9 @@ export class GroupLinks {
 		const text = source === undefined ? undefined : stringOf(source, "text");
 		if (source === undefined || kept === undefined || text === undefined) return undefined;
 		// What it says besides the label, or another property kept as it is, would lose its tie.
-		if (group.kept.size > 1 || new ParamReader(source).rest.size > 0) return undefined;
+		// Said of the parameters that are kept: one that was refused is lost already, and said.
+		const says = Object.keys(kept[1]).some((key) => key !== GROUP);
+		if (group.kept.size > 1 || says) return undefined;
 		const canTake = ({ object, labelKey }: GroupMember) =>
 			labelKey !== undefined && object[labelKey] === undefined;
 		if (group.members.length === 0 || !group.members.every(canTake)) return undefined;
