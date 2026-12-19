@@ -3919,3 +3919,162 @@ writes:
 - The contexts `billing` and `delivery` of an address, shown as a
   custom label with nothing said where a feature of a phone has a
   warning: the phone shows the word, and nothing is lost.
+
+2026-12-19 Device run #1: what the phone made of the `android` export
+---------------------------------------------------------------------
+
+Run by the user on a Pixel 7a, LineageOS 24, with three files written
+by `scripts/device-run.ts` through `android`: the 15 checks, 1200 plain
+contacts, and the real export of 140 contacts. Each was imported alone
+and exported again by the phone. The results, row by row, are in
+interop.md ("Device run #1"); the rows of interop.md it contradicts are
+corrected there. No code is changed by this entry.
+
+**What it shows.** Everything the profile wrote reached the phone: the
+1200 came back the same, the real export the same but for its photos,
+and what differs in the checks is what the phone itself writes, seen
+with the phone in hand. The AOSP source was read again for each
+(`com.android.vcard` and `PhotoProcessor` of the contacts provider, in
+the LineageOS repositories).
+
+- The order of the words of a `TYPE` says nothing to AOSP, which holds
+  them in a `HashSet`: `WORK;CELL` is Work and `WORK;PAGER` is Pager.
+  The profile writes the context first, relying on an order AOSP does
+  not have, and says neither loss.
+- AOSP writes the company and the department as `ORG:a\;b`, the
+  separator escaped. The import reads one name "a;b", and a second
+  export would give the phone a company of that name and no
+  department: the one shape found by the run that breaks the promise
+  of the profile. The real export has no department.
+- Of two birthdays the phone shows both and writes one, the
+  `contact_event` row the profile makes of the second, not the `BDAY`.
+- A custom label with a space, an accent or an emoji shows on the
+  phone and is left out of its export. Nothing to do in the profile:
+  it is a loss of the backup the phone makes, which the app could say.
+- Every photo comes back as other bytes: the provider compresses again
+  whatever it is given. `diffCards` pairs a photo by its URI, so after
+  a trip through the phone every contact with a photo reads as changed
+  (a `remove` and an `add`).
+- Two given names written `a,b` show with the comma and come back as
+  one value; a comma typed in a field comes back in it.
+
+**Open with the user**, for checkpoint 4 (none is decided):
+
+- Reading `\;` in the `ORG` of an Android 2.1 export as the separator,
+  with an issue. The cost is a company whose name holds a `;`, which
+  Android's own file does not tell apart either.
+- A warning where AOSP shows one of two words of a phone (`WORK;CELL`,
+  `WORK;PAGER`), the words kept as Android writes them.
+- Which of two birthdays goes to the `BDAY`, the phone's export
+  keeping the other.
+- Two values of one name component: a list still, or joined by a
+  space (open since checkpoint 3; the phone has now shown the comma).
+- Photos in a diff: pairing the photos of two Cards left unpaired, so
+  that the change is one `replace`, and an option of `DiffOptions`
+  that says whether two URIs are one picture, which the app answers by
+  decoding both in the browser. Proposed on the day, not agreed.
+
+2026-12-19 M5 checkpoint 3.5: what device run #1 changed
+--------------------------------------------------------
+
+Asked by the user, so that checkpoint 4 is Apple alone: the four first
+points the run left open are closed as recommended, the fifth is
+written in plan.md for later, and the export the phone made of the
+checks becomes a fixture. The phone ran LineageOS 24, not 23 as the
+entry of the run first said.
+
+- **An escaped `;` in the `ORG` of a 2.1 card is the separator.** AOSP
+  joins the company and the department and escapes the whole
+  (`appendOrganizations`), so that its own file reads back as one
+  company, on Android too. The normaliser splits at the first `;` of a
+  2.1 `ORG` of one component, an `info` (`android-org-separator`). A
+  text must stand on each side and no space beside the `;`, AOSP
+  trimming both. A quoted-printable line needs nothing: its `;` is
+  `=3B`, and decodes to a separator. Not in 3.0 or 4.0, where `\;` is
+  what the RFC says, and what this project writes. The cost: a company
+  named `a;b` with no department reads as two, in any 2.1 file, no
+  mark telling Android's from another.
+- **Of two types of a phone, the export says which one AOSP does not
+  show.** The words stay as Android writes them (`WORK;CELL`), so that
+  the file reads back. `readOrder` gives the order AOSP reads them in:
+  that of a Java `HashSet` of 16 places, by the hash of each word as
+  the 3.0 writer writes it. The first type read that is not `VOICE` or
+  `OTHER` is shown; any other is a `warning` where the Card says it.
+  This reverses a rule of checkpoint 3, that a context beside a
+  feature is said of no Card, the file being the one the phone wrote:
+  the loss is the phone's, and is said as an `X-QQ` account is. The
+  label rule reads the same order, and what AOSP reads past for each
+  property (`PREF`; `FAX` on a phone; `DOM`, `INTL`, `PARCEL` on an
+  address). Not taken: one word alone, which is another type to the
+  import; a row of MIME type `phone_v2` with the type number, which
+  AOSP would insert as it is and no device has shown.
+- **The last birth is the `BDAY`.** AOSP holds its rows before a
+  `BDAY` and writes back the first birthday it holds: with the first
+  birth as a row, the export of the phone keeps the first birth of the
+  Card, where it kept the second. The lines stay in the order of the
+  Card.
+- **The values of one name component are written as one, a space
+  between them.** AOSP shows a list with its comma and gives it back
+  as one text, so the list is lost either way and the space reads as
+  a name does. A `warning` at the components. In `phoneName`, so for
+  `apple` too until a device says otherwise. With one value a
+  component, an `X-PHONETIC` line is always that of one value: the
+  branch that kept it in `vCardProps` for several is gone.
+- **The fixture** `android/pixel7a-lineageos24-device-run.vcf`: made-up
+  contacts, as the phone writes them. Its exported snapshot is to be
+  reviewed by the user with the checkpoint.
+- **Photos in a diff** are in plan.md, M8: the comparison is the
+  app's, by the decoder of the browser, through a function
+  `DiffOptions` takes. Agreed by the user the same day, against a
+  decoder in the library (`jpeg-js`, and one more for PNG), which the
+  rule of no dependency would pay for a caller outside a browser
+  alone. Nothing is built.
+
+The file of the device run changes by three lines (the given names,
+the two birthdays). No device has read the new file: the order of two
+birthdays rests on one observation and on the source of an old branch.
+So a device run #2 was agreed, and the file gained what run #1 did not
+cover: three contacts (a number that is `TYPE=PREF` alone, an extended
+address, a contact of no name) and three lines in those it had (a
+phone of `TYPE=OTHER`, one of `HOME;CELL` and an email of
+`HOME;WORK`, two orders the hash says and no device has shown). What
+to look at is in interop.md, "Device run #2".
+
+**Device run #2**, by the user on 2026-12-20: everything showed as
+expected, and the diff holds nothing run #1 did not explain. The
+phone writes back the first birth of the Card; `HOME;CELL` is Mobile
+and an email of `HOME;WORK` is Home, as the order of the hash said;
+`TYPE=PREF` alone is Main; a contact of no name is one, written by
+the phone with no `N` and no `FN`; an extended address shows after
+the street, on its line. Nothing changes in the code. The export the
+phone made of this file replaces the one of run #1 as the fixture
+`android/pixel7a-lineageos24-device-run.vcf`: it holds what the first
+held and the contact of no name, for which the test of the fixtures
+no longer asks a name line of every card.
+
+**Cold review.** Six findings, fixed where a few lines did it:
+
+- The label rule read `FAX` as passed over on every property, and
+  `DOM` as a word shown: now what AOSP reads past for each. A word the
+  entry kept that says the label again, in another case, was said to
+  hide it.
+- The table of `readOrder` grew past twelve words, by a count that is
+  not the one of the line (`PREF`, a word the writer drops) and that
+  no test held: it has 16 places, and a longer line is not followed.
+- The `ORG` rule had a guard nothing reaches, and no test of a
+  department already apart (`ORG:A\;B;C`); the rule about spaces came
+  with the review.
+- A sentence of plan.md still said the first birth.
+
+**Left as they are**, each a Card no import makes, or a shape no phone
+writes:
+
+- A last birth whose date no calendar has leaves the others as rows,
+  and that file written again has a `BDAY`: the second export differs.
+- A label that is the word of a type (`Car` beside `WORK`): AOSP reads
+  `X-Car` as its type Car when it reads it first, and the export says
+  the label is hidden by Work.
+- Two contexts of an email or of an address: AOSP shows the last it
+  reads, and nothing is said. The decision was about phones.
+- A pager number with an `@`, for which AOSP prefers Pager; a bucket
+  of nine words, which makes a `HashSet` grow.

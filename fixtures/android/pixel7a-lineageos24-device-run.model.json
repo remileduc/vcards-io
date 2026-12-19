@@ -1,0 +1,3134 @@
+{
+	"cards": [
+		{
+			"version": "2.1",
+			"properties": [
+				{
+					"group": null,
+					"name": "N",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Name-Parts"
+							],
+							[
+								"Check"
+							],
+							[
+								"Middle"
+							],
+							[
+								"Dr."
+							],
+							[
+								"Jr."
+							]
+						]
+					},
+					"line": 3
+				},
+				{
+					"group": null,
+					"name": "FN",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Dr. Check Middle Name-Parts Jr."
+					},
+					"line": 4
+				},
+				{
+					"group": null,
+					"name": "X-PHONETIC-FIRST-NAME",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Chek"
+					},
+					"line": 5
+				},
+				{
+					"group": null,
+					"name": "X-PHONETIC-MIDDLE-NAME",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Midl"
+					},
+					"line": 6
+				},
+				{
+					"group": null,
+					"name": "X-PHONETIC-LAST-NAME",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Neym Parts"
+					},
+					"line": 7
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"cell"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225550100"
+					},
+					"line": 8
+				}
+			]
+		},
+		{
+			"version": "2.1",
+			"properties": [
+				{
+					"group": null,
+					"name": "N",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Two Givens"
+							],
+							[
+								"Check Second-Given"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 12
+				},
+				{
+					"group": null,
+					"name": "FN",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Check Second-Given Two Givens"
+					},
+					"line": 13
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"cell"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225551301"
+					},
+					"line": 14
+				}
+			]
+		},
+		{
+			"version": "2.1",
+			"properties": [
+				{
+					"group": null,
+					"name": "N",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Comma, In Field"
+							],
+							[
+								"Check"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								"Jr., M.D."
+							]
+						]
+					},
+					"line": 18
+				},
+				{
+					"group": null,
+					"name": "FN",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Check Comma, In Field Jr., M.D."
+					},
+					"line": 19
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"cell"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225551302"
+					},
+					"line": 20
+				}
+			]
+		},
+		{
+			"version": "2.1",
+			"properties": [
+				{
+					"group": null,
+					"name": "N",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Phone Types"
+							],
+							[
+								"Check"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 24
+				},
+				{
+					"group": null,
+					"name": "FN",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Check Phone Types"
+					},
+					"line": 25
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"cell",
+							"pref"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225550101"
+					},
+					"line": 26
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"home"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225550102"
+					},
+					"line": 27
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"work"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225550103"
+					},
+					"line": 28
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"work",
+							"fax"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225550104"
+					},
+					"line": 29
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"home",
+							"fax"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225550105"
+					},
+					"line": 30
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"pager"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225550106"
+					},
+					"line": 31
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"voice"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225550107"
+					},
+					"line": 32
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"car"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225550108"
+					},
+					"line": 33
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"isdn"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225550109"
+					},
+					"line": 34
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"fax"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225550110"
+					},
+					"line": 35
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"work"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225550111"
+					},
+					"line": 36
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"pager"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225550112"
+					},
+					"line": 37
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"voice"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225550113"
+					},
+					"line": 38
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"X-MAIN"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225550114"
+					},
+					"line": 39
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"voice"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225550115"
+					},
+					"line": 40
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"cell"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225550116"
+					},
+					"line": 41
+				}
+			]
+		},
+		{
+			"version": "2.1",
+			"properties": [
+				{
+					"group": null,
+					"name": "N",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Custom Labels"
+							],
+							[
+								"Check"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 45
+				},
+				{
+					"group": null,
+					"name": "FN",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Check Custom Labels"
+					},
+					"line": 46
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"X-Boat"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225550201"
+					},
+					"line": 47
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "+41225550202"
+					},
+					"line": 48
+				},
+				{
+					"group": null,
+					"name": "EMAIL",
+					"params": {
+						"TYPE": [
+							"X-Club"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "club@example.org"
+					},
+					"line": 49
+				},
+				{
+					"group": null,
+					"name": "EMAIL",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "two.words@example.org"
+					},
+					"line": 50
+				},
+				{
+					"group": null,
+					"name": "ADR",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								"3 chemin du Lac"
+							],
+							[
+								"Nyon"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 51
+				}
+			]
+		},
+		{
+			"version": "2.1",
+			"properties": [
+				{
+					"group": null,
+					"name": "N",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Emails Addresses"
+							],
+							[
+								"Check"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 55
+				},
+				{
+					"group": null,
+					"name": "FN",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Check Emails Addresses"
+					},
+					"line": 56
+				},
+				{
+					"group": null,
+					"name": "EMAIL",
+					"params": {
+						"TYPE": [
+							"pref",
+							"home"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "home@example.org"
+					},
+					"line": 57
+				},
+				{
+					"group": null,
+					"name": "EMAIL",
+					"params": {
+						"TYPE": [
+							"work"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "work@example.org"
+					},
+					"line": 58
+				},
+				{
+					"group": null,
+					"name": "EMAIL",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "none@example.org"
+					},
+					"line": 59
+				},
+				{
+					"group": null,
+					"name": "EMAIL",
+					"params": {
+						"TYPE": [
+							"cell"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "mobile@example.org"
+					},
+					"line": 60
+				},
+				{
+					"group": null,
+					"name": "EMAIL",
+					"params": {
+						"TYPE": [
+							"home"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "both@example.org"
+					},
+					"line": 61
+				},
+				{
+					"group": null,
+					"name": "ADR",
+					"params": {
+						"TYPE": [
+							"pref",
+							"home"
+						],
+						"CHARSET": [
+							"UTF-8"
+						],
+						"ENCODING": [
+							"QUOTED-PRINTABLE"
+						]
+					},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								"1 rue de l'Exemple\nBâtiment B"
+							],
+							[
+								"Genève"
+							],
+							[
+								"GE"
+							],
+							[
+								"1202"
+							],
+							[
+								"Suisse"
+							]
+						]
+					},
+					"line": 62
+				},
+				{
+					"group": null,
+					"name": "ADR",
+					"params": {
+						"TYPE": [
+							"work"
+						]
+					},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Case postale 12"
+							],
+							[
+								""
+							],
+							[
+								"2 Example Road"
+							],
+							[
+								"London"
+							],
+							[
+								""
+							],
+							[
+								"N1 9GU"
+							],
+							[
+								"United Kingdom"
+							]
+						]
+					},
+					"line": 64
+				},
+				{
+					"group": null,
+					"name": "ADR",
+					"params": {
+						"TYPE": [
+							"X-OTHER"
+						]
+					},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								"3 Other Street"
+							],
+							[
+								"Springfield"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								"USA"
+							]
+						]
+					},
+					"line": 65
+				}
+			]
+		},
+		{
+			"version": "2.1",
+			"properties": [
+				{
+					"group": null,
+					"name": "N",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Organisation"
+							],
+							[
+								"Check"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 69
+				},
+				{
+					"group": null,
+					"name": "FN",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Check Organisation"
+					},
+					"line": 70
+				},
+				{
+					"group": null,
+					"name": "ORG",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Example, Inc.;Research"
+							]
+						]
+					},
+					"line": 71
+				},
+				{
+					"group": null,
+					"name": "TITLE",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Head of Testing"
+					},
+					"line": 72
+				}
+			]
+		},
+		{
+			"version": "2.1",
+			"properties": [
+				{
+					"group": null,
+					"name": "N",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Nicknames"
+							],
+							[
+								"Check"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 76
+				},
+				{
+					"group": null,
+					"name": "FN",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Check Nicknames"
+					},
+					"line": 77
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/nickname"
+							],
+							[
+								"Checky"
+							],
+							[
+								"1"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 78
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/nickname"
+							],
+							[
+								"Maiden-Name"
+							],
+							[
+								"3"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 79
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/nickname"
+							],
+							[
+								"Chk"
+							],
+							[
+								"4"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 80
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/nickname"
+							],
+							[
+								"C.N."
+							],
+							[
+								"5"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 81
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/nickname"
+							],
+							[
+								"Other-Name"
+							],
+							[
+								"2"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 82
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/nickname"
+							],
+							[
+								"Stage-Name"
+							],
+							[
+								"0"
+							],
+							[
+								"Stage"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 83
+				}
+			]
+		},
+		{
+			"version": "2.1",
+			"properties": [
+				{
+					"group": null,
+					"name": "N",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Dates"
+							],
+							[
+								"Check"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 87
+				},
+				{
+					"group": null,
+					"name": "FN",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Check Dates"
+					},
+					"line": 88
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/contact_event"
+							],
+							[
+								"2013-03-12"
+							],
+							[
+								"1"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 89
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/contact_event"
+							],
+							[
+								"2001-09-01"
+							],
+							[
+								"2"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 90
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/contact_event"
+							],
+							[
+								"2010-06-30"
+							],
+							[
+								"0"
+							],
+							[
+								"Graduation"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 91
+				},
+				{
+					"group": null,
+					"name": "BDAY",
+					"params": {},
+					"value": {
+						"kind": "date-and-or-time",
+						"value": {
+							"year": 1985,
+							"month": 4,
+							"day": 12
+						},
+						"raw": "1985-04-12"
+					},
+					"line": 92
+				}
+			]
+		},
+		{
+			"version": "2.1",
+			"properties": [
+				{
+					"group": null,
+					"name": "N",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Birthday No Year"
+							],
+							[
+								"Check"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 96
+				},
+				{
+					"group": null,
+					"name": "FN",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Check Birthday No Year"
+					},
+					"line": 97
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/contact_event"
+							],
+							[
+								"--06-20"
+							],
+							[
+								"1"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 98
+				},
+				{
+					"group": null,
+					"name": "BDAY",
+					"params": {},
+					"value": {
+						"kind": "date-and-or-time",
+						"value": {
+							"month": 4,
+							"day": 15
+						},
+						"raw": "--04-15"
+					},
+					"line": 99
+				}
+			]
+		},
+		{
+			"version": "2.1",
+			"properties": [
+				{
+					"group": null,
+					"name": "N",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Relations"
+							],
+							[
+								"Check"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 103
+				},
+				{
+					"group": null,
+					"name": "FN",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Check Relations"
+					},
+					"line": 104
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/relation"
+							],
+							[
+								"Assistant Person"
+							],
+							[
+								"1"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 105
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/relation"
+							],
+							[
+								"Brother Person"
+							],
+							[
+								"2"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 106
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/relation"
+							],
+							[
+								"Child Person"
+							],
+							[
+								"3"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 107
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/relation"
+							],
+							[
+								"Domestic Partner Person"
+							],
+							[
+								"4"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 108
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/relation"
+							],
+							[
+								"Father Person"
+							],
+							[
+								"5"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 109
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/relation"
+							],
+							[
+								"Friend Person"
+							],
+							[
+								"6"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 110
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/relation"
+							],
+							[
+								"Manager Person"
+							],
+							[
+								"7"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 111
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/relation"
+							],
+							[
+								"Mother Person"
+							],
+							[
+								"8"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 112
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/relation"
+							],
+							[
+								"Parent Person"
+							],
+							[
+								"9"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 113
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/relation"
+							],
+							[
+								"Partner Person"
+							],
+							[
+								"10"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 114
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/relation"
+							],
+							[
+								"Referred By Person"
+							],
+							[
+								"11"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 115
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/relation"
+							],
+							[
+								"Relative Person"
+							],
+							[
+								"12"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 116
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/relation"
+							],
+							[
+								"Sister Person"
+							],
+							[
+								"13"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 117
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/relation"
+							],
+							[
+								"Spouse Person"
+							],
+							[
+								"14"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 118
+				},
+				{
+					"group": null,
+					"name": "X-ANDROID-CUSTOM",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"vnd.android.cursor.item/relation"
+							],
+							[
+								"Custom Person"
+							],
+							[
+								"0"
+							],
+							[
+								"Godmother"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 119
+				}
+			]
+		},
+		{
+			"version": "2.1",
+			"properties": [
+				{
+					"group": null,
+					"name": "N",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"IM Accounts"
+							],
+							[
+								"Check"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 123
+				},
+				{
+					"group": null,
+					"name": "FN",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Check IM Accounts"
+					},
+					"line": 124
+				},
+				{
+					"group": null,
+					"name": "X-AIM",
+					"params": {
+						"TYPE": [
+							"home"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "check.aim"
+					},
+					"line": 125
+				},
+				{
+					"group": null,
+					"name": "X-MSN",
+					"params": {
+						"TYPE": [
+							"home"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "check.msn@example.org"
+					},
+					"line": 126
+				},
+				{
+					"group": null,
+					"name": "X-YAHOO",
+					"params": {
+						"TYPE": [
+							"home"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "check.yahoo"
+					},
+					"line": 127
+				},
+				{
+					"group": null,
+					"name": "X-SKYPE-USERNAME",
+					"params": {
+						"TYPE": [
+							"home"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "check.skype"
+					},
+					"line": 128
+				},
+				{
+					"group": null,
+					"name": "X-GOOGLE-TALK",
+					"params": {
+						"TYPE": [
+							"home"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "check.gtalk@example.org"
+					},
+					"line": 129
+				},
+				{
+					"group": null,
+					"name": "X-ICQ",
+					"params": {
+						"TYPE": [
+							"home"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "10002"
+					},
+					"line": 130
+				},
+				{
+					"group": null,
+					"name": "X-JABBER",
+					"params": {
+						"TYPE": [
+							"work"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "check.jabber@example.org"
+					},
+					"line": 131
+				},
+				{
+					"group": null,
+					"name": "X-SIP",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "check.sip@example.org"
+					},
+					"line": 132
+				}
+			]
+		},
+		{
+			"version": "2.1",
+			"properties": [
+				{
+					"group": null,
+					"name": "N",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Photo"
+							],
+							[
+								"Check"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 136
+				},
+				{
+					"group": null,
+					"name": "FN",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Check Photo"
+					},
+					"line": 137
+				},
+				{
+					"group": null,
+					"name": "PHOTO",
+					"params": {
+						"ENCODING": [
+							"BASE64"
+						],
+						"TYPE": [
+							"jpeg"
+						]
+					},
+					"value": {
+						"kind": "binary",
+						"data": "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",
+						"mediaType": "image/jpeg"
+					},
+					"line": 138
+				}
+			]
+		},
+		{
+			"version": "2.1",
+			"properties": [
+				{
+					"group": null,
+					"name": "N",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Notes Websites"
+							],
+							[
+								"Check"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 174
+				},
+				{
+					"group": null,
+					"name": "FN",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Check Notes Websites"
+					},
+					"line": 175
+				},
+				{
+					"group": null,
+					"name": "URL",
+					"params": {},
+					"value": {
+						"kind": "uri",
+						"value": "https://example.org/"
+					},
+					"line": 176
+				},
+				{
+					"group": null,
+					"name": "URL",
+					"params": {},
+					"value": {
+						"kind": "uri",
+						"value": "https://example.org/path?query=1&other=two#fragment"
+					},
+					"line": 177
+				},
+				{
+					"group": null,
+					"name": "NOTE",
+					"params": {
+						"ENCODING": [
+							"QUOTED-PRINTABLE"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "First line, with a comma; and a semicolon\nSecond line"
+					},
+					"line": 178
+				},
+				{
+					"group": null,
+					"name": "NOTE",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "A second note"
+					},
+					"line": 181
+				}
+			]
+		},
+		{
+			"version": "2.1",
+			"properties": [
+				{
+					"group": null,
+					"name": "N",
+					"params": {
+						"CHARSET": [
+							"UTF-8"
+						],
+						"ENCODING": [
+							"QUOTED-PRINTABLE"
+						]
+					},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Çheck-Ünïcode 山田 😀"
+							],
+							[
+								"Zoë"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 185
+				},
+				{
+					"group": null,
+					"name": "FN",
+					"params": {
+						"CHARSET": [
+							"UTF-8"
+						],
+						"ENCODING": [
+							"QUOTED-PRINTABLE"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "Zoë Çheck-Ünïcode 山田 😀"
+					},
+					"line": 187
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "+41225551200"
+					},
+					"line": 189
+				},
+				{
+					"group": null,
+					"name": "ADR",
+					"params": {
+						"TYPE": [
+							"home"
+						],
+						"CHARSET": [
+							"UTF-8"
+						],
+						"ENCODING": [
+							"QUOTED-PRINTABLE"
+						]
+					},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								"Straße 5"
+							],
+							[
+								"Zürich"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								"日本"
+							]
+						]
+					},
+					"line": 190
+				},
+				{
+					"group": null,
+					"name": "ORG",
+					"params": {
+						"CHARSET": [
+							"UTF-8"
+						],
+						"ENCODING": [
+							"QUOTED-PRINTABLE"
+						]
+					},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Société Générale d'Essais 株式会社"
+							]
+						]
+					},
+					"line": 191
+				},
+				{
+					"group": null,
+					"name": "NOTE",
+					"params": {
+						"CHARSET": [
+							"UTF-8"
+						],
+						"ENCODING": [
+							"QUOTED-PRINTABLE"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "Ça marche: àéîõü ß Ω Жд 中文 日本語 한국어 👍🏽 👨‍👩‍👧"
+					},
+					"line": 193
+				}
+			]
+		},
+		{
+			"version": "2.1",
+			"properties": [
+				{
+					"group": null,
+					"name": "N",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Main Number"
+							],
+							[
+								"Check"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 200
+				},
+				{
+					"group": null,
+					"name": "FN",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Check Main Number"
+					},
+					"line": 201
+				},
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"pref"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225551401"
+					},
+					"line": 202
+				}
+			]
+		},
+		{
+			"version": "2.1",
+			"properties": [
+				{
+					"group": null,
+					"name": "N",
+					"params": {},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								"Extended Address"
+							],
+							[
+								"Check"
+							],
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								""
+							]
+						]
+					},
+					"line": 206
+				},
+				{
+					"group": null,
+					"name": "FN",
+					"params": {},
+					"value": {
+						"kind": "text",
+						"value": "Check Extended Address"
+					},
+					"line": 207
+				},
+				{
+					"group": null,
+					"name": "ADR",
+					"params": {
+						"TYPE": [
+							"home"
+						]
+					},
+					"value": {
+						"kind": "structured",
+						"components": [
+							[
+								""
+							],
+							[
+								""
+							],
+							[
+								"5 rue du Test Appartement 4"
+							],
+							[
+								"Bern"
+							],
+							[
+								""
+							],
+							[
+								"3000"
+							],
+							[
+								"Suisse"
+							]
+						]
+					},
+					"line": 208
+				}
+			]
+		},
+		{
+			"version": "2.1",
+			"properties": [
+				{
+					"group": null,
+					"name": "TEL",
+					"params": {
+						"TYPE": [
+							"cell"
+						]
+					},
+					"value": {
+						"kind": "text",
+						"value": "+41225551403"
+					},
+					"line": 212
+				}
+			]
+		}
+	],
+	"issues": []
+}

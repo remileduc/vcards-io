@@ -1,0 +1,926 @@
+[
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Name-Parts",
+					"kind": "surname",
+					"phonetic": "Neym Parts"
+				},
+				{
+					"value": "Check",
+					"kind": "given",
+					"phonetic": "Chek"
+				},
+				{
+					"value": "Middle",
+					"kind": "given2",
+					"phonetic": "Midl"
+				},
+				{
+					"value": "Dr.",
+					"kind": "title"
+				},
+				{
+					"value": "Jr.",
+					"kind": "credential"
+				}
+			],
+			"full": "Dr. Check Middle Name-Parts Jr.",
+			"phoneticScript": "Latn"
+		},
+		"phones": {
+			"tel1": {
+				"number": "+41225550100",
+				"features": {
+					"mobile": true
+				}
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Two Givens",
+					"kind": "surname"
+				},
+				{
+					"value": "Check Second-Given",
+					"kind": "given"
+				}
+			],
+			"full": "Check Second-Given Two Givens"
+		},
+		"phones": {
+			"tel1": {
+				"number": "+41225551301",
+				"features": {
+					"mobile": true
+				}
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Comma, In Field",
+					"kind": "surname"
+				},
+				{
+					"value": "Check",
+					"kind": "given"
+				},
+				{
+					"value": "Jr., M.D.",
+					"kind": "credential"
+				}
+			],
+			"full": "Check Comma, In Field Jr., M.D."
+		},
+		"phones": {
+			"tel1": {
+				"number": "+41225551302",
+				"features": {
+					"mobile": true
+				}
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Phone Types",
+					"kind": "surname"
+				},
+				{
+					"value": "Check",
+					"kind": "given"
+				}
+			],
+			"full": "Check Phone Types"
+		},
+		"phones": {
+			"tel1": {
+				"number": "+41225550101",
+				"features": {
+					"mobile": true
+				},
+				"pref": 1
+			},
+			"tel2": {
+				"number": "+41225550102",
+				"contexts": {
+					"private": true
+				}
+			},
+			"tel3": {
+				"number": "+41225550103",
+				"contexts": {
+					"work": true
+				}
+			},
+			"tel4": {
+				"number": "+41225550104",
+				"features": {
+					"fax": true
+				},
+				"contexts": {
+					"work": true
+				}
+			},
+			"tel5": {
+				"number": "+41225550105",
+				"features": {
+					"fax": true
+				},
+				"contexts": {
+					"private": true
+				}
+			},
+			"tel6": {
+				"number": "+41225550106",
+				"features": {
+					"pager": true
+				}
+			},
+			"tel7": {
+				"number": "+41225550107",
+				"features": {
+					"voice": true
+				}
+			},
+			"tel8": {
+				"number": "+41225550108",
+				"vCardParams": {
+					"type": "car"
+				}
+			},
+			"tel9": {
+				"number": "+41225550109",
+				"vCardParams": {
+					"type": "isdn"
+				}
+			},
+			"tel10": {
+				"number": "+41225550110",
+				"features": {
+					"fax": true
+				}
+			},
+			"tel11": {
+				"number": "+41225550111",
+				"contexts": {
+					"work": true
+				}
+			},
+			"tel12": {
+				"number": "+41225550112",
+				"features": {
+					"pager": true
+				}
+			},
+			"tel13": {
+				"number": "+41225550113",
+				"features": {
+					"voice": true
+				}
+			},
+			"tel14": {
+				"number": "+41225550114",
+				"label": "MAIN"
+			},
+			"tel15": {
+				"number": "+41225550115",
+				"features": {
+					"voice": true
+				}
+			},
+			"tel16": {
+				"number": "+41225550116",
+				"features": {
+					"mobile": true
+				}
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Custom Labels",
+					"kind": "surname"
+				},
+				{
+					"value": "Check",
+					"kind": "given"
+				}
+			],
+			"full": "Check Custom Labels"
+		},
+		"emails": {
+			"email1": {
+				"address": "club@example.org",
+				"label": "Club"
+			},
+			"email2": {
+				"address": "two.words@example.org"
+			}
+		},
+		"phones": {
+			"tel1": {
+				"number": "+41225550201",
+				"label": "Boat"
+			},
+			"tel2": {
+				"number": "+41225550202"
+			}
+		},
+		"addresses": {
+			"adr1": {
+				"components": [
+					{
+						"value": "3 chemin du Lac",
+						"kind": "name"
+					},
+					{
+						"value": "Nyon",
+						"kind": "locality"
+					}
+				]
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Emails Addresses",
+					"kind": "surname"
+				},
+				{
+					"value": "Check",
+					"kind": "given"
+				}
+			],
+			"full": "Check Emails Addresses"
+		},
+		"emails": {
+			"email1": {
+				"address": "home@example.org",
+				"contexts": {
+					"private": true
+				},
+				"pref": 1
+			},
+			"email2": {
+				"address": "work@example.org",
+				"contexts": {
+					"work": true
+				}
+			},
+			"email3": {
+				"address": "none@example.org"
+			},
+			"email4": {
+				"address": "mobile@example.org",
+				"vCardParams": {
+					"type": "cell"
+				}
+			},
+			"email5": {
+				"address": "both@example.org",
+				"contexts": {
+					"private": true
+				}
+			}
+		},
+		"addresses": {
+			"adr1": {
+				"components": [
+					{
+						"value": "1 rue de l'Exemple\nBâtiment B",
+						"kind": "name"
+					},
+					{
+						"value": "Genève",
+						"kind": "locality"
+					},
+					{
+						"value": "GE",
+						"kind": "region"
+					},
+					{
+						"value": "1202",
+						"kind": "postcode"
+					},
+					{
+						"value": "Suisse",
+						"kind": "country"
+					}
+				],
+				"contexts": {
+					"private": true
+				},
+				"pref": 1
+			},
+			"adr2": {
+				"components": [
+					{
+						"value": "Case postale 12",
+						"kind": "postOfficeBox"
+					},
+					{
+						"value": "2 Example Road",
+						"kind": "name"
+					},
+					{
+						"value": "London",
+						"kind": "locality"
+					},
+					{
+						"value": "N1 9GU",
+						"kind": "postcode"
+					},
+					{
+						"value": "United Kingdom",
+						"kind": "country"
+					}
+				],
+				"contexts": {
+					"work": true
+				}
+			},
+			"adr3": {
+				"components": [
+					{
+						"value": "3 Other Street",
+						"kind": "name"
+					},
+					{
+						"value": "Springfield",
+						"kind": "locality"
+					},
+					{
+						"value": "USA",
+						"kind": "country"
+					}
+				],
+				"vCardParams": {
+					"type": "other"
+				}
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Organisation",
+					"kind": "surname"
+				},
+				{
+					"value": "Check",
+					"kind": "given"
+				}
+			],
+			"full": "Check Organisation"
+		},
+		"organizations": {
+			"org1": {
+				"name": "Example, Inc.",
+				"units": [
+					{
+						"name": "Research"
+					}
+				]
+			}
+		},
+		"titles": {
+			"title1": {
+				"name": "Head of Testing",
+				"kind": "title",
+				"organizationId": "org1"
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Nicknames",
+					"kind": "surname"
+				},
+				{
+					"value": "Check",
+					"kind": "given"
+				}
+			],
+			"full": "Check Nicknames"
+		},
+		"nicknames": {
+			"nick1": {
+				"name": "Checky"
+			},
+			"nick2": {
+				"name": "Maiden-Name",
+				"remileduc.github.io:kind": "maiden"
+			},
+			"nick3": {
+				"name": "Chk",
+				"remileduc.github.io:kind": "short"
+			},
+			"nick4": {
+				"name": "C.N.",
+				"remileduc.github.io:kind": "initials"
+			},
+			"nick5": {
+				"name": "Other-Name",
+				"remileduc.github.io:kind": "other"
+			},
+			"nick6": {
+				"name": "Stage-Name",
+				"remileduc.github.io:kind": "custom",
+				"remileduc.github.io:label": "Stage"
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Dates",
+					"kind": "surname"
+				},
+				{
+					"value": "Check",
+					"kind": "given"
+				}
+			],
+			"full": "Check Dates"
+		},
+		"anniversaries": {
+			"date1": {
+				"kind": "wedding",
+				"date": {
+					"year": 2013,
+					"month": 3,
+					"day": 12
+				}
+			},
+			"date2": {
+				"kind": "remileduc.github.io:other",
+				"date": {
+					"year": 2001,
+					"month": 9,
+					"day": 1
+				}
+			},
+			"date3": {
+				"kind": "remileduc.github.io:other",
+				"date": {
+					"year": 2010,
+					"month": 6,
+					"day": 30
+				},
+				"remileduc.github.io:label": "Graduation"
+			},
+			"date4": {
+				"kind": "birth",
+				"date": {
+					"year": 1985,
+					"month": 4,
+					"day": 12
+				}
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Birthday No Year",
+					"kind": "surname"
+				},
+				{
+					"value": "Check",
+					"kind": "given"
+				}
+			],
+			"full": "Check Birthday No Year"
+		},
+		"anniversaries": {
+			"date1": {
+				"kind": "wedding",
+				"date": {
+					"month": 6,
+					"day": 20
+				}
+			},
+			"date2": {
+				"kind": "birth",
+				"date": {
+					"month": 4,
+					"day": 15
+				}
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"relatedTo": {
+			"Assistant Person": {
+				"relation": {
+					"remileduc.github.io:assistant": true
+				}
+			},
+			"Brother Person": {
+				"relation": {
+					"remileduc.github.io:brother": true
+				}
+			},
+			"Child Person": {
+				"relation": {
+					"child": true
+				}
+			},
+			"Domestic Partner Person": {
+				"relation": {
+					"remileduc.github.io:domestic-partner": true
+				}
+			},
+			"Father Person": {
+				"relation": {
+					"remileduc.github.io:father": true
+				}
+			},
+			"Friend Person": {
+				"relation": {
+					"friend": true
+				}
+			},
+			"Manager Person": {
+				"relation": {
+					"remileduc.github.io:manager": true
+				}
+			},
+			"Mother Person": {
+				"relation": {
+					"remileduc.github.io:mother": true
+				}
+			},
+			"Parent Person": {
+				"relation": {
+					"parent": true
+				}
+			},
+			"Partner Person": {
+				"relation": {
+					"remileduc.github.io:partner": true
+				}
+			},
+			"Referred By Person": {
+				"relation": {
+					"remileduc.github.io:referred-by": true
+				}
+			},
+			"Relative Person": {
+				"relation": {
+					"kin": true
+				}
+			},
+			"Sister Person": {
+				"relation": {
+					"remileduc.github.io:sister": true
+				}
+			},
+			"Spouse Person": {
+				"relation": {
+					"spouse": true
+				}
+			},
+			"Custom Person": {
+				"remileduc.github.io:label": "Godmother"
+			}
+		},
+		"name": {
+			"components": [
+				{
+					"value": "Relations",
+					"kind": "surname"
+				},
+				{
+					"value": "Check",
+					"kind": "given"
+				}
+			],
+			"full": "Check Relations"
+		},
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "IM Accounts",
+					"kind": "surname"
+				},
+				{
+					"value": "Check",
+					"kind": "given"
+				}
+			],
+			"full": "Check IM Accounts"
+		},
+		"onlineServices": {
+			"os1": {
+				"service": "AIM",
+				"uri": "aim:check.aim",
+				"contexts": {
+					"private": true
+				},
+				"vCardName": "impp"
+			},
+			"os2": {
+				"service": "MSN",
+				"uri": "msnim:check.msn@example.org",
+				"contexts": {
+					"private": true
+				},
+				"vCardName": "impp"
+			},
+			"os3": {
+				"service": "Yahoo",
+				"uri": "ymsgr:check.yahoo",
+				"contexts": {
+					"private": true
+				},
+				"vCardName": "impp"
+			},
+			"os4": {
+				"service": "Skype",
+				"uri": "skype:check.skype",
+				"contexts": {
+					"private": true
+				},
+				"vCardName": "impp"
+			},
+			"os5": {
+				"service": "GoogleTalk",
+				"uri": "xmpp:check.gtalk@example.org",
+				"contexts": {
+					"private": true
+				},
+				"vCardName": "impp"
+			},
+			"os6": {
+				"service": "ICQ",
+				"uri": "icq:10002",
+				"contexts": {
+					"private": true
+				},
+				"vCardName": "impp"
+			},
+			"os7": {
+				"service": "Jabber",
+				"uri": "xmpp:check.jabber@example.org",
+				"contexts": {
+					"work": true
+				},
+				"vCardName": "impp"
+			},
+			"os8": {
+				"uri": "sip:check.sip@example.org",
+				"vCardName": "impp"
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Photo",
+					"kind": "surname"
+				},
+				{
+					"value": "Check",
+					"kind": "given"
+				}
+			],
+			"full": "Check Photo"
+		},
+		"remileduc.github.io:formatVersion": 1,
+		"media": {
+			"media1": {
+				"kind": "photo",
+				"uri": "data:image/jpeg;base64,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"
+			}
+		}
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Notes Websites",
+					"kind": "surname"
+				},
+				{
+					"value": "Check",
+					"kind": "given"
+				}
+			],
+			"full": "Check Notes Websites"
+		},
+		"links": {
+			"link1": {
+				"uri": "https://example.org/"
+			},
+			"link2": {
+				"uri": "https://example.org/path?query=1&other=two#fragment"
+			}
+		},
+		"notes": {
+			"note1": {
+				"note": "First line, with a comma; and a semicolon\nSecond line"
+			},
+			"note2": {
+				"note": "A second note"
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Çheck-Ünïcode 山田 😀",
+					"kind": "surname"
+				},
+				{
+					"value": "Zoë",
+					"kind": "given"
+				}
+			],
+			"full": "Zoë Çheck-Ünïcode 山田 😀"
+		},
+		"organizations": {
+			"org1": {
+				"name": "Société Générale d'Essais 株式会社"
+			}
+		},
+		"phones": {
+			"tel1": {
+				"number": "+41225551200"
+			}
+		},
+		"addresses": {
+			"adr1": {
+				"components": [
+					{
+						"value": "Straße 5",
+						"kind": "name"
+					},
+					{
+						"value": "Zürich",
+						"kind": "locality"
+					},
+					{
+						"value": "日本",
+						"kind": "country"
+					}
+				],
+				"contexts": {
+					"private": true
+				}
+			}
+		},
+		"notes": {
+			"note1": {
+				"note": "Ça marche: àéîõü ß Ω Жд 中文 日本語 한국어 👍🏽 👨‍👩‍👧"
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Main Number",
+					"kind": "surname"
+				},
+				{
+					"value": "Check",
+					"kind": "given"
+				}
+			],
+			"full": "Check Main Number"
+		},
+		"phones": {
+			"tel1": {
+				"number": "+41225551401",
+				"pref": 1
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"components": [
+				{
+					"value": "Extended Address",
+					"kind": "surname"
+				},
+				{
+					"value": "Check",
+					"kind": "given"
+				}
+			],
+			"full": "Check Extended Address"
+		},
+		"addresses": {
+			"adr1": {
+				"components": [
+					{
+						"value": "5 rue du Test Appartement 4",
+						"kind": "name"
+					},
+					{
+						"value": "Bern",
+						"kind": "locality"
+					},
+					{
+						"value": "3000",
+						"kind": "postcode"
+					},
+					{
+						"value": "Suisse",
+						"kind": "country"
+					}
+				],
+				"contexts": {
+					"private": true
+				}
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	},
+	{
+		"@type": "Card",
+		"version": "2.0",
+		"phones": {
+			"tel1": {
+				"number": "+41225551403",
+				"features": {
+					"mobile": true
+				}
+			}
+		},
+		"remileduc.github.io:formatVersion": 1
+	}
+]

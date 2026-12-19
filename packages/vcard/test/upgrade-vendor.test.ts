@@ -478,6 +478,61 @@ describe("Android's Other type", () => {
 	});
 });
 
+describe("Android's company and department", () => {
+	const components = (p: VProperty | undefined) =>
+		p?.value.kind === "structured" ? p.value.components : undefined;
+
+	test("an escaped semicolon in a 2.1 ORG is the separator AOSP escapes: read as one", () => {
+		const { props, issues } = upgrade("2.1", "ORG:Example, Inc.\\;Research");
+		expect(props.map(components)).toEqual([[["Example, Inc."], ["Research"]]]);
+		expect(codes(issues)).toEqual(["android-org-separator"]);
+	});
+
+	test("the first one alone: Android holds a company and one department", () => {
+		const { props } = upgrade("2.1", "ORG:A\\;B\\;C");
+		expect(props.map(components)).toEqual([[["A"], ["B;C"]]]);
+	});
+
+	test("a separator that is one, or a semicolon with nothing on a side, is left as read", () => {
+		const { props, issues } = upgrade(
+			"2.1",
+			"ORG:A;B\\;C",
+			"ORG:A\\;B;C",
+			"ORG:\\;B",
+			"ORG:A\\;",
+			"ORG;ENCODING=QUOTED-PRINTABLE:=41=3B=42",
+			// AOSP trims the company and the department: beside a space it is one of a name.
+			"ORG:Foo\\; Bar Ltd",
+			"ORG:Foo \\;Bar",
+		);
+		expect(props.map(components)).toEqual([
+			[["A"], ["B;C"]],
+			[["A;B"], ["C"]],
+			[[";B"]],
+			[["A;"]],
+			[["A"], ["B"]],
+			[["Foo; Bar Ltd"]],
+			[["Foo ;Bar"]],
+		]);
+		expect(codes(issues)).toEqual([]);
+	});
+
+	test("in 3.0 and 4.0 an escaped semicolon is one of the name", () => {
+		for (const version of ["3.0", "4.0"] as const) {
+			const { props, issues } = upgrade(version, "ORG:A\\;B");
+			expect(props.map(components)).toEqual([[["A;B"]]]);
+			expect(codes(issues)).toEqual([]);
+		}
+	});
+
+	test("a card read twice is read the same: the rule is of the 2.1 source", () => {
+		const once = upgradeTo40(source("2.1", "FN:A", "ORG:A\\;B\\;C")).card;
+		const twice = upgradeTo40(once);
+		expect(twice.card).toEqual(once);
+		expect(twice.issues).toEqual([]);
+	});
+});
+
 describe("Apple dates beside something else", () => {
 	test("another label of Apple's list is no Anniversary: the date keeps it", () => {
 		const { props, issues } = upgrade(

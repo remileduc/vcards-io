@@ -20,6 +20,7 @@ const REVIEWED = [
 	"android/cozy-android-quotedprintable.vcf",
 	"android/cozy-android.vcf",
 	"android/cozy-contactA-android.vcf",
+	"android/pixel7a-lineageos24-device-run.vcf",
 ];
 
 type Said = { severity: string; code: string; path: RegExp };
@@ -28,6 +29,12 @@ type Said = { severity: string; code: string; path: RegExp };
 const NOT_READ_BY_ANDROID: readonly Said[] = [
 	// An X-QQ or X-NETMEETING account, which AOSP writes and does not read.
 	{ severity: "warning", code: "export-altered", path: /^\/onlineServices\/[^/]+$/ },
+	// A Work Mobile or a Work Pager number: AOSP writes both words, and shows one type for them.
+	{
+		severity: "warning",
+		code: "export-altered",
+		path: /^\/phones\/[^/]+\/(?:features\/mobile|contexts\/work)$/,
+	},
 ];
 
 const isAllowed = (issue: ConvertIssue, allowed: readonly Said[]) =>
@@ -104,8 +111,32 @@ describe("the file of the device run", () => {
 			{
 				severity: "warning",
 				code: "export-altered",
+				check: "Two values in one name component",
+				path: "/name/components",
+			},
+			{
+				severity: "warning",
+				code: "export-altered",
+				check: "Every phone with the right type and primary flag",
+				path: "/phones/tel11/features/mobile",
+			},
+			{
+				severity: "warning",
+				code: "export-altered",
+				check: "Every phone with the right type and primary flag",
+				path: "/phones/tel12/contexts/work",
+			},
+			{
+				severity: "warning",
+				code: "export-altered",
 				check: "Every phone with the right type and primary flag",
 				path: "/phones/tel14/features/main-number",
+			},
+			{
+				severity: "warning",
+				code: "export-altered",
+				check: "Every phone with the right type and primary flag",
+				path: "/phones/tel16/contexts/private",
 			},
 			{
 				severity: "info",
@@ -124,6 +155,12 @@ describe("the file of the device run", () => {
 				code: "export-altered",
 				check: "IM accounts",
 				path: "/onlineServices/os5",
+			},
+			{
+				severity: "warning",
+				code: "export-altered",
+				check: "An extended address",
+				path: "/addresses/adr1/components",
 			},
 		]);
 		await expect(text).toMatchFileSnapshot(`${snapshots}android/device-run.vcf`);

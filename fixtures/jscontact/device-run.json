@@ -208,6 +208,21 @@
 				"features": {
 					"main-number": true
 				}
+			},
+			"tel15": {
+				"number": "+41225550115",
+				"vCardParams": {
+					"type": "other"
+				}
+			},
+			"tel16": {
+				"number": "+41225550116",
+				"contexts": {
+					"private": true
+				},
+				"features": {
+					"mobile": true
+				}
 			}
 		}
 	},
@@ -300,6 +315,13 @@
 				"address": "mobile@example.org",
 				"vCardParams": {
 					"type": "cell"
+				}
+			},
+			"email5": {
+				"address": "both@example.org",
+				"contexts": {
+					"private": true,
+					"work": true
 				}
 			}
 		},
@@ -817,6 +839,87 @@
 			"tel1": {
 				"number": "+41225551200",
 				"label": "Büro 📞"
+			}
+		}
+	},
+	"A number of type Main": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Check Main Number",
+			"components": [
+				{
+					"kind": "given",
+					"value": "Check"
+				},
+				{
+					"kind": "surname",
+					"value": "Main Number"
+				}
+			]
+		},
+		"phones": {
+			"tel1": {
+				"number": "+41225551401",
+				"pref": 1
+			}
+		}
+	},
+	"An extended address": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Check Extended Address",
+			"components": [
+				{
+					"kind": "given",
+					"value": "Check"
+				},
+				{
+					"kind": "surname",
+					"value": "Extended Address"
+				}
+			]
+		},
+		"addresses": {
+			"adr1": {
+				"components": [
+					{
+						"kind": "apartment",
+						"value": "Appartement 4"
+					},
+					{
+						"kind": "name",
+						"value": "5 rue du Test"
+					},
+					{
+						"kind": "locality",
+						"value": "Bern"
+					},
+					{
+						"kind": "postcode",
+						"value": "3000"
+					},
+					{
+						"kind": "country",
+						"value": "Suisse"
+					}
+				],
+				"contexts": {
+					"private": true
+				}
+			}
+		}
+	},
+	"A contact of no name": {
+		"@type": "Card",
+		"version": "2.0",
+		"phones": {
+			"tel1": {
+				"number": "+41225551403",
+				"features": {
+					"mobile": true
+				}
 			}
 		}
 	}

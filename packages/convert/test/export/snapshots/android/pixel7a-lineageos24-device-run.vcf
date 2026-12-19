@@ -1,0 +1,227 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:Dr. Check Middle Name-Parts Jr.
+N:Name-Parts;Check;Middle;Dr.;Jr.
+X-PHONETIC-FIRST-NAME:Chek
+X-PHONETIC-MIDDLE-NAME:Midl
+X-PHONETIC-LAST-NAME:Neym Parts
+TEL;TYPE=CELL:+41225550100
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Check Second-Given Two Givens
+N:Two Givens;Check Second-Given;;;
+TEL;TYPE=CELL:+41225551301
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Check Comma\, In Field Jr.\, M.D.
+N:Comma\, In Field;Check;;;Jr.\, M.D.
+TEL;TYPE=CELL:+41225551302
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Check Phone Types
+N:Phone Types;Check;;;
+TEL;TYPE=CELL;TYPE=PREF:+41225550101
+TEL;TYPE=HOME:+41225550102
+TEL;TYPE=WORK:+41225550103
+TEL;TYPE=WORK;TYPE=FAX:+41225550104
+TEL;TYPE=HOME;TYPE=FAX:+41225550105
+TEL;TYPE=PAGER:+41225550106
+TEL;TYPE=VOICE:+41225550107
+TEL;TYPE=CAR:+41225550108
+TEL;TYPE=ISDN:+41225550109
+TEL;TYPE=FAX:+41225550110
+TEL;TYPE=WORK:+41225550111
+TEL;TYPE=PAGER:+41225550112
+TEL;TYPE=VOICE:+41225550113
+TEL;TYPE=X-MAIN:+41225550114
+TEL;TYPE=VOICE:+41225550115
+TEL;TYPE=CELL:+41225550116
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Check Custom Labels
+N:Custom Labels;Check;;;
+TEL;TYPE=X-Boat:+41225550201
+TEL:+41225550202
+EMAIL;TYPE=X-Club:club@example.org
+EMAIL:two.words@example.org
+ADR:;;3 chemin du Lac;Nyon;;;
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Check Emails Addresses
+N:Emails Addresses;Check;;;
+EMAIL;TYPE=HOME;TYPE=PREF:home@example.org
+EMAIL;TYPE=WORK:work@example.org
+EMAIL:none@example.org
+EMAIL;TYPE=CELL:mobile@example.org
+EMAIL;TYPE=HOME:both@example.org
+ADR;TYPE=HOME;TYPE=PREF:;;1 rue de l'Exemple\nBâtiment
+  B;Genève;GE;1202;Suisse
+ADR;TYPE=WORK:Case postale 12;;2 Example Road;London;;N1 9GU;United Kingdom
+ADR;TYPE=X-OTHER:;;3 Other Street;Springfield;;;USA
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Check Organisation
+N:Organisation;Check;;;
+ORG:Example\, Inc.;Research
+TITLE:Head of Testing
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Check Nicknames
+N:Nicknames;Check;;;
+NICKNAME:Checky
+X-ANDROID-CUSTOM:vnd.android.cursor.item/nickname;Maiden-Name;3;;;;;;;;;;;;
+ ;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/nickname;Chk;4;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/nickname;C.N.;5;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/nickname;Other-Name;2;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/nickname;Stage-Name;0;Stage;;;;;;;
+ ;;;;;
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Check Dates
+N:Dates;Check;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/contact_event;2013-03-12;1;;;;;;;;
+ ;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/contact_event;2001-09-01;2;;;;;;;;
+ ;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/contact_event;2010-06-30;0;Graduat
+ ion;;;;;;;;;;;;
+BDAY:1985-04-12
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Check Birthday No Year
+N:Birthday No Year;Check;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/contact_event;--06-20;1;;;;;;;;;;;
+ ;;
+BDAY:--04-15
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Check Relations
+N:Relations;Check;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Assistant
+  Person;1;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Brother
+  Person;2;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Child
+  Person;3;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Domestic Partner
+  Person;4;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Father
+  Person;5;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Friend
+  Person;6;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Manager
+  Person;7;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Mother
+  Person;8;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Parent
+  Person;9;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Partner
+  Person;10;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Referred By
+  Person;11;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Relative
+  Person;12;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Sister
+  Person;13;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Spouse
+  Person;14;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Custom
+  Person;0;Godmother;;;;;;;;;;;;
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Check IM Accounts
+N:IM Accounts;Check;;;
+X-AIM;TYPE=HOME:check.aim
+X-MSN;TYPE=HOME:check.msn@example.org
+X-YAHOO;TYPE=HOME:check.yahoo
+X-SKYPE-USERNAME;TYPE=HOME:check.skype
+X-GOOGLE-TALK;TYPE=HOME:check.gtalk@example.org
+X-ICQ;TYPE=HOME:10002
+X-JABBER;TYPE=WORK:check.jabber@example.org
+IMPP:sip:check.sip@example.org
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Check Photo
+N:Photo;Check;;;
+PHOTO;ENCODING=b;TYPE=JPEG:/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUA
+ AQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAA
+ AAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKA
+ AAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJD
+ AAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAE
+ JYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAP
+ hAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAA
+ pbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBu
+ AGMALgAgADIAMAAxADb/2wBDAAIBAQEBAQIBAQECAgICAgQDAgICAgUEBAMEBgUGBgYFBgYGBw
+ kIBgcJBwYGCAsICQoKCgoKBggLDAsKDAkKCgr/2wBDAQICAgICAgUDAwUKBwYHCgoKCgoKCgoK
+ CgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgr/wAARCABgAGADASIAAh
+ EBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAAAAgJB//EACUQAAEDAgMJAAAAAAAAAAAAAAABAgMF
+ BwgRQRQWISIlMTM0Q//EABkBAQEBAQEBAAAAAAAAAAAAAAAJCAoFB//EACgRAAAEAgkFAQAAAA
+ AAAAAAAAABAgMGQQQHCBMUISMyMxESFSJCQ//aAAwDAQACEQMRAD8A6Ni0wl70bTdO1lM6pxlq
+ 9IgZ7urpomp9tXMTyd0580kk008J1xaYS96NpunaymdU4y1ekQM93V00TU+2rmJ5O6c+aSfNbG
+ 9sjxOHgKPaRoZIotKWfHJLD6j/ADk06fHkhZ3fapv1a9qicbexJDbWpmp5lJb5m42Rfc1oLfuT
+ 79SXJoAK7DEQAAAAAAAAAAAAANPAAcn4tAJ1xaYS96NpunaymdU4y1ekQM93V00TU+2rmJ5O6c
+ +aSSaaeE64tMJe9G03TtZTOqcZavSIGe7q6aJqfbVzE8ndOfNJKlWN7ZHicPAUe0jQyRRaUs+O
+ SWH1H+cmnT48kLO77VN48r2qJxt7EkNtamanmUlvmbjZF9zWgt+5Pv1JcmgArsMRAAAAAAAAAA
+ DTwAHJ+LQAAAAnXFphL3o2m6drKZ1TjLV6RAz3dXTRNT7auYnk7pz5pJJpp4Tri0wl70bTdO1l
+ M6pxlq9IgZ7urpomp9tXMTyd0580kqVY3tkeJw8BR7SNDJFFpSz45JYfUf5yadPjyQs7vtU3jy
+ vaonG3sSQ21qZqeZSW+ZuNkX3NaC37k+/UlyaACuwxEAAAAAAA08AByfi0AAAAAAACdcWmEvej
+ abp2spnVOMtXpEDPd1dNE1Ptq5ieTunPmkkmmnhOuLTCXvRtN07WUzqnGWr0iBnu6umian21cx
+ PJ3TnzSSpVje2R4nDwFHtI0MkUWlLPjklh9R/nJp0+PJCzu+1TePK9qicbexJDbWpmp5lJb5m4
+ 2Rfc1oLfuT79SXJoAK7DEQAAANPAAcn4tAAAAAAAAAAAJ1xaYS96NpunaymdU4y1ekQM93V00T
+ U+2rmJ5O6c+aSSaaeE64tMJe9G03TtZTOqcZavSIGe7q6aJqfbVzE8ndOfNJKlWN7ZHicPAUe0
+ jQyRRaUs+OSWH1H+cmnT48kLO77VN48r2qJxt7EkNtamanmUlvmbjZF9zWgt+5Pv1JcmgArsMR
+ DTwAHJ+LQAAAAAAAAAAAAAAnXFphL3o2m6drKZ1TjLV6RAz3dXTRNT7auYnk7pz5pJJpp4Tri0
+ wl70bTdO1lM6pxlq9IgZ7urpomp9tXMTyd0580kqVY3tkeJw8BR7SNDJFFpSz45JYfUf5yadPj
+ yQs7vtU3jyvaonG3sSQ21qZqeZSW+ZuNkX3NaC37k+/Ul//9k=
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Check Notes Websites
+N:Notes Websites;Check;;;
+URL:https://example.org/
+URL:https://example.org/path?query=1&other=two#fragment
+NOTE:First line\, with a comma\; and a semicolon\nSecond line
+NOTE:A second note
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Zoë Çheck-Ünïcode 山田 😀
+N:Çheck-Ünïcode 山田 😀;Zoë;;;
+ORG:Société Générale d'Essais 株式会社
+TEL:+41225551200
+ADR;TYPE=HOME:;;Straße 5;Zürich;;;日本
+NOTE:Ça marche: àéîõü ß Ω Жд 中文 日本語 한국어 👍🏽
+  👨‍👩‍👧
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Check Main Number
+N:Main Number;Check;;;
+TEL;TYPE=PREF:+41225551401
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Check Extended Address
+N:Extended Address;Check;;;
+ADR;TYPE=HOME:;;5 rue du Test Appartement 4;Bern;;3000;Suisse
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:
+N:;;;;
+TEL;TYPE=CELL:+41225551403
+END:VCARD

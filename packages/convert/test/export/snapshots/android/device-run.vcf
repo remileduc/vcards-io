@@ -10,7 +10,7 @@ END:VCARD
 BEGIN:VCARD
 VERSION:3.0
 FN:Check Second-Given Two Givens
-N:Two Givens;Check,Second-Given;;;
+N:Two Givens;Check Second-Given;;;
 TEL;TYPE=CELL:+41225551301
 END:VCARD
 BEGIN:VCARD
@@ -37,6 +37,8 @@ TEL;TYPE=WORK;TYPE=CELL:+41225550111
 TEL;TYPE=WORK;TYPE=PAGER:+41225550112
 TEL:+41225550113
 TEL;TYPE=MAIN:+41225550114
+TEL;TYPE=OTHER:+41225550115
+TEL;TYPE=HOME;TYPE=CELL:+41225550116
 END:VCARD
 BEGIN:VCARD
 VERSION:3.0
@@ -56,6 +58,7 @@ EMAIL;TYPE=HOME;TYPE=PREF:home@example.org
 EMAIL;TYPE=WORK:work@example.org
 EMAIL:none@example.org
 EMAIL;TYPE=CELL:mobile@example.org
+EMAIL;TYPE=HOME;TYPE=WORK:both@example.org
 ADR;TYPE=HOME;TYPE=PREF:;;1 rue de l'Exemple\nBâtiment
   B;Genève;GE;1202;Suisse
 ADR;TYPE=WORK:Case postale 12;;2 Example Road;London;;N1 9GU;United Kingdom
@@ -85,15 +88,15 @@ BEGIN:VCARD
 VERSION:3.0
 FN:Check Dates
 N:Dates;Check;;;
-BDAY:1985-04-12
+X-ANDROID-CUSTOM:vnd.android.cursor.item/contact_event;1985-04-12;3;;;;;;;;
+ ;;;;;
 X-ANDROID-CUSTOM:vnd.android.cursor.item/contact_event;2013-03-12;1;;;;;;;;
  ;;;;;
 X-ANDROID-CUSTOM:vnd.android.cursor.item/contact_event;2001-09-01;2;;;;;;;;
  ;;;;;
 X-ANDROID-CUSTOM:vnd.android.cursor.item/contact_event;2010-06-30;0;Graduat
  ion;;;;;;;;;;;;
-X-ANDROID-CUSTOM:vnd.android.cursor.item/contact_event;1986-05-13;3;;;;;;;;
- ;;;;;
+BDAY:1986-05-13
 END:VCARD
 BEGIN:VCARD
 VERSION:3.0
@@ -184,4 +187,22 @@ TEL;TYPE=X-Büro 📞:+41225551200
 ADR;TYPE=HOME:;;Straße 5;Zürich;;;日本
 NOTE:Ça marche: àéîõü ß Ω Жд 中文 日本語 한국어 👍🏽
   👨‍👩‍👧
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Check Main Number
+N:Main Number;Check;;;
+TEL;TYPE=PREF:+41225551401
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Check Extended Address
+N:Extended Address;Check;;;
+ADR;TYPE=HOME:;Appartement 4;5 rue du Test;Bern;;3000;Suisse
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:
+N:;;;;
+TEL;TYPE=CELL:+41225551403
 END:VCARD

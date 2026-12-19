@@ -56,7 +56,32 @@ describe("the name", () => {
 		expect(changes({ phones: { tel1: { number: "1" } } })).toEqual([]);
 	});
 
-	test("a secondary surname is said among the surnames, a generation among the suffixes", () => {
+	test("the values of one component are written as one, a space between them: said", () => {
+		const components = [
+			{ kind: "given", value: "Jane" },
+			{ kind: "given", value: "Mary" },
+			{ kind: "surname", value: "Doe" },
+		];
+		const name = { full: "Jane Mary Doe", components };
+		// AOSP shows a list with its comma, and gives it back as one text.
+		expect(nameLines(name)).toEqual({
+			lines: ["FN:Jane Mary Doe", "N:Doe;Jane Mary;;;"],
+			issues: [altered("/name/components")],
+		});
+		expect(changes({ name })).toEqual([
+			{
+				op: "replace",
+				path: "/name/components",
+				before: components,
+				after: [
+					{ kind: "surname", value: "Doe" },
+					{ kind: "given", value: "Jane Mary" },
+				],
+			},
+		]);
+	});
+
+	test("a secondary surname is written after the surname, a generation after the credentials", () => {
 		const components = [
 			{ kind: "surname", value: "Gómez" },
 			{ kind: "surname2", value: "Ruiz" },
@@ -64,8 +89,8 @@ describe("the name", () => {
 			{ kind: "generation", value: "Jr." },
 		] as const;
 		expect(nameLines({ full: "x", components: [...components] })).toEqual({
-			lines: ["FN:x", "N:Gómez,Ruiz;;;;MD,Jr."],
-			issues: [altered("/name/components")],
+			lines: ["FN:x", "N:Gómez Ruiz;;;;MD Jr."],
+			issues: [altered("/name/components"), altered("/name/components")],
 		});
 	});
 
@@ -118,19 +143,15 @@ describe("the name", () => {
 			expect(changes({ name: spoken })).toEqual([]);
 		});
 
-		test("of a surname said beside a secondary one is no line the import reads: said", () => {
+		test("of a surname written with a secondary one is the one of both, as a phone reads it", () => {
 			const components = [
 				{ kind: "surname", value: "García", phonetic: "gar-SEE-ah" },
 				{ kind: "surname2", value: "López" },
 			];
 			const name = { full: "x", components, phoneticScript: "Latn" };
 			expect(nameLines(name)).toEqual({
-				lines: ["FN:x", "N:García,López;;;;", "X-PHONETIC-LAST-NAME:gar-SEE-ah"],
-				issues: [
-					altered("/name/components"),
-					altered("/name/components"),
-					noPlace("/name/phoneticScript"),
-				],
+				lines: ["FN:x", "N:García López;;;;", "X-PHONETIC-LAST-NAME:gar-SEE-ah"],
+				issues: [altered("/name/components"), altered("/name/components")],
 			});
 		});
 
@@ -160,8 +181,11 @@ describe("the name", () => {
 				{ kind: "given", value: "Jane", phonetic: "ジェーン" },
 				{ kind: "given", value: "Ann", phonetic: "アン" },
 			];
-			const { lines } = nameLines({ full: "x", components, phoneticScript: "Kana" });
-			expect(lines[2]).toBe("X-PHONETIC-FIRST-NAME:ジェーン アン");
+			// The one line of the one value N has for them: the import reads it as theirs.
+			expect(nameLines({ full: "x", components, phoneticScript: "Kana" })).toEqual({
+				lines: ["FN:x", "N:;Jane Ann;;;", "X-PHONETIC-FIRST-NAME:ジェーン アン"],
+				issues: [altered("/name/components")],
+			});
 		});
 
 		test("of any other component has no place, nor has a phonetic system", () => {
@@ -194,32 +218,14 @@ describe("the name", () => {
 			});
 		});
 
-		test.each([
-			[
-				"letters of two scripts",
-				[{ kind: "given", value: "Jane", phonetic: "ジェーン jeyn" }],
-			],
-			[
-				"two components of one kind",
-				[
-					{ kind: "given", value: "Jane", phonetic: "jeyn" },
-					{ kind: "given", value: "Mary", phonetic: "meri" },
-				],
-			],
-		] as const)(
-			"of %s is written for the phone, and said to read back in vCardProps",
-			(_what, components) => {
-				const name = { full: "x", components: [...components], phoneticScript: "Latn" };
-				const { lines, issues } = nameLines(name);
-				expect(lines).toHaveLength(3);
-				expect(lines[2]).toMatch(/^X-PHONETIC-FIRST-NAME:/);
-				// The script goes with the lines that are kept: it has no place left.
-				expect(issues).toEqual([
-					altered("/name/components"),
-					noPlace("/name/phoneticScript"),
-				]);
-			},
-		);
+		test("of letters of two scripts is written for the phone, and said to read back in vCardProps", () => {
+			const components = [{ kind: "given", value: "Jane", phonetic: "ジェーン jeyn" }];
+			const { lines, issues } = nameLines({ full: "x", components, phoneticScript: "Latn" });
+			expect(lines).toHaveLength(3);
+			expect(lines[2]).toMatch(/^X-PHONETIC-FIRST-NAME:/);
+			// The script goes with the lines that are kept: it has no place left.
+			expect(issues).toEqual([altered("/name/components"), noPlace("/name/phoneticScript")]);
+		});
 	});
 });
 
@@ -360,15 +366,66 @@ describe("phones", () => {
 
 	test("the words the import kept are written back: the types AOSP has and the Card has not", () => {
 		const phones = {
-			tel1: { number: "1", vCardParams: { type: ["car", "isdn"] } },
+			tel1: { number: "1", vCardParams: { type: "car" } },
 			tel2: { number: "2", contexts: { work: true }, vCardParams: { type: "msg" } },
 			tel3: { number: "3", vCardParams: { type: "other" } },
 		} as const;
 		expect(android({ phones })).toEqual({
-			lines: ["TEL;TYPE=CAR;TYPE=ISDN:1", "TEL;TYPE=WORK;TYPE=MSG:2", "TEL;TYPE=OTHER:3"],
+			lines: ["TEL;TYPE=CAR:1", "TEL;TYPE=WORK;TYPE=MSG:2", "TEL;TYPE=OTHER:3"],
 			issues: [],
 		});
 		expect(changes({ phones })).toEqual([]);
+	});
+
+	test("of two types AOSP knows the phone shows one, by an order of its own: said of the other", () => {
+		const phones = {
+			tel1: { number: "1", contexts: { work: true }, features: { mobile: true } },
+			tel2: { number: "2", contexts: { work: true }, features: { pager: true } },
+			tel3: { number: "3", contexts: { private: true }, features: { mobile: true } },
+			tel4: { number: "4", vCardParams: { type: ["isdn", "car"] } },
+		} as const;
+		// As Android writes a Work Mobile and a Work Pager itself: the words are kept.
+		expect(android({ phones })).toEqual({
+			lines: [
+				"TEL;TYPE=WORK;TYPE=CELL:1",
+				"TEL;TYPE=WORK;TYPE=PAGER:2",
+				"TEL;TYPE=HOME;TYPE=CELL:3",
+				"TEL;TYPE=ISDN;TYPE=CAR:4",
+			],
+			issues: [
+				altered("/phones/tel1/features/mobile"),
+				altered("/phones/tel2/contexts/work"),
+				altered("/phones/tel3/contexts/private"),
+				altered("/phones/tel4/vCardParams/type"),
+			],
+		});
+		expect(changes({ phones })).toEqual([]);
+	});
+
+	test("the type that is not shown is named, with the one that is", () => {
+		const { issues } = written(
+			{
+				phones: {
+					tel1: { number: "1", contexts: { work: true }, features: { pager: true } },
+				},
+			},
+			"android",
+		);
+		expect(issues.map(({ message }) => message)).toEqual([
+			"Android shows the type PAGER and not WORK: it holds one type for a number, and reads the words in an order of its own",
+		]);
+	});
+
+	test("a number is a voice one unless a word says more: VOICE and OTHER hide nothing", () => {
+		expect(tel({ contexts: { work: true }, features: { voice: true } })).toEqual({
+			lines: ["TEL;TYPE=WORK;TYPE=VOICE:1"],
+			issues: [],
+		});
+		expect(tel({ features: { mobile: true }, vCardParams: { type: "other" } }).issues).toEqual(
+			[],
+		);
+		// A type said twice is one type.
+		expect(tel({ contexts: { work: true }, vCardParams: { type: "WORK" } }).issues).toEqual([]);
 	});
 
 	test("a rank that is not the first has no place in 3.0", () => {
@@ -392,10 +449,23 @@ describe("phones", () => {
 		expect(tel({ label: "Boat", vCardParams: { type: "car" } }).issues).toEqual([
 			altered("/phones/tel1/label"),
 		]);
-		// A fax is one of the type beside it, and a word AOSP does not know is no type.
-		expect(
-			tel({ label: "Boat", features: { fax: true }, vCardParams: { type: "msg" } }).issues,
-		).toEqual([]);
+		// A fax is one of the type beside it, and PREF a mark: AOSP reads neither as a label.
+		expect(tel({ label: "Boat", features: { fax: true } }).issues).toEqual([]);
+		expect(tel({ label: "Boat", vCardParams: { type: "pref" } }).issues).toEqual([]);
+		// A word the entry kept that says the label again is written once, as the label.
+		expect(tel({ label: "Foo", vCardParams: { type: "x-foo" } })).toEqual({
+			lines: ["TEL;TYPE=X-Foo:1"],
+			issues: [],
+		});
+	});
+
+	test("of two words AOSP does not know, the label is the first it reads, not the first written", () => {
+		// AOSP reads MSG before X-Boat, and X-Boat before x-old.
+		expect(tel({ label: "Boat", vCardParams: { type: "msg" } })).toEqual({
+			lines: ["TEL;TYPE=X-Boat;TYPE=MSG:1"],
+			issues: [altered("/phones/tel1/label")],
+		});
+		expect(tel({ label: "Boat", vCardParams: { type: "x-old" } }).issues).toEqual([]);
 	});
 
 	test("beside a word AOSP does not know, the phone shows that word and no label: said", () => {
@@ -572,6 +642,12 @@ describe("emails", () => {
 			issues: [altered("/emails/email1/label")],
 		});
 	});
+
+	test("a fax is one of the type beside it on a phone only: on an email it is a word like another", () => {
+		// AOSP reads FAX before X-Office, and shows it as the label.
+		const email1 = { address: "a@b.example", label: "Office", vCardParams: { type: "fax" } };
+		expect(android({ emails: { email1 } }).issues).toEqual([altered("/emails/email1/label")]);
+	});
 });
 
 describe("addresses", () => {
@@ -644,6 +720,16 @@ describe("addresses", () => {
 			lines: [`ADR;TYPE=BILLING;TYPE=X-Barn:${LINE}`],
 			issues: [altered("/addresses/adr1/remileduc.github.io:label")],
 		});
+	});
+
+	test("beside DOM, INTL or PARCEL, which AOSP reads past, the label is shown", () => {
+		for (const type of ["dom", "intl", "parcel"]) {
+			const { issues } = home({
+				"remileduc.github.io:label": "Chalet",
+				vCardParams: { type },
+			});
+			expect(issues).toEqual([]);
+		}
 	});
 
 	test("the label Other of an address reads back as its type Other, and no label: said", () => {
@@ -850,7 +936,7 @@ describe("anniversaries", () => {
 		day: date,
 	});
 
-	test("the first birth is BDAY, and every other date the row AOSP writes for it", () => {
+	test("the last birth is BDAY, and every other date the row AOSP writes for it", () => {
 		const anniversaries = {
 			date1: { kind: "birth", date: day(1990, 4, 15) },
 			date2: { kind: "wedding", date: day(2015, 6, 20) },
@@ -864,9 +950,10 @@ describe("anniversaries", () => {
 		} as const;
 		expect(android({ anniversaries })).toEqual({
 			lines: [
-				"BDAY:1990-04-15",
+				// A row before the BDAY: of two birthdays AOSP writes back the first it holds.
+				`${ROW}contact_event;1990-04-15;3;${TAIL}`,
 				`${ROW}contact_event;2015-06-20;1;${TAIL}`,
-				`${ROW}contact_event;1991-05-16;3;${TAIL}`,
+				"BDAY:1991-05-16",
 				`${ROW}contact_event;2001-01-02;2;${TAIL}`,
 				`${ROW}contact_event;2002-02-03;0;Graduation${TAIL}`,
 			],
@@ -953,7 +1040,7 @@ describe("anniversaries", () => {
 		});
 	});
 
-	test("a date no calendar has is left out, and the next birth is the BDAY", () => {
+	test("a date no calendar has is left out: a last birth that is one leaves the others rows", () => {
 		const anniversaries = {
 			date1: { kind: "birth", date: day(1990, 2, 30) },
 			date2: { kind: "birth", date: day(1991, 5, 16) },
@@ -961,6 +1048,12 @@ describe("anniversaries", () => {
 		expect(android({ anniversaries })).toEqual({
 			lines: ["BDAY:1991-05-16"],
 			issues: [refused("/anniversaries/date1")],
+		});
+		const { date1, date2 } = anniversaries;
+		// AOSP reads a birthday from a row as from the line.
+		expect(android({ anniversaries: { date1: date2, date2: date1 } })).toEqual({
+			lines: [`${ROW}contact_event;1991-05-16;3;${TAIL}`],
+			issues: [refused("/anniversaries/date2")],
 		});
 	});
 });

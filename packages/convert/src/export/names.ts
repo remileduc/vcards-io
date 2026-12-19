@@ -47,28 +47,26 @@ function writeFullName(
  * The X-PHONETIC lines of a Name, by the kind each says: the `phonetic` of the given name, of
  * the second one and of the surname. Takes `phoneticScript`, which the import reads off them.
  */
-function phoneticLines(source: Source<Name>, written: readonly string[][]): VProperty[] {
+function phoneticLines(source: Source<Name>): VProperty[] {
 	const { ctx } = source;
 	const components = (source.object.components ?? []).filter(({ value }) => value !== "");
 	const script = source.take("phoneticScript");
 	const lines: VProperty[] = [];
-	let isRead = true;
 	for (const [name, kind] of PHONETIC_LINES) {
 		const said = components.filter((component) => component.kind === kind);
 		const spoken = said.flatMap(({ phonetic = "" }) => (phonetic === "" ? [] : [phonetic]));
 		if (spoken.length === 0) continue;
-		// The import reads a line as the pronunciation of the one value N has for its kind.
-		if (written[NAME.indexOf.get(kind) ?? -1]?.length !== 1) isRead = false;
+		// Of the one value N has for its kind: the values of a kind are written as one.
 		lines.push(property(name, { kind: "text", value: spoken.join(" ") }));
 	}
 	sweepPhonetics(source, (kind) => [...PHONETIC_LINES.values()].some((said) => said === kind));
 	const texts = lines.map(({ value }) => (value.kind === "text" ? value.value : ""));
-	const read = isRead ? scriptOf(texts.join(" ")) : undefined;
+	const read = scriptOf(texts.join(" "));
 	if (lines.length === 0) {
 		if (script !== undefined) ctx.noPlace("The phonetic script", source.at("phoneticScript"));
 	} else if (read === undefined) {
 		const message =
-			"The pronunciation is written as a phone reads it, and reads back in vCardProps: its lines say no one script, or more than one component each";
+			"The pronunciation is written as a phone reads it, and reads back in vCardProps: its lines say no one script";
 		ctx.report("warning", "export-altered", message, source.at("components"));
 		if (script !== undefined) ctx.noPlace("The phonetic script", source.at("phoneticScript"));
 	} else if (script !== undefined && script !== read) {
@@ -79,8 +77,9 @@ function phoneticLines(source: Source<Name>, written: readonly string[][]): VPro
 }
 
 /**
- * FN and N as a phone reads them: both always, N in the five components of vCard 3.0, and
- * the pronunciation in the X-PHONETIC lines. A sort key has no place: AOSP reads it as one.
+ * FN and N as a phone reads them: both always, N in the five components of vCard 3.0, each
+ * of one value, and the pronunciation in the X-PHONETIC lines. A sort key has no place: AOSP
+ * reads it as one.
  */
 export function phoneName(derive: (card: Card) => string | undefined): Emitter {
 	return {
@@ -95,8 +94,14 @@ export function phoneName(derive: (card: Card) => string | undefined): Emitter {
 					"A secondary surname reads back as a surname, and a generation as a credential: vCard 3.0 has five components";
 				ctx.report("warning", "export-altered", message, source.at("components"));
 			}
-			const written = saidAgain(values).slice(0, LEGACY_COUNT);
-			const lines = phoneticLines(source, written);
+			const listed = saidAgain(values).slice(0, LEGACY_COUNT);
+			if (listed.some((items) => items.length > 1)) {
+				const message =
+					"The values of one component of the name are written as one, a space between them: a phone holds one text for each, and shows a list with its comma";
+				ctx.report("warning", "export-altered", message, source.at("components"));
+			}
+			const written = listed.map((items) => (items.length > 1 ? [items.join(" ")] : items));
+			const lines = phoneticLines(source);
 			// Written for no component too: 3.0 wants an N, and an empty one names nobody.
 			source.file("N", "N", structured(written));
 			for (const line of lines) ctx.add("N", source.at("components"), line);

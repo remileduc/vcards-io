@@ -94,6 +94,16 @@ TEL TYPE mapping (`VCardUtils.getPhoneTypeFromStrings`, values uppercased):
 | anything else (MSG, MAIN, IPHONE, X-Foo…) | CUSTOM with that label, `X-` prefix stripped |
 | PREF (case-sensitive, uppercase only)     | primary                                      |
 
+The words of one TYPE are held in a `HashSet` (`VCardProperty.addParameter`)
+and read in its order, not in that of the line: of two words AOSP knows,
+the first in that order is the type. The device runs showed three:
+`WORK;CELL` is Work, `WORK;PAGER` is Pager and `HOME;CELL` is Mobile,
+whichever word is written first. By the hash of each word `WORK` comes
+before `CELL`; `PAGER`, `CAR`, `ISDN` and `VOICE` before `WORK` and
+`HOME`; `CELL` before `HOME` (the pairs not named above are computed,
+not seen). An email is read the same way, and the last type read is
+shown: `HOME;WORK` is Home (device run #2).
+
 EMAIL: PREF → primary; HOME, WORK, CELL → that type; `INTERNET` becomes a
 custom label "INTERNET" (so never write it for Android); none → OTHER.
 ADR: PREF, HOME, WORK; PARCEL/DOM/INTL ignored; other → custom label;
@@ -132,8 +142,8 @@ One card per raw contact, CRLF, no separator between cards.
 | Data         | Output                                                                      |
 | ------------ | --------------------------------------------------------------------------- |
 | N / FN       | `N;CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:` when non-ASCII; QP soft breaks |
-|              | `=\r\n` every 67 chars, no indentation. Empty name → display name in the    |
-|              | family slot.                                                                |
+|              | `=\r\n` every 67 chars, no indentation. A contact of a number and no name:  |
+|              | no `N` and no `FN` (device run #2).                                         |
 | Phonetic     | `X-PHONETIC-FIRST-NAME` etc. (3.0 also `SORT-STRING`)                       |
 | TEL          | bare params: HOME, WORK, `HOME;FAX`, CELL, PAGER, VOICE (other), CAR,       |
 |              | `WORK;PREF` (company main), ISDN, `PREF` (main), FAX, TLX, `WORK;CELL`,     |
@@ -141,7 +151,8 @@ One card per raw contact, CRLF, no separator between cards.
 |              | and `+` only. Duplicates dropped. No type at all → `TEL;:` (empty param).   |
 | EMAIL        | PREF, HOME, WORK, CELL, `X-<label>`; none for OTHER. Never INTERNET.        |
 | ADR          | `PREF`, HOME, WORK, `X-<label>`, `X-OTHER`; 7 components, ext slot empty    |
-| ORG / TITLE  | `ORG:company;department`, `TITLE:`                                          |
+| ORG / TITLE  | `ORG:company\;department`, the separator escaped like a `;` of the text     |
+|              | (device run #1); `TITLE:`                                                   |
 | NICKNAME     | 2.1: `X-ANDROID-CUSTOM:.../nickname;…`; 3.0: `NICKNAME:`                    |
 | Events       | one `BDAY:`; others as `X-ANDROID-CUSTOM:.../contact_event;…`. Never        |
 |              | `ANNIVERSARY`, in any version.                                              |
@@ -156,38 +167,54 @@ One card per raw contact, CRLF, no separator between cards.
 
 The real export of 2026-12 (LineageOS 23) is this 2.1 output. It holds a
 custom label on a phone as `TEL;X-<label>` and one on an email as
-`EMAIL;X-other`: `X-` and the label as held, in its case.
+`EMAIL;X-other`: `X-` and the label as held, in its case. A label that
+holds anything but letters, digits and hyphens (a space, an accent) is
+left out: `TEL;:`, and an `EMAIL` or an `ADR` of no type. Of two
+birthdays the one whose row was inserted first is the `BDAY`, and the
+other is not written (device run #1). The export the phone made of the
+checks of device run #2, on LineageOS 24, is the fixture
+`android/pixel7a-lineageos24-device-run.vcf`.
 
 Android: what the `android` profile relies on
 ---------------------------------------------
 
 The profile writes vCard 3.0 for the importer above (plan.md, "JSContact →
 vCard: profiles"). Each row is read from the AOSP source or from memory of
-it, none from a device: device run #1 confirms or corrects them.
+it. Device run #1 ("Device checklist" below) agreed with every row its
+contacts cover but one, the order of the words of a phone, and run #2
+with every row it added.
 
 | The profile writes                           | Relying on                                      |
 | -------------------------------------------- | ----------------------------------------------- |
 | `N:;;;;` and `FN:` for a contact of no name  | the 3.0 parser taking both empty, and making no |
-|                                              | name of them                                    |
-| `N` values of one component as `a,b`         | AOSP not splitting a component at a comma       |
-| `TEL;TYPE=WORK;TYPE=CELL`, the context first | AOSP showing the first word it knows            |
+|                                              | name of them (device run #2)                    |
+| the values of one `N` component as one text, | AOSP not splitting a component at a comma: it   |
+| a space between them                         | shows `a,b` as that text (device run #1)        |
+| `TEL;TYPE=WORK;TYPE=CELL`, the context first | nothing: AOSP reads the words in the order of a |
+|                                              | hash. Work here, Pager for `WORK;PAGER`: the    |
+|                                              | export says which type is not shown             |
 | `TEL;TYPE=OTHER` for a kept `other`          | `OTHER` being a word AOSP knows for a phone     |
+|                                              | (device run #2)                                 |
 | `TEL;TYPE=PREF` and no other word            | AOSP reading it as Main, and writing Main so    |
+|                                              | (device run #2)                                 |
 | `TEL;TYPE=MAIN`, `TEXT`, `VIDEO`             | an unknown word shown as a custom label         |
 | `TYPE=X-<label>`, a space or an accent in it | the 3.0 parser reading the value to the next    |
 |                                              | `;` or `:`, and stripping `X-`                  |
 | a label beside `HOME`, `WORK` or `CELL`      | AOSP then showing the type: the label is lost   |
 |                                              | on the phone, and said by the export            |
-| a label after `TEXT`, `BILLING` and the like | AOSP showing the first word it does not know    |
-|                                              | as the label: the same loss, said the same way  |
+| a label and `TEXT`, `BILLING` or the like    | AOSP showing the first word it reads that it    |
+|                                              | does not know as the label, in the order of the |
+|                                              | hash: the same loss, said the same way          |
 | `EMAIL` of no type for a kept `other`        | none being shown as Other                       |
-| `ADR;TYPE=X-OTHER`                           | AOSP reading its own word as its type Other, or |
-|                                              | as a custom label "OTHER": Home without it      |
+| `ADR;TYPE=X-OTHER`                           | AOSP reading its own word as its type Other     |
+|                                              | (device run #1): Home without it                |
 | `ORG`, then the `TITLE` that names it, the   | a title going to the first organization that    |
 | organizations of no title last               | has none                                        |
 | an extended address in its component         | AOSP showing it at the end of the street        |
-| a second `BDAY` as a `contact_event` row of  | AOSP keeping the last `BDAY` only, and reading  |
-| type 3                                       | every row                                       |
+|                                              | (device run #2)                                 |
+| the last birth as `BDAY`, an earlier one as  | AOSP reading every row, holding the rows before |
+| a `contact_event` row of type 3              | the `BDAY`, and writing back the first birthday |
+|                                              | it holds (device runs #1 and #2)                |
 | `X-ANDROID-CUSTOM` rows of 16 columns,       | 3.0 unfolding, and `\,` unescaped before the    |
 | folded at 75 octets, a `,` escaped           | row is split at `;`                             |
 | `X-AIM` and the like with `TYPE=X-<label>`   | the label being ignored, as in AOSP's own file  |
@@ -302,26 +329,102 @@ diff: whether the types AOSP exports without a word of their own come out
 as expected (`TEL;TYPE=MAIN` as a custom label), the custom labels with a
 space or an accent, the square of two colours of `Check Photo`, the
 department of `Check Organisation`, the second birthday of `Check
-Dates`, and the two contacts about a comma: whether `Check Second-Given
-Two Givens` shows its two given names with a comma between them, and how
+Dates`, and the two contacts about a name: whether `Check Second-Given
+Two Givens` shows its two given names with a space between them, and how
 the phone writes back the commas of `Check Comma, In Field Jr., M.D.`
 (as one value of a component, or as two).
 
-| Check                                            | Android | Apple |
-| ------------------------------------------------ | ------- | ----- |
-| File imports without error                       |         |       |
-| Name, prefix/suffix, phonetic                    |         |       |
-| Two values in one name component                 |         |       |
-| A comma typed in a name field                    |         |       |
-| Every phone with the right type and primary flag |         |       |
-| Custom phone/email labels                        |         |       |
-| Emails, addresses with type and country          |         |       |
-| Organisation, department, title                  |         |       |
-| Nicknames (incl. maiden/short/initials)          |         |       |
-| Birthday (with and without year), anniversary    |         |       |
-| Relations with correct kind                      |         |       |
-| IM accounts                                      |         |       |
-| Photo                                            |         |       |
-| Notes, websites                                  |         |       |
-| Non-ASCII text (accents, CJK, emoji)             |         |       |
-| 1000+ contacts file                              |         |       |
+| Check                                            | Android    | Apple |
+| ------------------------------------------------ | ---------- | ----- |
+| File imports without error                       | ok         |       |
+| Name, prefix/suffix, phonetic                    | ok         |       |
+| Two values in one name component                 | ok, note 1 |       |
+| A comma typed in a name field                    | ok         |       |
+| Every phone with the right type and primary flag | ok, note 2 |       |
+| Custom phone/email labels                        | ok, note 3 |       |
+| Emails, addresses with type and country          | ok         |       |
+| Organisation, department, title                  | ok, note 4 |       |
+| Nicknames (incl. maiden/short/initials)          | ok         |       |
+| Birthday (with and without year), anniversary    | ok, note 5 |       |
+| Relations with correct kind                      | ok         |       |
+| IM accounts                                      | ok, note 6 |       |
+| Photo                                            | ok, note 7 |       |
+| Notes, websites                                  | ok         |       |
+| Non-ASCII text (accents, CJK, emoji)             | ok         |       |
+| A number of type Main                            | ok, run 2  |       |
+| An extended address                              | ok, run 2  |       |
+| A contact of no name                             | ok, run 2  |       |
+| 1000+ contacts file                              | ok         |       |
+
+### Device run #1: Android, 2026-12-19
+
+Pixel 7a, LineageOS 24. Three files through `android`, each imported
+alone and exported again by the phone: the 15 checks, 1200 plain
+contacts, and the real export of 140 contacts. The 1200 came back the
+same. The real export came back the same but for its 17 photos, written
+again by the phone (note 7). Of the checks 7 came back the same, and the
+8 others differ by the notes below. Seen on the phone: the types of the
+phones, the custom labels, the non-ASCII contact, the organisation, the
+dates, the two given names and the photo. The other rows are "ok" by
+the diff alone.
+
+Everything the profile wrote reached the phone. What differs is what
+the phone writes of it:
+
+1. Two given names written `Check,Second-Given` show as that text, and
+   come back as one value. A comma typed in a field comes back in it.
+2. `WORK;CELL` shows as Work and `WORK;PAGER` as Pager: the order of the
+   words says nothing ("Android: import"). A number of no type shows as
+   Other and comes back as `VOICE`. `TYPE=MAIN` shows as the custom
+   label "MAIN" and comes back as `X-MAIN`.
+3. A label with a space, an accent or an emoji ("Chalet d'été", "Two
+   words", "Summer house", "Büro 📞") shows on the phone, and the phone
+   leaves it out of its export: a backup made by the phone loses it.
+4. The company and the department show in their own fields, and come
+   back as `ORG:Example, Inc.\;Research`: the import reads one name,
+   "Example, Inc.;Research".
+5. Both birthdays show. The phone writes one, the `contact_event` row
+   and not the `BDAY`: AOSP inserts the rows before the `BDAY`.
+6. An account of no type comes back as `HOME`. `X-QQ` does not reach
+   the phone, as the export says.
+7. A photo comes back as a JPEG of 96 by 96, other bytes than were
+   sent: the provider compresses again every photo it is given
+   (`PhotoProcessor`), a JPEG of that size too.
+8. The address written `ADR;TYPE=X-OTHER` shows as the type Other of
+   the phone ("Autre"), not as a label "OTHER" (seen after the run).
+
+Changed by the run (checkpoint 3.5 of M5, decisions.md of 2026-12-19),
+so that a second run would differ from the notes: the two given names
+of note 1 are written with a space; the export says which type of
+note 2 is not shown; the import reads the `ORG` of note 4 as a company
+and a department; the first birth of note 5 is the row, which the
+phone writes back. Notes 3, 6 and 7 are the phone's own, and stand.
+
+### Device run #2: Android, 2026-12-20
+
+The same phone, with the file as checkpoint 3.5 left it, 18 contacts:
+what run #1 changed, and the rows no contact of it covered. Everything
+showed as expected, each point below seen on the phone, and the diff
+holds nothing run #1 did not explain:
+
+- The two given names read `Check Second-Given`, and come back as that
+  one value.
+- The company and the department come back as `ORG:Example,
+  Inc.\;Research` again, and are read as the two they are.
+- `TYPE=OTHER` shows as Other, and comes back as `VOICE`. `HOME;CELL`
+  shows as Mobile and an email of `HOME;WORK` as Home: the order of
+  the hash, said before a device had shown either.
+- A number of `TYPE=PREF` alone shows as Main, and comes back as
+  `TEL;PREF`.
+- The address of `ADR;TYPE=X-OTHER` shows as Other.
+- An extended address shows on the line of the street, after it, and
+  comes back in the street: `5 rue du Test Appartement 4`. The export
+  says so.
+- The contact of no name shows by its number in the list, and has no
+  name when edited. The phone writes it with no `N` and no `FN`.
+- Both birthdays show, the one of 1985 first and the one of 1986 after
+  the other dates: the rows, then the `BDAY`. The phone writes back
+  the one of 1985, the first of the Card.
+
+The export the phone made of this file comes back through `android`
+with nothing said and nothing changed.

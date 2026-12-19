@@ -160,3 +160,7 @@ person: the numbers are of the `555` kind, the domains `example.org`, and
 the photo a square of two colours made for it. `scripts/device-run.ts`
 writes them through an export profile; the file `android` makes of them is
 the snapshot `packages/convert/test/export/snapshots/android/device-run.vcf`.
+What a Pixel 7a on LineageOS 24 exported after importing that file (device
+run #2, 2026-12-20) is `android/pixel7a-lineageos24-device-run.vcf`: the
+same made-up contacts as the phone writes them, vCard 2.1. One of them has
+no name, and the phone writes it with no `N` and no `FN`.

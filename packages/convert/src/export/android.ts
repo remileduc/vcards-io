@@ -12,6 +12,7 @@ import {
 	NICKNAME_KINDS,
 	type OnlineService,
 	type PartialDate,
+	type Phone,
 	type Timestamp,
 	VENDOR_LABEL,
 } from "@vcards-io/jscontact";
@@ -58,26 +59,59 @@ export const androidKind: Emitter = {
 
 type Labelled = JSContactObject & { label?: string; [VENDOR_LABEL]?: string };
 
-/** The word AOSP reads as no type of its own: a fax is one of the type beside it. */
-const FAX = "fax";
+/** The properties AOSP reads a custom type of. */
+type Typed = "TEL" | "EMAIL" | "ADR";
+
+/** The words AOSP reads as no type and no label: a fax is one of the type beside it. */
+const NOT_SHOWN: Readonly<Record<Typed, ReadonlySet<string>>> = {
+	TEL: new Set(["pref", "fax"]),
+	EMAIL: new Set(["pref"]),
+	ADR: new Set(["pref", "parcel", "dom", "intl"]),
+};
+
+/** A word of TYPE as the 3.0 writer writes it: in capitals, but a custom one. */
+const asWritten = (word: string) => (/^x-/i.test(word) ? word : word.toUpperCase());
+
+/** The places of a `HashSet` of Java that holds up to twelve texts. */
+const BUCKETS = 16;
+
+/** Where such a set holds a text: by its `String.hashCode`, spread. */
+function bucketOf(text: string): number {
+	let hash = 0;
+	for (let at = 0; at < text.length; at++) hash = (Math.imul(31, hash) + text.charCodeAt(at)) | 0;
+	return (hash ^ (hash >>> 16)) & (BUCKETS - 1);
+}
+
+/**
+ * The words of one TYPE in the order AOSP reads them: that of the `HashSet` it holds them
+ * in, by the hash of each as written, and not that of the line (docs/interop.md). A line
+ * of more than twelve words, which no phone writes, is held in more places: not followed.
+ */
+function readOrder(words: readonly string[]): string[] {
+	const placed = words.map((word): [number, string] => [bucketOf(asWritten(word)), word]);
+	// Words of one place stay in the order of the line: the sort is stable.
+	return placed.sort(([a], [b]) => a - b).map(([, word]) => word);
+}
 
 /**
  * The label as `TYPE=X-<label>`. AOSP shows a type it knows for the property, else the first
- * word it does not know: when that is not the label, the label is not shown, which is said.
+ * word it reads that it does not know: when that is not the label, the label is not shown,
+ * which is said.
  */
 function customType(
 	source: Source<Labelled>,
 	member: "label" | typeof VENDOR_LABEL,
-	name: string,
+	name: Typed,
 	known: ReadonlySet<string>,
 ): void {
 	const label = source.typeLabel(member, name);
 	if (label === undefined) return;
-	const { types } = source.params;
+	const types = readOrder(source.params.types);
 	const shown =
 		types.find((word) => known.has(word.toLowerCase())) ??
-		types.find((word) => word.toLowerCase() !== FAX);
-	if (shown === undefined || shown === label) return;
+		types.find((word) => !NOT_SHOWN[name].has(word.toLowerCase()));
+	// A word the entry kept that says the label again is the label: the writer writes one.
+	if (shown === undefined || shown.toLowerCase() === label.toLowerCase()) return;
 	const message = `Android shows ${excerpt(shown)} and not the label: it holds one type, or one label`;
 	source.ctx.report("warning", "export-altered", message, source.at(member));
 }
@@ -99,11 +133,14 @@ function dropTypes(
 	source.ctx.report("info", "not-exported", message, `${source.at("vCardParams")}/type`);
 }
 
-/** The words AOSP knows a type of phone by: the first one it meets is the type it shows. */
+/** The words AOSP knows a type of phone by: the first one it reads is the type it shows. */
 const PHONE_TYPES: ReadonlySet<string> = new Set([
 	...["home", "work", "cell", "car", "pager", "isdn", "other", "voice"],
 	...["callback", "company-main", "radio", "tty-tdd", "assistant"],
 ]);
+
+/** The types AOSP gives up for any other it knows: what a number is when nothing says more. */
+const PHONE_DEFAULTS: ReadonlySet<string> = new Set(["voice", "other"]);
 
 /** The features AOSP has a type for; a fax is one of the type beside it. */
 const PHONE_FEATURES: ReadonlySet<string> = new Set(["mobile", "voice", "fax", "pager"]);
@@ -132,6 +169,41 @@ function dialled(number: string, source: Source<{ number: string }>): string {
 	return written;
 }
 
+/** Where the Card says a word of TYPE: a context, a feature, else a word the import kept. */
+function pathOfType(source: Source<Phone>, word: string): string {
+	const members = [
+		["contexts", TYPE_OF_CONTEXT],
+		["features", TYPE_OF_FEATURE],
+	] as const;
+	for (const [member, typeOf] of members) {
+		const key = Object.keys(source.object[member] ?? {}).find(
+			(said) => typeOf.get(said)?.toLowerCase() === word.toLowerCase(),
+		);
+		if (key !== undefined) return `${source.at(member)}/${jsonPointer.escape(key)}`;
+	}
+	return `${source.at("vCardParams")}/type`;
+}
+
+/**
+ * AOSP holds one type for a number: of two it knows, the first it reads, whatever the line
+ * says first. The other is written as Android writes it, and said not to be shown.
+ */
+function hiddenTypes(source: Source<Phone>): void {
+	const said = new Set<string>();
+	let shown: string | undefined;
+	for (const word of readOrder(source.params.types)) {
+		const type = word.toLowerCase();
+		if (!PHONE_TYPES.has(type) || PHONE_DEFAULTS.has(type) || said.has(type)) continue;
+		said.add(type);
+		if (shown === undefined) {
+			shown = word;
+			continue;
+		}
+		const message = `Android shows the type ${asWritten(shown)} and not ${asWritten(word)}: it holds one type for a number, and reads the words in an order of its own`;
+		source.ctx.report("warning", "export-altered", message, pathOfType(source, word));
+	}
+}
+
 export const androidPhones = entries("phones", (source) => {
 	const number = source.required("number");
 	if (number === undefined) return;
@@ -147,6 +219,7 @@ export const androidPhones = entries("phones", (source) => {
 	});
 	source.params.addTypes(features);
 	customType(source, "label", "TEL", PHONE_TYPES);
+	hiddenTypes(source);
 	source.file("TEL", "TEL", text(dialled(number, source)));
 });
 
@@ -343,14 +416,18 @@ function dayOf(source: Source<Anniversary>, line?: Source<Anniversary>): VValue 
 }
 
 /**
- * The first birth as BDAY, and every other date a phone holds as an event row, which is what
- * AOSP writes itself: it reads no ANNIVERSARY, and one BDAY.
+ * The last birth as BDAY, and every other date a phone holds as an event row, which is what
+ * AOSP writes itself: it reads no ANNIVERSARY, and one BDAY. Of several birthdays it writes
+ * back the first it holds, and holds a row before the BDAY: so the first birth is a row.
  */
 export const androidAnniversaries: Emitter = {
 	members: ["anniversaries"],
 	emit(card, ctx) {
-		let hasBirthday = false;
-		for (const [id, anniversary] of Object.entries(card.anniversaries ?? {})) {
+		const dates = Object.entries(card.anniversaries ?? {});
+		const isBirth = ([, { kind }]: [string, Anniversary]) =>
+			EVENT_TYPES.get(kind) === ANDROID_EVENT_TYPES.birthday;
+		const [lastBirth] = dates.findLast(isBirth) ?? [];
+		for (const [id, anniversary] of dates) {
 			const source = new Source(anniversary, `/anniversaries/${jsonPointer.escape(id)}`, ctx);
 			const kind = source.take("kind");
 			const type = EVENT_TYPES.get(kind);
@@ -358,7 +435,7 @@ export const androidAnniversaries: Emitter = {
 				ctx.noPlace(`A date of kind ${excerpt(kind)}`, source.path);
 				continue;
 			}
-			const isBirthday = type === ANDROID_EVENT_TYPES.birthday && !hasBirthday;
+			const isBirthday = id === lastBirth;
 			const value = dayOf(source, isBirthday ? source : undefined);
 			if (value?.kind !== "date-and-or-time") {
 				source.refuse("its date is one no calendar has");
@@ -370,7 +447,6 @@ export const androidAnniversaries: Emitter = {
 				ctx.report("warning", "export-altered", message, source.path);
 			}
 			if (isBirthday) {
-				hasBirthday = true;
 				source.file("BDAY", BDAY, value);
 				continue;
 			}

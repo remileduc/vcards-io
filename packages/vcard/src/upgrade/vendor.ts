@@ -295,6 +295,25 @@ const androidOtherType: Rule = (card, ctx) => {
 };
 
 /**
+ * AOSP writes the company and the department of a 2.1 ORG as one text, and escapes the `;`
+ * between them like one of a name: the first is read as the separator the phone holds. It
+ * trims both, so a `;` beside a space is one of a name.
+ */
+const androidOrganization: Rule = (card, ctx) => {
+	if (card.version !== "2.1") return;
+	for (const p of card.properties) {
+		if (p.name !== "ORG" || p.value.kind !== "structured") continue;
+		const [[name = ""] = [], ...units] = p.value.components;
+		// AOSP writes the separator between two texts only: a company, then a department.
+		if (units.length > 0 || !/^[^;]*[^;\s];\S/.test(name)) continue;
+		const at = name.indexOf(";");
+		p.value = { kind: "structured", components: [[name.slice(0, at)], [name.slice(at + 1)]] };
+		const message = "ORG with an escaped semicolon read as Android's company and department";
+		ctx.info("android-org-separator", message, p);
+	}
+};
+
+/**
  * The URI of a handle of a legacy IM property; undefined for a lone surrogate, which has no
  * UTF-8 form. The handle is literal text: `#`, `?` and `%` are encoded, so the URI decodes back.
  */
@@ -703,6 +722,7 @@ const appleLabels: Rule = (card, ctx) => {
 export const VENDOR_RULES: readonly Rule[] = [
 	androidCustom,
 	androidOtherType,
+	androidOrganization,
 	legacyIm,
 	appleServiceType,
 	appleOmitYear,

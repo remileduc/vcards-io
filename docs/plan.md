@@ -517,6 +517,9 @@ This is where the "understand Android fields" requirement lives:
 | other `X-ANDROID-CUSTOM` MIME types, unknown type numbers | kept raw (unknown type number: warning)                                   |
 | `TYPE=X-OTHER` on an `ADR` (Android's Other type; on any  | `TYPE=other`, the word Apple's `Other` label becomes below: no label      |
 | other property the word is a label like another)          | of the user, and both phones say it the same way                          |
+| `ORG:<company>\;<department>` in a 2.1 card: a component  | `ORG:<company>;<department>`, split at the first `;` when a text and no   |
+| that holds a `;` (AOSP escapes its own separator, unless  | space stands on each side of it, AOSP trimming both (`info`). A company   |
+| the line is quoted-printable)                             | whose name holds such a `;` reads the same in Android's file: read as two |
 | `X-AIM/X-MSN/X-YAHOO/X-ICQ/X-JABBER/X-SKYPE-USERNAME/`    | `IMPP;SERVICE-TYPE=<Name>:<scheme>:<handle>` (aim:, msnim:, ymsgr:,       |
 | `X-SKYPE/X-GOOGLE-TALK/X-GTALK/"X-GOOGLE TALK"/X-QQ/`     | icq:, xmpp:, skype:, xmpp:, qq:, callto:), handle percent-encoded;        |
 | `X-NETMEETING/X-TWITTER`                                  | `X-TWITTER` → `SOCIALPROFILE;SERVICE-TYPE=Twitter;VALUE=text`; a legacy   |
@@ -2184,8 +2187,8 @@ The non-obvious ones:
 - **BDAY, DEATHDATE, ANNIVERSARY** (`anniversaries.ts`) → an
   Anniversary of kind `birth`, `death` or `wedding`. Every one of them
   is an entry, in file order: vCard allows one BDAY and one
-  ANNIVERSARY, the `anniversaries` map any number, and the first stays
-  the one a phone profile writes as `BDAY`.
+  ANNIVERSARY, the `anniversaries` map any number, and a phone profile
+  says which of them it writes as `BDAY`.
   - A full date, `YYYY-MM`, `YYYY` or `--MMDD` → PartialDate. `--MM`,
     `---DD`, a time alone and a text → `vCardProps`.
   - A time is a Timestamp only with a whole date and a zone, and when
@@ -2399,7 +2402,8 @@ its own in decisions.md.
 | ------------------------ | -------------------------------------------------- | -------------------------------------------------- | ------------------------------- |
 | name                     | `N` 5 comps + `FN`, always both (AOSP builds the   | `N` 5 comps + `FN`, derived from `nameLine` when   | `N` 5 comps, 7 with what RFC    |
 |                          | display name from FN); a Card with no name: both   | the Card has none                                  | 9554 added; `FN` (derived with  |
-|                          | empty ("Names")                                    |                                                    | `DERIVED=TRUE`)                 |
+|                          | empty ("Names"); a component of several values     |                                                    | `DERIVED=TRUE`)                 |
+|                          | as one text, a space between them (warning)        |                                                    |                                 |
 | sortAs                   | no place: AOSP reads a sort key as a phonetic name | no place                                           | `SORT-AS` on `N` and `ORG`      |
 | phonetic                 | `X-PHONETIC-FIRST/MIDDLE/LAST-NAME` ("Phonetic     | same                                               | a second `N` or `ADR` with      |
 |                          | names of the phones"); of an Address: no place     |                                                    | `PHONETIC`, in an ALTID set     |
@@ -2413,7 +2417,8 @@ its own in decisions.md.
 |                          | a feature AOSP has no type for as its word (MAIN,  |                                                    |                                 |
 |                          | TEXT), shown as a custom label (warning); a `tel:` |                                                    |                                 |
 |                          | URI as its number; warning when the number has     |                                                    |                                 |
-|                          | letters, an extension or what else AOSP strips     |                                                    |                                 |
+|                          | letters, an extension or what else AOSP strips,    |                                                    |                                 |
+|                          | and when AOSP shows one of two types it knows      |                                                    |                                 |
 | emails                   | `EMAIL;TYPE=` HOME, WORK, PREF, a `CELL` kept in   | `EMAIL;type=INTERNET;type=HOME;type=pref`; label → | `EMAIL;PREF=n;TYPE=`            |
 |                          | `vCardParams.type`, `X-<label>`; never `INTERNET`  | `itemN.` + `X-ABLabel`                             |                                 |
 |                          | (a custom label "INTERNET" on Android)             |                                                    |                                 |
@@ -2426,8 +2431,8 @@ its own in decisions.md.
 | organizations / titles   | `ORG:company;dept`, each followed by the `TITLE`   | same                                               | `ORG`, `TITLE`, `ROLE`; a title |
 |                          | that names it (AOSP gives a title to the first     |                                                    | and its organization in one     |
 |                          | organization that has none); a `role`: no place    |                                                    | group                           |
-| anniversaries            | first `birth`: `BDAY` (yearless as `--MM-DD`);     | first `birth`: `BDAY` (yearless as                 | `BDAY` for each `birth`,        |
-|                          | later births, weddings and `other`:                | `1604-MM-DD;X-APPLE-OMIT-YEAR=1604`); weddings,    | `ANNIVERSARY`, `DEATHDATE` +    |
+| anniversaries            | last `birth`: `BDAY` (yearless as `--MM-DD`);      | first `birth`: `BDAY` (yearless as                 | `BDAY` for each `birth`,        |
+|                          | earlier births, weddings and `other`:              | `1604-MM-DD;X-APPLE-OMIT-YEAR=1604`); weddings,    | `ANNIVERSARY`, `DEATHDATE` +    |
 |                          | `X-ANDROID-CUSTOM:.../contact_event;d;<type>;…`    | `other`, later births: `itemN.X-ABDATE` +          | places, `X-ABDATE` for `other`  |
 |                          | ("Dates"); `death`, places: no place               | `X-ABLabel` ("Dates"); `death`, places: no place   |                                 |
 | relatedTo                | `X-ANDROID-CUSTOM:.../relation;name;<type>;label`, | `itemN.X-ABRELATEDNAMES` + `X-ABLabel`, one line   | `RELATED;TYPE=` (vendor keys as |
@@ -2547,10 +2552,13 @@ gives it back the way the target reads it.
   `X-ANDROID-CUSTOM` row. Any other label has no place.
 - AOSP holds a type or a custom label, not both: beside a word it
   knows for the property (`HOME`, `WORK`, `CELL` and the like) it
-  shows the type, and with none the first word it does not know: a
-  feature or a context the profile writes before the label (`TEXT`,
-  `BILLING`). The label is written all the same, the file giving
-  it back, and that is said (`export-altered`, a `warning`).
+  shows the type, and with none the first word it reads that it does
+  not know, which may be a feature or a context (`TEXT`, `BILLING`).
+  It reads the words in an order of its own, not that of the line
+  (`readOrder` of `android.ts`; interop.md, "Android: import"), and
+  reads past `PREF`, a `FAX` on a phone, and `DOM`, `INTL` and
+  `PARCEL` on an address. The label is written all the same, the file
+  giving it back, and that is said (`export-altered`, a `warning`).
 - A label a `TYPE` word cannot hold (a comma, for which the writer
   leaves out the whole property, a quote, a control character) is not
   written, and the property is: `not-exported`, on the label.
@@ -2561,8 +2569,8 @@ gives it back the way the target reads it.
 Dates: a Card holds any number of anniversaries and a profile writes
 back what the import read.
 
-- `android` writes what AOSP exports itself: the first `birth` as
-  `BDAY`, each later one as a `contact_event` row of type 3, each
+- `android` writes what AOSP exports itself: the last `birth` as
+  `BDAY`, each earlier one as a `contact_event` row of type 3, each
   `wedding` as a row of type 1, and the vendor kind `other` as a row of
   type 2, or of type 0 with its label when it has one. So a second
   birthday is restored.
@@ -2631,11 +2639,12 @@ confirmed on a device) is written back all the same:
 - an `X-QQ` or `X-NETMEETING` account, which AOSP exports and does not
   import: said (`export-altered`);
 - the phone types `TLX` and `MSG`, which come back as custom labels,
-  "company main" (`WORK;PREF`), which comes back as a primary work
-  number, and a work mobile or a work pager (`WORK;CELL`,
-  `WORK;PAGER`), which come back as work numbers, AOSP showing the
-  first word it knows: not said, the file being the one the phone
-  wrote. So a context beside a feature is not said of any Card;
+  and "company main" (`WORK;PREF`), which comes back as a primary work
+  number: not said, the file being the one the phone wrote;
+- a work mobile and a work pager (`WORK;CELL`, `WORK;PAGER`), which
+  come back as a work number and as a pager (device run #1): said
+  since checkpoint 3.5 (`export-altered`), as for any two types AOSP
+  knows, the words written as the phone wrote them;
 - a `;` in the name of a relation, which breaks the row: replaced by a
   space and said (`export-altered`);
 - the custom label of an IM account, which AOSP writes as `X-<label>`
@@ -2972,15 +2981,28 @@ The name (`phoneName`):
   generation are said among the surnames and the suffixes (RFC 9554
   2.2) and read back as those kinds: `export-altered`, a `warning`.
   The sort keys and a `phoneticSystem` have no place.
-- The values of one component are a list, as in `rfc`: what the phone
-  wrote as `Jr., M.D.` is written back as it was. AOSP does not split
-  a component at a comma, so two given names of a Card from elsewhere
-  show on the phone with a comma between them.
+- The values of one component are written as one, a space between
+  them, and said at the components (`export-altered`, a `warning`):
+  AOSP does not split a component at a comma, shows a list with its
+  comma and gives it back as one text (device run #1). The name then
+  reads back with one component where the Card had several. What the
+  phone wrote as `Jr., M.D.` is one value, written back as it was.
+  The pronunciations of several components of one kind are one line,
+  read back as that of the one value.
 
 Entries (`android.ts`):
 
 - `TEL`: the context first, then the features, as AOSP writes
-  `WORK;CELL` itself; it shows the first word it knows. A feature it
+  `WORK;CELL` itself. AOSP holds one type for a number and reads the
+  words in the order of a `HashSet`, not of the line: of two types it
+  knows, `VOICE` and `OTHER` aside, it shows the first it reads, and
+  the other is said where the Card says it, at its context, its
+  feature or its kept words (`export-altered`, a `warning`).
+  `readOrder` is that order, by the hash Java gives each word as
+  written, for a line of up to twelve words; three cases of it were
+  seen on a device, and one of an email. An email and an address are
+  read the same way, the last type read being shown: of two contexts
+  of one of them nothing is said. A feature it
   has no type for is written as its word (`MAIN` for a main number,
   Apple's word) and said. A `tel:` URI is written as its number, said
   at the entry, which pairs by its number. A number written as held
@@ -2999,9 +3021,18 @@ Entries (`android.ts`):
   makes a custom nickname, which is said. A row has no parameter: the
   contexts, the rank and `vCardParams` of what is written as one have
   no place.
-- The first `birth` of the Card is `BDAY`; a `CALSCALE` of
-  `gregorian` stays on it, 3.0 carrying the parameter. Every other
-  date is a row, in the extended form AOSP writes (`2015-03-04`,
+- The last `birth` of the Card is `BDAY`, and an earlier one a row
+  of type 3: AOSP holds its rows before a `BDAY` and writes back one
+  birthday, the first it holds (device runs #1 and #2), so the first
+  birth of
+  the Card is the one an export of the phone keeps. The lines stay in
+  the order of the Card, which the import gives back. A last birth
+  whose date cannot be written (an `error`) leaves the others as
+  rows, and that file, read and written again, has a `BDAY`: the one
+  case found where a second export differs, for a Card no import
+  makes. A
+  `CALSCALE` of `gregorian` stays on the `BDAY`, 3.0 carrying the
+  parameter. Every other date is a row, in the extended form AOSP writes (`2015-03-04`,
   `--03-04`). A point in time is written as its day in UTC: said at
   the entry, another date being another anniversary to the diff.
 - A relation is one row per kind Android has a type for. With no such
@@ -3658,12 +3689,13 @@ losses of a phone profile would hide.
    export of 140 cards come back as the same Cards, with one thing
    said in all, an `X-QQ` account (and, until 2026-12-18, one email
    labelled "other", which now comes back as it was).
-   Device run #1 is to do. Handed on:
+   Device run #1 was done on 2026-12-19 (interop.md, "Device run #1";
+   decisions.md of that day, with what it leaves open). Handed on:
    - to checkpoint 4: `phoneName`, `phoneOrganizations`, `phoneNotes`
      and `phoneMedia`, written for both phones and used by `android`
      alone so far; `Source.mostPreferred`; the round trip of
-     `export/phones.test.ts`, which takes a profile; what device run
-     #1 finds. An Android fixture through `apple` and the reverse.
+     `export/phones.test.ts`, which takes a profile. An Android
+     fixture through `apple` and the reverse.
    - to checkpoint 5: what the review left (decisions.md of the day,
      "Left as they are"); two relations to one name, one of them
      custom, the one export of Android found that does not restore the
@@ -3672,7 +3704,19 @@ losses of a phone profile would hide.
      the lines as AOSP does; the hand-written Cards and the fuzz
      through a phone profile, whose issues name a value the Card has
      not in two places (a derived `FN`, a label a relation gains).
-4. **`apple`**, and what device run #1 found. Exit: the same promise
+   **3.5, what device run #1 found** (2026-12-19; decisions.md of that
+   day). Four changes, each a decision of the user: the import reads
+   the `\;` of an Android 2.1 `ORG` as the separator of the company
+   and the department; `android` says which of two types of a phone
+   AOSP shows; it writes the last birth as `BDAY`; `phoneName` writes
+   the values of one component as one. The export the phone made of
+   the checks is a fixture, `android/pixel7a-lineageos24-device-run.vcf`,
+   with its reviewed snapshot. The file of the device run has three
+   contacts more, for the rows run #1 did not cover. Device run #2,
+   on 2026-12-20, showed everything as expected (interop.md, "Device
+   run #2"). Handed on to checkpoint 4: `phoneName`
+   joins the values for `apple` too, until a device says otherwise.
+4. **`apple`.** Exit: the same promise
    on the Apple fixtures and their snapshots; an Android fixture
    through `apple` and the reverse, for the losses each reports; a
    device run on Apple if one is at hand.
@@ -3760,6 +3804,20 @@ changes the profile and `docs/interop.md`.
   with changes and those without; a weak pair says so (`by`,
   `WEAK_EVIDENCE`) and the ambiguous groups are listed apart.
   Optional word-level diff of long text with `diff` (jsdiff) if needed.
+- Photos (from device run #1; agreed with the user on 2026-12-19): a
+  phone compresses again every photo it is given, so after a
+  trip through one every contact with a photo differs, by a `remove`
+  and an `add` of `media`. Two changes close it. In `jscontact`, the
+  photos of two paired Cards that content does not pair are paired by
+  `kind`, so that the change is one `replace` of the `uri`, and
+  `DiffOptions` takes a function that says whether two URIs are one
+  picture (equal texts by default). In the app, that function decodes
+  both with the browser (`createImageBitmap`, a canvas of 16 by 16)
+  and compares them with a tolerance: no dependency, and every format
+  the browser reads. A re-encoded photo is then no change, and a
+  thumbnail of the phone does not replace the original the store
+  holds. Not taken: a decoder in the library (`jpeg-js` for JPEG,
+  one more for PNG), which only a caller outside a browser needs.
 - The second file of the end-to-end test is written by a script from a
   committed fixture, never edited by hand: fixtures are byte-exact.
 
