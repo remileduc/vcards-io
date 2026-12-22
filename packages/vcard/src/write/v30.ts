@@ -1,5 +1,5 @@
 import { excerpt } from "../issues.js";
-import { isMediaProperty, VALUE_TOKENS } from "../registry.js";
+import { isMediaProperty, keepsTypeCase, VALUE_TOKENS } from "../registry.js";
 import type { DateAndOrTime, VParams, VProperty, VValue } from "../types.js";
 import { declaredMediaType, mediaTypeName } from "../values/media.js";
 import { parseDataUri, parseGeoUri } from "../values/uri.js";
@@ -45,7 +45,7 @@ export const V30: SyntaxTable = {
 			if (name === "TYPE") {
 				for (const type of values) {
 					if (type.toLowerCase() === "pref") preferred = true;
-					else types.push(/^x-/i.test(type) ? type : type.toUpperCase());
+					else types.push(keepsTypeCase(p.name, type) ? type : type.toUpperCase());
 				}
 			} else if (name === "PREF") {
 				if (isMostPreferred(values, warn)) preferred = true;

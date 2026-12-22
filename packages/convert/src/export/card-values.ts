@@ -28,24 +28,30 @@ export const kind: Emitter = {
 	},
 };
 
-export const members: Emitter = {
-	members: ["members"],
-	emit(card, ctx) {
-		const uids = Object.keys(card.members ?? {});
-		if (uids.length === 0) return;
-		if (card.kind !== "group") {
-			// The import reads a MEMBER of a group only: written, it would come back in `vCardProps`.
-			const message = "The members are not written: only a Card of kind group has members";
-			ctx.report("error", "not-exported", message, "/members");
-			return;
-		}
-		for (const member of uids) {
-			const path = `/members/${jsonPointer.escape(member)}`;
-			if (!isKey(member, path, ctx)) continue;
-			ctx.add("MEMBER", path, property("MEMBER", { kind: "uri", value: member }));
-		}
-	},
-};
+/** The members of a group, each as a property of `name`: MEMBER, or the one Apple writes. */
+export function membersAs(name: string): Emitter {
+	return {
+		members: ["members"],
+		emit(card, ctx) {
+			const uids = Object.keys(card.members ?? {});
+			if (uids.length === 0) return;
+			if (card.kind !== "group") {
+				// The import reads a MEMBER of a group only: written, it would come back in `vCardProps`.
+				const message =
+					"The members are not written: only a Card of kind group has members";
+				ctx.report("error", "not-exported", message, "/members");
+				return;
+			}
+			for (const member of uids) {
+				const path = `/members/${jsonPointer.escape(member)}`;
+				if (!isKey(member, path, ctx)) continue;
+				ctx.add("MEMBER", path, property(name, { kind: "uri", value: member }));
+			}
+		},
+	};
+}
+
+export const members = membersAs("MEMBER");
 
 export const keywords: Emitter = {
 	members: ["keywords"],

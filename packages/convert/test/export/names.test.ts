@@ -118,7 +118,7 @@ describe("FN", () => {
 	test("the type a Name states of itself is no data: nothing is said of it", () => {
 		for (const profile of ALL) {
 			const { lines, issues } = written({ name: { "@type": "Name", full: "A" } }, profile);
-			expect(lines).toEqual(profile === "android" ? ["FN:A", "N:;;;;"] : ["FN:A"]);
+			expect(lines).toEqual(profile === "rfc" ? ["FN:A"] : ["FN:A", "N:;;;;"]);
 			expect(issues).toEqual([]);
 		}
 	});
@@ -143,7 +143,7 @@ describe("FN", () => {
 			for (const profile of ALL) {
 				const { lines, issues } = written({ vCardProps }, profile);
 				expect(lines.filter((line) => /^(?:FN|N):/.test(line))).toEqual(
-					profile === "android" ? ["FN:", "N:;;;;"] : profile === "apple" ? ["FN:"] : [],
+					profile === "rfc" ? [] : ["FN:", "N:;;;;"],
 				);
 				// One that says more, by a parameter, is kept by the import: rfc writes it back. A
 				// phone gets no kept FN or N at all: it would take the last one for the name.

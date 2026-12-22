@@ -254,6 +254,17 @@ describe("groups", () => {
 		expectRoundTrip(cards);
 	});
 
+	test("a second RELATED that says more than its kinds is kept again: nothing is said", () => {
+		const { cards } = importVCards(
+			vcard("item1.FN:A", "RELATED;VALUE=text:Alex", "item1.RELATED;VALUE=text;PREF=1:Alex"),
+		);
+		const kept = [["related", { group: "item1", pref: "1" }, "text", "Alex"]];
+		expect(cards[0]?.vCardProps).toEqual(kept);
+		const { text, issues } = exportVCards(cards, { profile: "rfc" });
+		expect(said(issues)).toEqual([]);
+		expect(importVCards(text).cards[0]?.vCardProps).toEqual(kept);
+	});
+
 	test("a kept line the writer leaves out ties nothing either", () => {
 		const members: Partial<Card> = {
 			phones: { p1: { number: "1", vCardParams: { group: "g" } } },

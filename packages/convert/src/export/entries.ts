@@ -103,7 +103,7 @@ export const phones = entries("phones", (source) => {
 export const IMPP = "impp";
 
 /** Whether the import drops a label for saying the service again, as Apple's files do. */
-function repeatsService(label: string | undefined, service: string | undefined): boolean {
+export function repeatsService(label: string | undefined, service: string | undefined): boolean {
 	return label !== undefined && label.trim().toLowerCase() === service?.toLowerCase();
 }
 

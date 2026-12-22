@@ -269,12 +269,108 @@ Export dialect (verified from iOS 8 to 18 samples):
 |              | time as legacy `itemN.X-MSN:` + `X-ABLabel:MSN`                   |
 | social       | `X-SOCIALPROFILE;type=twitter;x-user=u:http://twitter.com/u`      |
 | PHOTO        | `PHOTO;ENCODING=b;TYPE=JPEG:` folded at 75 with leading space;    |
-|              | macOS may omit TYPE                                               |
+|              | macOS may omit TYPE; `X-ABCROP-RECTANGLE=ABClipRect_1&x&y&w&h&…`  |
+|              | on a cropped picture (no sample of the repository has one)        |
 | groups       | `X-ADDRESSBOOKSERVER-KIND:group` + `X-ADDRESSBOOKSERVER-MEMBER:`  |
 |              | `urn:uuid:…`                                                      |
 | misc         | `X-ABShowAs:COMPANY`, `X-ABUID`, `X-ACTIVITY-ALERT`,              |
 |              | `X-ALTBDAY;CALSCALE=chinese` (a 4.0 parameter in a 3.0 card),     |
 |              | `UID`, `REV`, `NICKNAME`, `NOTE`, `ORG:Company;Dept`, `TITLE`     |
+
+Apple: what the `apple` profile relies on
+-----------------------------------------
+
+The profile writes vCard 3.0 in the dialect above (plan.md, "As built: the
+`apple` profile"). There is no source of Apple's importer to read, and no
+Apple device has been given the file. A row says "Apple's own shape" where
+the export samples hold the line as the profile writes it, case aside, and
+(unverified) where the profile relies on what no sample shows. Only an
+Apple device run answers the second kind, and none is planned: there is no
+device at hand (decisions.md, 2026-12-22).
+
+| The profile writes                           | Relying on                                        |
+| -------------------------------------------- | ------------------------------------------------- |
+| names and the words of `TYPE` in capitals:   | both being read whatever their case, where Apple  |
+| `X-ABLABEL`, `X-ABSHOWAS`, `TYPE=HOME`       | writes `X-ABLabel` and `type=HOME` (unverified)   |
+| `N` and `FN` on every card, both empty for a | an empty name being read as none (unverified)     |
+| contact of no name                           |                                                   |
+| the values of one `N` component as one text, | the rule of `android`, until a device says        |
+| a space between them                         | otherwise (unverified)                            |
+| `TEL;TYPE=CELL;TYPE=VOICE;TYPE=IPHONE`, the  | the words being read in any order: Apple writes   |
+| kept words last                              | `IPHONE` first (unverified)                       |
+| `TEL;TYPE=MAIN`, `HOME;FAX`, `PAGER`,        | Apple's own words                                 |
+| `OTHER`                                      |                                                   |
+| a word Apple does not write: `TEXT`,         | nothing: what Apple shows for it is not known.    |
+| `VIDEO`, and what Android kept (`CAR`,       | Said of a feature, not of a kept word             |
+| `ISDN`, `MSG`)                               |                                                   |
+| a type and an `X-ABLabel` on one line        | nothing: which of the two Apple shows is not      |
+|                                              | known, and not said                               |
+| a number as held, spaces and letters         | Apple keeping what was typed, as its own exports  |
+|                                              | show                                              |
+| `EMAIL;TYPE=INTERNET;TYPE=HOME`              | Apple's own shape                                 |
+| `itemN.EMAIL` or `itemN.URL` with            | Apple's own shape for its Other, which is a type  |
+| `X-ABLabel:_$!<Other>!$_`                    | on a `TEL` and an `ADR` only                      |
+| `URL;TYPE=PREF`, `URL;TYPE=HOME`, `URL` of   | Apple writing `URL;type=HOME` itself. Its home    |
+| no label                                     | page is in a group labelled `_$!<HomePage>!$_`,   |
+|                                              | which the import drops and the profile does not   |
+|                                              | write (unverified: what a URL of no label shows   |
+|                                              | as)                                               |
+| `itemN.ADR` with `itemN.X-ABADR:fr`, the     | Apple's own shape                                 |
+| label of the address in the same group       |                                                   |
+| a post office box and an extended address in | nothing: Apple writes both empty. Said by the     |
+| their components                             | export                                            |
+| `BDAY;X-APPLE-OMIT-YEAR=1604:1604-04-15`     | Apple's own shape on recent iOS. No `VALUE=date`  |
+|                                              | is written (unverified that Apple needs none)     |
+| the same flag on an `X-ABDATE`               | the flag being read there as on a `BDAY`          |
+|                                              | (unverified)                                      |
+| `itemN.X-ABDATE` labelled                    | Apple's own shape                                 |
+| `_$!<Anniversary>!$_`, `_$!<Other>!$_` or a  |                                                   |
+| text                                         |                                                   |
+| a second birthday as an `X-ABDATE` labelled  | a custom label being shown as its text            |
+| `Birthday`                                   |                                                   |
+| `itemN.X-ABRELATEDNAMES` labelled            | Apple's own shape, for the twelve words of its    |
+| `_$!<Mother>!$_` and the like                | list the samples show                             |
+| `Relative`, `Domestic Partner` and           | a custom label being shown as its text: the words |
+| `Referred By` as the text of a label         | are Google's                                      |
+| several `X-ABRELATEDNAMES` of one name, for  | Apple holding them as so many relations, which is |
+| a relation of several kinds, the one of a    | what its own file of one person under two labels  |
+| custom label first                           | is (unverified: no sample holds one)              |
+| `itemN.IMPP;X-SERVICE-TYPE=Skype:skype:user` | Apple's own shape. Not written: the second line   |
+| with `X-ABLabel:Skype`                       | Apple writes for five services (`itemN.X-AIM`),   |
+|                                              | which the import drops (unverified that Apple     |
+|                                              | needs none)                                       |
+| `IMPP;X-SERVICE-TYPE=AIM;TYPE=HOME` in no    | the samples labelling by its service a line of no |
+| group                                        | type only: beside `HOME` the label may be what    |
+|                                              | Apple shows for the type (unverified)             |
+| an IMPP of a scheme Apple does not write for | the service being read from `X-SERVICE-TYPE` and  |
+| the service: `icq:`, `qq:` from Android      | not from the scheme: Apple writes `aim:` and      |
+|                                              | `x-apple:` (unverified)                           |
+| `IMPP:sip:user` of no service                | nothing (unverified)                              |
+| `X-SOCIALPROFILE;X-USER=u;TYPE=twitter:url`, | Apple's own shape, the word in Apple's case:      |
+| and `TYPE=Customsocial` for a service Apple  | small letters for the six services the samples    |
+| has no word for                              | show, as typed for any other. A user name alone   |
+|                                              | as a text, for a profile of no address            |
+|                                              | (unverified)                                      |
+| `PHOTO;ENCODING=b;TYPE=JPEG` or `PNG`, and   | Apple's own shape; a parameter it does not know   |
+| no other parameter but the                   | hides the card (above). The crop is written back  |
+| `X-ABCROP-RECTANGLE` the photo kept          | as held, over the bytes it came with (unverified) |
+| a label as its text, one of Apple's list     | nothing: the import reads `_$!<School>!$_` as the |
+| that the tables do not know too: `School`,   | text `School`, and the file gives a custom label  |
+| `Son`                                        | of that text, which an iPhone shows in no other   |
+|                                              | language (unverified; the samples are of iOS 8,   |
+|                                              | whose list is short)                              |
+| a second `NICKNAME`, `ORG`, `TITLE`, `NOTE`  | nothing: Apple holds one of each, and which it    |
+| or `PHOTO`                                   | keeps is not known. Said by the export            |
+| `X-ADDRESSBOOKSERVER-KIND:group` with a      | Apple's own shape. That an import makes a group   |
+| `-MEMBER` for each key                       | of it, and finds a member by a key that is the    |
+|                                              | `UID` of its card, is unverified: Apple writes    |
+|                                              | `urn:uuid:` before the UID a card holds bare      |
+| `X-ABSHOWAS:COMPANY`, the organization as    | Apple's own shape                                 |
+| `FN`                                         |                                                   |
+| `CATEGORIES`, `UID`, `REV`, `PRODID`         | each being read or dropped without harm           |
+|                                              | (unverified)                                      |
+| no kept second `FN` or `N`                   | the rule of `android`: what Apple makes of two is |
+|                                              | not known                                         |
 
 Google Contacts
 ---------------
@@ -320,6 +416,13 @@ pnpm repl scripts/device-run.ts write android device-run.vcf        # the checks
 pnpm repl scripts/device-run.ts write android bulk.vcf 1200         # the large file
 pnpm repl scripts/device-run.ts diff device-run.vcf from-phone.vcf  # what came back
 ```
+
+`write apple` gives the same contacts through the `apple` profile, for an
+iPhone or a Mac. No Apple device has been given it, and none is at hand:
+the Apple column below stays empty. The contacts were made for the rows
+AOSP answers: they hold no group, no company, no social profile and no
+account of a service Apple alone has, which an Apple run would need a
+contact more for each ("Apple: what the `apple` profile relies on").
 
 The contacts are `fixtures/jscontact/device-run.json`, each named `Check`
 and what to look at. Import the file into an empty account or a spare

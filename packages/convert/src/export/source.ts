@@ -19,7 +19,7 @@ export class Source<T extends JSContactObject> {
 	/** The parameters of the property the object is written as. */
 	readonly params: ParamWriter;
 	private readonly taken = new Set<string>(["@type", "vCardParams"]);
-	private labelled: { text: string; path: string } | undefined;
+	private labelled: { text: string; path: string; isRead: boolean } | undefined;
 	private holdsLabel = false;
 	private hasTypeLabel = false;
 
@@ -126,8 +126,24 @@ export class Source<T extends JSContactObject> {
 		const label = this.text(member);
 		if (label === undefined) return;
 		const refusal = labelRefusal(label);
-		if (refusal === undefined) this.labelled = { text: label, path: this.at(member) };
-		else this.notWritten(member, `The label ${excerpt(label)}`, refusal);
+		if (refusal === undefined) {
+			this.labelled = { text: label, path: this.at(member), isRead: true };
+		} else this.notWritten(member, `The label ${excerpt(label)}`, refusal);
+	}
+
+	/** Whether the line has a label to be written as the X-ABLabel of its group. */
+	get hasLabel(): boolean {
+		return this.labelled !== undefined;
+	}
+
+	/**
+	 * Gives the line an X-ABLabel that is no label of the object: a word of Apple's own list,
+	 * the service of an account. `path` is the pointer of the value that says it; `isRead`
+	 * whether the import gives the text back as a label, where it drops a word of its tables.
+	 */
+	labelAs(text: string, path: string, isRead = false): void {
+		this.holdsLabel = true;
+		this.labelled = { text, path, isRead };
 	}
 
 	/**
@@ -139,7 +155,7 @@ export class Source<T extends JSContactObject> {
 		this.holdsLabel = true;
 		const label = this.text(member);
 		if (label === undefined) return undefined;
-		if (label.trim() === "" || /[,"\p{Cc}]/u.test(label)) {
+		if (!isTypeWord(label)) {
 			const why =
 				"a word of TYPE is not blank, and holds no comma, quote or control character";
 			this.notWritten(member, `The label ${excerpt(label)}`, why);
@@ -203,7 +219,7 @@ export class Source<T extends JSContactObject> {
 		// Of the words the object kept: a handler reads its own first, `x-mother` as a relation.
 		const kept = params.keptValues("TYPE");
 		const isLabelled = group !== null && ctx.hasKeptLabel(group);
-		const hasLabel = labelled !== undefined || this.hasTypeLabel;
+		const hasLabel = labelled?.isRead === true || this.hasTypeLabel;
 		const isLabel = (type: string) => isLabelWord(type, name);
 		const word = this.holdsLabel && !hasLabel && !isLabelled && kept?.find(isLabel);
 		if (typeof word === "string") {
@@ -240,6 +256,11 @@ export class Source<T extends JSContactObject> {
 			if (!this.taken.has(member)) this.noPlace(this.at(member), excerpt(member));
 		}
 	}
+}
+
+/** Whether a word of TYPE can hold a text in a 3.0 file: the writer has no escape for one. */
+export function isTypeWord(text: string): boolean {
+	return text.trim() !== "" && !/[,"\p{Cc}]/u.test(text);
 }
 
 /** Whether the import reads a word of TYPE as a label: on an ADR, `X-OTHER` is the type Other. */

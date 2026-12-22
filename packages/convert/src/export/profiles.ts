@@ -1,5 +1,4 @@
-import { type Card, componentsName, displayLine, nameLine } from "@vcards-io/jscontact";
-import { HANDLERS } from "../handlers.js";
+import { componentsName, displayLine, nameLine } from "@vcards-io/jscontact";
 import { addresses } from "./addresses.js";
 import {
 	androidAddresses,
@@ -13,6 +12,20 @@ import {
 	androidRelatedTo,
 } from "./android.js";
 import { anniversaries } from "./anniversaries.js";
+import {
+	appleAddresses,
+	appleAnniversaries,
+	appleEmails,
+	appleHeldOnce,
+	appleKind,
+	appleLinks,
+	appleMembers,
+	appleNicknames,
+	appleOnlineServices,
+	applePhones,
+	appleRelatedTo,
+	PHOTO_PARAMS,
+} from "./apple.js";
 import { created, keywords, kind, language, members, prodId, uid, updated } from "./card-values.js";
 import type { Emitter } from "./context.js";
 import {
@@ -34,7 +47,7 @@ import {
 	speakToAs,
 } from "./entries.js";
 import { keptProperties } from "./jcard.js";
-import { fullName, name, phoneName } from "./names.js";
+import { name, phoneName } from "./names.js";
 import { phoneMedia, phoneNotes, phoneOrganizations } from "./phone.js";
 
 /** The profiles, the first target first. */
@@ -45,26 +58,6 @@ export type ExportProfile = (typeof EXPORT_PROFILES)[number];
 export interface Profile {
 	readonly version: "3.0" | "4.0";
 	readonly emitters: readonly Emitter[];
-}
-
-/** The properties that have a handler and, in a profile that writes `written` only, no emitter yet. */
-function pending(...written: string[]): ReadonlySet<string> {
-	return new Set([...HANDLERS.keys()].filter((name) => !written.includes(name)));
-}
-
-/** What `apple` writes so far: its own emitters come with checkpoint 4. */
-function phone(derive: (card: Card) => string | undefined): Profile {
-	return {
-		version: "3.0",
-		emitters: [
-			fullName(derive),
-			keywords,
-			uid,
-			updated,
-			prodId,
-			keptProperties("3.0", pending("FN", "CATEGORIES", "UID", "REV", "PRODID")),
-		],
-	};
 }
 
 export const PROFILES: Readonly<Record<ExportProfile, Profile>> = {
@@ -89,12 +82,37 @@ export const PROFILES: Readonly<Record<ExportProfile, Profile>> = {
 			uid,
 			updated,
 			prodId,
-			phoneMedia,
-			keptProperties("3.0", new Set()),
+			phoneMedia(),
+			keptProperties("3.0"),
 		],
 	},
-	// Apple itself writes the organization as the FN of a company.
-	apple: phone(nameLine),
+	apple: {
+		version: "3.0",
+		emitters: [
+			appleKind,
+			// Apple itself writes the organization as the FN of a company.
+			phoneName(nameLine),
+			appleNicknames,
+			phoneOrganizations,
+			applePhones,
+			appleEmails,
+			appleAddresses,
+			appleLinks,
+			appleOnlineServices,
+			appleAnniversaries,
+			appleRelatedTo,
+			phoneNotes,
+			keywords,
+			appleMembers,
+			uid,
+			updated,
+			prodId,
+			phoneMedia(PHOTO_PARAMS),
+			// After the lines it counts, before those kept as they came.
+			appleHeldOnce,
+			keptProperties("3.0", PHOTO_PARAMS),
+		],
+	},
 	rfc: {
 		version: "4.0",
 		emitters: [
@@ -126,7 +144,7 @@ export const PROFILES: Readonly<Record<ExportProfile, Profile>> = {
 			prodId,
 			cryptoKeys,
 			media,
-			keptProperties("4.0", new Set()),
+			keptProperties("4.0"),
 		],
 	},
 };

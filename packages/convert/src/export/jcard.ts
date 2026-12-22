@@ -101,6 +101,7 @@ function readsBack({ name, value }: VProperty, version: VCardVersion): boolean {
 }
 
 const RELATED = "RELATED";
+const PHOTO = "PHOTO";
 
 /**
  * What AOSP makes of a kept line that the Card does not say: it takes the last FN and the last
@@ -157,10 +158,10 @@ function isReadAsOwn(kept: VProperty, ctx: ExportContext): boolean {
 }
 
 /**
- * Writes `vCardProps` back, where the canonical order puts the `X-` properties. A property
- * whose emitter is `pending` waits with it: read without the one the Card took, it takes its place.
+ * Writes `vCardProps` back, where the canonical order puts the `X-` properties. With
+ * `photoParams`, a kept PHOTO of any other parameter is left out: iOS hides its card.
  */
-export function keptProperties(version: "3.0" | "4.0", pending: ReadonlySet<string>): Emitter {
+export function keptProperties(version: "3.0" | "4.0", photoParams?: ReadonlySet<string>): Emitter {
 	return {
 		members: ["vCardProps"],
 		emit(card, ctx) {
@@ -170,10 +171,6 @@ export function keptProperties(version: "3.0" | "4.0", pending: ReadonlySet<stri
 				if (kept === undefined) {
 					const message = `The vCardProps entry ${excerpt(entry[0])} is not written: its value is none of type ${excerpt(entry[2])} in jCard`;
 					ctx.report("error", "not-exported", message, path);
-					continue;
-				}
-				if (pending.has(kept.name)) {
-					ctx.noPlace(`The vCardProps entry ${kept.name}`, path);
 					continue;
 				}
 				if (isNoName(kept)) {
@@ -210,6 +207,12 @@ export function keptProperties(version: "3.0" | "4.0", pending: ReadonlySet<stri
 					!kept.params.has("VALUE") &&
 					typesAnyText(kept.name, version);
 				if (isRetyped) kept.params.set("VALUE", ["text"]);
+				const isUnknown = (name: string) => photoParams?.has(name) === false;
+				if (kept.name === PHOTO && [...kept.params.keys()].some(isUnknown)) {
+					const what = "A vCardProps entry PHOTO of a parameter the phone does not write";
+					ctx.noPlace(what, path);
+					continue;
+				}
 				if (isRetyped || !readsBack(kept, version)) {
 					// No file gives such an entry: a Card written by hand, or by another tool.
 					const message = `${excerpt(kept.name)} is written as held, in a shape or a type its reader takes for another: it reads back otherwise`;

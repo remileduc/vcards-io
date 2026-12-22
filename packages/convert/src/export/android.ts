@@ -2,7 +2,6 @@
 // that is not the form the other profiles write. The tables of the normaliser, read backwards.
 
 import {
-	type Address,
 	ANNIVERSARY_OTHER,
 	type Anniversary,
 	isListed,
@@ -11,9 +10,7 @@ import {
 	NICKNAME_KIND,
 	NICKNAME_KINDS,
 	type OnlineService,
-	type PartialDate,
 	type Phone,
-	type Timestamp,
 	VENDOR_LABEL,
 } from "@vcards-io/jscontact";
 import {
@@ -24,13 +21,11 @@ import {
 	formatDateAndOrTime,
 	handleToUri,
 	LEGACY_IM,
-	parseTelUri,
 	RELATION_MAPPINGS,
 	URI_SCHEME,
-	type VValue,
 } from "@vcards-io/vcard";
-import { ADDRESS, hasDetails, SHORT, TYPE_OF_ADDRESS_CONTEXT, withLegacy } from "./addresses.js";
-import { dateValue, isPlaceholderYear, partialDate } from "./anniversaries.js";
+import { TYPE_OF_ADDRESS_CONTEXT } from "./addresses.js";
+import { isPlaceholderYear } from "./anniversaries.js";
 import { type Emitter, type Place, property } from "./context.js";
 import {
 	entries,
@@ -41,9 +36,13 @@ import {
 	typeOfRelation,
 	uri,
 } from "./entries.js";
-import { placeComponents, structured, sweepPhonetics } from "./phonetics.js";
+import { dayOf, numberOfUri, phoneAddress, relationKinds, wordOfFeature } from "./phone.js";
+import { structured } from "./phonetics.js";
 import { Source } from "./source.js";
-import { isKey, isUri, utcTimestamp } from "./values.js";
+import { isKey, isUri } from "./values.js";
+
+/** The phone, for a message of what the two phones write alike. */
+const PHONE = "Android";
 
 /** A Card AOSP would import as one more contact is left out whole; any other kind has no place. */
 export const androidKind: Emitter = {
@@ -145,9 +144,6 @@ const PHONE_DEFAULTS: ReadonlySet<string> = new Set(["voice", "other"]);
 /** The features AOSP has a type for; a fax is one of the type beside it. */
 const PHONE_FEATURES: ReadonlySet<string> = new Set(["mobile", "voice", "fax", "pager"]);
 
-/** The word Apple writes for a main number: what a phone shows, where AOSP has no such type. */
-const MAIN_NUMBER = "main";
-
 /** What says nothing of a number: AOSP formats the digits again. */
 const DIALLED = /^\+?[\d*#pw\s().\-/]*$/i;
 
@@ -156,17 +152,13 @@ const DIALLED = /^\+?[\d*#pw\s().\-/]*$/i;
  * the start, and `p` and `w` as a pause and a wait. What else a number holds is said.
  */
 function dialled(number: string, source: Source<{ number: string }>): string {
-	const parsed = isUri(number) ? parseTelUri(number) : null;
-	const written = parsed?.number ?? number;
-	if (parsed !== null) {
-		// Another number is another phone to the diff: said of the entry.
-		const message = `The number is written as ${excerpt(written)}: Android reads no tel: URI, and no extension`;
-		source.ctx.report("warning", "export-altered", message, source.path);
-	} else if (!DIALLED.test(written.trim())) {
-		const message = `The number ${excerpt(written)} holds more than Android keeps: the digits, * and #, and a + at the start`;
+	const named = numberOfUri(number, source, PHONE);
+	if (named !== undefined) return named;
+	if (!DIALLED.test(number.trim())) {
+		const message = `The number ${excerpt(number)} holds more than Android keeps: the digits, * and #, and a + at the start`;
 		source.ctx.report("warning", "export-altered", message, source.at("number"));
 	}
-	return written;
+	return number;
 }
 
 /** Where the Card says a word of TYPE: a context, a feature, else a word the import kept. */
@@ -210,7 +202,7 @@ export const androidPhones = entries("phones", (source) => {
 	source.mostPreferred();
 	source.contexts(TYPE_OF_CONTEXT);
 	const features = source.words("features", (feature) => {
-		const word = feature === "main-number" ? MAIN_NUMBER : TYPE_OF_FEATURE.get(feature);
+		const word = wordOfFeature(feature);
 		if (word === undefined || PHONE_FEATURES.has(feature)) return word;
 		const message = `Android has no type of phone for ${excerpt(feature)}: it shows the word as a custom label`;
 		const path = `${source.at("features")}/${jsonPointer.escape(feature)}`;
@@ -244,58 +236,20 @@ const ADDRESS_TYPES: ReadonlySet<string> = new Set(["home", "work", "company"]);
 /** The word Android writes for its type Other on an address, which it reads as Home without. */
 const OTHER_ADDRESS = "X-OTHER";
 
-/** The extended address and the street of RFC 6350: the street holds an address said in full. */
+/** The extended address of RFC 6350, which AOSP reads into the street. */
 const EXTENDED = 1;
-const STREET = 2;
-
-/**
- * ADR in the seven components of 3.0, the details of RFC 9554 joined. AOSP makes the address
- * in full itself: it is written, as the street, only for an Address of no component.
- */
-function addressValue(source: Source<Address>): VValue | undefined {
-	const { ctx, object } = source;
-	const isLong = hasDetails(object);
-	const placed = placeComponents(source, isLong ? ADDRESS : SHORT);
-	sweepPhonetics(source);
-	const values = (isLong ? withLegacy(placed.values, object) : placed.values).slice(
-		0,
-		SHORT.count,
-	);
-	if (isLong) {
-		// Other components are another address to the diff: said of the entry.
-		const message =
-			"The components RFC 9554 added are written as one street and one extended address, and read back so";
-		ctx.report("warning", "export-altered", message, source.path);
-	}
-	if ((values[EXTENDED]?.length ?? 0) > 0) {
-		const message = "Android holds no extended address: it shows it at the end of the street";
-		ctx.report("warning", "export-altered", message, source.at("components"));
-	}
-	if (values.some((items) => items.length > 0)) return structured(values);
-	const full = source.text("full");
-	if (full === undefined) return undefined;
-	const message =
-		"The address in full is written as its street: Android has no other place for it";
-	ctx.report("warning", "export-altered", message, source.path);
-	return structured(values.map((items, index) => (index === STREET ? [full] : items)));
-}
 
 export const androidAddresses: Emitter = {
 	members: ["addresses"],
 	emit(card, ctx) {
 		for (const [id, address] of Object.entries(card.addresses ?? {})) {
 			const source = new Source(address, `/addresses/${jsonPointer.escape(id)}`, ctx);
-			const hasText =
-				(address.full ?? "") !== "" ||
-				address.components?.some(({ value }) => value !== "");
-			if (hasText !== true) {
-				ctx.noPlace("An address of no component and no text in full", source.path);
-				continue;
-			}
-			const value = addressValue(source);
-			if (value === undefined) {
-				ctx.noPlace("An address whose components are of no kind an ADR has", source.path);
-				continue;
+			const value = phoneAddress(source, PHONE);
+			if (value === undefined) continue;
+			if (value.kind === "structured" && (value.components[EXTENDED]?.length ?? 0) > 0) {
+				const message =
+					"Android holds no extended address: it shows it at the end of the street";
+				ctx.report("warning", "export-altered", message, source.at("components"));
 			}
 			source.mostPreferred();
 			source.contexts(TYPE_OF_ADDRESS_CONTEXT);
@@ -395,27 +349,6 @@ const EVENT_TYPES: ReadonlyMap<string, number> = new Map([
 const BDAY = "BDAY";
 
 /**
- * The date a phone holds: a day. Of a point in time it is the day in UTC, the one the import
- * made it from, and the time has no place.
- */
-function dayOf(source: Source<Anniversary>, line?: Source<Anniversary>): VValue | undefined {
-	const held = new Source(source.take("date"), source.at("date"), source.ctx);
-	if (held.object["@type"] !== "Timestamp") {
-		const value = partialDate(held as Source<PartialDate>, line);
-		held.end();
-		return value;
-	}
-	const utc = (held as Source<Timestamp>).take("utc");
-	const value = utcTimestamp(utc, "a date", held.at("utc"), source.ctx);
-	if (value === undefined) return undefined;
-	// Another date is another anniversary to the diff: said of the entry.
-	const message = "A point in time is written as its day in UTC: a phone holds a date";
-	source.ctx.report("warning", "export-altered", message, source.path);
-	held.end();
-	return dateValue({ year: value.year, month: value.month, day: value.day });
-}
-
-/**
  * The last birth as BDAY, and every other date a phone holds as an event row, which is what
  * AOSP writes itself: it reads no ANNIVERSARY, and one BDAY. Of several birthdays it writes
  * back the first it holds, and holds a row before the BDAY: so the first birth is a row.
@@ -490,30 +423,14 @@ export const androidRelatedTo: Emitter = {
 				continue;
 			}
 			const name = column(key, source.path, source);
-			const kinds = Object.keys(source.take("relation") ?? {});
 			const typeOf = (kind: string) => RELATION_TYPES_OF_WORD.get(typeOfRelation(kind) ?? "");
-			const untyped = kinds.filter((kind) => typeOf(kind) === undefined);
-			const pointer = (kind: string) =>
-				`${source.at("relation")}/${jsonPointer.escape(kind)}`;
-			for (const kind of kinds) {
-				const type = typeOf(kind);
-				if (type !== undefined) fileRow(source, "RELATED", "relation", [name, type]);
-			}
-			if (untyped.length < kinds.length) {
-				// A second row that has a label is kept apart by the import: one row a kind.
-				for (const kind of untyped) ctx.noPlace(`The kind ${excerpt(kind)}`, pointer(kind));
-				source.end();
-				continue;
-			}
-			const label = source.text(VENDOR_LABEL);
-			const from = label === undefined ? source.path : source.at(VENDOR_LABEL);
-			const shown = column(label ?? untyped.join(", "), from, source);
-			fileRow(source, "RELATED", "relation", [name, CUSTOM_ROW, shown]);
-			for (const kind of untyped) {
-				const message = `Android has no relation of kind ${excerpt(kind)}: it is written as a custom one, and reads back as its label`;
-				// Without a label of its own the entry gains one: said of the entry.
-				const path = label === undefined ? source.path : pointer(kind);
-				ctx.report("warning", "export-altered", message, path);
+			const { types, custom } = relationKinds(source, typeOf, PHONE);
+			for (const type of types) fileRow(source, "RELATED", "relation", [name, type]);
+			if (types.length === 0) {
+				const label = source.text(VENDOR_LABEL);
+				const from = label === undefined ? source.path : source.at(VENDOR_LABEL);
+				const shown = column(label ?? custom.join(", "), from, source);
+				fileRow(source, "RELATED", "relation", [name, CUSTOM_ROW, shown]);
 			}
 			source.end();
 		}

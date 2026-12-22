@@ -4078,3 +4078,256 @@ writes:
   reads, and nothing is said. The decision was about phones.
 - A pager number with an `@`, for which AOSP prefers Pager; a bucket
   of nine words, which makes a `HashSet` grow.
+
+2026-12-22 M5 checkpoint 4: the `apple` profile
+-----------------------------------------------
+
+Built on the `android` profile, nothing added to `package.json`.
+`vcard` exports three more names, and the import did not change. What
+the checkpoint decided on the way; plan.md says what is built ("As
+built: the `apple` profile").
+
+**The promise holds on the fixtures.** The four exports of Apple are
+imported, written through `apple` and imported again: the same Cards,
+one for one, the same file when written a second time, and nothing
+said. The file is close to the one Apple wrote: the groups, the
+`X-ABLabel` of each, `X-ABADR`, `X-ABDATE`, `X-ABRELATEDNAMES`,
+`IMPP;X-SERVICE-TYPE=` and `X-SOCIALPROFILE` come back line for line,
+names and words of `TYPE` in capitals aside. What differs is on the
+side of the newer dialect: an `X-AIM` of iOS 8 is the IMPP later
+versions write, and a bare year 1604 gets its `X-APPLE-OMIT-YEAR`.
+
+**No source, no device.** AOSP was read; Apple's importer cannot be.
+The profile writes what Apple's own exports hold, and interop.md lists
+each thing it relies on that no sample shows ("Apple: what the `apple`
+profile relies on"), marked unverified. No Apple device was at hand:
+the file of the device run through `apple` is a snapshot, written and
+reviewed, and no phone has read it. Its contacts were made for AOSP:
+an Apple run wants four more (a group, a company, a social profile, an
+account of a service Apple alone has), not added here, the file being
+the one two Android runs reviewed.
+
+**What both phones write alike left `android.ts`** for `phone.ts`:
+the address in seven components, a date as a day, the number of a
+`tel:` URI, the kinds of a relation. The file `android` writes is the
+same, byte for byte, on every fixture and on the real export; one
+pair of issues comes in another order (a `;` in the label of a custom
+relation, said after its kinds and no longer before).
+
+**The pending mechanism is gone.** `apple` was the last profile that
+wrote a part of a Card only: `fullName`, the list of what waits and
+the argument of `keptProperties` that held a kept property back until
+its emitter was written have no caller. `pending.test.ts` keeps what
+it also held: what each profile has no place for, and no other.
+
+**Decided beside the table of plan.md**, each a cell or a rule the
+checkpoint filled in:
+
+- A kept `other` is `type=OTHER` on a TEL and on an ADR and the label
+  `_$!<Other>!$_` on an EMAIL and on a URL: Apple writes it each way,
+  and the import reads both as the word.
+- An IMPP is labelled by its service, as Apple labels it, the import
+  dropping such a label. Only on a line that says no place: Apple's
+  samples have the service there on a line of no type, and beside
+  `HOME` the label may be what the phone shows for the type (the
+  review).
+- The three relations of the table that are Google's words are written
+  as the text of a label (`Relative`), which the import reads the kind
+  from: the phone shows the word, and the kind comes back.
+- A relation is a line per kind, and its label a line too, the first:
+  the import gives the kinds of the lines after the first to the
+  relation it made, so a Relation of a label and of kinds, which is
+  what Apple's file of one person under a custom label and under
+  `Friend` imports as, is written back as those lines. First built as
+  `android` has it, where a label beside a typed row has no place: the
+  review showed the Apple file that lost its label so. `android` is as
+  it was, AOSP's rows having been read on a device in that form.
+- A later birth is an `X-ABDATE` labelled `Birthday`, in English: the
+  label is the text the phone shows, and no list of Apple's has the
+  word.
+- Apple Contacts holds one nickname, one organization with its title,
+  one note, one picture (the model of its framework, not a sample).
+  Each line after the first is written and said, a `warning`: which
+  one Apple keeps is not known. Not taken: joining the notes into one,
+  which changes what the file gives back for a gain no device has
+  shown.
+- A post office box and an extended address are written in their
+  components and said: Apple writes both empty, and what it does of
+  one it is given is not known.
+- A feature Apple has no type for is written as its word and said, as
+  on `android`. A word the entry kept from another phone (`CAR`,
+  `ISDN`) is written back with nothing said: what Apple shows for it
+  is not known, and the rule of the kept words is to write them.
+- `PHOTO` has no parameter but its format: no `TYPE=PREF`, nothing the
+  photo kept. The cell said so; the shared emitter wrote both, and
+  interop.md has iOS hide a card for a parameter of a PHOTO (the
+  review).
+- A date of no day is written as held and said: Apple most likely
+  drops it, and the file gives it back.
+- The member of a group is written as the key the Card holds. Apple
+  writes `urn:uuid:` before a UID its cards hold bare: whether it
+  finds a member written otherwise is for a device.
+
+**Found by the cold review** (one agent on the emitters against the
+spec, with probes; a second on hostile Cards, on cost, and on each
+rule taken out to see a test fail). Fixed:
+
+- The label of a relation beside a kind Apple knows, and a kind Apple
+  has no label for beside one it knows, were left out (above).
+- The parameters of a PHOTO (above).
+- The first birth was chosen before its date was read: one that
+  cannot be written left the Card without a `BDAY`.
+- A social profile: a service named `pref`, which the normaliser reads
+  as a preference; an address of no scheme and a user name that has
+  one, which the import reads as the other; a kept word of `TYPE`
+  read as the service of a profile that names none; a service with a
+  space at an end, which is not read. Each is said.
+- A label the import reads a kind from was said at the label, and the
+  kind it gains is at no pointer of the Card: said at the entry.
+- A word `x-...` an entry kept reads back as its label once the import
+  has dropped the label Apple's form gave it: said.
+- A country code in a group over the length of a key was left out with
+  nothing said.
+- A kept second RELATED that says more than its kinds (a `PREF`) was
+  said to be read with the first; it is kept again. Of `rfc` since
+  checkpoint 2, and reached by an Apple file.
+
+The agent also ran the cards of the import fuzz through the two
+phones, 4000 runs, with the leave the round trip of `rfc` gives: 243
+of 5211 cards through `apple` and 79 of 4702 through `android` had a
+change no issue covers, before the fixes above. No file of a phone is
+among them. The fuzz of checkpoint 5 is to hold the number at none, or
+say what it leaves.
+
+Left as they are, each with its input in the report of the review.
+For the fuzz of checkpoint 5 unless said otherwise:
+
+- A kept `KIND` beside a Card of kind `group` or `org`: the import
+  reads it before Apple's own property, and the kind and the members
+  are lost, with a message that says another thing. A file of two
+  KIND lines, which no phone writes.
+- An ADR the writer refuses leaves its `X-ABADR` in the file, alone in
+  its group; `Source.file` asks the writer of a label only. And an
+  Address with a country code beside a kept `X-ABADR` of its group
+  makes two, of which the import reads the first.
+- `TEL;TYPE=x-skype`, the word of the normaliser, reaches the file of
+  a phone as it is, on both.
+- A nickname that kept a word `x-...` reads back with it as a label,
+  on both phones: their emitters take no label of a plain NICKNAME.
+
+**Cost and safety held** (the second agent): no throw on 103 575
+hostile Cards through `apple`, each exported twice to the same text
+and read again without a throw; 74 shapes of 10 000 and of 20 000
+entries within 1.6 times of linear, 7 to 182 ms for 10 000; no `Map`
+or `Set` keyed by a text of the input; no message over 241
+characters. Of 221 mutations of the rules of the checkpoint, 27 that
+change the output left every test green on the tree as the first
+review had left it. The thirteen that matter have a test now, and
+were run again on a copy: a point in time that is none, whose guard
+taken out made the export throw; the place of `appleHeldOnce` before
+the kept properties; the country code of the second address of a
+group; the tie of an `X-ABADR`; a key no import reads; a label that
+is refused; the calendar of a date; an account said to be an IMPP
+that has no address; the contexts of an address; and four conditions
+on a case or a space. Not held, each a Card written by hand: an empty
+`countryCode`, `user` or `service` at one place or another, a kept
+RELATED that has a `VALUE`, and four paths a lone surrogate or a
+carriage return alone reaches.
+
+**Found beside the checkpoint**, in `@vcards-io/vcard`, and not
+touched: a line whose first 75 octets hold no `:` (a group name of
+that length, or from some 64 characters with the `TYPE=INTERNET` of
+`apple` after it) is folded by the writer before its colon, and the
+reader, which joins a line of no colon to an `N`, `ADR` or `ORG`
+above it as a 2.1 file needs, reads the first half as the end of that
+line. The rest of the card goes into the name, or is lost with a
+warning (`unindented-continuation`). The 3.0 files of every phone
+profile, and no file of a phone: the group of a hostile file, kept in
+`vCardParams`.
+
+**Open with the user.**
+
+- Labels of Apple's list beyond the tables. The import reads
+  `_$!<Son>!$_` or `_$!<School>!$_` as the text `Son`, and the file
+  gives a custom label of that text, which an iPhone shows as typed in
+  every language where the built-in one is translated. iOS 13 and
+  later have dozens of such labels; the samples are of iOS 8. Closing
+  it takes the Card remembering that the label was Apple's own, or the
+  export knowing Apple's list, which no sample gives.
+- Two relations to one name, the second with a label of its own or a
+  parameter (2026-12-17): now also an Apple shape. The second line is
+  kept in `vCardProps` and written back as a RELATED no phone reads,
+  which is said.
+
+**The service of a social profile in Apple's case** (the user, the
+same day: "we should write what Apple expects, as this is the apple
+export"). It was written `TYPE=CUSTOMSOCIAL`, the 3.0 writer putting
+every word of `TYPE` in capitals, where Apple writes `type=twitter`
+for a service it knows and `type=Customsocial`, as typed, for any
+other, and most likely shows that word. Now the word is Apple's:
+`SOCIAL_SERVICES` holds the six words the samples show, each with its
+name, and any other service is written as held. The writer keeps the
+case of the words of an `X-SOCIALPROFILE` (`keepsTypeCase` of the
+registry, beside the `X-` labels of Android it already kept).
+
+The reader had the other half of the fault: it lowercased every word
+of `TYPE` but an `X-` one, so a service typed `YouTube` on an iPhone
+was imported as `Youtube` and written back so. The fixture did not
+show it, its custom service being `Customsocial`. The reader follows
+the same rule, and `socialService` reads a word that mixes capitals
+and small letters as it is; one all in one case is a writer's, and
+reads as a name (`TWITTER`, `mastodon`). One line of one model
+snapshot changes (`fixtures/apple/cozy-ios-full.model.json`, the case
+of that word); no Card does. Not changed: the names and the other
+words of `TYPE`, written in capitals (`X-ABLABEL`, `TYPE=HOME`) where
+Apple writes `X-ABLabel` and `type=HOME`. Those are names a reader
+matches, not texts it shows, and the capitals are what AOSP needs.
+
+**The labels of Apple's list** (first point above): asked by the user
+whether it can be closed without a device. It can: the loss is the
+import's, which reads `_$!<Son>!$_` as the text `Son` and keeps no
+trace of the form. A Card that remembers it (a vendor member beside
+the label) is written back as the line Apple wrote, which no device
+is needed to trust. Not built: it changes the import and what a Card
+holds, and is a checkpoint of its own if the user takes it. Not
+proposed: a list of Apple's words in the export, which no sample
+gives.
+
+**The fold of a long group name** (found beside the checkpoint,
+above): left as it is, by the user.
+
+**No Apple device** (the user, the same day). There is none at hand,
+so no Apple device run is planned: the rows of interop.md marked
+unverified stay so, and the `apple` profile rests on Apple's own
+exports and on the round trip. The file of the device run keeps the
+contacts two Android runs reviewed, and gains none for Apple. Its
+snapshot through `apple` stays: it is the file to send, should a
+device come.
+
+**A second review, of the staged change** (the same day; four
+findings, the user asking to fix what a file of a tool can reach and
+no more). Fixed, the two of a PHOTO:
+
+- The photo of a Card keeps its `X-ABCROP-RECTANGLE` through `apple`.
+  Apple writes the parameter itself on a cropped picture, and the rule
+  above dropped it with the others: a contact restored from an Apple
+  file showed its picture whole. Any other parameter is left out as
+  before. Known from Apple's files at large: no sample of the
+  repository has one, and no device was asked.
+- A PHOTO kept in `vCardProps` was written through `apple` with its
+  parameters, since the pending mechanism left: the rule of the Card's
+  own photo did not reach it. One that has a parameter Apple does not
+  write is left out, and said. Left out and not stripped: what the
+  import kept as it came is written as it came, or not at all.
+
+Left as they are, each a Card no vCard file imports as:
+
+- A relation whose kinds are blank, or in Apple's `_$!<...>!$_` form,
+  or longer joined than a label is read: the label made of them is
+  not read back as written, under a message that says it is. The
+  import makes a kind of a word of RFC 9553 or of the vendor list
+  only.
+- A birthday, or an IMPP whose label says its service again, that
+  kept a word `x-...` of `TYPE`: the word reads back as a label and
+  nothing says so. The import takes the first such word as the label,
+  so it takes a line of two of them to keep one.

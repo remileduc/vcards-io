@@ -1,0 +1,122 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:Dr. Full Middle Contact Suffix
+N:Contact;Full;Middle;Dr.;Suffix
+X-PHONETIC-FIRST-NAME:Phonetic First Name
+X-PHONETIC-MIDDLE-NAME:Phonetic Middle Name
+X-PHONETIC-LAST-NAME:Phonetic Last Name
+NICKNAME:Pseudo
+ORG:SuperCorp;Department
+TITLE:Chairman
+TEL;TYPE=HOME;TYPE=VOICE;TYPE=PREF:0102030400
+TEL;TYPE=WORK;TYPE=VOICE:0102030401
+TEL;TYPE=CELL;TYPE=VOICE;TYPE=IPHONE:0102030402
+TEL;TYPE=CELL;TYPE=VOICE:0102030403
+TEL;TYPE=MAIN:010203040Nickname4
+TEL;TYPE=HOME;TYPE=FAX:0102030405
+TEL;TYPE=WORK;TYPE=FAX:0102030406
+TEL;TYPE=PAGER:0102030407
+TEL;TYPE=VOICE;TYPE=OTHER:0102030408
+item1.TEL:0102030409
+item1.X-ABLABEL:Customphone
+TEL;TYPE=HOME;TYPE=VOICE:0867 45346
+EMAIL;TYPE=INTERNET;TYPE=HOME;TYPE=PREF:test@cozy.io
+EMAIL;TYPE=INTERNET;TYPE=WORK:test2@cozy.io
+item2.EMAIL;TYPE=INTERNET:test3@cozy.io
+item2.X-ABLABEL:iCloud
+item3.EMAIL;TYPE=INTERNET:test4@cozy.io
+item3.X-ABLABEL:_$!<Other>!$_
+item4.EMAIL;TYPE=INTERNET:test5@cozy.io
+item4.X-ABLABEL:Customemail
+EMAIL;TYPE=INTERNET;TYPE=HOME:gelnior@free.fr
+item5.ADR;TYPE=HOME;TYPE=PREF:;;52\nRue Bonsergent;Paris;Ile De
+  France;75010;France
+item5.X-ABADR:fr
+item6.ADR;TYPE=WORK:;;53\nRue Bonsergent;Paris;Ile De France;75010;France
+item6.X-ABADR:fr
+item7.ADR;TYPE=OTHER:;;54\nRue Bonsergent;Paris;Ile De France;75010;France
+item7.X-ABADR:fr
+item8.ADR;TYPE=HOME:;;55\nRue Bonsergent;75010;Ile De France;Paris;France
+item8.X-ABLABEL:Customaddress
+item8.X-ABADR:fr
+URL;TYPE=PREF:http://homepage.fr
+URL;TYPE=HOME:http://home.fr
+URL;TYPE=WORK:http://work.fr
+item9.URL:http://other.fr
+item9.X-ABLABEL:_$!<Other>!$_
+item10.URL:http://custom.fr
+item10.X-ABLABEL:Custom
+item11.IMPP;X-SERVICE-TYPE=Skype;TYPE=PREF:skype:skype
+item11.X-ABLABEL:Skype
+item12.IMPP;X-SERVICE-TYPE=MSN:msnim:msn
+item12.X-ABLABEL:MSN
+item13.IMPP;X-SERVICE-TYPE=GoogleTalk:xmpp:gtalk
+item13.X-ABLABEL:GoogleTalk
+item14.IMPP;X-SERVICE-TYPE=Facebook:xmpp:facebook
+item14.X-ABLABEL:Facebook
+item15.IMPP;X-SERVICE-TYPE=AIM:aim:aim
+item15.X-ABLABEL:AIM
+item16.IMPP;X-SERVICE-TYPE=Yahoo:ymsgr:yahoo
+item16.X-ABLABEL:Yahoo
+item17.IMPP;X-SERVICE-TYPE=ICQ:aim:icq
+item17.X-ABLABEL:ICQ
+item18.IMPP;X-SERVICE-TYPE=Jabber:xmpp:jabber
+item18.X-ABLABEL:Jabber
+item19.IMPP;X-SERVICE-TYPE=QQ:x-apple:qq
+item19.X-ABLABEL:QQ
+item20.IMPP;X-SERVICE-TYPE=GaduGadu:x-apple:gad
+item20.X-ABLABEL:GaduGadu
+item21.IMPP;X-SERVICE-TYPE=Customim:x-apple:custom%20im
+item21.X-ABLABEL:Skype
+X-SOCIALPROFILE;X-USER=twitteruser;TYPE=twitter:http://twitter.com/twitteru
+ ser
+X-SOCIALPROFILE;X-USER=facebookuser;TYPE=facebook:http://www.facebook.com/f
+ acebookuser
+X-SOCIALPROFILE;X-USER=flickruser;TYPE=flickr:http://www.flickr.com/photos/
+ flickruser
+X-SOCIALPROFILE;X-USER=linkedinuser;TYPE=linkedin:http://www.linkedin.com/i
+ n/linkedinuser
+X-SOCIALPROFILE;X-USER=myspaceuser;TYPE=myspace:http://www.myspace.com/mysp
+ aceuser
+X-SOCIALPROFILE;X-USER=sinauser;TYPE=sinaweibo:http://weibo.com/n/sinauser
+X-SOCIALPROFILE;X-USER=custom
+  socialuser;TYPE=Customsocial:x-apple:custom%20socialuser
+BDAY:2015-03-03
+item22.X-ABDATE;TYPE=PREF:2013-03-12
+item22.X-ABLABEL:_$!<Anniversary>!$_
+item23.X-ABDATE:2012-03-12
+item23.X-ABLABEL:_$!<Other>!$_
+item24.X-ABDATE:2006-03-12
+item24.X-ABLABEL:Customdate
+item25.X-ABRELATEDNAMES;TYPE=PREF:Mother
+item25.X-ABLABEL:_$!<Mother>!$_
+item26.X-ABRELATEDNAMES:Father
+item26.X-ABLABEL:_$!<Father>!$_
+item27.X-ABRELATEDNAMES:Parent
+item27.X-ABLABEL:_$!<Parent>!$_
+item28.X-ABRELATEDNAMES:Brother
+item28.X-ABLABEL:_$!<Brother>!$_
+item29.X-ABRELATEDNAMES:Sister
+item29.X-ABLABEL:_$!<Sister>!$_
+item30.X-ABRELATEDNAMES:Child
+item30.X-ABLABEL:_$!<Child>!$_
+item31.X-ABRELATEDNAMES:Friend
+item31.X-ABLABEL:_$!<Friend>!$_
+item32.X-ABRELATEDNAMES:Spouse
+item32.X-ABLABEL:_$!<Spouse>!$_
+item33.X-ABRELATEDNAMES:Partner
+item33.X-ABLABEL:_$!<Partner>!$_
+item34.X-ABRELATEDNAMES:Assistant
+item34.X-ABLABEL:_$!<Assistant>!$_
+item35.X-ABRELATEDNAMES:Manager
+item35.X-ABLABEL:_$!<Manager>!$_
+item36.X-ABRELATEDNAMES:Other
+item36.X-ABLABEL:_$!<Other>!$_
+item37.X-ABRELATEDNAMES:Custom Relation
+item37.X-ABLABEL:Customrelation
+NOTE:My note
+PRODID:-//Apple Inc.//iOS 8.1.1//EN
+X-ACTIVITY-ALERT:type=call\,snd=system:Bulletin\,vib=Alert
+X-ACTIVITY-ALERT:type=text\,snd=<none>
+X-ALTBDAY;CALSCALE=chinese:007800301201
+END:VCARD

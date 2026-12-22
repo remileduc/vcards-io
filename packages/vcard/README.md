@@ -214,6 +214,9 @@ change in any release; pin an exact version if you depend on them.
 |                      | `ANDROID_EVENT_TYPES` (the `X-ANDROID-CUSTOM` rows),       |
 |                      | `LEGACY_IM`, `LegacyIm`, `handleToUri` (`X-AIM` and the    |
 |                      | like): what an export reads backwards                      |
+| Apple's tables       | `appleBuiltinLabel` (a word in the `_$!<Word>!$_` form),   |
+|                      | `SOCIAL_SERVICES`, `socialService` (the service a `type=`  |
+|                      | word of `X-SOCIALPROFILE` names)                           |
 
 There is no public unfolder and no quoted-printable encoder: unfolding is
 the parser's job (a plain RFC 6350 unfolder would disagree with it on 2.1

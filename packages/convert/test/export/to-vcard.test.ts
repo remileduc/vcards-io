@@ -63,8 +63,8 @@ describe("jscontactToVCard", () => {
 	test("makes no property of what the Card says of itself, and has nothing to say of it", () => {
 		for (const profile of EXPORT_PROFILES) {
 			const { card: vcard, issues } = vcardOf(cardOf(), { profile });
-			// The name alone, which every profile writes: android with its N.
-			const names = profile === "android" ? ["FN", "N"] : ["FN"];
+			// The name alone, which every profile writes: a phone with its N.
+			const names = profile === "rfc" ? ["FN"] : ["FN", "N"];
 			expect(vcard.properties.map((p) => p.name)).toEqual(names);
 			expect(issues).toEqual([]);
 		}

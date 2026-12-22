@@ -144,6 +144,13 @@ export class ExportContext {
 		return this.read.has(name);
 	}
 
+	/** The pointers of the properties of one name filed at a place so far, in their order. */
+	pathsOf(place: Place, name: string): string[] {
+		return (this.filed.get(place) ?? []).flatMap(({ path, property }) =>
+			property.name === name ? [path] : [],
+		);
+	}
+
 	/** Leaves the whole Card out of the file, which is said of the Card: no emitter runs after. */
 	leaveOut(why: string): void {
 		this.leftOut = true;
@@ -285,8 +292,10 @@ export class ExportContext {
 	}
 
 	/** The pointer of the Relation a kept RELATED is one more line of; undefined for any other. */
-	private secondRelated({ name, value }: VProperty): string | undefined {
+	private secondRelated({ name, params, value }: VProperty): string | undefined {
 		if (name !== "RELATED" || (value.kind !== "text" && value.kind !== "uri")) return undefined;
+		// A line that says more than its kinds is kept as it is again: nothing changes.
+		if ([...params.keys()].some((key) => key !== "TYPE" && key !== "VALUE")) return undefined;
 		if (!Object.hasOwn(this.source.relatedTo ?? {}, value.value)) return undefined;
 		return `/relatedTo/${jsonPointer.escape(value.value)}`;
 	}

@@ -253,6 +253,14 @@ export function sameValueKind(kind: VValueKind, expected: VValueKind): boolean {
 	return kind === expected || (TEXT_FAMILY.has(kind) && TEXT_FAMILY.has(expected));
 }
 
+/**
+ * Whether a word of TYPE keeps the case it was written in: a custom label of Android,
+ * `X-<label>`, and the service of Apple's X-SOCIALPROFILE, both texts a phone shows as typed.
+ */
+export function keepsTypeCase(name: string, type: string): boolean {
+	return /^x-/i.test(type) || name === "X-SOCIALPROFILE";
+}
+
 /** PHOTO, LOGO, SOUND, KEY: inline binary in some version, so a base64 payload is the media itself. */
 export function isMediaProperty(name: string): boolean {
 	const kind = PROPERTY_REGISTRY.get(name)?.kind;

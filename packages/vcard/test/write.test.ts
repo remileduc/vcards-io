@@ -510,6 +510,14 @@ describe("3.0 parameters", () => {
 		);
 	});
 
+	test("keeps the case of TYPE where the word is a text Apple shows: a social service", () => {
+		const params = { TYPE: ["Customsocial", "twitter"], "X-USER": ["u"] };
+		const profile = prop("X-SOCIALPROFILE", { kind: "uri", value: "x-apple:u" }, params);
+		expect(line(profile, { version: "3.0" })).toBe(
+			"X-SOCIALPROFILE;X-USER=u;TYPE=Customsocial;TYPE=twitter:x-apple:u",
+		);
+	});
+
 	test("only PREF=1 becomes TYPE=PREF: marking every rank would invert the ranking", () => {
 		const second = prop("TEL", text("1"), { PREF: ["2"], TYPE: ["home"] });
 		expect(line(second, { version: "3.0" })).toBe("TEL;TYPE=HOME:1");

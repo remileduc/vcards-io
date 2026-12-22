@@ -16,11 +16,13 @@ what it could not write, each issue with the JSON Pointer of the value.
 The `android` profile is written too: vCard 3.0 as the importer of
 Android reads it (`X-ANDROID-CUSTOM` rows for relations, events and
 kinded nicknames, the legacy `X-AIM` family, `TYPE=X-<label>`), so that
-a backup of a phone restores that phone. It has not been run against a
-device yet. The `apple` profile is next: so far it only writes the name
-a Card shows, its keywords, its record (`uid`, `updated` and the like)
-and `vCardProps`, and reports every other part as left out
-(`not-exported`). Not for use yet.
+a backup of a phone restores that phone; two runs on a phone confirmed
+it. The `apple` profile is written as well: vCard 3.0 in the dialect of
+Apple Contacts (`itemN.` groups with `X-ABLabel`, `X-ABADR`, `X-ABDATE`,
+`X-ABRELATEDNAMES`, `IMPP;X-SERVICE-TYPE=`, `X-SOCIALPROFILE`, the year
+1604 for a date that has none). An export of Apple comes back through
+it as the same Cards, and no Apple device has been given its file yet.
+The API is not frozen: not for use yet.
 
 Install
 -------

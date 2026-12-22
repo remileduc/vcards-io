@@ -290,7 +290,7 @@ describe("the entries of a Card", () => {
 			issues: [],
 		});
 		const { lines, issues } = written({ vCardProps }, "apple");
-		expect(lines.slice(1)).toEqual([
+		expect(besideName(lines)).toEqual([
 			"X-FOO;VALUE=date-time:2024-01-01T10:00:00Z",
 			"X-FOO;VALUE=date-time:2024-01-01T10:00:00Z",
 		]);

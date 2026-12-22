@@ -653,6 +653,18 @@ describe("Apple social profiles, countries, groups and company flag", () => {
 		});
 	});
 
+	test("a service Apple has no word for reads as it was typed, or as a name from one case", () => {
+		const serviceOf = (type: string) =>
+			params(only("3.0", `X-SOCIALPROFILE;type=${type}:x-apple:u`))["SERVICE-TYPE"];
+		expect(serviceOf("GitHub")).toEqual(["GitHub"]);
+		expect(serviceOf("Customsocial")).toEqual(["Customsocial"]);
+		// What a writer put in one case is a word, not a name someone typed.
+		expect(serviceOf("mastodon")).toEqual(["Mastodon"]);
+		expect(serviceOf("MASTODON")).toEqual(["Mastodon"]);
+		expect(serviceOf("TWITTER")).toEqual(["Twitter"]);
+		expect(serviceOf("SinaWeibo")).toEqual(["Sina Weibo"]);
+	});
+
 	test("X-ABADR becomes CC on the grouped ADR", () => {
 		const { props, issues } = upgrade(
 			"3.0",

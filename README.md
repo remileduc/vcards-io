@@ -34,11 +34,12 @@ card of a backup is which card of another (`matchCardSets`,
 `rfc` profile writes a whole Card as vCard 4.0, and a file read, written
 through it and read again gives the same Cards; the `android` profile
 writes the vCard 3.0 the importer of Android reads, and an export of
-Android comes back through it as the same Cards (to be confirmed on a
-phone); the `apple` profile still writes the record of a Card and
-reports the rest as not written yet. The specification, architecture and milestones
-are in `docs/plan.md`; device behaviour in `docs/interop.md`; decisions
-in `docs/decisions.md`.
+Android comes back through it as the same Cards (confirmed on a phone,
+`docs/interop.md`); the `apple` profile writes the vCard 3.0 of Apple
+Contacts, and an export of Apple comes back through it as the same Cards
+(no Apple device has been given its file yet). The specification,
+architecture and milestones are in `docs/plan.md`; device behaviour in
+`docs/interop.md`; decisions in `docs/decisions.md`.
 
 Specifications
 --------------

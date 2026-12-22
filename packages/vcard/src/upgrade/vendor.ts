@@ -28,6 +28,8 @@ import {
 export const ANDROID_MIME = "vnd.android.cursor.item/";
 /** A label of Apple's own list, `_$!<Mother>!$_`: the word is what a custom label would say. */
 export const APPLE_BUILTIN_LABEL = /^_\$!<(.*)>!\$_$/;
+/** A word as a label of Apple's own list: what `APPLE_BUILTIN_LABEL` reads the word of. */
+export const appleBuiltinLabel = (word: string) => `_$!<${word}>!$_`;
 /** The parameter of a NICKNAME that says the type of an Android nickname. */
 export const NICKNAME_KIND_PARAM = "X-KIND";
 /** The TYPE of the TEL an X-SKYPE-PSTNNUMBER becomes: a word of the normaliser, no label. */
@@ -82,11 +84,17 @@ export const LEGACY_IM: ReadonlyMap<string, LegacyIm> = new Map<LegacyImProperty
 	["X-NETMEETING", { service: "NetMeeting", scheme: "callto" }],
 ]);
 
-/** Apple `X-SOCIALPROFILE;type=` words whose SERVICE-TYPE spelling is not a plain capital. */
-const SOCIAL_SERVICES: ReadonlyMap<string, string> = new Map([
+/**
+ * The `X-SOCIALPROFILE;type=` words Apple writes for the services it knows, in small letters,
+ * and the SERVICE-TYPE of each. Any other service it writes as the user typed it.
+ */
+export const SOCIAL_SERVICES: ReadonlyMap<string, string> = new Map([
+	["twitter", "Twitter"],
+	["facebook", "Facebook"],
+	["flickr", "Flickr"],
 	["linkedin", "LinkedIn"],
-	["sinaweibo", "Sina Weibo"],
 	["myspace", "Myspace"],
+	["sinaweibo", "Sina Weibo"],
 ]);
 
 /** TYPE words that say where, not which service, so they are never a SERVICE-TYPE. */
@@ -551,10 +559,11 @@ const appleSocialProfile: Rule = (card, ctx) => {
 		p.value = URI_SCHEME.test(text)
 			? { kind: "uri", value: text }
 			: { kind: "text", value: text };
-		const service = (p.params.get("TYPE") ?? []).find((t) => !PLACE_TYPES.has(t.toLowerCase()));
+		const type = (p.params.get("TYPE") ?? []).find((t) => socialService(t) !== undefined);
+		const service = type === undefined ? undefined : socialService(type);
 		if (service !== undefined && !p.params.has("SERVICE-TYPE")) {
-			removeTypes(p, (t) => t === service);
-			p.params.set("SERVICE-TYPE", [serviceName(service)]);
+			removeTypes(p, (t) => t === type);
+			p.params.set("SERVICE-TYPE", [service]);
 		}
 		const user = p.params.get("X-USER");
 		if (user !== undefined) {
@@ -565,9 +574,18 @@ const appleSocialProfile: Rule = (card, ctx) => {
 	}
 };
 
-function serviceName(type: string): string {
+/**
+ * The service an `X-SOCIALPROFILE;type=` word names; undefined for a word that says where. A
+ * word in capitals and small letters is a name as it was typed; one in a single case is a
+ * word some writer put in that case, and reads as a name.
+ */
+export function socialService(type: string): string | undefined {
 	const lower = type.toLowerCase();
-	return SOCIAL_SERVICES.get(lower) ?? lower.charAt(0).toUpperCase() + lower.slice(1);
+	if (PLACE_TYPES.has(lower)) return undefined;
+	const known = SOCIAL_SERVICES.get(lower);
+	if (known !== undefined) return known;
+	const isTyped = type !== lower && type !== type.toUpperCase();
+	return isTyped ? type : lower.charAt(0).toUpperCase() + lower.slice(1);
 }
 
 /** `itemN.X-ABADR:fr` is the country code of the ADR in the group (RFC 8605 CC). */

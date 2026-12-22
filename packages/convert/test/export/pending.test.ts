@@ -6,20 +6,8 @@ import { EXPORT_PROFILES, type ExportProfile } from "../../src/index.js";
 import { vcardOf } from "../helpers/export.js";
 import { fixtureRoot } from "../helpers/fixtures.js";
 
-// What M5 has still to write. A checkpoint that writes a part takes it off these lists, and
-// the tests below fail until it does: the lists cannot say more, or less, than the code.
-
-const PHONE_MEMBERS = [
-	...["addresses", "anniversaries", "emails", "kind", "links", "media", "members"],
-	...["nicknames", "notes", "onlineServices", "organizations", "phones", "relatedTo", "titles"],
-];
-
-/** The members of a Card no emitter of the profile names yet. */
-const PENDING_MEMBERS: Record<ExportProfile, string[]> = {
-	android: [],
-	apple: PHONE_MEMBERS,
-	rfc: [],
-};
+// What each profile writes of a Card and what it never will. M5 was built checkpoint by
+// checkpoint against these lists, a part without its emitter being on them: nothing is now.
 
 /** What RFC 9555 lets any object hold of the property it came from: a Card came from none. */
 const OF_NO_PROPERTY = ["vCardName", "vCardParams"];
@@ -34,39 +22,21 @@ const PHONE_NO_PLACE = [
 const NO_PLACE: Record<ExportProfile, string[]> = {
 	// A group is left out whole: the Card of the test is of another kind, which has no place.
 	android: [...PHONE_NO_PLACE, "kind", "members"],
+	// The Card of the test is a group, which Apple has its own properties for.
 	apple: PHONE_NO_PLACE,
 	rfc: ["localizations", ...OF_NO_PROPERTY],
 };
-
-/** The members of a Name that wait for the N of a phone: all but `full`. */
-const PHONE_NAME = [
-	...["components", "defaultSeparator", "isOrdered", "phoneticScript", "phoneticSystem"],
-	...["sortAs", "vCardName", "vCardParams"],
-];
 
 /** What N has no place for, the script and the system being those of no pronunciation. */
 const NAME_NO_PLACE = [
 	...["defaultSeparator", "isOrdered", "phoneticScript", "phoneticSystem", "vCardName"],
 ];
 
-/**
- * What is left out of a Name that holds every member: for apple, what waits for its N; for
- * the two others, what N has no place for, and on a phone the sort keys.
- */
+/** What is left out of a Name that holds every member: on a phone the sort keys too. */
 const NAME_LEFT_OUT: Record<ExportProfile, string[]> = {
 	android: [...NAME_NO_PLACE, "sortAs"].sort(),
-	apple: PHONE_NAME,
+	apple: [...NAME_NO_PLACE, "sortAs"].sort(),
 	rfc: NAME_NO_PLACE,
-};
-
-/**
- * The properties that have a handler and are written back from `vCardProps`: all of them,
- * but for a profile that has still to write its own.
- */
-const WRITTEN: Record<ExportProfile, string[]> = {
-	android: [...HANDLERS.keys()].sort(),
-	apple: ["CATEGORIES", "FN", "PRODID", "REV", "UID"],
-	rfc: [...HANDLERS.keys()].sort(),
 };
 
 type Registry = { properties: Record<string, Record<string, string>> };
@@ -104,12 +74,11 @@ function leftOut(card: Card, profile: ExportProfile, under = "/"): string[] {
 		.sort();
 }
 
-describe.each(EXPORT_PROFILES)("what %s has still to write", (profile) => {
-	test("the members of a Card that have no emitter yet, and those that never will", () => {
+describe.each(EXPORT_PROFILES)("what %s writes of a Card", (profile) => {
+	test("the members of a Card it has no place for, and no other", () => {
 		const card = full(profile === "android" ? "org" : "group");
 		expect(validateCard(card).issues).toEqual([]);
-		const unwritten = [...PENDING_MEMBERS[profile], ...NO_PLACE[profile]];
-		expect(leftOut(card, profile)).toEqual(unwritten.sort());
+		expect(leftOut(card, profile)).toEqual(NO_PLACE[profile].toSorted());
 	});
 
 	test("the members of a Name that holds them all", () => {
@@ -118,7 +87,7 @@ describe.each(EXPORT_PROFILES)("what %s has still to write", (profile) => {
 		expect(leftOut(card, profile, "/name/")).toEqual(NAME_LEFT_OUT[profile]);
 	});
 
-	test("a kept property whose emitter is not written waits for it in vCardProps", () => {
+	test("every kept property that has a handler is written back from vCardProps", () => {
 		const names = [...HANDLERS.keys()].sort();
 		const vCardProps = names.map((name): JCardProp => [name.toLowerCase(), {}, "unknown", "x"]);
 		const { card, issues } = vcardOf(
@@ -128,19 +97,13 @@ describe.each(EXPORT_PROFILES)("what %s has still to write", (profile) => {
 		// The name is written twice: the lines of the Card, and those that were kept.
 		const isName = (name: string) => name === "FN" || name === "N";
 		const written = card.properties.map((p) => p.name).filter((name) => !isName(name));
-		expect(written.toSorted()).toEqual(WRITTEN[profile].filter((name) => !isName(name)));
-		const waiting = issues
-			.filter(({ code }) => code === "not-exported")
-			.map(({ path }) => names[Number(path?.split("/").at(-1))] ?? "");
-		expect([...written, ...waiting].filter((name) => !isName(name)).sort()).toEqual(
-			names.filter((name) => !isName(name)),
-		);
+		expect(written.toSorted()).toEqual(names.filter((name) => !isName(name)));
 		// A kept RELATED is written to a phone that reads none, which is a warning.
 		const louder = issues.filter(({ severity }) => severity !== "info");
 		expect(louder.map(({ code, path }) => ({ code, path }))).toEqual(
-			profile === "android"
-				? [{ code: "export-altered", path: `/vCardProps/${names.indexOf("RELATED")}` }]
-				: [],
+			profile === "rfc"
+				? []
+				: [{ code: "export-altered", path: `/vCardProps/${names.indexOf("RELATED")}` }],
 		);
 	});
 });

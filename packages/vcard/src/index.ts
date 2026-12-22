@@ -76,11 +76,14 @@ export {
 	ANDROID_MIME,
 	ANDROID_NICKNAME_KINDS,
 	APPLE_BUILTIN_LABEL,
+	appleBuiltinLabel,
 	handleToUri,
 	LEGACY_IM,
 	type LegacyIm,
 	NICKNAME_KIND_PARAM,
 	SKYPE_NUMBER_TYPE,
+	SOCIAL_SERVICES,
+	socialService,
 } from "./upgrade/vendor.js";
 export { assertDateAndOrTimeInRange } from "./values/date.js";
 export {

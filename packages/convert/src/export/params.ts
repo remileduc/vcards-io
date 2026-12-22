@@ -67,6 +67,13 @@ export class ParamWriter {
 		this.kept.delete(name);
 	}
 
+	/** Leaves out every parameter the object kept but those named; false when it drops none. */
+	keepOnly(names: ReadonlySet<string>): boolean {
+		const dropped = [...this.kept.keys()].filter((name) => !names.has(name));
+		for (const name of dropped) this.kept.delete(name);
+		return dropped.length > 0;
+	}
+
 	/** Every word of TYPE so far: those of the emitter, then those the object kept. */
 	get types(): readonly string[] {
 		return [...(this.own.get(TYPE) ?? []), ...(this.kept.get(TYPE) ?? [])];

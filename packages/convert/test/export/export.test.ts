@@ -37,15 +37,13 @@ describe("exportVCards", () => {
 
 	test("writes the 3.0 of a phone", () => {
 		for (const profile of ["android", "apple"] as const) {
-			// The N of a phone is written by android so far: apple follows with its emitters.
-			const name = profile === "android" ? ["N:;;;;"] : [];
 			const { text, issues } = exportVCards([JANE, NOBODY], { profile });
 			expect(text).toBe(
 				[
 					"BEGIN:VCARD",
 					"VERSION:3.0",
 					"FN:Jane Doe",
-					...name,
+					"N:;;;;",
 					"CATEGORIES:friends,book club",
 					"UID:urn:uuid:4fbe8971-0bc3-424c-9c26-36c3e1eff6b1",
 					"REV:2026-12-16T08:09:10Z",
@@ -54,7 +52,7 @@ describe("exportVCards", () => {
 					"BEGIN:VCARD",
 					"VERSION:3.0",
 					"FN:",
-					...name,
+					"N:;;;;",
 					"UID:second",
 					"END:VCARD",
 					"",

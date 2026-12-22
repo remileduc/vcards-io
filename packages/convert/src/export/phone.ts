@@ -1,11 +1,141 @@
 // What the two phone profiles write the same way (docs/plan.md, the table of the profiles):
-// the organizations with their titles, the notes and the photos. The name is in `names.ts`.
+// the organizations with their titles, the notes and the photos, and the parts of an entry
+// both phones hold alike. The name is in `names.ts`.
 
-import { jsonPointer, type Title } from "@vcards-io/jscontact";
-import { excerpt, parseDataUri } from "@vcards-io/vcard";
+import {
+	type Address,
+	type Anniversary,
+	jsonPointer,
+	type PartialDate,
+	type Relation,
+	type Timestamp,
+	type Title,
+	VENDOR_LABEL,
+} from "@vcards-io/jscontact";
+import { excerpt, parseDataUri, parseTelUri, type VValue } from "@vcards-io/vcard";
+import { ADDRESS, hasDetails, SHORT, withLegacy } from "./addresses.js";
+import { dateValue, partialDate } from "./anniversaries.js";
 import type { Emitter } from "./context.js";
-import { entries, organizationValue, text, uri } from "./entries.js";
+import { entries, organizationValue, TYPE_OF_FEATURE, text, uri } from "./entries.js";
+import { placeComponents, structured, sweepPhonetics } from "./phonetics.js";
 import { Source } from "./source.js";
+import { isUri, utcTimestamp } from "./values.js";
+
+/**
+ * The word of TYPE a feature of a phone is written as: `MAIN` for a main number, the word
+ * Apple writes, which Android shows as a label where it has no such type.
+ */
+export function wordOfFeature(feature: string): string | undefined {
+	return feature === "main-number" ? "main" : TYPE_OF_FEATURE.get(feature);
+}
+
+/**
+ * The number a `tel:` URI names, which a phone is given in its place: said of the entry,
+ * another number being another phone to the diff. Undefined for a number that is no such URI.
+ */
+export function numberOfUri(
+	number: string,
+	source: Source<{ number: string }>,
+	phone: string,
+): string | undefined {
+	const parsed = isUri(number) ? parseTelUri(number) : null;
+	if (parsed === null) return undefined;
+	const message = `The number is written as ${excerpt(parsed.number)}: ${phone} reads no tel: URI, and no extension`;
+	source.ctx.report("warning", "export-altered", message, source.path);
+	return parsed.number;
+}
+
+/** The street of RFC 6350: it holds an address said in full. */
+const STREET = 2;
+
+/**
+ * ADR in the seven components of 3.0, the details of RFC 9554 joined. A phone makes the address
+ * in full itself: it is written, as the street, only for an Address of no component. Undefined,
+ * and said, for an Address that says where by no text.
+ */
+export function phoneAddress(source: Source<Address>, phone: string): VValue | undefined {
+	const { ctx, object } = source;
+	const hasText =
+		(object.full ?? "") !== "" || object.components?.some(({ value }) => value !== "");
+	if (hasText !== true) {
+		ctx.noPlace("An address of no component and no text in full", source.path);
+		return undefined;
+	}
+	const isLong = hasDetails(object);
+	const placed = placeComponents(source, isLong ? ADDRESS : SHORT);
+	sweepPhonetics(source);
+	const values = (isLong ? withLegacy(placed.values, object) : placed.values).slice(
+		0,
+		SHORT.count,
+	);
+	if (isLong) {
+		// Other components are another address to the diff: said of the entry.
+		const message =
+			"The components RFC 9554 added are written as one street and one extended address, and read back so";
+		ctx.report("warning", "export-altered", message, source.path);
+	}
+	if (values.some((items) => items.length > 0)) return structured(values);
+	const full = source.text("full");
+	if (full === undefined) {
+		ctx.noPlace("An address whose components are of no kind an ADR has", source.path);
+		return undefined;
+	}
+	const message = `The address in full is written as its street: ${phone} has no other place for it`;
+	ctx.report("warning", "export-altered", message, source.path);
+	return structured(values.map((items, index) => (index === STREET ? [full] : items)));
+}
+
+/**
+ * The date a phone holds: a day. Of a point in time it is the day in UTC, the one the import
+ * made it from, and the time has no place. `line` is the entry when its line can say a calendar.
+ */
+export function dayOf(source: Source<Anniversary>, line?: Source<Anniversary>): VValue | undefined {
+	const held = new Source(source.take("date"), source.at("date"), source.ctx);
+	if (held.object["@type"] !== "Timestamp") {
+		const value = partialDate(held as Source<PartialDate>, line);
+		held.end();
+		return value;
+	}
+	const utc = (held as Source<Timestamp>).take("utc");
+	const value = utcTimestamp(utc, "a date", held.at("utc"), source.ctx);
+	if (value === undefined) return undefined;
+	// Another date is another anniversary to the diff: said of the entry.
+	const message = "A point in time is written as its day in UTC: a phone holds a date";
+	source.ctx.report("warning", "export-altered", message, source.path);
+	held.end();
+	return dateValue({ year: value.year, month: value.month, day: value.day });
+}
+
+/**
+ * The kinds of a relation as a phone holds them: a line per kind `typeOf` has a type for, and
+ * one custom line, which the phone shows by a label, for the others. Returns the types, and
+ * the kinds the custom line stands for; says what becomes of a kind that has no type.
+ * `isCustomRead` when the import reads a custom line with the typed ones of its relation.
+ */
+export function relationKinds<Type>(
+	source: Source<Relation>,
+	typeOf: (kind: string) => Type | undefined,
+	phone: string,
+	isCustomRead = false,
+): { types: Type[]; custom: string[] } {
+	const kinds = Object.keys(source.take("relation") ?? {});
+	const types = kinds.flatMap((kind) => typeOf(kind) ?? []);
+	const untyped = kinds.filter((kind) => typeOf(kind) === undefined);
+	const hasLabel = (source.object[VENDOR_LABEL] ?? "") !== "";
+	const isCustom = isCustomRead || types.length === 0;
+	for (const kind of untyped) {
+		const path = `${source.at("relation")}/${jsonPointer.escape(kind)}`;
+		if (!isCustom) {
+			// A second line that has a label is kept apart by the import: one line a kind.
+			source.ctx.noPlace(`The kind ${excerpt(kind)}`, path);
+			continue;
+		}
+		const message = `${phone} has no relation of kind ${excerpt(kind)}: it is written as a custom one, and reads back as its label`;
+		// Without a label of its own the entry gains one: said of the entry.
+		source.ctx.report("warning", "export-altered", message, hasLabel ? path : source.path);
+	}
+	return { types, custom: isCustom ? untyped : [] };
+}
 
 const TITLE = "title";
 
@@ -97,27 +227,38 @@ const PHOTO = "photo";
 
 /**
  * PHOTO as inline base64, the writer decoding its `data:` URI: a phone fetches no picture, and
- * AOSP would show a logo as one more photo of the contact.
+ * AOSP would show a logo as one more photo of the contact. With `only`, the line says its
+ * format and, of what the photo kept, those parameters alone: iOS hides a card for a parameter
+ * of a PHOTO it does not know (docs/interop.md).
  */
-export const phoneMedia = entries("media", (source) => {
-	const { kind, uri: address, mediaType } = source.object;
-	if (kind !== PHOTO) {
-		source.ctx.noPlace(`An entry of kind ${excerpt(kind)}`, source.path);
-		return;
-	}
-	const parsed = parseDataUri(address);
-	if (parsed === null) {
-		source.ctx.noPlace(
-			"A photo that is no data: URI, which a phone does not fetch,",
-			source.path,
-		);
-		return;
-	}
-	source.take("kind");
-	source.take("uri");
-	// The type of the data is in the URI; said beside it, the same type says nothing more.
-	if (parsed.mediaType === undefined) source.params.set("MEDIATYPE", source.text("mediaType"));
-	else if (mediaType === parsed.mediaType) source.take("mediaType");
-	source.mostPreferred();
-	source.file("PHOTO", "PHOTO", uri(address));
-});
+export function phoneMedia(only?: ReadonlySet<string>): Emitter {
+	return entries("media", (source) => {
+		const { kind, uri: address, mediaType } = source.object;
+		if (kind !== PHOTO) {
+			source.ctx.noPlace(`An entry of kind ${excerpt(kind)}`, source.path);
+			return;
+		}
+		const parsed = parseDataUri(address);
+		if (parsed === null) {
+			source.ctx.noPlace(
+				"A photo that is no data: URI, which a phone does not fetch,",
+				source.path,
+			);
+			return;
+		}
+		source.take("kind");
+		source.take("uri");
+		// The type of the data is in the URI; said beside it, the same type says nothing more.
+		if (parsed.mediaType === undefined) {
+			source.params.set("MEDIATYPE", source.text("mediaType"));
+		} else if (mediaType === parsed.mediaType) {
+			source.take("mediaType");
+		}
+		if (only === undefined) source.mostPreferred();
+		else if (source.params.keepOnly(only)) {
+			const what = "A parameter of a PHOTO that the phone does not write";
+			source.ctx.noPlace(what, source.at("vCardParams"));
+		}
+		source.file("PHOTO", "PHOTO", uri(address));
+	});
+}

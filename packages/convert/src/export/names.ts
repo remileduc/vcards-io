@@ -109,21 +109,6 @@ export function phoneName(derive: (card: Card) => string | undefined): Emitter {
 	};
 }
 
-/** FN alone, for a phone until its N is written: what a Name holds besides `full` is said. */
-export function fullName(derive: (card: Card) => string | undefined): Emitter {
-	return {
-		members: ["name"],
-		emit(card, ctx) {
-			for (const member of Object.keys(card.name ?? {})) {
-				if (member === "full" || member === "@type") continue;
-				const path = `/name/${jsonPointer.escape(member)}`;
-				ctx.noPlace(`${excerpt(member)} of the name`, path);
-			}
-			writeFullName(card, ctx, derive, false);
-		},
-	};
-}
-
 const NAME: Layout = {
 	count: NAME_KINDS.length,
 	indexOf: new Map(NAME_KINDS.map((kind, index) => [kind, index])),

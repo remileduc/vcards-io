@@ -28,7 +28,7 @@ const PROPERTIES: ReadonlyMap<string, { name: string; place?: string }> = new Ma
 const GREGORIAN = "gregorian";
 
 /** The year Apple writes for a date that has none: the import reads it as no year. */
-const PLACEHOLDER_YEAR = 1604;
+export const PLACEHOLDER_YEAR = 1604;
 
 /** A date as the model holds it, with the text the writer would make of it. */
 export function dateValue(value: DateAndOrTime): VValue | undefined {

@@ -23,6 +23,7 @@ const FOR_SIBLINGS = names(`
 	assertDateAndOrTimeInRange
 	CUSTOM_RELATION_TYPE NICKNAME_KIND_PARAM SKYPE_NUMBER_TYPE
 	ANDROID_MIME ANDROID_NICKNAME_KINDS ANDROID_EVENT_TYPES LEGACY_IM handleToUri
+	appleBuiltinLabel SOCIAL_SERVICES socialService
 `);
 
 test("the package exports the pinned names, and nothing else", () => {
