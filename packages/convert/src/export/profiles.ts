@@ -148,3 +148,13 @@ export const PROFILES: Readonly<Record<ExportProfile, Profile>> = {
 		],
 	},
 };
+
+/**
+ * The version the file of each profile is written in: what a caller of `jscontactToVCard`
+ * gives `serializeVCards`, the vCard it gets being of 4.0 semantics whatever the profile.
+ */
+export const PROFILE_VERSIONS: Readonly<Record<ExportProfile, Profile["version"]>> = {
+	android: PROFILES.android.version,
+	apple: PROFILES.apple.version,
+	rfc: PROFILES.rfc.version,
+};

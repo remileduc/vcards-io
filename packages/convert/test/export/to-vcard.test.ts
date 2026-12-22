@@ -1,10 +1,12 @@
 import type { Card } from "@vcards-io/jscontact";
+import { serializeVCards } from "@vcards-io/vcard";
 import { describe, expect, test } from "vitest";
 import {
 	EXPORT_PROFILES,
 	type ExportOptions,
 	exportVCards,
 	jscontactToVCard,
+	PROFILE_VERSIONS,
 } from "../../src/index.js";
 import { cardOf, vcardOf } from "../helpers/export.js";
 
@@ -32,6 +34,16 @@ describe("jscontactToVCard", () => {
 				params: new Map(),
 				value: { kind: "uri", value: "urn:uuid:1" },
 			});
+		}
+	});
+
+	test("its card written in the version of the profile is the file of exportVCards", () => {
+		expect(PROFILE_VERSIONS).toEqual({ android: "3.0", apple: "3.0", rfc: "4.0" });
+		const card = cardOf({ uid: "urn:uuid:1", updated: "1995-10-31T22:27:10Z" });
+		for (const profile of EXPORT_PROFILES) {
+			const { card: vcard } = vcardOf(card, { profile });
+			const { text } = serializeVCards([vcard], { version: PROFILE_VERSIONS[profile] });
+			expect(text).toBe(exportVCards([card], { profile }).text);
 		}
 	});
 

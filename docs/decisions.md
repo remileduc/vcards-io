@@ -4424,3 +4424,317 @@ Left as they are, each said or harmless, for the fuzz of checkpoint 5:
   changes the export alone; 143 more runs and some two million cases
   of the property did not fail again. Not explained, and older than
   this change or not: the seed was not kept.
+
+2026-12-22 M5 checkpoint 5: the freeze
+--------------------------------------
+
+The last checkpoint of M5: the fuzz of the export, its cost, the rules
+no test held, the API. Nothing added to `package.json`. One name more
+is exported (`PROFILE_VERSIONS`), the export says three things more
+and a fourth in more places (below), and nothing a phone is written
+changed: the snapshots of the
+exported files are as they were. Plan.md says what is built (Package 3,
+its tests, M5 item 5).
+
+**Two kinds of Cards go through the fuzz.** Those an import makes of the
+files of its own fuzz, as before, and Cards written by hand: a generator
+(`test/helpers/cards.ts`) walks the registry fixture of RFC 9553, so
+every type and every member is made, with the vendor members, the words
+of each list, values a reader would take and values it would not (a
+month 13, a lone surrogate, a label in Apple's form, a `data:` URI of
+bad base64), and entries of `vCardProps` of any name, type and shape,
+which is what checkpoint 1 handed on. What a member must hold comes
+from the table the tests of `jscontact` already keep (`MANDATORY`),
+read across the packages and not copied: the one import of the
+repository that reaches into the tests of another package. A Card of
+every member was 10 kB and slow to write a hundred times: an object
+takes eight of its optional members at most, a Card twelve.
+
+**Three properties, each through the three profiles.**
+
+- Sound, without a seed: no throw, the Cards left as they were, the
+  same file and the same issues from a copy of the Cards, every issue
+  with its Card and a pointer to a value the Card has, no message over
+  500 characters, and a file the reader takes without an error, a
+  vCard a Card. The one pointer to nothing is the `name.full` a phone
+  profile derives, which the test names; "a label a relation gains",
+  handed on by checkpoint 3, did not show.
+- Nothing is left out in silence, without a seed. The mirror of the
+  property of the import, which takes each property out of a card:
+  here each part of a Card is taken out (a member, or an entry of a
+  member that is a map or a list), and the file or what is said must
+  be another, unless the export said something at the pointer of the
+  part or above it. What is said under a part counts for a member and
+  not for an entry: an entry that has a word about its label and no
+  line of its own would otherwise pass. It holds the entries and not
+  each member of an entry, which `export/members.test.ts` holds type
+  by type.
+- The round trips, below.
+
+On 40 000 Cards written by hand and 20 000 files of the import fuzz
+through each profile, the two properties found nothing once the review
+below was through: 360 000 cases in all.
+Before it they found the photo and the company named further down, and
+one shape left: a Name that holds nothing but a `CHARSET` or an
+`ENCODING` in its `vCardParams` ("Left as they are").
+
+**The round trips keep a fixed seed.** The plan was to take it off at
+the freeze. Run without one, the `rfc` round trip found a new shape in
+four runs of 150 000 files out of five, each a file no phone writes
+and most of them of the class checkpoint 2 left ("a kept entry or a
+kept parameter the import would read"):
+
+- An Address made of a `TZ` line that kept the word `X-OTHER`: the ADR
+  it is written as gives the word to the normaliser, which reads
+  Android's type Other on an ADR alone. Fixed: said (`export-altered`,
+  an `info`, at `vCardParams/type`), by `Source` for any ADR, since a
+  hand can write the word on any address.
+- A pronunciation the import kept as its line (a second ADR of an
+  ALTID whose base had no component it says): written after the
+  Card's own ADR, which is then in other components, it finds them.
+- An Address made of a `GEO` that kept the ALTID of its line, beside a
+  kept ADR of that ALTID: one set now (left by checkpoint 2).
+- Two kept `X-ABLabel` of one group, a kept second RELATED and a label
+  read off a word of `TYPE`, all in that group.
+
+At 2000 files a run, one file in 150 000 is a run of the suite in
+seventy-five that fails for a file nobody has, and `main` deploys only
+when the suite passes. So the seed stays, on the three round trips
+alone, and the shapes above are the measure of what an unseeded run
+finds: the last three are left.
+
+**A phone gives back the cards of the fuzz, less what the import
+keeps.** Checkpoint 4 handed on the fuzz through the two phones, "to
+hold the number at none, or say what it leaves". Measured first: 700
+of 40 000 cards through `android` and 742 through `apple` had a change
+nothing said, in some thirty shapes of six causes.
+
+- A word `x-...` of `TYPE` kept on a line the profile writes no label
+  for (a URL or a BDAY through `android`, a nickname through `apple`):
+  the import reads the first such word as the label, so the word came
+  back as one. Nearly half of the cases, and what checkpoint 4 left
+  about a nickname and a birthday. Fixed: `Source` says it for every
+  entry of a map the import reads a label in (`LABEL_KEYS`, the table
+  of the import, which the export now reads), whether or not the
+  emitter takes the label. A first version went by the label the
+  object holds, which the cold review found said of an Organization a
+  hand gave a label, and not said of a link that has none.
+- A word of `TYPE` an entry kept that says its label again
+  (`TYPE=x-boat` beside the label "Boat"): `android` writes the label
+  as that word, the writer writes a word once, and the kept one did
+  not come back. Said now (`export-altered`, an `info`, at
+  `vCardParams/type`), where a test had it written "once, as the
+  label" with nothing said.
+- The media type of a photo that its `data:` URI says too: the line
+  of a phone says the type once, and the member did not come back.
+  Said now (`export-altered`, an `info`, at `mediaType`), where
+  checkpoint 3 had it "say nothing more".
+- The helper of the round trips gave an added entry the first removed
+  one that fits, and an entry said to go fits any. And `diffCards`
+  pairs by what an entry says: where two say the same (two births of
+  one day, a sound and a photo of one URI) and a phone writes one of
+  them apart or not at all, its pairs cross, and what is said of one
+  entry is found on the other. Fixed in the helper, which now pairs
+  the entries of a map itself where the diff leaves a change: any
+  pairing in which every difference is said, by what the diff tells
+  of each pair, an entry said to go aside. Stricter than it was on one
+  side: an added member no longer stands for a removed one beside it,
+  which is how a script a phone file adds had passed, and how the
+  shapes of the paragraph above had.
+- What the file of a phone says of a pronunciation and the Card does
+  not: the script, which the import reads off the letters where the
+  Card states a system alone, and the three lines kept in
+  `vCardProps` where the letters say no one script (said, of the
+  components). By the spec of the phonetic names, and named in the
+  helper for the two phones; an issue at a script the Card has not
+  would be a word in the dialog for every such name.
+- A property kept in `vCardProps` that the import reads otherwise in
+  the 3.0 file of a phone: the rest, below.
+
+**What a Card kept is no emitter's.** It is written back as it came, a
+kept `ADR` or `EMAIL` for the phone to read, a kept `X-FOO` for nobody.
+The class the phone fuzz leaves is what this import makes of such a
+line in the file it wrote, each in a file no phone writes:
+
+- A kept `X-ABLabel` that was no label for the parameter it has (a
+  `SORT-AS`, an `INDEX`) or for the second label of its group: 3.0 has
+  not the parameter, or the other label is one of an ALTID set and
+  left out, and the line written is then the label of its group. Said
+  of the kept line (`param-not-in-30`, `not-exported`), not of the
+  entry that gains a label. An iPhone would read the label either way.
+  The same kept label, left out, no longer bars a word of `TYPE` of
+  its group from being read as one.
+- A kept `BIRTHPLACE` beside a birth whose place a phone has no place
+  for: read back as that place.
+- A kept empty `UID:`, typed as a URI by a 4.0 file: a text in 3.0.
+- A kept `KIND` beside a Card of kind `group` or `org` through `apple`
+  (checkpoint 4): the import reads it before Apple's own property.
+- A kept second `CREATED` and the like in a group: read back as the
+  Card's own, it leaves its group, which then ties one line less.
+
+Closing them takes the export reading its own file again, or a rule
+per kept name for files no phone writes. So the phone fuzz runs on the
+cards of the import fuzz less the lines the import keeps (a line is
+one when `vCardProps` holds an entry less without it), and the round
+trip of a kept property is the one through `rfc`. A first version kept
+only the cards that kept nothing, which the cold review measured at
+one content line a card: too small to hold an emitter to anything.
+Without a seed, on 100 000 cards through each phone: none through
+`android`, one through `apple` (a member of a group whose key ends on
+a space, which the reader trims). The two other properties run on
+whole Cards, kept properties and all, through the phones too.
+
+**The API, frozen.** The two questions checkpoint 1 handed on:
+
+- A caller of `jscontactToVCard` is told the version: `PROFILE_VERSIONS`
+  gives the one of each profile. Without it the function could not be
+  used alone: its vCard is of 4.0 semantics whatever the profile, and
+  written as 4.0 the card of `android` is a file AOSP refuses. A
+  constant and not a member of the result: it is a fact of the
+  profile, which a dialog can show before any Card is converted.
+- `exportVCards` takes no option of the writer. Nothing needs `foldAt`
+  or a blank line between cards today (the app writes the file a phone
+  reads), a caller that does has `jscontactToVCard` and
+  `serializeVCards`, and an optional member added later breaks nobody.
+
+`exports.test.ts` pins eight names. The README of the package says what
+each profile writes and puts the export half in the stable contract,
+with the rule the import half has: the lines of a file follow the
+phones and may change in a minor release.
+
+**Cost.** A Card of 10 000 entries of each of fourteen shapes is
+written under two seconds through each profile, a test now and no
+longer a measure by hand: 21 to 295 ms a shape on the day, the machine
+busy. The shapes are those a scan per entry would make quadratic on
+this side: the groups and their labels, the ALTID sets, the titles of
+an organization, the kept properties.
+The cold review took the memo out of `hasKeptLabel` and of `canLabel`
+(36 and 88 seconds for 10 000 phones) and no shape noticed: two were
+added for them. The bound catches a scan that costs: a `Set` made a
+list (`takeLabel`) stays under it at this size. The Card of long
+names (a group, an ALTID, a word of `TYPE`, the name of a kept
+property, each past the 16 383 characters V8 hashes) went over its
+five seconds under coverage on a busy machine, the four kinds being
+in one Card of 160 MB: one kind a test now, 3000 names each.
+
+**Found by the cold review** (one agent, on the diff against the spec,
+each finding with its probe). Fixed, besides what is said above:
+
+- The property of the silence failed two runs in forty through
+  `apple`: a name that is the organization (`FN:ACME`, `ORG:ACME`,
+  what Apple writes for a company) gives the same file without it. A
+  part is in silence when the file and what is said are both the
+  same without it.
+- The soundness compared the Cards before and after as objects, which
+  the order of the entries of a map escapes, and it is the order of
+  the lines: compared as text.
+- The generator was held to the names of the members, not to each
+  member of each type, and four Cards in ten were thrown away for a
+  version made of any text. A relation of no kind was passed over by
+  the silence as an entry that holds nothing: its key says it.
+
+**The run of the import fuzz that failed once** on the day of
+checkpoint 4, and was not explained, is: a mutation agent met it again
+and kept its seed. `TZ:Europe/Paris` beside an `ADR` whose `TZ`
+parameter says the same zone: the Address has its zone once, the card
+is the same without the line, and the property "loses no property in
+silence" counted the line as lost. Its leave for a zone said twice
+knew a second line, not a parameter of an ADR. A hole in the test, not
+a loss: closed there. The vocabulary of that fuzz also has one value
+more, a number a phone would dial, so that a phone profile has a
+number to give back unchanged.
+
+**Each rule taken out** (three agents, each on a copy of the tree, a
+third of `src/export/` each; every mutant an exact replacement that
+compiles, run against the whole package). 1875 mutants: 1629 failed a
+test of the suite as it stood, 246 did not. Of those, 59 change
+nothing (a place next to its neighbour, a name the writer writes in
+capitals anyway), 47 change the output for a Card no import makes (an
+empty text, a lone surrogate, a `/` in a key) and 140 were rules no
+test held. 103 of them have a test now, 77 tests more and a few
+assertions in old ones: the words AOSP knows for an email and an
+address, which the labels of the tests hashed past ("Boat" is read
+first, "Club" last, and each assertion passed for the place of its
+label); the columns of a row of a nickname, of a date and of a
+relation; the order of the lines where two emitters share a place;
+the tables of `jcard.ts` (the properties a Card holds one value of,
+those that go last); the rules of a kept RELATED and of an ALTID set;
+the caps at the length of a key. Not held, by decision:
+
+- 35 pairs of emitters of a profile swapped, where the file is the
+  same and the issues come in another order: the order of the issues
+  of one Card is no contract.
+- The place of a title of no organization among the later titles of
+  one: no spec states it.
+- A message about a group over 255 characters that is probably not
+  true (below): no test pins it.
+
+The pass found no rule of a phone that was wrong. What it found
+besides is under "Left as they are", and two flaky tests, above.
+
+**Left as they are**, each a Card written by hand unless said:
+
+- A `vCardParams` entry the writer owns (`value`, `charset`,
+  `encoding`) or that holds no value is not written and not said: the
+  one thing the silence leaves, a member of an entry. The import keeps
+  none of them (checked on the three versions).
+- A `vCardParams` key in capitals (`TYPE`): an issue about it names
+  `vCardParams/type`, which that Card has not.
+- A photo whose `data:` URI says no type (checkpoint 3) reads back as
+  another URI through a phone, the line saying the type.
+- The fixtures of Apple are of iOS 8 (checkpoint 4): a group, a
+  company, a cropped photo and a date of no year but the birthday are
+  held rule by rule in `export/apple.test.ts`, and by no sample.
+- The helper of the round trips still takes an issue at the pointer
+  of an entry for leave to change anything in it, and nothing checks
+  that a thing said is so: the cold review found one that was not by
+  reading the code (the Organization above), no test did.
+- A surname over 255 characters that is also the secondary surname
+  reads back once through `rfc`, unsaid: `saysAgain` compares no text
+  over the length of a key, and the import compares any (found by the
+  mutation pass).
+- A nickname whose name holds a control character is written in its
+  row as it is, unsaid (seen in a probe of the mutation pass, not
+  looked into).
+- Of two births that both have a place, `rfc` gives the one
+  BIRTHPLACE to the first, also when that place cannot be written and
+  the second could.
+- Three things about a text over the length of a key, each a hostile
+  file: two Nicknames of one line that kept an ALTID of 256 characters
+  are written with it, and the second reads back in `vCardProps`,
+  unsaid; a word of `TYPE` in a group of 300 characters that has a
+  kept label is said to read back as a label, which is probably not
+  so; and the surname above.
+- A kept `MEMBER` of an ALTID set in a Card that is no group is said
+  to read back as a value of the Card, and reads back as it was: a
+  thing said that is not so.
+- Open with the user since checkpoints 3 and 4, and not touched: two
+  relations to one name, one of them custom; a title of several
+  organizations.
+
+2026-12-23 What the freeze of M5 put to the user
+------------------------------------------------
+
+Answered the day after checkpoint 5, nothing in the code changing:
+
+- `PROFILE_VERSIONS` is kept, and `ExportOptions` takes no option of
+  the writer for now.
+- What only a hostile file or a Card written by hand reaches ("Left
+  as they are" of the freeze: a text over 255 characters, a control
+  character in the row of a nickname, a kept `MEMBER` in a Card that
+  is no group, a `vCardParams` entry the writer owns or that holds no
+  value) is ignored: there is little chance it happens unwillingly.
+- The two points open since checkpoints 3 and 4 are left for now, and
+  stay open: two relations to one name, one of them custom, and a
+  title where a contact has several organizations.
+
+A review of the staged freeze the same day found one more of that
+kind, left as it is for the same reason. Through `apple`, an entry
+whose emitter takes no label (a nickname, the first birth) that kept a
+word `x-...` of `TYPE` in a group another entry labels is said to read
+back with the word as its label, and its own label to have no place:
+the X-ABLabel of the group gives the label back and the word stays a
+word. Nothing changes in the Card, two `info` say what is not so. No
+tool writes such a file (Apple gives each property its group and
+writes no `x-` word, Android writes no group), and saying it right
+means deciding at `close()`, once the labels are filed.

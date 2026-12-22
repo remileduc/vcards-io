@@ -253,6 +253,8 @@ export function phoneMedia(only?: ReadonlySet<string>): Emitter {
 			source.params.set("MEDIATYPE", source.text("mediaType"));
 		} else if (mediaType === parsed.mediaType) {
 			source.take("mediaType");
+			const message = "The media type is the one of the data: it reads back in the URI alone";
+			source.ctx.report("info", "export-altered", message, source.at("mediaType"));
 		}
 		if (only === undefined) source.mostPreferred();
 		else if (source.params.keepOnly(only)) {

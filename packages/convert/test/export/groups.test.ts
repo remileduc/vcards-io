@@ -1,7 +1,7 @@
 import type { Card } from "@vcards-io/jscontact";
 import { describe, expect, test } from "vitest";
 import { exportVCards, importVCards } from "../../src/index.js";
-import { cardOf, expectRoundTrip, said, written } from "../helpers/export.js";
+import { besideName, cardOf, expectRoundTrip, said, written } from "../helpers/export.js";
 import { vcard } from "../helpers/fixtures.js";
 
 function rfc(members: Partial<Card>) {
@@ -47,6 +47,14 @@ describe("labels", () => {
 		});
 	});
 
+	test("a label of 100 000 characters is the longest the import reads: it is written", () => {
+		const label = "x".repeat(100_000);
+		expect(rfc({ phones: { p1: { number: "1", label } } })).toEqual({
+			lines: ["item1.TEL:1", `item1.X-ABLABEL:${label}`],
+			issues: [],
+		});
+	});
+
 	test("a label Apple's form holds no word of is a text like another", () => {
 		const phones = { p1: { number: "1", label: "_$!<>!$_" } };
 		expect(rfc({ phones })).toEqual({
@@ -74,6 +82,21 @@ describe("labels", () => {
 			lines: ["g.TEL:2", "g.X-ABLABEL:Boat"],
 			issues: [{ severity: "error", code: "property-not-written", path: "/phones/p1" }],
 		});
+	});
+
+	test("a line the writer writes with a warning keeps its label", () => {
+		// 3.0 has no ALTID: the parameter goes, the line and its label stay.
+		const emails = {
+			e1: { address: "a@b.example", label: "Boat", vCardParams: { altid: "1" } },
+		};
+		const { lines, issues } = written({ emails }, "apple");
+		expect(besideName(lines)).toEqual([
+			"item1.EMAIL;TYPE=INTERNET:a@b.example",
+			"item1.X-ABLABEL:Boat",
+		]);
+		expect(said(issues)).toEqual([
+			{ severity: "warning", code: "param-not-in-30", path: "/emails/e1" },
+		]);
 	});
 
 	test("the entries of one group that hold one label share its X-ABLabel", () => {
@@ -113,6 +136,26 @@ describe("labels", () => {
 		});
 	});
 
+	test("a group over the length of a key holds no label: each entry takes a group of its own", () => {
+		const group = { group: "g".repeat(256) };
+		const members: Partial<Card> = {
+			phones: { p1: { number: "1", label: "Boat", vCardParams: group } },
+			emails: { e1: { address: "a@b.example", label: "Boat", vCardParams: group } },
+		};
+		expect(rfc(members)).toEqual({
+			lines: [
+				"item1.TEL:1",
+				"item1.X-ABLABEL:Boat",
+				"item2.EMAIL:a@b.example",
+				"item2.X-ABLABEL:Boat",
+			],
+			issues: [
+				info("not-exported", "/phones/p1/vCardParams/group"),
+				info("not-exported", "/emails/e1/vCardParams/group"),
+			],
+		});
+	});
+
 	test("a word of TYPE Android would write for a label reads back as one, when the entry has none", () => {
 		const vCardParams = { type: ["msg", "x-boat"] };
 		const phones = {
@@ -123,9 +166,13 @@ describe("labels", () => {
 			lines: ["TEL;TYPE=msg,x-boat:1", "item1.TEL;TYPE=msg,x-boat:2", "item1.X-ABLABEL:L"],
 			issues: [info("export-altered", "/phones/p1")],
 		});
-		// An organization holds no label: the word stays a word.
+		// An organization holds no label: the word stays a word, whatever a hand wrote beside it.
 		const organizations = { o1: { name: "A", vCardParams } };
 		expect(rfc({ organizations }).issues).toEqual([]);
+		const labelled = { o1: { name: "A", "remileduc.github.io:label": "L", vCardParams } };
+		expect(rfc({ organizations: labelled } as Partial<Card>).issues).toEqual([
+			info("not-exported", "/organizations/o1/remileduc.github.io:label"),
+		]);
 		// Nor is it read in a group that has an X-ABLabel, though that one is read by nobody.
 		const grouped = { type: "x-boat", group: "g" };
 		const tied: Partial<Card> = {
@@ -135,6 +182,31 @@ describe("labels", () => {
 		};
 		expect(rfc(tied).issues).toEqual([]);
 		expectRoundTrip([cardOf(tied)]);
+	});
+
+	test("nor is it read on a line that holds no label: the place of a date, an X-OTHER beside a label", () => {
+		const place = { full: "Paris", vCardParams: { type: "x-boat" } };
+		const members: Partial<Card> = {
+			phones: { p1: { number: "1", label: "L", vCardParams: { type: "x-other" } } },
+			anniversaries: { a1: { kind: "birth", date: { year: 2001, month: 2, day: 3 }, place } },
+		};
+		expect(rfc(members)).toEqual({
+			lines: [
+				"item1.TEL;TYPE=x-other:1",
+				"item1.X-ABLABEL:L",
+				"BDAY:20010203",
+				"BIRTHPLACE;TYPE=x-boat:Paris",
+			],
+			issues: [],
+		});
+	});
+
+	test("a relation holds a label as an entry of a map does: its word is read as one", () => {
+		const relatedTo = { Ann: { vCardParams: { type: "x-boat" } } };
+		expect(rfc({ relatedTo })).toEqual({
+			lines: ["RELATED;VALUE=text;TYPE=x-boat:Ann"],
+			issues: [info("export-altered", "/relatedTo/Ann")],
+		});
 	});
 });
 
@@ -317,6 +389,20 @@ describe("groups", () => {
 		});
 	});
 
+	test("a title kept as it came is one more of the group, and no title to the link: nothing is said", () => {
+		const { cards } = importVCards(
+			vcard(
+				"FN:A",
+				"item1.ORG:ACME",
+				"item1.TITLE;ALTID=1;LANGUAGE=en:Boss",
+				"item1.TITLE;ALTID=1;LANGUAGE=fr:Patron",
+			),
+		);
+		expect(cards[0]?.vCardProps).toHaveLength(1);
+		expect(exportVCards(cards, { profile: "rfc" }).issues).toEqual([]);
+		expectRoundTrip(cards);
+	});
+
 	test("a title that kept a group of its own stays in it, and the import links it as a phone's", () => {
 		const members: Partial<Card> = {
 			organizations: { o1: { name: "ACME" } },
@@ -381,6 +467,33 @@ describe("groups", () => {
 		expect(importVCards(text).cards[0]?.vCardProps).toEqual(kept);
 	});
 
+	test("it is said of a relation to a card as of one to a name, and with the kinds it adds", () => {
+		const uid = "urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6";
+		const files = [
+			vcard("item1.FN:A", `RELATED:${uid}`, `item1.RELATED:${uid}`),
+			vcard("item1.FN:A", `RELATED:${uid}`, `item1.RELATED;TYPE=friend:${uid}`),
+		];
+		for (const file of files) {
+			const { cards } = importVCards(file);
+			expect(cards[0]?.vCardProps).toHaveLength(1);
+			expect(said(exportVCards(cards, { profile: "rfc" }).issues)).toEqual([
+				info("export-altered", "/vCardProps/0"),
+				info("export-altered", `/relatedTo/${uid}`),
+			]);
+			expectRoundTrip(cards);
+		}
+	});
+
+	test("nothing is said of another property that holds the name of a relation, nor of a RELATED to nobody the Card has", () => {
+		const { cards } = importVCards(
+			vcard("FN:A", "RELATED;VALUE=text:Alex", "item1.X-FOO;VALUE=text:Alex"),
+		);
+		expect(cards[0]?.vCardProps).toEqual([["x-foo", { group: "item1" }, "text", "Alex"]]);
+		expect(exportVCards(cards, { profile: "rfc" }).issues).toEqual([]);
+		const vCardProps: Card["vCardProps"] = [["related", { group: "g" }, "text", "Alex"]];
+		expect(rfc({ vCardProps })).toEqual({ lines: ["g.RELATED;VALUE=text:Alex"], issues: [] });
+	});
+
 	test("a kept line the writer leaves out ties nothing either", () => {
 		const members: Partial<Card> = {
 			phones: { p1: { number: "1", vCardParams: { group: "g" } } },
@@ -417,5 +530,17 @@ describe("ALTID", () => {
 		expect(said(exported.issues)).toEqual([
 			info("not-exported", "/nicknames/nick2/vCardParams/altid"),
 		]);
+	});
+
+	test("a set is of one property: two properties that kept one ALTID both keep it", () => {
+		const vCardParams = { altid: "1" };
+		const members: Partial<Card> = {
+			nicknames: { n1: { name: "Bob", vCardParams } },
+			emails: { e1: { address: "a@b.example", vCardParams } },
+		};
+		expect(rfc(members)).toEqual({
+			lines: ["NICKNAME;ALTID=1:Bob", "EMAIL;ALTID=1:a@b.example"],
+			issues: [],
+		});
 	});
 });

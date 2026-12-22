@@ -1,7 +1,7 @@
 import fc from "fast-check";
 
 const WORD = fc.string({ unit: "grapheme", maxLength: 12 }).filter((s) => !/[\r\n]/.test(s));
-// What a random word never is: a kind, a place, a zone, a language, a resource.
+// What a random word never is: a kind, a place, a zone, a language, a resource, a number.
 const VALUE = fc.oneof(
 	{ weight: 2, arbitrary: WORD },
 	{
@@ -14,6 +14,7 @@ const VALUE = fc.oneof(
 			"fr-CA",
 			"https://example.com/a",
 			"data:image/png;base64,AAAA",
+			"+15550100",
 		),
 	},
 );

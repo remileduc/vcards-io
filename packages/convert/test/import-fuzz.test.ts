@@ -53,14 +53,16 @@ const REACHED = [
 ];
 
 // A word, a member or a relation said twice is in its set once, a place or a zone in its
-// Address once: the second line adds nothing.
+// Address once, be it said by a second line or by a parameter of an ADR: it adds nothing.
 const SETS: ReadonlySet<string> = new Set(["CATEGORIES", "MEMBER", "RELATED", "GEO", "TZ"]);
 
 /** The properties without which the converter makes the same Card and says the same of it. */
 function silentIn(card: VCard): VProperty[] {
 	const said = JSON.stringify(vcardToJSContact(card));
+	const saysToo = (other: VProperty, p: VProperty) =>
+		other.name === p.name || (other.name === "ADR" && other.params.has(p.name));
 	const isSaidTwice = (p: VProperty) =>
-		SETS.has(p.name) && card.properties.some((other) => other !== p && other.name === p.name);
+		SETS.has(p.name) && card.properties.some((other) => other !== p && saysToo(other, p));
 	return card.properties.filter((p, index) => {
 		const without = { ...card, properties: card.properties.toSpliced(index, 1) };
 		return !isSaidTwice(p) && JSON.stringify(vcardToJSContact(without)) === said;

@@ -3,7 +3,7 @@ import { type Card, type JCardProp, validateCard } from "@vcards-io/jscontact";
 import { describe, expect, test } from "vitest";
 import { HANDLERS } from "../../src/handlers.js";
 import { EXPORT_PROFILES, type ExportProfile } from "../../src/index.js";
-import { vcardOf } from "../helpers/export.js";
+import { besideName, said, vcardOf, written } from "../helpers/export.js";
 import { fixtureRoot } from "../helpers/fixtures.js";
 
 // What each profile writes of a Card and what it never will. M5 was built checkpoint by
@@ -105,5 +105,36 @@ describe.each(EXPORT_PROFILES)("what %s writes of a Card", (profile) => {
 				? []
 				: [{ code: "export-altered", path: `/vCardProps/${names.indexOf("RELATED")}` }],
 		);
+	});
+});
+
+describe("what the order of the emitters of android holds", () => {
+	test("a group is left out before any other emitter has a word to say of it", () => {
+		const name: Card["name"] = { components: [{ kind: "given", value: "A" }] };
+		const { lines, issues } = written({ kind: "group", name }, "android");
+		expect({ lines, issues: said(issues) }).toEqual({
+			lines: [],
+			issues: [{ severity: "warning", code: "not-exported", path: "" }],
+		});
+	});
+
+	test("the photo of the Card comes before one that was kept as it came", () => {
+		const media = { m1: { kind: "photo", uri: "data:image/jpeg;base64,/9j/4AAQ" } } as const;
+		const vCardProps: JCardProp[] = [["photo", { type: "mime" }, "unknown", "<<part3@host>"]];
+		const { lines, issues } = written({ name: { full: "A" }, media, vCardProps }, "android");
+		expect(besideName(lines)).toEqual([
+			"PHOTO;ENCODING=b;TYPE=JPEG:/9j/4AAQ",
+			"PHOTO;TYPE=MIME:<<part3@host>",
+		]);
+		expect(issues).toEqual([]);
+	});
+
+	test("the FN it makes of the components has no space at an end", () => {
+		const name: Card["name"] = { components: [{ kind: "given", value: "A " }] };
+		const { lines, issues } = written({ name }, "android");
+		expect({ lines, issues: said(issues) }).toEqual({
+			lines: ["FN:A", "N:;A ;;;"],
+			issues: [{ severity: "info", code: "export-altered", path: "/name/full" }],
+		});
 	});
 });

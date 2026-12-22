@@ -3,6 +3,7 @@
 
 import { BUILTIN_LABEL, type JSContactObject, jsonPointer } from "@vcards-io/jscontact";
 import { excerpt, type VValue } from "@vcards-io/vcard";
+import { LABEL_KEYS } from "../context.js";
 import { builtinWord, MAX_LABEL_COPIES } from "../groups.js";
 import { isCustomType } from "../params.js";
 import { builtinForm, type ExportContext, hasText, LABEL, type Place } from "./context.js";
@@ -22,6 +23,10 @@ export class Source<T extends JSContactObject> {
 	private labelled: { text: string; path: string; isRead: boolean } | undefined;
 	private holdsLabel = false;
 	private hasTypeLabel = false;
+	/** Whether the import reads a label on the line of the object: an entry of a map that has one. */
+	private readonly readsLabel: boolean;
+	/** Whether the object kept the word Android writes for its type Other, before any rewrite. */
+	private readonly keptOtherType: boolean;
 
 	constructor(
 		readonly object: T,
@@ -30,6 +35,11 @@ export class Source<T extends JSContactObject> {
 		readonly ctx: ExportContext,
 	) {
 		this.params = new ParamWriter(object.vCardParams);
+		const [collection = "", id, ...deeper] = jsonPointer.parse(path) ?? [];
+		this.readsLabel =
+			id !== undefined && deeper.length === 0 && Object.hasOwn(LABEL_KEYS, collection);
+		const isOther = (word: string) => word.toLowerCase() === OTHER_TYPE;
+		this.keptOtherType = this.params.keptValues("TYPE")?.some(isOther) === true;
 	}
 
 	/** The JSON Pointer of a member of the object. */
@@ -173,6 +183,16 @@ export class Source<T extends JSContactObject> {
 			const message = `The label ${excerpt(label)} reads back as a word of TYPE and no label`;
 			this.ctx.report("info", "export-altered", message, this.at(member));
 		}
+		if (
+			this.params
+				.keptValues("TYPE")
+				?.some((kept) => kept.toLowerCase() === word.toLowerCase())
+		) {
+			// The writer writes a word of TYPE once: the kept one does not come back.
+			const message = `The word ${excerpt(word)} of TYPE says the label again: it is written once`;
+			const path = `${this.at("vCardParams")}/type`;
+			this.ctx.report("info", "export-altered", message, path);
+		}
 		this.params.addTypes([word]);
 		this.hasTypeLabel = true;
 		return word;
@@ -227,11 +247,19 @@ export class Source<T extends JSContactObject> {
 		const isLabelled = group !== null && ctx.hasKeptLabel(group);
 		const hasLabel = labelled?.isRead === true || this.hasTypeLabel;
 		const isLabel = (type: string) => isLabelWord(type, name);
-		const word = this.holdsLabel && !hasLabel && !isLabelled && kept?.find(isLabel);
+		// The import reads one on that line whether or not the profile has a place for a label.
+		const readsLabel = this.holdsLabel || this.readsLabel;
+		const word = readsLabel && !hasLabel && !isLabelled && kept?.find(isLabel);
 		if (typeof word === "string") {
 			// What Android writes for a custom label: without an X-ABLabel, the import reads it so.
 			const message = `The word ${excerpt(word)} of TYPE reads back as the label of the entry`;
 			ctx.report("info", "export-altered", message, this.path);
+		}
+		if (name === "ADR" && this.keptOtherType) {
+			// Kept by an Address a GEO or a TZ made, or written by hand: the normaliser rewrites it.
+			const message =
+				"The word X-OTHER of TYPE reads back as the word other: on an ADR it is a type";
+			ctx.report("info", "export-altered", message, `${this.at("vCardParams")}/type`);
 		}
 		const tie = group !== null && group === params.keptGroup ? "kept" : "member";
 		const property = { group, name, params: params.build(), value };

@@ -81,6 +81,11 @@ describe("the kind of a Card and its members", () => {
 		expect(changes(company)).toEqual([]);
 	});
 
+	test("X-ABShowAs stands where a KIND does in the order of a card: before the UID", () => {
+		const company = { kind: "org", name: { full: "Example" }, uid: "urn:uuid:1" } as const;
+		expect(apple(company).lines).toEqual(["X-ABSHOWAS:COMPANY", "UID:urn:uuid:1"]);
+	});
+
 	test("any other kind has no place, and the members of what is no group are not written", () => {
 		expect(apple({ kind: "individual" })).toEqual({ lines: [], issues: [noPlace("/kind")] });
 		expect(apple({ kind: "device", members })).toEqual({
@@ -102,6 +107,14 @@ describe("nicknames", () => {
 				noPlace("/nicknames/nick1/remileduc.github.io:kind"),
 				noPlace(`/nicknames/nick1/${LABEL}`),
 			],
+		});
+	});
+
+	test("nor have its rank and its contexts: Apple holds one name alone", () => {
+		const nick1 = { name: "Jay", pref: 1, contexts: { work: true } } as const;
+		expect(apple({ name, nicknames: { nick1 } })).toEqual({
+			lines: ["NICKNAME:Jay"],
+			issues: [noPlace("/nicknames/nick1/pref"), noPlace("/nicknames/nick1/contexts")],
 		});
 	});
 
@@ -350,6 +363,22 @@ describe("addresses", () => {
 		});
 	});
 
+	test("a group of the length of a key is held still: its first ADR says its code", () => {
+		const group = "g".repeat(255);
+		const addresses = {
+			adr1: { components, countryCode: "US", vCardParams: { group } },
+			adr2: { components: [{ kind: "locality", value: "Paris" }], vCardParams: { group } },
+		};
+		expect(apple({ addresses })).toEqual({
+			lines: [
+				`${group}.ADR:;;1 Main St;Springfield;;;USA`,
+				`${group}.X-ABADR:us`,
+				`${group}.ADR:;;;Paris;;;`,
+			],
+			issues: [],
+		});
+	});
+
 	test("the first ADR of a kept group says its code, and the next is told nothing it has not", () => {
 		const vCardParams = { group: "item7" };
 		const addresses = {
@@ -427,6 +456,15 @@ describe("links", () => {
 			issues: [],
 		});
 		expect(changes({ links })).toEqual([]);
+	});
+
+	test("beside a label a kept other stays a word, as on an email", () => {
+		const link1 = { uri: "http://a.example", label: "Club", vCardParams: { type: "other" } };
+		expect(apple({ links: { link1 } })).toEqual({
+			lines: ["item1.URL;TYPE=OTHER:http://a.example", "item1.X-ABLABEL:Club"],
+			issues: [],
+		});
+		expect(changes({ links: { link1 } })).toEqual([]);
 	});
 
 	test("the kind and the media type of a link have no place", () => {
@@ -634,6 +672,15 @@ describe("accounts", () => {
 		expect(changes({ onlineServices: { os1: named } })).toEqual([]);
 	});
 
+	test("a kept word that says a place is no service: nothing is said of it", () => {
+		const os1 = { uri: "https://example.org/jay", vCardParams: { type: "other" } };
+		expect(apple({ onlineServices: { os1 } })).toEqual({
+			lines: ["X-SOCIALPROFILE;TYPE=other:https://example.org/jay"],
+			issues: [],
+		});
+		expect(changes({ onlineServices: { os1 } })).toEqual([]);
+	});
+
 	test.each(["Home", "PREF", "a,b", " "])(
 		"the service %j is one no word of TYPE says: left out",
 		(service) => {
@@ -711,6 +758,17 @@ describe("dates", () => {
 				after: { kind: OTHER, date: date(1986, 5, 13), [LABEL]: "Birthday" },
 			},
 		]);
+	});
+
+	test("the label of a later birth has no place: the date is labelled Birthday all the same", () => {
+		const anniversaries = {
+			date1: { kind: "birth", date: date(1985, 4, 12) },
+			date2: { kind: "birth", date: date(1986, 5, 13), [LABEL]: "Baptism" },
+		};
+		expect(apple({ anniversaries })).toEqual({
+			lines: ["BDAY:1985-04-12", "item1.X-ABDATE:1986-05-13", "item1.X-ABLABEL:Birthday"],
+			issues: [altered("/anniversaries/date2"), noPlace(`/anniversaries/date2/${LABEL}`)],
+		});
 	});
 
 	test("a first birth whose date cannot be written leaves the BDAY to the next", () => {
@@ -891,6 +949,21 @@ describe("relations", () => {
 			issues: [],
 		});
 		expect(changes({ relatedTo })).toEqual([]);
+	});
+
+	test("the lines of a relation stand together, before those of the next", () => {
+		const relatedTo = {
+			Ann: { relation: { [MOTHER]: true, friend: true } },
+			Bob: { relation: { friend: true } },
+		};
+		expect(apple({ relatedTo }).lines).toEqual([
+			"item1.X-ABRELATEDNAMES:Ann",
+			"item1.X-ABLABEL:_$!<Mother>!$_",
+			"item2.X-ABRELATEDNAMES:Ann",
+			"item2.X-ABLABEL:_$!<Friend>!$_",
+			"item3.X-ABRELATEDNAMES:Bob",
+			"item3.X-ABLABEL:_$!<Friend>!$_",
+		]);
 	});
 
 	test("of no kind it is Apple's Other, and with a label that label", () => {
@@ -1191,6 +1264,42 @@ describe("what a Card kept", () => {
 			issues: [],
 		});
 		expect(changes({ vCardProps })).toEqual([]);
+	});
+
+	test("a kept word x-... reads back as the label beside one the emitter gives: said", () => {
+		// Other on an email, the service of an IMPP, Other on a date, the first kind of a relation.
+		const vCardParams = { type: "x-boat" };
+		const card = {
+			name: { full: "Jay" },
+			emails: {
+				email1: { address: "a@b.example", vCardParams: { type: ["other", "x-boat"] } },
+			},
+			onlineServices: {
+				os1: { vCardName: "impp", service: "Skype", uri: "skype:jay", vCardParams },
+			},
+			anniversaries: {
+				date1: { kind: OTHER, date: { year: 2012, month: 3, day: 12 }, vCardParams },
+			},
+			relatedTo: { Ann: { relation: { friend: true }, vCardParams } },
+		};
+		expect(apple(card)).toEqual({
+			lines: [
+				"item1.EMAIL;TYPE=INTERNET;TYPE=x-boat:a@b.example",
+				"item1.X-ABLABEL:_$!<Other>!$_",
+				"item2.IMPP;X-SERVICE-TYPE=Skype;TYPE=x-boat:skype:jay",
+				"item2.X-ABLABEL:Skype",
+				"item3.X-ABDATE;TYPE=x-boat:2012-03-12",
+				"item3.X-ABLABEL:_$!<Other>!$_",
+				"item4.X-ABRELATEDNAMES;TYPE=x-boat:Ann",
+				"item4.X-ABLABEL:_$!<Friend>!$_",
+			],
+			issues: [
+				noted("/emails/email1"),
+				noted("/onlineServices/os1"),
+				noted("/anniversaries/date1"),
+				noted("/relatedTo/Ann"),
+			],
+		});
 	});
 
 	test("what a phone has no place for is said, member by member", () => {

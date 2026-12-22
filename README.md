@@ -21,25 +21,24 @@ JSContact (RFC 9553) with reusable libraries:
 |                        | export profiles                                              |
 | `apps/web`             | the Vite + Lit web app                                       |
 
-Status: milestones 0 to 4.5 are done: `@vcards-io/vcard` reads, normalises
-and writes, `@vcards-io/jscontact` has the types, the validator, the
-patches and the JSON backup format, and `@vcards-io/convert` imports a
-file of vCards as JSContact: names, phones, emails, addresses,
-organizations, dates, links and the like, with the custom labels of a
-phone (`X-ABLabel`, Android's `TYPE=X-...`), its relations and its
-"other" dates. Since milestone 4.5 `@vcards-io/jscontact` also tells two
-Cards apart (`diffCards`), makes one of two (`mergeCards`) and says which
-card of a backup is which card of another (`matchCardSets`,
-`diffCardSets`). The export profiles (milestone 5) are being built: the
-`rfc` profile writes a whole Card as vCard 4.0, and a file read, written
-through it and read again gives the same Cards; the `android` profile
-writes the vCard 3.0 the importer of Android reads, and an export of
-Android comes back through it as the same Cards (confirmed on a phone,
-`docs/interop.md`); the `apple` profile writes the vCard 3.0 of Apple
-Contacts, and an export of Apple comes back through it as the same Cards
-(no Apple device has been given its file yet). The specification,
-architecture and milestones are in `docs/plan.md`; device behaviour in
-`docs/interop.md`; decisions in `docs/decisions.md`.
+Status: milestones 0 to 5 are done, which is the three libraries.
+`@vcards-io/vcard` reads, normalises and writes. `@vcards-io/jscontact`
+has the types, the validator, the patches and the JSON backup format,
+tells two Cards apart (`diffCards`), makes one of two (`mergeCards`) and
+says which card of a backup is which card of another (`matchCardSets`,
+`diffCardSets`). `@vcards-io/convert` imports a file of vCards as
+JSContact (names, phones, emails, addresses, organizations, dates, links
+and the like, with the custom labels of a phone, its relations and its
+"other" dates) and exports Cards through three profiles, each saying what
+its file will not give back: `android` writes the vCard 3.0 the importer
+of Android reads, and an export of Android comes back through it as the
+same Cards (confirmed on a phone, `docs/interop.md`); `apple` writes the
+vCard 3.0 of Apple Contacts, and an export of Apple comes back through it
+as the same Cards (no Apple device has been given its file); `rfc` writes
+a whole Card as vCard 4.0, and a file read, written through it and read
+again gives the same Cards. The app (milestone 6) is next. The
+specification, architecture and milestones are in `docs/plan.md`; device
+behaviour in `docs/interop.md`; decisions in `docs/decisions.md`.
 
 Specifications
 --------------

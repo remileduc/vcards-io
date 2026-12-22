@@ -238,6 +238,34 @@ describe("N", () => {
 		]);
 	});
 
+	test("a surname as long as a key can be is one the import compares: said too", () => {
+		const long = "x".repeat(255);
+		const components: Name["components"] = [
+			{ kind: "surname", value: long },
+			{ kind: "surname2", value: long },
+		];
+		expect(nameOf({ components }).issues).toEqual([
+			{ severity: "warning", code: "export-altered", path: "/name/components" },
+		]);
+	});
+
+	test("a pronunciation that is also the one of the secondary surname reads back once: said", () => {
+		const components: Name["components"] = [
+			{ kind: "surname", value: "Gómez", phonetic: "go" },
+			{ kind: "surname2", value: "Ruiz", phonetic: "go" },
+		];
+		expect(nameOf({ components, phoneticSystem: "ipa" }).issues).toEqual([
+			{ severity: "warning", code: "export-altered", path: "/name/components" },
+		]);
+	});
+
+	test("the type a component states of itself is no data: nothing is said of it", () => {
+		const components: Name["components"] = [
+			{ "@type": "NameComponent", kind: "given", value: "A" },
+		];
+		expect(nameOf({ components })).toEqual({ lines: ["N:;A;;;"], issues: [] });
+	});
+
 	test("is not written for a Name of no component", () => {
 		expect(nameOf({ full: "Jane" })).toEqual({ lines: [], issues: [] });
 	});
@@ -274,6 +302,14 @@ describe("N", () => {
 		expectRoundTrip([cardOf({ name: { components } })]);
 		expect(nameOf({ components, isOrdered: true }).issues).toEqual([
 			info("export-altered", "/name/components"),
+			info("not-exported", "/name/isOrdered"),
+		]);
+		// In the order N reads them, the order stated is the one that comes back.
+		const inOrder: Name["components"] = [
+			{ kind: "given", value: "John" },
+			{ kind: "given2", value: "Quincy" },
+		];
+		expect(nameOf({ components: inOrder, isOrdered: true }).issues).toEqual([
 			info("not-exported", "/name/isOrdered"),
 		]);
 	});
@@ -333,6 +369,27 @@ describe("N", () => {
 				],
 				issues: [],
 			});
+		});
+
+		test("ends each component at its last pronunciation: no empty value closes a list", () => {
+			const said: Name["components"] = [
+				{ kind: "given2", value: "文", phonetic: "man4" },
+				{ kind: "given2", value: "逸仙" },
+			];
+			expect(nameOf({ components: said, phoneticSystem: "jyut" }).lines).toEqual([
+				"N;ALTID=1:;;文,逸仙;;",
+				"N;ALTID=1;PHONETIC=jyut:;;man4;;",
+			]);
+		});
+
+		test("stands right after the N it says, before what follows the name", () => {
+			const name = { components, phoneticSystem: "jyut" } as const;
+			const { lines } = written({ name, nicknames: { n1: { name: "Sun" } } });
+			expect(lines.slice(1)).toEqual([
+				"N;ALTID=1:孫;中山;文,逸仙;;",
+				"N;ALTID=1;PHONETIC=jyut:syun1;zung1saan1;,jat6sin1;;",
+				"NICKNAME:Sun",
+			]);
 		});
 
 		test("of a script alone is PHONETIC=script", () => {

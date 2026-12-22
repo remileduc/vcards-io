@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { fromJCardParams } from "../../src/export/params.js";
+import { fromJCardParams, ParamWriter } from "../../src/export/params.js";
 
 describe("vCardParams back to parameters", () => {
 	test("no parameter is none, and no group", () => {
@@ -41,5 +41,24 @@ describe("vCardParams back to parameters", () => {
 
 	test("a list is no group: it makes a name no line holds, for the writer to refuse", () => {
 		expect(fromJCardParams({ group: ["item1", "item2"] }).group).toBe("item1,item2");
+	});
+});
+
+describe("the parameters of a line", () => {
+	test("the words of TYPE are in the order of the line: those of the emitter, then the kept ones", () => {
+		const params = new ParamWriter({ type: ["isdn"] });
+		params.addTypes(["pager"]);
+		expect(params.types).toEqual(["pager", "isdn"]);
+		expect([...params.build()]).toEqual([["TYPE", ["pager", "isdn"]]]);
+	});
+
+	test("an emitter that has no word of TYPE leaves the kept ones after its own parameters", () => {
+		const params = new ParamWriter({ type: "other" });
+		params.addTypes([]);
+		params.set("CC", "FR");
+		expect([...params.build()]).toEqual([
+			["CC", ["FR"]],
+			["TYPE", ["other"]],
+		]);
 	});
 });

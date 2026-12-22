@@ -9,6 +9,7 @@ const STABLE = [
 	"exportVCards",
 	"jscontactToVCard",
 	"EXPORT_PROFILES",
+	"PROFILE_VERSIONS",
 	"CONVERT_ISSUE_CODES",
 ];
 

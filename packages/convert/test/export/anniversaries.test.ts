@@ -66,6 +66,13 @@ describe("anniversaries", () => {
 		});
 	});
 
+	test("a day alone is no date either, though a vCard could say one", () => {
+		expect(datesOf({ d1: { kind: "birth", date: { day: 5 } } })).toEqual({
+			lines: [],
+			issues: [refused("/anniversaries/d1")],
+		});
+	});
+
 	test("the Gregorian calendar is said; any other the date was entered in has no place", () => {
 		const date = { year: 2024, month: 2, day: 29 };
 		expect(
@@ -183,6 +190,22 @@ describe("anniversaries", () => {
 				info("not-exported", "/anniversaries/d1/place"),
 				info("not-exported", "/anniversaries/d2/place"),
 			]);
+		});
+
+		test("coordinates that are no geo: URI are no place either", () => {
+			const place = { coordinates: "46.2,6.1" };
+			expect(datesOf({ d1: { kind: "birth", date, place } })).toEqual({
+				lines: ["BDAY:1990"],
+				issues: [info("not-exported", "/anniversaries/d1/place")],
+			});
+		});
+
+		test("a date whose kind has no place property is not moved first for the place it holds", () => {
+			const wedding = { kind: "wedding", date: { year: 2015 }, place: { full: "Town" } };
+			expect(datesOf({ d1: { kind: "birth", date }, d2: wedding })).toEqual({
+				lines: ["BDAY:1990", "ANNIVERSARY:2015"],
+				issues: [info("not-exported", "/anniversaries/d2/place")],
+			});
 		});
 
 		test("the import gives a place to the first date of its kind: the one that has it goes first", () => {

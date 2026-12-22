@@ -251,6 +251,8 @@ describe("created and updated", () => {
 		["an offset", "2026-01-01T00:00:00+01:00"],
 		["no zone", "2026-01-01T00:00:00"],
 		["lowercase letters", "2026-01-01t00:00:00z"],
+		["a text before it", "x2026-01-01T00:00:00Z"],
+		["a point and no fraction", "2026-01-01T00:00:00.Z"],
 		["a text", "yesterday"],
 		["nothing", ""],
 		["a line of its own", "2026-01-01T00:00:00Z\r\nX-FORGED:1"],

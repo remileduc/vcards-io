@@ -31,7 +31,7 @@ export type Entries = {
 } & { pronouns: Pronouns };
 
 /** The entries that hold a label; an Organization, a Title, a Note and the like have none. */
-const LABEL_KEYS: { readonly [C in IdCollection]?: LabelKey } = {
+export const LABEL_KEYS: { readonly [C in IdCollection]?: LabelKey } = {
 	addresses: VENDOR_LABEL,
 	anniversaries: VENDOR_LABEL,
 	calendars: "label",

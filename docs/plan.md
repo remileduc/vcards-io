@@ -1803,8 +1803,9 @@ Package 3: `@vcards-io/convert`
 -------------------------------
 
 Purpose: RFC 9555 both ways, plus the export profiles. Depends on the two
-packages above. The import half (vCard → JSContact) is built; the export
-half and its profiles are M5. This section says what the package does:
+packages above. Both halves are built: the import (vCard → JSContact,
+M4) and the export with its profiles (M5), whose API is frozen since
+2026-12-22. This section says what the package does:
 why a rule is what it is, and what it replaced, is in
 `docs/decisions.md` (2026-12-02 to 2026-12-05 for the import half,
 2026-12-15 for the export half).
@@ -1812,7 +1813,8 @@ why a rule is what it is, and what it replaced, is in
 ```ts
 vcardToJSContact(card: VCard /* 4.0 */): ConvertResult   // { card: Card; issues: ConvertIssue[] }; no options: nothing needs one yet
 importVCards(input: string | Uint8Array | ArrayBuffer, opts?: ParseOptions): ImportResult   // { cards: Card[]; issues: ConvertIssue[] }; parse → upgradeTo40 → convert
-// M5, built checkpoint by checkpoint. EXPORT_PROFILES = ['android', 'apple', 'rfc'];
+// M5. EXPORT_PROFILES = ['android', 'apple', 'rfc'];
+// PROFILE_VERSIONS = { android: '3.0', apple: '3.0', rfc: '4.0' }
 // ExportOptions = { profile: ExportProfile; prodId?: string }
 jscontactToVCard(card: Card, opts: ExportOptions): ConvertResult<VCard | undefined>   // { card: VCard /* 4.0 semantics */; issues }
 exportVCards(cards: readonly Card[], opts: ExportOptions): ExportResult   // { text: string; issues: ConvertIssue[] }; convert(profile) → serialize(version)
@@ -1829,6 +1831,14 @@ exportVCards(cards: readonly Card[], opts: ExportOptions): ExportResult   // { t
   why, and `exportVCards` writes one vCard less than it was given
   Cards. The type makes a caller of `jscontactToVCard` meet the case:
   a vCard of no property would be written as an empty contact.
+- `jscontactToVCard` gives a vCard of 4.0 semantics whatever the
+  profile, and the writer gives it the syntax of a version: a caller
+  that writes the vCards itself passes `PROFILE_VERSIONS[profile]` to
+  `serializeVCards` and has the file of `exportVCards`, with the options
+  of the writer (`foldAt`, `blankLinesBetweenCards`) and without the
+  `path` of its issues. `ExportOptions` has no member for those
+  options: nothing needs one yet, and one more optional member breaks
+  no caller (decisions.md, 2026-12-22, the freeze).
 - The two export functions take Cards `validateCard` accepts and never
   throw on a value. They throw a `RangeError` for options that make no
   sense, which come from settings at runtime: a profile that is none,
@@ -3291,13 +3301,17 @@ Apple too, what it makes of a second `FN` or `N` not being known.
   and one added, and no pointer into the Card covers what is added: a
   pronoun of a space has no identity, an address whose components come
   back in another order has another. The helper (`expectRoundTrip`)
-  then compares the two itself: an added entry stands for a removed
-  one of its map when the two differ under the pointers of the export
-  and nowhere else. `diffCards` is as it was.
+  then pairs the entries of that map itself: any pairing in which
+  every difference is under a pointer of the export, an entry said to
+  go aside (since checkpoint 5; an added entry stood for the first
+  removed one that fits before). `diffCards` is as it was.
   The cards of the import fuzz go the same way (`export/fuzz.test.ts`,
-  2000 runs under a fixed seed until checkpoint 5), two shapes aside,
-  each with its reason in the test: a label that says it is derived,
-  and a BEGIN or an END in a group.
+  2000 files under a fixed seed), two shapes aside, each with its
+  reason in the test: a label that says it is derived, and a BEGIN or
+  an END in a group. The seed stays after checkpoint 5: without one a
+  file in some 150 000 reads otherwise the second time, each by a
+  shape of its own that no phone writes (decisions.md, 2026-12-22,
+  the freeze).
   What the helper does not hold (decisions.md, 2026-12-16, the cold
   review): an issue at the pointer of an entry excuses any change in
   that entry, and nothing checks that a thing said is so.
@@ -3375,6 +3389,49 @@ Apple too, what it makes of a second `FN` or `N` not being known.
   twice is in its set once, a place in its Address once), and a card
   has as many `not-converted` issues as `vCardProps` entries that have
   a handler and a value.
+- `fast-check` on the export (`export/fuzz.test.ts`, checkpoint 5 of
+  M5), through each of the three profiles, on two kinds of Cards: those
+  an import makes of the files of its fuzz, and Cards written by hand
+  (`helpers/cards.ts`), made from the registry fixture: every type and
+  every member of RFC 9553, the vendor members, any value `validateCard`
+  accepts (a month 13, a lone surrogate, a label in Apple's form), and
+  entries of `vCardProps` no import writes. A test of a fixed seed
+  holds that generator to each member of each type.
+  - Sound, without a seed: no throw; the Cards are left as they were,
+    the order of their entries too; a copy of the Cards gives the same
+    file and the same issues; every issue names its Card and a value
+    the Card has (the `name.full` a phone profile derives aside), in a
+    message under 500 characters; the file is one the reader takes
+    without an error, a vCard for each Card written.
+  - Nothing is left out in silence, without a seed: without any one
+    part of a Card (a member, or an entry of a member that is a map or
+    a list) the file or what is said is another, unless the export
+    said something of the part or of what holds it. The mirror of the
+    property of the import. It holds the entries, not each member of
+    an entry: those are held by `export/members.test.ts`, type by
+    type, and what it leaves is a `vCardParams` entry of a Card
+    written by hand that the writer owns or that holds no value.
+  - A phone profile gives back the cards of the import fuzz as `rfc`
+    does, under a fixed seed, once the lines the import keeps as they
+    came are taken out of each card. What a Card kept in `vCardProps`
+    is no emitter's: it is written back as it came, and the import
+    reads some of it otherwise in a 3.0 file (decisions.md, 2026-12-22,
+    the freeze). Its round trip is the one through `rfc`. The helper
+    names what the file of a phone says of a pronunciation and the
+    Card does not: the script, read off the letters, and the lines the
+    import keeps where it reads no script.
+- Linear time on the export (`export/fuzz.test.ts`): a Card of 10 000
+  entries of each shape a scan per entry would make quadratic (a label
+  each, alone or in a group the Card kept, a kept label in the group
+  of each, one group for all, a group and an ALTID each, dates,
+  relations, places, a title for each organization and the titles of
+  one, accounts, kept properties in groups and in ALTID sets, the
+  components of a name) is written under a time bound through each
+  profile, and so is one of 3000 names of 16 400 characters, which a
+  `Map` keyed by them would make a list of: groups, ALTIDs, words of
+  TYPE and names of kept properties, one kind a test. As for the
+  import, the bound catches a scan that costs, not one lookup per
+  entry.
 - Linear time (`import-fuzz.test.ts`): a card of 10 000 rows of each
   shape a scan per row would make quadratic (a label each, one group
   for all, events, relations, nicknames, places) converts under a time
@@ -3926,6 +3983,27 @@ losses of a phone profile would hide.
    shape exports under a time bound. Each rule of a profile taken out
    fails a test. `exports.test.ts`, the README of the package,
    `docs/interop.md` with the results of the device, the API frozen.
+   Done 2026-12-22 (the tests of Package 3, "`fast-check` on the
+   export"; decisions.md of that day, "the freeze"). The exit holds:
+   the three properties run through the three profiles on Cards an
+   import makes and on Cards written by hand; fourteen shapes of
+   10 000 entries are written under the bound; the API has one name
+   more, `PROFILE_VERSIONS`, and `ExportOptions` no option of the
+   writer. Of 1875 rules of `src/export/` taken out one at a time,
+   140 that change the output failed no test: 103 have one now, and
+   the others are named in decisions.md.
+   Two things narrower than the line above, each with its reason in
+   decisions.md: the round trips keep a fixed seed; and a phone
+   profile gives back the cards of the fuzz less the lines the import
+   keeps as they came, a kept property coming back through `rfc`.
+   Handed on:
+   - to M6: the app is the first caller of `exportVCards`. If its
+     export dialog wants a blank line between cards or no fold, that
+     is one optional member of `ExportOptions` more.
+   - to the user, open since checkpoints 3 and 4 and not touched
+     (decisions.md, "Open with the user"): two relations to one name,
+     one of them custom; a title of several organizations. Left for
+     now on 2026-12-23, with the API choices confirmed.
 
 **Device run** (you; #1 after checkpoint 3, on Apple after checkpoint 4
 if a device is at hand). A script writes a small file of made-up

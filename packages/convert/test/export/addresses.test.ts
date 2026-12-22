@@ -142,6 +142,21 @@ describe("ADR", () => {
 		});
 	});
 
+	test("a \\N in capitals reads back as a line break too: said", () => {
+		expect(addressOf({ full: String.raw`a\Nb` })).toEqual({
+			lines: [String.raw`ADR;LABEL=a\Nb:;;;;;;`],
+			issues: [{ severity: "warning", code: "export-altered", path: "/addresses/a1/full" }],
+		});
+	});
+
+	test("a country code alone says where: the address is written", () => {
+		expect(addressOf({ countryCode: "FR" })).toEqual({
+			lines: ["ADR;CC=FR:;;;;;;"],
+			issues: [],
+		});
+		expectRoundTrip([cardOf({ addresses: { a1: { countryCode: "FR" } } })]);
+	});
+
 	test("an address that says nowhere a vCard can hold is left out", () => {
 		const address = { components: [{ kind: "separator", value: ", " }], pref: 1 };
 		expect(addressOf(address as Address)).toEqual({
@@ -165,6 +180,31 @@ describe("ADR", () => {
 		];
 		expect(addressOf({ components })).toEqual({ lines: ["ADR:;;;Reston;;;USA"], issues: [] });
 		expectRoundTrip([cardOf({ addresses: { a1: { components } } })]);
+	});
+
+	test("an order the Card states that is the one the import reads is not said to change", () => {
+		const short: Address["components"] = [
+			{ kind: "postOfficeBox", value: "PO 1" },
+			{ kind: "apartment", value: "Apt 2" },
+			{ kind: "name", value: "Main St" },
+			{ kind: "locality", value: "Town" },
+		];
+		expect(addressOf({ components: short, isOrdered: true })).toEqual({
+			lines: ["ADR:PO 1;Apt 2;Main St;Town;;;"],
+			issues: [info("not-exported", "/addresses/a1/isOrdered")],
+		});
+		// The details of RFC 9554 are read where the component they say stood.
+		const long: Address["components"] = [
+			{ kind: "room", value: "R1" },
+			{ kind: "building", value: "B" },
+			{ kind: "number", value: "5" },
+			{ kind: "name", value: "Oak St" },
+			{ kind: "locality", value: "Town" },
+		];
+		expect(addressOf({ components: long, isOrdered: true })).toEqual({
+			lines: ["ADR:;R1 B;5 Oak St;Town;;;;R1;;;5;Oak St;B;;;;;"],
+			issues: [info("not-exported", "/addresses/a1/isOrdered")],
+		});
 	});
 
 	test("the order and the separators of the components have no place: said", () => {
@@ -207,6 +247,20 @@ describe("ADR", () => {
 		});
 	});
 
+	test("a component that has no pronunciation after one that has ends the second ADR with no comma", () => {
+		const address: Address = {
+			components: [
+				{ kind: "locality", value: "Paris", phonetic: "pa.ri" },
+				{ kind: "locality", value: "Lutèce" },
+			],
+			phoneticSystem: "ipa",
+		};
+		expect(addressOf(address)).toEqual({
+			lines: ["ADR;ALTID=1:;;;Paris,Lutèce;;;", "ADR;ALTID=1;PHONETIC=ipa:;;;pa.ri;;;"],
+			issues: [],
+		});
+	});
+
 	describe("an Address a GEO or a TZ made, written as an ADR", () => {
 		test("comes back as it was", () => {
 			const text = vcard("FN:A", "TZ;TYPE=work:Europe/Paris", "item1.GEO:geo:46.2,6.1");
@@ -245,6 +299,61 @@ describe("ADR", () => {
 			});
 		});
 
+		test("says the word X-OTHER it kept: on an ADR it is the type Other of Android", () => {
+			const vCardParams = { type: ["X-OTHER", "x-boat"], group: "g" };
+			const address: Address = { timeZone: "Europe/Paris", vCardParams };
+			const kept: Card["vCardProps"] = [
+				["x-ablabel", { group: "g", index: "1" }, "text", "L"],
+			];
+			const { lines, issues } = written({ addresses: { a1: address }, vCardProps: kept });
+			expect(lines.slice(1)).toEqual([
+				"g.ADR;TZ=Europe/Paris;TYPE=X-OTHER,x-boat:;;;;;;",
+				"g.X-ABLABEL;INDEX=1:L",
+			]);
+			expect(said(issues)).toEqual([
+				info("export-altered", "/addresses/a1/vCardParams/type"),
+			]);
+			// The file the fuzz found it in: the label that is none keeps the words as words.
+			const text = vcard("g.X-ABLabel;INDEX=1:L", "g.TZ;TYPE=X-OTHER,x-boat:Europe/Paris");
+			expectRoundTrip(importVCards(text).cards);
+		});
+
+		test("keeps a GEO that is no geo: URI and a TZ that names no zone: an ADR reads neither", () => {
+			const address: Address = { full: "a", vCardParams: { geo: "x", tz: "y" } };
+			expect(addressOf(address)).toEqual({
+				lines: ["ADR;LABEL=a;GEO=x;TZ=y:;;;;;;"],
+				issues: [],
+			});
+		});
+
+		test("leaves out a PHONETIC of several values: any makes an ADR a pronunciation", () => {
+			const vCardParams = { phonetic: ["ipa", "jyut"] };
+			const address: Address = { coordinates: "geo:1,2", vCardParams };
+			expect(addressOf(address)).toEqual({
+				lines: ['ADR;GEO="geo:1,2":;;;;;;'],
+				issues: [info("not-exported", "/addresses/a1/vCardParams/phonetic")],
+			});
+		});
+
+		test("says once a parameter it kept that the Address says itself", () => {
+			const address: Address = {
+				full: "Paris",
+				countryCode: "FR",
+				coordinates: "geo:1,2",
+				timeZone: "Europe/Paris",
+				vCardParams: { label: "Lyon", cc: "DE", geo: "geo:9,9", tz: "Europe/Rome" },
+			};
+			expect(addressOf(address)).toEqual({
+				lines: ['ADR;LABEL=Paris;CC=FR;GEO="geo:1,2";TZ=Europe/Paris:;;;;;;'],
+				issues: [
+					info("not-exported", "/addresses/a1/vCardParams/label"),
+					info("not-exported", "/addresses/a1/vCardParams/cc"),
+					info("not-exported", "/addresses/a1/vCardParams/geo"),
+					info("not-exported", "/addresses/a1/vCardParams/tz"),
+				],
+			});
+		});
+
 		test("leaves out a zone it kept, as it does a place", () => {
 			const address: Address = { full: "a", vCardParams: { tz: "Europe/Paris" } };
 			expect(addressOf(address)).toEqual({
@@ -252,6 +361,15 @@ describe("ADR", () => {
 				issues: [info("not-exported", "/addresses/a1/vCardParams/tz")],
 			});
 		});
+	});
+
+	test("the addresses stand after the emails, in the order of a card", () => {
+		const card: Partial<Card> = {
+			name: { full: "A" },
+			addresses: { a1: { full: "a" } },
+			emails: { e1: { address: "a@b.example" } },
+		};
+		expect(written(card).lines.slice(1)).toEqual(["EMAIL:a@b.example", "ADR;LABEL=a:;;;;;;"]);
 	});
 
 	test("every address of a Card is written, in the order of the Card", () => {

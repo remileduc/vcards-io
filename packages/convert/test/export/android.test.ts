@@ -226,6 +226,22 @@ describe("the name", () => {
 			// The script goes with the lines that are kept: it has no place left.
 			expect(issues).toEqual([altered("/name/components"), noPlace("/name/phoneticScript")]);
 		});
+
+		test("of two lines, each of a script of its own, is said the same way", () => {
+			const components = [
+				{ kind: "given", value: "Jane", phonetic: "jeyn" },
+				{ kind: "surname", value: "山田", phonetic: "ヤマダ" },
+			];
+			expect(nameLines({ full: "x", components })).toEqual({
+				lines: [
+					"FN:x",
+					"N:山田;Jane;;;",
+					"X-PHONETIC-FIRST-NAME:jeyn",
+					"X-PHONETIC-LAST-NAME:ヤマダ",
+				],
+				issues: [altered("/name/components")],
+			});
+		});
 	});
 });
 
@@ -317,6 +333,31 @@ describe("nicknames", () => {
 			lines: [`${ROW}nickname;a b;4;${TAIL}`],
 			issues: [altered("/nicknames/nick1/name")],
 		});
+	});
+
+	test("a semicolon in the label of a custom nickname is a space too: said at the label", () => {
+		const nick1 = {
+			name: "Jay",
+			"remileduc.github.io:kind": "custom",
+			"remileduc.github.io:label": "a;b",
+		} as const;
+		expect(android({ nicknames: { nick1 } })).toEqual({
+			lines: [`${ROW}nickname;Jay;0;a b${TAIL}`],
+			issues: [altered("/nicknames/nick1/remileduc.github.io:label")],
+		});
+	});
+
+	test("a row stands among the nicknames, in the order of the Card", () => {
+		const nicknames = {
+			nick1: { name: "Jay", "remileduc.github.io:kind": "short" },
+			nick2: { name: "JJ" },
+		} as const;
+		const organizations = { org1: { name: "ABC" } };
+		expect(android({ nicknames, organizations }).lines).toEqual([
+			`${ROW}nickname;Jay;4;${TAIL}`,
+			"NICKNAME:JJ",
+			"ORG:ABC",
+		]);
 	});
 
 	test("a kind that is none of Android's has no place, and the nickname is written", () => {
@@ -449,13 +490,19 @@ describe("phones", () => {
 		expect(tel({ label: "Boat", vCardParams: { type: "car" } }).issues).toEqual([
 			altered("/phones/tel1/label"),
 		]);
-		// A fax is one of the type beside it, and PREF a mark: AOSP reads neither as a label.
-		expect(tel({ label: "Boat", features: { fax: true } }).issues).toEqual([]);
-		expect(tel({ label: "Boat", vCardParams: { type: "pref" } }).issues).toEqual([]);
+		// A fax is one of the type beside it, and PREF a mark; X-Club is read after both.
+		expect(tel({ label: "Club", features: { fax: true } }).issues).toEqual([]);
+		expect(tel({ label: "Club", vCardParams: { type: "pref" } }).issues).toEqual([]);
+		// Of a label and a second type that are both hidden, the label is said first.
+		const both = { label: "Boat", contexts: { work: true }, features: { mobile: true } };
+		expect(tel(both).issues).toEqual([
+			altered("/phones/tel1/label"),
+			altered("/phones/tel1/features/mobile"),
+		]);
 		// A word the entry kept that says the label again is written once, as the label.
 		expect(tel({ label: "Foo", vCardParams: { type: "x-foo" } })).toEqual({
 			lines: ["TEL;TYPE=X-Foo:1"],
-			issues: [],
+			issues: [noted("/phones/tel1/vCardParams/type")],
 		});
 	});
 
@@ -466,6 +513,13 @@ describe("phones", () => {
 			issues: [altered("/phones/tel1/label")],
 		});
 		expect(tel({ label: "Boat", vCardParams: { type: "x-old" } }).issues).toEqual([]);
+	});
+
+	test("a kept OTHER is a type AOSP knows: it is shown, though the label is read first", () => {
+		expect(tel({ label: "F", vCardParams: { type: "other" } })).toEqual({
+			lines: ["TEL;TYPE=X-F;TYPE=OTHER:1"],
+			issues: [altered("/phones/tel1/label")],
+		});
 	});
 
 	test("beside a word AOSP does not know, the phone shows that word and no label: said", () => {
@@ -556,6 +610,7 @@ describe("phones", () => {
 			"+33 6 12 34 56 78",
 			"(555) 010-0199",
 			"06.12.34.56.78",
+			"06/12 34 56 78",
 			"*123#",
 			"5551234p99w1",
 		]) {
@@ -618,9 +673,11 @@ describe("emails", () => {
 
 	test.each([
 		["home", { contexts: { private: true } }],
+		["work", { contexts: { work: true } }],
 		["cell", { vCardParams: { type: "cell" } }],
 	])("beside %s too the phone shows the type and no label", (_word, members) => {
-		const email1 = { address: "a@b.example", label: "Club", ...members };
+		// X-Boat is read first: the type is shown for being one AOSP knows.
+		const email1 = { address: "a@b.example", label: "Boat", ...members };
 		expect(android({ emails: { email1 } }).issues).toEqual([altered("/emails/email1/label")]);
 	});
 
@@ -632,6 +689,23 @@ describe("emails", () => {
 		expect(android({ emails: { email1 } })).toEqual({
 			lines: ["EMAIL;TYPE=CELL:a@b.example"],
 			issues: [noPlace("/emails/email1/vCardParams/type")],
+		});
+	});
+
+	test("a word that is not written hides no label", () => {
+		// AOSP would read OTHER before X-Club.
+		const email1 = { address: "a@b.example", label: "Club", vCardParams: { type: "other" } };
+		expect(android({ emails: { email1 } })).toEqual({
+			lines: ["EMAIL;TYPE=X-Club:a@b.example"],
+			issues: [noPlace("/emails/email1/vCardParams/type")],
+		});
+	});
+
+	test("a type of a phone is no type of an email: a label read before it is shown", () => {
+		const email1 = { address: "a@b.example", label: "Boat", vCardParams: { type: "pager" } };
+		expect(android({ emails: { email1 } })).toEqual({
+			lines: ["EMAIL;TYPE=X-Boat;TYPE=PAGER:a@b.example"],
+			issues: [],
 		});
 	});
 
@@ -722,6 +796,7 @@ describe("addresses", () => {
 
 	test.each([
 		["home", { contexts: { private: true } }],
+		["work", { contexts: { work: true } }],
 		["company", { vCardParams: { type: "company" } }],
 	])("beside %s the phone shows the type and not the label of an address", (_word, members) => {
 		expect(home({ "remileduc.github.io:label": "Cabin", ...members }).issues).toEqual([
@@ -757,6 +832,13 @@ describe("addresses", () => {
 		expect(home({ vCardParams: { type: "OTHER" } }).lines).toEqual([
 			`ADR;TYPE=X-OTHER:${LINE}`,
 		]);
+	});
+
+	test("a kept X-OTHER, which no import leaves on an address, reads back as other: said", () => {
+		expect(home({ vCardParams: { type: "X-OTHER" } })).toEqual({
+			lines: [`ADR;TYPE=X-OTHER:${LINE}`],
+			issues: [noted("/addresses/adr1/vCardParams/type")],
+		});
 	});
 
 	test("an address of empty texts alone is said once, at the entry", () => {
@@ -818,6 +900,21 @@ describe("addresses", () => {
 		expect(android({ addresses: { adr1: { components: [...adr1.components] } } })).toEqual({
 			lines: ["ADR:;12 5;54321 Oak St;Reston;;;"],
 			issues: [altered("/addresses/adr1"), altered("/addresses/adr1/components")],
+		});
+	});
+
+	test("the details of a street are read before the town: that order is none to lose", () => {
+		const adr1 = {
+			isOrdered: true,
+			components: [
+				{ kind: "number", value: "54321" },
+				{ kind: "name", value: "Oak St" },
+				{ kind: "locality", value: "Reston" },
+			],
+		};
+		expect(android({ addresses: { adr1 } })).toEqual({
+			lines: ["ADR:;;54321 Oak St;Reston;;;"],
+			issues: [altered("/addresses/adr1"), noPlace("/addresses/adr1/isOrdered")],
 		});
 	});
 
@@ -1046,6 +1143,18 @@ describe("anniversaries", () => {
 		});
 	});
 
+	test("a semicolon in the label of a date is a space too: said at the label", () => {
+		const date1 = {
+			kind: "remileduc.github.io:other",
+			date: day(2001, 1, 2),
+			"remileduc.github.io:label": "a;b",
+		} as const;
+		expect(android({ anniversaries: { date1 } })).toEqual({
+			lines: [`${ROW}contact_event;2001-01-02;0;a b${TAIL}`],
+			issues: [altered("/anniversaries/date1/remileduc.github.io:label")],
+		});
+	});
+
 	test("the year 1604 reads back as no year, being the one Apple writes for none: said", () => {
 		const date1 = { kind: "wedding", date: { year: 1604, month: 6, day: 20 } };
 		expect(android({ anniversaries: { date1 } })).toEqual({
@@ -1183,6 +1292,31 @@ describe("relations", () => {
 		});
 	});
 
+	test("a semicolon in the label of a custom row is said at the label", () => {
+		expect(android({ relatedTo: { Oz: { "remileduc.github.io:label": "x;y" } } })).toEqual({
+			lines: [`${ROW}relation;Oz;0;x y${TAIL}`],
+			issues: [altered("/relatedTo/Oz/remileduc.github.io:label")],
+		});
+	});
+
+	test("the rows stay in the order of the Card, a custom one before a typed one", () => {
+		const relatedTo = {
+			Cy: {},
+			Ann: { relation: { "remileduc.github.io:mother": true } },
+		} as const;
+		expect(android({ relatedTo }).lines).toEqual([
+			`${ROW}relation;Cy;0;${TAIL}`,
+			`${ROW}relation;Ann;8;${TAIL}`,
+		]);
+	});
+
+	test("the pointer of a relation escapes its name", () => {
+		expect(android({ relatedTo: { "A/B": { relation: { sibling: true } } } })).toEqual({
+			lines: [`${ROW}relation;A/B;0;sibling${TAIL}`],
+			issues: [altered("/relatedTo/A~1B")],
+		});
+	});
+
 	test("a semicolon in a name would split the row: written as a space, which is said", () => {
 		expect(android({ relatedTo: { "Doe; Jane": { relation: { friend: true } } } })).toEqual({
 			lines: [`${ROW}relation;Doe  Jane;6;${TAIL}`],
@@ -1234,6 +1368,25 @@ describe("online services", () => {
 			lines: [line],
 			issues: [noted("/onlineServices/os1")],
 		});
+	});
+
+	test("the scheme of an account of no service is one in any case", () => {
+		// It reads back in small letters, as another address: said too.
+		expect(android({ onlineServices: impp(undefined, "XMPP:jane@example.com") })).toEqual({
+			lines: ["X-JABBER:jane@example.com"],
+			issues: [altered("/onlineServices/os1"), noted("/onlineServices/os1")],
+		});
+	});
+
+	test("the accounts stay in the order of the Card, a sip: address among them", () => {
+		const onlineServices = {
+			os1: { uri: "sip:jane@example.com", vCardName: "impp" },
+			os2: { service: "AIM", uri: "aim:jane", vCardName: "impp" },
+		};
+		expect(android({ onlineServices }).lines).toEqual([
+			"IMPP:sip:jane@example.com",
+			"X-AIM:jane",
+		]);
 	});
 
 	test("a sip: address is the one IMPP AOSP reads", () => {
@@ -1291,10 +1444,14 @@ describe("online services", () => {
 			os3: { service: "Mastodon", user: "@jane@example.com" },
 			// No service, and a scheme of no property AOSP reads.
 			os4: { uri: "callto:jane", vCardName: "impp" },
+			// A scheme that only ends in sip is not sip:.
+			os5: { uri: "msip:jane", vCardName: "impp" },
 		};
 		expect(android({ onlineServices })).toEqual({
 			lines: [],
-			issues: ["os1", "os2", "os3", "os4"].map((id) => noPlace(`/onlineServices/${id}`)),
+			issues: ["os1", "os2", "os3", "os4", "os5"].map((id) =>
+				noPlace(`/onlineServices/${id}`),
+			),
 		});
 	});
 
@@ -1303,10 +1460,12 @@ describe("online services", () => {
 			lines: ["X-AIM:jane"],
 			issues: [noPlace("/onlineServices/os1/user")],
 		});
-		expect(android({ onlineServices: impp("AIM", "aim:") })).toEqual({
-			lines: [],
-			issues: [refused("/onlineServices/os1")],
-		});
+		for (const uri of ["aim:", "aim:%20"]) {
+			expect(android({ onlineServices: impp("AIM", uri) }), uri).toEqual({
+				lines: [],
+				issues: [refused("/onlineServices/os1")],
+			});
+		}
 	});
 });
 
@@ -1323,14 +1482,18 @@ describe("media, links and notes", () => {
 		expect(changes({ media })).toEqual([]);
 	});
 
-	test("the media type of a photo is the one of its data: only another one has no place", () => {
+	test("the media type of a photo is the one of its data: said, and another one has no place", () => {
 		const photo = (members: object) =>
 			android({ media: { res1: { kind: "photo", ...members } } });
 		const line = "PHOTO;ENCODING=b;TYPE=JPEG:/9j/4AAQSkZJRg==";
+		// The line says the type once, as the URI read back does: the member does not come back.
 		expect(photo({ uri: JPEG, mediaType: "image/jpeg" })).toEqual({
 			lines: [line],
-			issues: [],
+			issues: [noted("/media/res1/mediaType")],
 		});
+		expect(
+			changes({ media: { res1: { kind: "photo", uri: JPEG, mediaType: "image/jpeg" } } }),
+		).toEqual([{ op: "remove", path: "/media/res1/mediaType", before: "image/jpeg" }]);
 		expect(photo({ uri: JPEG, mediaType: "image/png" })).toEqual({
 			lines: [line],
 			issues: [noPlace("/media/res1/mediaType")],
@@ -1368,6 +1531,23 @@ describe("media, links and notes", () => {
 		]);
 	});
 
+	test("a word x-... a link kept reads back as its label, AOSP writing none for it: said", () => {
+		const links = {
+			l1: { uri: "https://example.com", label: "Boat", vCardParams: { type: "x-ship" } },
+		};
+		expect(android({ links })).toEqual({
+			lines: ["URL;TYPE=x-ship:https://example.com"],
+			issues: [noted("/links/l1"), noPlace("/links/l1/label")],
+		});
+		expect(changes({ links })).toEqual([
+			{ op: "replace", path: "/links/l1/label", before: "Boat", after: "ship" },
+			{ op: "remove", path: "/links/l1/vCardParams/type", before: "x-ship" },
+		]);
+		// Said of a link that holds no label too: the import reads one on a URL all the same.
+		const bare = { l1: { uri: "https://example.com", vCardParams: { type: "x-ship" } } };
+		expect(android({ links: bare }).issues).toEqual([noted("/links/l1")]);
+	});
+
 	test("a link is a URL: AOSP has one kind of website, and reads nothing else of it", () => {
 		const links = {
 			link1: { uri: "https://example.com", contexts: { work: true }, pref: 1 },
@@ -1400,6 +1580,28 @@ describe("media, links and notes", () => {
 		expect(android({ notes: { note1 } })).toEqual({
 			lines: [String.raw`NOTE:Likes tea\,\nno sugar`],
 			issues: [noPlace("/notes/note1/created"), noPlace("/notes/note1/author")],
+		});
+	});
+});
+
+describe("an entry of an empty text", () => {
+	test("is not written, in any map: said of the entry", () => {
+		const members = {
+			nicknames: { nick1: { name: "" } },
+			titles: { title1: { name: "" } },
+			phones: { tel1: { number: "" } },
+			emails: { email1: { address: "" } },
+			links: { link1: { uri: "" } },
+		};
+		expect(android(members)).toEqual({
+			lines: [],
+			issues: [
+				noPlace("/nicknames/nick1"),
+				noPlace("/titles/title1"),
+				noPlace("/phones/tel1"),
+				noPlace("/emails/email1"),
+				noPlace("/links/link1"),
+			],
 		});
 	});
 });

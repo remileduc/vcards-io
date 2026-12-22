@@ -404,11 +404,21 @@ Other producers
 Device checklist
 ----------------
 
-Run at milestone 5 and 7 with a real phone. Record results here. From
-milestone 5 the phone answers by a diff: a file of made-up contacts, one
-per row below, is exported through the profile, imported on the phone and
-exported again by the phone, and `diffCardSets` of the two says what the
-phone did not take (plan.md, M5, "Device run"). What a diff cannot see
+Run at milestone 5 and 7 with a real phone. Record results here. At the
+freeze of milestone 5 (2026-12-22) the Android column is filled by two
+runs on one phone (LineageOS 24, the AOSP importer), which agree with
+every row of "Android: what the `android` profile relies on" that a
+contact of the file covers, by the diff or with the phone in hand. The
+Apple column is empty and stays so: no Apple device is at hand, and each
+thing the `apple` profile relies on without a sample is a row marked
+(unverified) above. A run on another Android (a vendor's Contacts app)
+or on an iPhone would be recorded here as a run #3, and what it finds
+changes the profile in a minor release.
+
+From milestone 5 the phone answers by a diff: a file of made-up contacts,
+one per row below, is exported through the profile, imported on the phone
+and exported again by the phone, and `diffCardSets` of the two says what
+the phone did not take (plan.md, M5, "Device run"). What a diff cannot see
 (the type a number shows, the photo) is checked with the phone in hand.
 
 ```

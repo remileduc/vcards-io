@@ -1,6 +1,6 @@
 import type { Card } from "@vcards-io/jscontact";
 import { describe, expect, test } from "vitest";
-import { cardOf, expectRoundTrip, said, written } from "../helpers/export.js";
+import { besideName, cardOf, expectRoundTrip, said, written } from "../helpers/export.js";
 
 /** The lines of a Card through rfc but its derived FN, and what is said of the Card. */
 function rfc(members: Partial<Card>) {
@@ -194,14 +194,17 @@ describe("online services", () => {
 		const onlineServices = {
 			o1: { ...service, label: " skype " },
 			o2: { ...service, label: "Work" },
+			o3: { ...service, label: "SKYPE" },
 		};
 		expect(lines({ onlineServices })).toEqual([
 			"IMPP;SERVICE-TYPE=Skype:skype:jo",
 			"item1.IMPP;SERVICE-TYPE=Skype:skype:jo",
 			"item1.X-ABLABEL:Work",
+			"IMPP;SERVICE-TYPE=Skype:skype:jo",
 		]);
 		expect(issuesOf({ onlineServices })).toEqual([
 			{ severity: "warning", code: "export-altered", path: "/onlineServices/o1/label" },
+			{ severity: "warning", code: "export-altered", path: "/onlineServices/o3/label" },
 		]);
 	});
 });
@@ -285,6 +288,11 @@ describe("resources", () => {
 		const directories = { d1: { kind: "entry", uri, listAs: 1_000_000_000 } } as const;
 		expect(lines({ directories })).toEqual([`SOURCE:${uri}`]);
 		expect(issuesOf({ directories })).toEqual([refused("/directories/d1/listAs")]);
+		const longest = { d1: { kind: "entry", uri, listAs: 999_999_999 } } as const;
+		expect(rfc({ directories: longest })).toEqual({
+			lines: [`SOURCE;INDEX=999999999:${uri}`],
+			issues: [],
+		});
 		const calendars = { c1: { kind: "calendar", uri, listAs: 2 } };
 		expect(lines({ calendars } as Partial<Card>)).toEqual([`CALURI:${uri}`]);
 		expect(issuesOf({ calendars } as Partial<Card>)).toEqual([noPlace("/calendars/c1/listAs")]);
@@ -410,6 +418,13 @@ describe("relations", () => {
 		expect(lines({ relatedTo } as Partial<Card>)).toEqual(["RELATED;VALUE=text:Ann"]);
 		expect(issuesOf({ relatedTo } as Partial<Card>)).toEqual([
 			noPlace("/relatedTo/Ann/relation/example.com:mentor"),
+		]);
+	});
+
+	test("the pointer of a key escapes what a pointer reads: a slash, a tilde", () => {
+		const relatedTo = { "a/b~c": { relation: { "example.com:mentor": true } } };
+		expect(issuesOf({ relatedTo } as Partial<Card>)).toEqual([
+			noPlace("/relatedTo/a~1b~0c/relation/example.com:mentor"),
 		]);
 	});
 
@@ -539,6 +554,34 @@ describe("organizations and titles", () => {
 		});
 	});
 
+	test("each organization is followed by its own titles, before the next one", () => {
+		const card: Partial<Card> = {
+			titles: {
+				t1: { name: "Mate", kind: "title", organizationId: "o2" },
+				t2: { name: "Captain", kind: "title", organizationId: "o1" },
+			},
+			organizations: { o1: { name: "ACME" }, o2: { name: "Boats" } },
+		};
+		expect(lines(card)).toEqual([
+			"item1.ORG:ACME",
+			"item1.TITLE:Captain",
+			"item2.ORG:Boats",
+			"item2.TITLE:Mate",
+		]);
+	});
+
+	test("a phone gets no SORT-AS: the keys an organization kept are left to the writer", () => {
+		const vCardParams = { "sort-as": ["a", "b"] };
+		const organizations = { o1: { name: "A", units: [{ name: "U" }], vCardParams } };
+		for (const profile of ["android", "apple"] as const) {
+			const { lines, issues } = written({ name: { full: "A" }, organizations }, profile);
+			expect(besideName(lines)).toEqual(["ORG:A;U"]);
+			expect(said(issues)).toEqual([
+				{ severity: "warning", code: "param-not-in-30", path: "/organizations/o1" },
+			]);
+		}
+	});
+
 	test("a title that names no organization of the Card is written as one of none", () => {
 		const titles = { t1: { name: "Captain", kind: "title", organizationId: "o9" } } as const;
 		expect(lines({ titles })).toEqual(["TITLE:Captain"]);
@@ -571,5 +614,94 @@ describe("organizations and titles", () => {
 		const titles = { t1: { name: "Captain", kind: "example.com:rank" } };
 		expect(lines({ titles } as Partial<Card>)).toEqual([]);
 		expect(issuesOf({ titles } as Partial<Card>)).toEqual([noPlace("/titles/t1")]);
+	});
+});
+
+describe("the lines of a Card", () => {
+	test("come in the canonical order whatever that of the Card, their groups numbered as they come", () => {
+		const uri = "https://a.example/";
+		const label = "remileduc.github.io:label";
+		const card = {
+			vCardProps: [
+				["key", {}, "text", "kept"],
+				["x-a", {}, "unknown", "b"],
+			],
+			media: {
+				m1: { kind: "sound", uri },
+				m2: { kind: "photo", uri, label: "Face" },
+				m3: { kind: "logo", uri },
+			},
+			cryptoKeys: { k1: { uri, label: "PGP" } },
+			prodId: "p",
+			updated: "2024-01-02T03:04:05Z",
+			created: "2020-01-02T03:04:05Z",
+			uid: "urn:uuid:1",
+			directories: { d1: { kind: "entry", uri, label: "Dir" } },
+			language: "fr",
+			members: { "urn:uuid:2": true },
+			kind: "group",
+			keywords: { boats: true },
+			notes: { n1: { note: "n" } },
+			personalInfo: { i1: { kind: "hobby", value: "chess", label: "Game" } },
+			relatedTo: { Ann: { [label]: "Godmother" } },
+			anniversaries: {
+				a1: {
+					kind: "remileduc.github.io:other",
+					date: { year: 2001, month: 2, day: 3 },
+					[label]: "Day",
+				},
+			},
+			schedulingAddresses: { s1: { uri: "mailto:a@b.example", label: "Sched" } },
+			calendars: { c1: { kind: "calendar", uri, label: "Cal" } },
+			preferredLanguages: { l1: { language: "fr" } },
+			onlineServices: { o1: { uri: "xmpp:a@b.example", label: "Chat" } },
+			links: { l1: { uri, label: "Blog" } },
+			addresses: {
+				a1: { components: [{ kind: "locality", value: "Paris" }], [label]: "Home" },
+			},
+			emails: { e1: { address: "a@b.example", label: "Club" } },
+			phones: { p1: { number: "1", label: "Boat" } },
+			titles: { t1: { name: "Captain", kind: "title", organizationId: "o1" } },
+			organizations: { o1: { name: "ACME" } },
+			speakToAs: { grammaticalGender: "neuter" },
+			nicknames: { n1: { name: "Jo", [label]: "Pet" } },
+			name: { components: [{ kind: "given", value: "A" }] },
+		};
+		expect(rfc(card as unknown as Partial<Card>)).toEqual({
+			lines: [
+				"N:;A;;;",
+				...["item1.NICKNAME:Jo", "item1.X-ABLABEL:Pet"],
+				"GRAMGENDER:neuter",
+				...["item2.ORG:ACME", "item2.TITLE:Captain"],
+				...["item3.TEL:1", "item3.X-ABLABEL:Boat"],
+				...["item4.EMAIL:a@b.example", "item4.X-ABLABEL:Club"],
+				...["item5.ADR:;;;Paris;;;", "item5.X-ABLABEL:Home"],
+				...[`item6.URL:${uri}`, "item6.X-ABLABEL:Blog"],
+				...["item7.SOCIALPROFILE:xmpp:a@b.example", "item7.X-ABLABEL:Chat"],
+				"LANG:fr",
+				...[`item8.CALURI:${uri}`, "item8.X-ABLABEL:Cal"],
+				...["item9.CALADRURI:mailto:a@b.example", "item9.X-ABLABEL:Sched"],
+				...["item10.X-ABDATE:20010203", "item10.X-ABLABEL:Day"],
+				...["item11.RELATED;VALUE=text:Ann", "item11.X-ABLABEL:Godmother"],
+				...["item12.HOBBY:chess", "item12.X-ABLABEL:Game"],
+				"NOTE:n",
+				"CATEGORIES:boats",
+				"KIND:group",
+				"MEMBER:urn:uuid:2",
+				"LANGUAGE:fr",
+				...[`item13.SOURCE:${uri}`, "item13.X-ABLABEL:Dir"],
+				"UID:urn:uuid:1",
+				"CREATED:20200102T030405Z",
+				"REV:20240102T030405Z",
+				"PRODID:p",
+				"X-A:b",
+				...[`item14.KEY:${uri}`, "item14.X-ABLABEL:PGP"],
+				"KEY;VALUE=text:kept",
+				`LOGO:${uri}`,
+				`SOUND:${uri}`,
+				...[`item15.PHOTO:${uri}`, "item15.X-ABLABEL:Face"],
+			],
+			issues: [],
+		});
 	});
 });
