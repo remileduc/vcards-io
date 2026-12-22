@@ -1,11 +1,11 @@
 // One object of a Card while its emitter writes it, the mirror of what a handler does with a
 // property: what the emitter takes is written or said, and what is left has no place.
 
-import { type JSContactObject, jsonPointer } from "@vcards-io/jscontact";
-import { APPLE_BUILTIN_LABEL, excerpt, type VValue } from "@vcards-io/vcard";
-import { MAX_LABEL_COPIES } from "../groups.js";
+import { BUILTIN_LABEL, type JSContactObject, jsonPointer } from "@vcards-io/jscontact";
+import { excerpt, type VValue } from "@vcards-io/vcard";
+import { builtinWord, MAX_LABEL_COPIES } from "../groups.js";
 import { isCustomType } from "../params.js";
-import { type ExportContext, hasText, LABEL, type Place } from "./context.js";
+import { builtinForm, type ExportContext, hasText, LABEL, type Place } from "./context.js";
 import { ParamWriter } from "./params.js";
 
 /** What Android writes before a custom type, and the word it writes for its own type Other. */
@@ -118,17 +118,23 @@ export class Source<T extends JSContactObject> {
 	}
 
 	/**
-	 * Takes the label of the object, to be written as the X-ABLabel of its group. One the
-	 * import would read as another, or not at all, is left out and said.
+	 * Takes the label of the object, to be written as the X-ABLabel of its group, in Apple's
+	 * form when the object says it is a word of Apple's list. One the import would read as
+	 * another, or not at all, is left out and said.
 	 */
 	label<K extends keyof T & string>(member: K): void {
 		this.holdsLabel = true;
 		const label = this.text(member);
 		if (label === undefined) return;
-		const refusal = labelRefusal(label);
-		if (refusal === undefined) {
-			this.labelled = { text: label, path: this.at(member), isRead: true };
-		} else this.notWritten(member, `The label ${excerpt(label)}`, refusal);
+		const form = builtinForm(this.object, label);
+		const refusal = labelRefusal(label, form);
+		if (refusal !== undefined) {
+			this.notWritten(member, `The label ${excerpt(label)}`, refusal);
+			return;
+		}
+		// Taken with the form alone: beside a label it does not say, the word has no place.
+		if (form !== undefined) this.taken.add(BUILTIN_LABEL);
+		this.labelled = { text: form ?? label, path: this.at(member), isRead: true };
 	}
 
 	/** Whether the line has a label to be written as the X-ABLabel of its group. */
@@ -268,13 +274,17 @@ function isLabelWord(word: string, name: string): boolean {
 	return isCustomType(word) && !(name === "ADR" && word.toLowerCase() === OTHER_TYPE);
 }
 
-/** Why the import would not give a label back as it is; undefined when it would. */
-function labelRefusal(label: string): string | undefined {
+/**
+ * Why the import would not give a label back as it is; undefined when it would. `form` is
+ * the label as Apple writes a word of its list, when that is how it is written.
+ */
+function labelRefusal(label: string, form: string | undefined): string | undefined {
 	if (label.trim() === "") return "it is blank";
-	// `_$!<>!$_` holds no word, and is read as the text it is.
-	if (APPLE_BUILTIN_LABEL.exec(label)?.[1])
+	// A typed text in Apple's form: `_$!<>!$_` alone holds no word, and is read as it is.
+	if (form === undefined && builtinWord(label) !== undefined) {
 		return "the import reads it as a word of Apple's own list";
-	if (label.length > MAX_LABEL_COPIES) {
+	}
+	if ((form ?? label).length > MAX_LABEL_COPIES) {
 		return `the import reads no label over ${MAX_LABEL_COPIES} characters`;
 	}
 	return undefined;

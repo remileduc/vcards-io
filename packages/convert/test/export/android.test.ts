@@ -650,6 +650,20 @@ describe("emails", () => {
 	});
 });
 
+describe("a label that is a word of Apple's own list", () => {
+	test("is written as its text: that it is one has no place", () => {
+		const word = "remileduc.github.io:builtinLabel";
+		const card = {
+			phones: { tel1: { number: "1", label: "School", [word]: "School" } },
+			relatedTo: { Ann: { "remileduc.github.io:label": "Daughter", [word]: "Daughter" } },
+		};
+		expect(android(card)).toEqual({
+			lines: ["TEL;TYPE=X-School:1", `${ROW}relation;Ann;0;Daughter${TAIL}`],
+			issues: [noPlace(`/phones/tel1/${word}`), noPlace(`/relatedTo/Ann/${word}`)],
+		});
+	});
+});
+
 describe("addresses", () => {
 	const HOME = {
 		components: [

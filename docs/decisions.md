@@ -4331,3 +4331,96 @@ Left as they are, each a Card no vCard file imports as:
   kept a word `x-...` of `TYPE`: the word reads back as a label and
   nothing says so. The import takes the first such word as the label,
   so it takes a line of two of them to keep one.
+
+2026-12-22 A Card remembers a label of Apple's list
+---------------------------------------------------
+
+Decision of the user, on the point checkpoint 4 left open ("The labels
+of Apple's list"): built the same day, after the checkpoint was
+committed.
+
+**The fault was the import's.** Apple writes a label of its own list
+in a form of its own (`_$!<Son>!$_`), which an iPhone shows in the
+language of the phone. The normaliser knows a few of those words and
+makes a type or a kind of each; any other the converter read as its
+text, `Son`, and nothing said it had been more. The export then wrote
+`X-ABLabel:Son`, a custom label, shown as typed in every language. No
+device is needed to see it: the file written back was not the file
+read.
+
+**A member beside the label**, `remileduc.github.io:builtinLabel`
+(`BUILTIN_LABEL`), on every type that has a label, of either name,
+right after it. The label itself stays the word: a contact list, a
+diff and the `android` export read `Son` as before.
+
+- The member holds the word, and the form is written for a label that
+  equals it. First built as a flag, `true`: the review showed a merge
+  that takes the label of one backup (`Fils`, typed) and the flag of
+  the other, after which `apple` wrote `_$!<Fils>!$_`. A flag has to
+  be kept true by every code that changes a label, the merge, the
+  patches of a localization and the editor of M7; a word that no
+  longer says the label says nothing, and is told so by the export.
+- Not taken: the form kept as the label (`_$!<Son>!$_` in the Card),
+  which every reader of a Card would have to undo.
+- Not taken: a list of Apple's words in the export. No sample gives
+  the list, it grows with iOS, and a user who typed `School` would get
+  Apple's School.
+- `rfc` and `apple` write the form, `rfc` because its file must give
+  the Card back whole. `android` writes the word and says the member
+  has no place: one `info` a label, a true loss and a small one.
+- A form of no word is a text: `_$!<>!$_`, as before, and now one of
+  spaces too, which the import read as a blank label the export then
+  refused.
+- The format of a backup is not raised (`FORMAT_VERSION` stays 1): the
+  member is optional, a backup without it reads as before, and one
+  with it is valid to a reader that does not know it, a vendor
+  property being allowed anywhere. Nothing is published.
+
+**Measured.** A file of nine such labels, written by hand in Apple's
+shape (a phone, an email, an address, a link, an account, a date, two
+relations, a group of two entries under one label), comes back through
+`apple` line for line, and through `rfc` with each `X-ABLabel` as it
+was; both with nothing said and nothing changed. No snapshot of a
+fixture moved, and the 31 fixtures give the same Cards and the same
+files as before: the samples are of iOS 8 and hold no word beyond the
+tables.
+
+**Found by the cold review** (one agent: some 170 files and Cards made
+by hand, the fixtures on both trees, 27 mutations). No fault a file of
+a phone reaches. Fixed:
+
+- The flag a merge could leave on a typed label (above).
+- A label in Apple's form that says the service of its IMPP
+  (`_$!<Jabber>!$_`) was taken for the text Apple writes there, which
+  the import drops: the form is no such text, and comes back.
+- A label near 100 000 characters with the member: the form is eight
+  characters longer, over what the import reads, and the label came
+  back in `vCardProps` with nothing said. The form is what is
+  measured.
+- A word in Apple's form inside Apple's form, and a form of spaces,
+  were refused by the export though the file had them.
+- Two rules no test held: the member compared with the label of a kept
+  group, and the member of the types, which only the schema knew.
+
+Left as they are, each said or harmless, for the fuzz of checkpoint 5:
+
+- A Card written by hand that holds, as Apple's own, a word the tables
+  know (`Home`, `Work`, `Mobile`, `Main`, `Other`, `HomePage` on an
+  entry; `Anniversary` or `Other` on a date; `Other` on a relation):
+  the form is written, which is what Apple writes for it, and the
+  import reads the type or the kind and no label, with nothing said.
+  The import makes such a label only where the tables do not apply
+  (`_$!<Home>!$_` on a date), and nothing is lost there. A relation
+  word (`Mother`) is said by `apple`, and comes back through `rfc`.
+- An `X-ABDATE` and a `TEL` in one group under `_$!<Anniversary>!$_`,
+  or a NICKNAME in the group of a TEL: `apple` has no place for the
+  label of the date or of the nickname and says so, and the label
+  comes back all the same, by the group the TEL keeps. A thing said
+  that is not so, in a file no phone writes.
+- A label in Apple's form on a line `apple` gives another label (a
+  wedding, a birth) or none (a nickname) is not written, which is said.
+- The run of `import-fuzz.test.ts` ("loses no property in silence",
+  which has no seed) failed once while the reviewer ran a mutant that
+  changes the export alone; 143 more runs and some two million cases
+  of the property did not fail again. Not explained, and older than
+  this change or not: the seed was not kept.

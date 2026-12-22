@@ -354,11 +354,11 @@ device at hand (decisions.md, 2026-12-22).
 | `PHOTO;ENCODING=b;TYPE=JPEG` or `PNG`, and   | Apple's own shape; a parameter it does not know   |
 | no other parameter but the                   | hides the card (above). The crop is written back  |
 | `X-ABCROP-RECTANGLE` the photo kept          | as held, over the bytes it came with (unverified) |
-| a label as its text, one of Apple's list     | nothing: the import reads `_$!<School>!$_` as the |
-| that the tables do not know too: `School`,   | text `School`, and the file gives a custom label  |
-| `Son`                                        | of that text, which an iPhone shows in no other   |
-|                                              | language (unverified; the samples are of iOS 8,   |
-|                                              | whose list is short)                              |
+| `X-ABLabel:_$!<School>!$_` for a label the   | the file giving back the line Apple wrote. The    |
+| Card says is a word of Apple's list,         | import reads the form of any word, the tables     |
+| whatever the word                            | knowing a few; no sample of the repository holds  |
+|                                              | one beyond them (the samples are of iOS 8, whose  |
+|                                              | list is short)                                    |
 | a second `NICKNAME`, `ORG`, `TITLE`, `NOTE`  | nothing: Apple holds one of each, and which it    |
 | or `PHOTO`                                   | keeps is not known. Said by the export            |
 | `X-ADDRESSBOOKSERVER-KIND:group` with a      | Apple's own shape. That an import makes a group   |

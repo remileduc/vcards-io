@@ -1,22 +1,24 @@
 // The groups of a card as its properties are converted: what each became, linked once all are read.
 
-import type {
-	Card,
-	Id,
-	IdCollection,
-	JCardProp,
-	JSContactObject,
-	Title,
-	VENDOR_LABEL,
+import {
+	BUILTIN_LABEL,
+	type Card,
+	type Id,
+	type IdCollection,
+	type JCardProp,
+	type JSContactObject,
+	type Title,
+	type VENDOR_LABEL,
 } from "@vcards-io/jscontact";
 import { APPLE_BUILTIN_LABEL, type GroupIndex, type VProperty } from "@vcards-io/vcard";
 import { GROUP } from "./jcard.js";
-import { nonEmpty } from "./params.js";
 import { stringOf } from "./values.js";
 
 /** Where an object keeps the label of the phone: RFC 9553's own, or the project's without one. */
 export type LabelKey = "label" | typeof VENDOR_LABEL;
-export type Labelled = JSContactObject & { [K in LabelKey]?: string };
+export type Labelled = JSContactObject & { [K in LabelKey]?: string } & {
+	[BUILTIN_LABEL]?: string;
+};
 
 /** Most characters a label may cost, written on each object of its group: no label is as long. */
 export const MAX_LABEL_COPIES = 100_000;
@@ -95,10 +97,13 @@ export class GroupLinks {
 			labelKey !== undefined && object[labelKey] === undefined;
 		if (group.members.length === 0 || !group.members.every(canTake)) return undefined;
 		if (text.length * group.members.length > MAX_LABEL_COPIES) return undefined;
-		// One of Apple's own list reads as the word it shows.
-		const label = nonEmpty(APPLE_BUILTIN_LABEL.exec(text)?.[1] ?? "") ?? text;
+		// One of Apple's own list reads as the word it shows, and is said to be one: a phone
+		// shows it in its language, and the file that gives it back says it in Apple's form.
+		const word = builtinWord(text);
 		for (const { object, labelKey } of group.members) {
-			if (labelKey !== undefined) object[labelKey] = label;
+			if (labelKey === undefined) continue;
+			object[labelKey] = word ?? text;
+			if (word !== undefined) object[BUILTIN_LABEL] = word;
 		}
 		group.sources.delete(source);
 		return kept;
@@ -134,6 +139,12 @@ export class GroupLinks {
 		if (left.length > 0) card.vCardProps = left;
 		else delete card.vCardProps;
 	}
+}
+
+/** The word a label in Apple's form says; undefined for a text, and for a form of no word. */
+export function builtinWord(label: string): string | undefined {
+	const word = APPLE_BUILTIN_LABEL.exec(label)?.[1] ?? "";
+	return word.trim() === "" ? undefined : word;
 }
 
 /**

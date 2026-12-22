@@ -2,13 +2,24 @@ import { describe, expect, expectTypeOf, test } from "vitest";
 import {
 	type Address,
 	type Anniversary,
+	BUILTIN_LABEL,
+	type Calendar,
+	type CryptoKey,
+	type Directory,
 	type EmailAddress,
+	type Link,
+	type Media,
 	NICKNAME_KIND,
 	NICKNAME_KINDS,
 	type Nickname,
 	type NicknameKind,
+	type OnlineService,
+	type Organization,
+	type PersonalInfo,
+	type Phone,
 	RELATION_TYPES,
 	type Relation,
+	type SchedulingAddress,
 	VENDOR_LABEL,
 	VENDOR_PREFIX,
 	VENDOR_RELATIONS,
@@ -49,6 +60,19 @@ describe("vendor extensions", () => {
 		expectTypeOf<Labelled[typeof VENDOR_LABEL]>().toEqualTypeOf<string | undefined>();
 		// An object with a standard `label` has no second one: there it is any vendor property.
 		expectTypeOf<EmailAddress[typeof VENDOR_LABEL]>().toBeUnknown();
+	});
+
+	test("the word of Apple's list is a property of every object that has a label, and of no other", () => {
+		expect(BUILTIN_LABEL).toBe("remileduc.github.io:builtinLabel");
+		expect(BUILTIN_LABEL).toMatch(V_EXTENSION);
+		type Labelled =
+			| (Address | Anniversary | Nickname | Relation)
+			| (EmailAddress | OnlineService | Phone | SchedulingAddress | PersonalInfo)
+			| (Calendar | CryptoKey | Directory | Link | Media);
+		expectTypeOf<Labelled[typeof BUILTIN_LABEL]>().toEqualTypeOf<string | undefined>();
+		// An object that has no label holds it as any vendor property, of any value.
+		expectTypeOf<Organization[typeof BUILTIN_LABEL]>().toBeUnknown();
+		expectTypeOf<Phone[typeof BUILTIN_LABEL]>().toEqualTypeOf<string | undefined>();
 	});
 
 	test("the nine vendor relations make valid keys and shadow no RFC 9553 relation type", () => {

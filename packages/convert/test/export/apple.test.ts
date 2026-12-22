@@ -1101,6 +1101,85 @@ describe("what Apple holds one of", () => {
 	});
 });
 
+describe("a label that is a word of Apple's own list", () => {
+	const WORD = "remileduc.github.io:builtinLabel";
+	const own = (word: string) => ({ [LABEL]: word, [WORD]: word });
+
+	test("is written in Apple's form on every kind of entry, and comes back", () => {
+		const school = { label: "School", [WORD]: "School" };
+		const card = {
+			name: { full: "Ann" },
+			phones: { tel1: { number: "1", ...school } },
+			emails: { email1: { address: "a@b.example", ...school } },
+			addresses: {
+				adr1: {
+					components: [{ kind: "locality", value: "Paris" }],
+					countryCode: "FR",
+					...own("School"),
+				},
+			},
+			links: { link1: { uri: "http://a.example", ...school } },
+			onlineServices: {
+				os1: { vCardName: "impp", service: "Jabber", uri: "xmpp:u", ...school },
+				os2: {
+					vCardName: "impp",
+					service: "AIM",
+					uri: "aim:u",
+					label: "AIM",
+					[WORD]: "AIM",
+				},
+			},
+			anniversaries: {
+				date1: {
+					kind: OTHER,
+					date: { year: 2020, month: 1, day: 2 },
+					...own("Graduation"),
+				},
+			},
+			relatedTo: {
+				Bob: own("Son"),
+				Cy: { relation: { friend: true }, ...own("Daughter") },
+			},
+		};
+		expect(apple(card)).toEqual({
+			lines: [
+				"item1.TEL:1",
+				"item1.X-ABLABEL:_$!<School>!$_",
+				"item2.EMAIL;TYPE=INTERNET:a@b.example",
+				"item2.X-ABLABEL:_$!<School>!$_",
+				"item3.ADR:;;;Paris;;;",
+				"item3.X-ABLABEL:_$!<School>!$_",
+				"item3.X-ABADR:fr",
+				"item4.URL:http://a.example",
+				"item4.X-ABLABEL:_$!<School>!$_",
+				"item5.IMPP;X-SERVICE-TYPE=Jabber:xmpp:u",
+				"item5.X-ABLABEL:_$!<School>!$_",
+				// In Apple's form it is no text that says the service again.
+				"item6.IMPP;X-SERVICE-TYPE=AIM:aim:u",
+				"item6.X-ABLABEL:_$!<AIM>!$_",
+				"item7.X-ABDATE:2020-01-02",
+				"item7.X-ABLABEL:_$!<Graduation>!$_",
+				"item8.X-ABRELATEDNAMES:Bob",
+				"item8.X-ABLABEL:_$!<Son>!$_",
+				"item9.X-ABRELATEDNAMES:Cy",
+				"item9.X-ABLABEL:_$!<Daughter>!$_",
+				"item10.X-ABRELATEDNAMES:Cy",
+				"item10.X-ABLABEL:_$!<Friend>!$_",
+			],
+			issues: [],
+		});
+		expect(changes(card)).toEqual([]);
+	});
+
+	test("where a label has no place, nor has the word beside it", () => {
+		const nick1 = { name: "Jay", ...own("Stage") };
+		expect(apple({ name: { full: "Jay Doe" }, nicknames: { nick1 } }).issues).toEqual([
+			noPlace(`/nicknames/nick1/${LABEL}`),
+			noPlace(`/nicknames/nick1/${WORD}`),
+		]);
+	});
+});
+
 describe("what a Card kept", () => {
 	test("is written back after the lines of the Card, Apple's own properties too", () => {
 		const vCardProps = [

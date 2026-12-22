@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+	BUILTIN_LABEL,
 	type Card,
 	type CardIssue,
 	cardDisplayName,
@@ -223,7 +224,13 @@ describe("JSON types", () => {
 			{ anniversaries: { a1: { kind: "birth", date: {}, place: { [VENDOR_LABEL]: 1 } } } },
 			"/anniversaries/a1/place/remileduc.github.io:label",
 		],
+		[
+			"a string",
+			{ phones: { p1: { number: "1", label: "School", [BUILTIN_LABEL]: true } } },
+			"/phones/p1/remileduc.github.io:builtinLabel",
+		],
 		["a boolean", { name: { isOrdered: "true" } }, "/name/isOrdered"],
+
 		[
 			"a non-negative integer",
 			{ directories: { d1: { kind: "entry", uri: "x", listAs: "1" } } },

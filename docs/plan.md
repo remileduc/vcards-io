@@ -816,6 +816,10 @@ map them back:
 |                                        | Anniversary,      | (Android `ADR;TYPE=X-Chalet`, a custom nickname  |
 |                                        | Nickname,         | or relation, Apple `X-ABLabel`)                  |
 |                                        | Relation          |                                                  |
+| `remileduc.github.io:builtinLabel`     | every object that | the word of Apple's own list the label was read  |
+|                                        | has a label       | from (`_$!<Son>!$_` in its files), which an      |
+|                                        |                   | iPhone shows in its language: it says so of the  |
+|                                        |                   | label it equals, and of no other                 |
 | vendor relation keys                   | Relation.relation | the nine vendor keys in the relation table above |
 | `remileduc.github.io:other`            | Anniversary.kind  | a date that is no birth, death or wedding:       |
 |                                        |                   | Android "other" and custom events, Apple         |
@@ -830,7 +834,14 @@ not see each other). `NICKNAME_KIND` is the property name,
 `NICKNAME_KINDS` its values, `VendorKey<Name>` the type of a prefixed
 name. `VENDOR_LABEL` is the one label property of the four objects that
 have no standard `label`; the others keep theirs, so a label is `label` or
-`VENDOR_LABEL`, never both. `ANNIVERSARY_OTHER` is the one Anniversary
+`VENDOR_LABEL`, never both. `BUILTIN_LABEL` stands right after either, in
+the table of the properties as in a backup. The label stays the word,
+`Son`, for a list as for an Android file, and the form is the export's to
+write. The member holds the word and not a flag, so that it says nothing
+of a label that was typed over since, by an editor, by a merge that took
+the label of the other side or by a localization: no code that changes a
+label has to know it (2026-12-22).
+`ANNIVERSARY_OTHER` is the one Anniversary
 kind of the project (decision of 2026-12-03, built in checkpoint 4 of M4):
 the fixtures showed the "other" and custom events of the phones matter.
 Nothing else: `X-MS-*` stays in `vCardProps` until fixtures show it
@@ -2092,7 +2103,10 @@ the closing pass reads it.
   RELATED to one value, and the copies a NICKNAME list costs, are told
   by the kept parameters too (`ParamReader.kept`).
 - A label of Apple's list the normaliser has no TYPE for
-  (`_$!<School>!$_`) reads as its word.
+  (`_$!<School>!$_`) reads as its word, and each object that takes it
+  keeps the word beside it (`BUILTIN_LABEL`): the same word typed by a
+  user (`X-ABLabel:School`) is a label like another. A form of no
+  word, `_$!<>!$_` or one of spaces, is a text (`builtinWord`).
 
 ### Properties
 
@@ -2556,6 +2570,11 @@ gives it back the way the target reads it.
   `X-ABLabel`, as figure 40 of RFC 9555 has it. `apple` writes a word of
   Apple's own list in Apple's form (`_$!<Mother>!$_`,
   `APPLE_BUILTIN_LABEL`).
+- A label that is the word of Apple's list its object holds beside it
+  (`BUILTIN_LABEL`) is written in Apple's form by `rfc` and `apple`,
+  wherever the profile writes the label of that object, so the line
+  Apple wrote comes back. `android` writes the word, as a text: that
+  it was one of Apple's has no place there, which is said.
 - `apple`, where Apple says by a label what the Card says otherwise:
   the kind of a relation and of a date, a kept `other` on an email and
   on a link, and the service of an IMPP, which the import drops for
@@ -2905,7 +2924,13 @@ Labels and groups:
   lost. The label is what a phone shows; the tie is not.
 - A label the import would not give back is left out, an `error`: a
   blank one, one in the form of Apple's own list (`_$!<Home>!$_`), one
-  over 100 000 characters. The label of an IMPP that says its service
+  over 100 000 characters. A label that equals the word its object
+  holds as Apple's own is written in Apple's form (`builtinForm`,
+  since 2026-12-22): the form is then what is measured, what is
+  compared with the label of a kept group, and no text that says the
+  service of an IMPP again. A word the form cannot give back, one that
+  holds a line break, is written as a text. Beside a label it does not
+  equal, or beside none, the member has no place, which is said. The label of an IMPP that says its service
   again is dropped by the normaliser: left out, `export-altered`. A
   line the writer refuses takes its label with it.
 - Without a label, a word `x-...` of the `TYPE` an entry kept reads
@@ -2977,7 +3002,8 @@ checkpoint 4 the parts of an entry both phones hold alike) and
   hold is left out, an `error`: a blank one, one with a comma, a quote
   or a control character. `X-Skype`, and `X-Other` on an ADR, are
   words of the normaliser's: such a label is written and said to read
-  back as the word.
+  back as the word. That a label is a word of Apple's list has no
+  place: the word is written like another.
 - An emitter writes a parameter only where 3.0 has it and AOSP reads
   it: what it does not take (the user name of an account, the author
   of a note, the country code of an address, the contexts and the
@@ -3887,10 +3913,13 @@ losses of a phone profile would hide.
      no group, no company, no photo and no date without a year but
      the birthday.
    - to the user (decisions.md, "Open with the user"): the labels of
-     Apple's list the tables do not know, which come back as custom
+     Apple's list the tables do not know, which came back as custom
      ones. Settled the same day: there is no Apple device, and no
      Apple run is planned; the service of a social profile is written
-     in Apple's case; the fold of a long group name is left.
+     in Apple's case; the fold of a long group name is left; a Card
+     keeps the word of a label that is Apple's own, and `apple` writes
+     its form back (decisions.md, "A Card remembers a label of
+     Apple's list").
 5. **Freeze.** `fast-check` on the export: nothing throws, the same
    Card gives the same file, a Card of the fuzz comes back through
    `rfc`, nothing is lost in silence. A card of 10 000 entries of each

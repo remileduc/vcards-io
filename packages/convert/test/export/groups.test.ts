@@ -138,6 +138,122 @@ describe("labels", () => {
 	});
 });
 
+describe("a label that is a word of Apple's own list", () => {
+	const WORD = "remileduc.github.io:builtinLabel";
+	const SCHOOL = { label: "School", [WORD]: "School" };
+
+	test("is written in Apple's form, and comes back as the word and what it is", () => {
+		const members: Partial<Card> = {
+			phones: { p1: { number: "1", ...SCHOOL } },
+			relatedTo: { Ann: { "remileduc.github.io:label": "Daughter", [WORD]: "Daughter" } },
+		};
+		expect(rfc(members)).toEqual({
+			lines: [
+				"item1.TEL:1",
+				"item1.X-ABLABEL:_$!<School>!$_",
+				"item2.RELATED;VALUE=text:Ann",
+				"item2.X-ABLABEL:_$!<Daughter>!$_",
+			],
+			issues: [],
+		});
+		expectRoundTrip([cardOf(members)]);
+	});
+
+	test("says so of the label it equals: one typed over it since is a label like another", () => {
+		const phones = {
+			p1: { number: "1", label: "École", [WORD]: "School" },
+			p2: { number: "2", [WORD]: "School" },
+		};
+		expect(rfc({ phones })).toEqual({
+			lines: ["item1.TEL:1", "item1.X-ABLABEL:École", "TEL:2"],
+			issues: [
+				info("not-exported", `/phones/p1/${WORD}`),
+				info("not-exported", `/phones/p2/${WORD}`),
+			],
+		});
+	});
+
+	test("the group two entries kept for one such label is written back with it", () => {
+		const grouped = { ...SCHOOL, vCardParams: { group: "item7" } };
+		const members: Partial<Card> = {
+			phones: { p1: { number: "1", ...grouped } },
+			emails: { e1: { address: "a@b.example", ...grouped } },
+		};
+		expect(rfc(members)).toEqual({
+			lines: ["item7.TEL:1", "item7.X-ABLABEL:_$!<School>!$_", "item7.EMAIL:a@b.example"],
+			issues: [],
+		});
+		expectRoundTrip([cardOf(members)]);
+		// One of the two typed the same word: two labels, and a group of its own for each.
+		const typed = { address: "a@b.example", label: "School", vCardParams: { group: "item7" } };
+		expect(rfc({ ...members, emails: { e1: typed } })).toEqual({
+			lines: [
+				"item8.TEL:1",
+				"item8.X-ABLABEL:_$!<School>!$_",
+				"item9.EMAIL:a@b.example",
+				"item9.X-ABLABEL:School",
+			],
+			issues: [
+				info("not-exported", "/phones/p1/vCardParams/group"),
+				info("not-exported", "/emails/e1/vCardParams/group"),
+			],
+		});
+	});
+
+	test("a group kept for one typed label stays one, whatever word an entry holds beside it", () => {
+		const grouped = { label: "School", vCardParams: { group: "item7" } };
+		const members: Partial<Card> = {
+			phones: { p1: { number: "1", ...grouped, [WORD]: "Work" } },
+			emails: { e1: { address: "a@b.example", ...grouped } },
+		};
+		expect(rfc(members).lines).toEqual([
+			"item7.TEL:1",
+			"item7.X-ABLABEL:School",
+			"item7.EMAIL:a@b.example",
+		]);
+	});
+
+	test("a word the form cannot give back is written as a text, the word having no place", () => {
+		const phones = { p1: { number: "1", label: "a\nb", [WORD]: "a\nb" } };
+		expect(rfc({ phones })).toEqual({
+			lines: ["item1.TEL:1", "item1.X-ABLABEL:a\\nb"],
+			issues: [info("not-exported", `/phones/p1/${WORD}`)],
+		});
+	});
+
+	test("the form is what the import measures and reads: a long word, a word in Apple's form", () => {
+		// With the eight characters of the form, over what the import reads as a label.
+		const long = "x".repeat(99_995);
+		const nested = "_$!<Son>!$_";
+		const phones = {
+			p1: { number: "1", label: long, [WORD]: long },
+			p2: { number: "2", label: nested, [WORD]: nested },
+		};
+		const { lines, issues } = rfc({ phones });
+		expect(lines).toEqual(["TEL:1", "item1.TEL:2", "item1.X-ABLABEL:_$!<_$!<Son>!$_>!$_"]);
+		expect(issues).toEqual([
+			refused("/phones/p1/label"),
+			info("not-exported", `/phones/p1/${WORD}`),
+		]);
+		expectRoundTrip([cardOf({ phones: { p2: phones.p2 } })]);
+	});
+
+	test("the label of an IMPP in Apple's form is no text that says its service again", () => {
+		const os1 = {
+			vCardName: "impp",
+			service: "Jabber",
+			uri: "xmpp:u",
+			label: "Jabber",
+		} as const;
+		const members: Partial<Card> = { onlineServices: { os1: { ...os1, [WORD]: "Jabber" } } };
+		expect(rfc(members)).toEqual({
+			lines: ["item1.IMPP;SERVICE-TYPE=Jabber:xmpp:u", "item1.X-ABLABEL:_$!<Jabber>!$_"],
+			issues: [],
+		});
+		expectRoundTrip([cardOf(members)]);
+	});
+});
+
 describe("groups", () => {
 	test("a group that ties two properties is written back, and comes back", () => {
 		const group = { group: "work" };

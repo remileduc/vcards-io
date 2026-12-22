@@ -86,6 +86,11 @@ enumerated property (`CARD_KINDS`, `PHONE_FEATURES`, `RELATION_TYPES`,
 - Address, Anniversary, Nickname and Relation have no `label` in the RFC
   and a phone gives each a custom one: they declare
   `"remileduc.github.io:label"` (`VENDOR_LABEL`), a string.
+- An object that has a label, of either name, may hold
+  `"remileduc.github.io:builtinLabel"` (`BUILTIN_LABEL`): the word of
+  Apple's own list the label was read from, which an iPhone shows in its
+  language. It says so of the label it equals: a label typed over it
+  since is a text like another, and the member is then ignored.
 
 At runtime an enumerated property may hold a word its list does not
 have: a later JSContact version may register one, and such a Card must
@@ -447,7 +452,7 @@ them; pin an exact version if you depend on it.
 | For sibling packages | Exports                                             |
 | -------------------- | --------------------------------------------------- |
 | Nickname kinds       | `NICKNAME_KIND`, `NICKNAME_KINDS`, `NicknameKind`   |
-| Custom labels        | `VENDOR_LABEL`                                      |
+| Custom labels        | `VENDOR_LABEL`, `BUILTIN_LABEL`                     |
 | Dates                | `ANNIVERSARY_OTHER`                                 |
 | Relations            | `VENDOR_RELATIONS`, `VendorRelation`                |
 | Generated Ids        | `ID_PREFIXES`, `IdCollection`                       |

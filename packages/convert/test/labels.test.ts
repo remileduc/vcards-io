@@ -104,11 +104,48 @@ describe("X-ABLabel", () => {
 		});
 	});
 
-	test("reads one of Apple's own list the normaliser has no TYPE for as the word it shows", () => {
+	test("reads one of Apple's own list the normaliser has no TYPE for as the word it shows, and keeps that it was one", () => {
+		const school = { label: "School", "remileduc.github.io:builtinLabel": "School" };
 		const card = cardOf("item1.EMAIL:a@b.example", "item1.X-ABLabel:_$!<School>!$_");
-		expect(card.emails).toEqual({ email1: { address: "a@b.example", label: "School" } });
-		const empty = cardOf("item1.EMAIL:a@b.example", "item1.X-ABLabel:_$!<>!$_");
-		expect(empty.emails).toEqual({ email1: { address: "a@b.example", label: "_$!<>!$_" } });
+		expect(card.emails).toEqual({ email1: { address: "a@b.example", ...school } });
+		// The same word as someone typed it is a label like another.
+		const typed = cardOf("item1.EMAIL:a@b.example", "item1.X-ABLabel:School");
+		expect(typed.emails).toEqual({ email1: { address: "a@b.example", label: "School" } });
+	});
+
+	test.each(["_$!<>!$_", "_$!< >!$_"])(
+		"reads %j, a form of no word, as the text it is",
+		(text) => {
+			const card = cardOf("item1.EMAIL:a@b.example", `item1.X-ABLabel:${text}`);
+			expect(card.emails).toEqual({ email1: { address: "a@b.example", label: text } });
+		},
+	);
+
+	test("keeps the word on each object of the group, beside the label each kind of object has", () => {
+		const word = (text: string) => ({ "remileduc.github.io:builtinLabel": text });
+		const card = cardOf(
+			"item1.X-ABRELATEDNAMES:Ann",
+			"item1.X-ABLabel:_$!<Daughter>!$_",
+			"item2.X-ABDATE:2020-01-02",
+			"item2.X-ABLabel:_$!<Graduation>!$_",
+			"item3.TEL:1",
+			"item3.EMAIL:a@b.example",
+			"item3.X-ABLabel:_$!<School>!$_",
+		);
+		expect(card.relatedTo).toEqual({
+			Ann: { "remileduc.github.io:label": "Daughter", ...word("Daughter") },
+		});
+		expect(Object.values(card.anniversaries ?? {})).toEqual([
+			{
+				kind: "remileduc.github.io:other",
+				date: { year: 2020, month: 1, day: 2 },
+				"remileduc.github.io:label": "Graduation",
+				...word("Graduation"),
+			},
+		]);
+		const school = { label: "School", ...word("School"), vCardParams: { group: "item3" } };
+		expect(card.phones).toEqual({ tel1: { number: "1", ...school } });
+		expect(card.emails).toEqual({ email1: { address: "a@b.example", ...school } });
 	});
 
 	test.each([

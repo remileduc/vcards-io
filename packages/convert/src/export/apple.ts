@@ -230,7 +230,7 @@ function isDroppedAsService(service: string): boolean {
  * writes there and what the import drops for saying the service again.
  */
 function labelAccount(source: Source<OnlineService>, service: string | undefined): void {
-	if (repeatsService(source.object.label, service)) {
+	if (repeatsService(source.object, service)) {
 		const message = `The label ${excerpt(source.take("label") ?? "")} reads back as none: the import drops a label that says the service of an IMPP again`;
 		source.ctx.report("warning", "export-altered", message, source.at("label"));
 	} else {

@@ -95,6 +95,7 @@ export type * from "./types.js";
 export { type ValidationResult, validateCard } from "./validate.js";
 export {
 	ANNIVERSARY_OTHER,
+	BUILTIN_LABEL,
 	FORMAT_STAMP,
 	FORMAT_VERSION,
 	NICKNAME_KIND,

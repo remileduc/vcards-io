@@ -1,5 +1,13 @@
-import { type Card, jsonPointer, VENDOR_LABEL, type VendorExtension } from "@vcards-io/jscontact";
 import {
+	BUILTIN_LABEL,
+	type Card,
+	jsonPointer,
+	VENDOR_LABEL,
+	type VendorExtension,
+} from "@vcards-io/jscontact";
+import {
+	APPLE_BUILTIN_LABEL,
+	appleBuiltinLabel,
 	excerpt,
 	groupAllocator,
 	IssueCollector,
@@ -412,10 +420,23 @@ function labelsByGroup(card: Card): Map<string, string | null> {
 		// A group over the length of a key is not indexed, and so carries no label.
 		if (group === undefined || group.length > MAX_KEY_LENGTH) continue;
 		const { label = holder?.[VENDOR_LABEL] } = holder ?? {};
-		const held = typeof label === "string" ? label : null;
+		// As the X-ABLabel says it: a word of Apple's list in Apple's form.
+		const held = typeof label === "string" ? (builtinForm(holder, label) ?? label) : null;
 		labels.set(group, labels.has(group) && labels.get(group) !== held ? null : held);
 	}
 	return labels;
+}
+
+/**
+ * A label in the form Apple writes a word of its own list in, when the object says the label
+ * is that word; undefined for a label someone typed, and for a word the form cannot give back.
+ */
+export function builtinForm(holder: object | undefined, label: string): string | undefined {
+	const { [BUILTIN_LABEL]: word }: { [BUILTIN_LABEL]?: unknown } = holder ?? {};
+	if (word !== label) return undefined;
+	const form = appleBuiltinLabel(label);
+	// A form is read to the end of its line: a word that holds a line break is not one.
+	return APPLE_BUILTIN_LABEL.test(form) ? form : undefined;
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {

@@ -85,7 +85,11 @@ to one shape:
 - A custom label (Apple and Google `itemN.X-ABLabel`, Android
   `TYPE=X-<label>`) is the `label` of its object, and
   `remileduc.github.io:label` on the four objects RFC 9553 gives none: an
-  Address, an Anniversary, a Nickname and a Relation.
+  Address, an Anniversary, a Nickname and a Relation. A label Apple wrote
+  as a word of its own list (`_$!<Son>!$_`) is that word, `Son`, and its
+  object keeps the word as `remileduc.github.io:builtinLabel`: the
+  `apple` and `rfc` exports give the form back while the label is still
+  that word, so an iPhone shows it in its language again.
 - The relations RFC 9553 has no word for (mother, father, brother, sister,
   partner, domestic partner, assistant, manager, referred by) are keys of
   `relation` under the same prefix: `remileduc.github.io:mother`.

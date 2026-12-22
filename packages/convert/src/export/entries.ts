@@ -27,7 +27,7 @@ import {
 import type { Entries } from "../context.js";
 import { EXPERTISE_LEVELS, FEATURE_OF_TYPE } from "../entries.js";
 import { CONTEXT_OF_TYPE, sortKeys } from "../params.js";
-import type { Emitter, ExportContext, Place } from "./context.js";
+import { builtinForm, type Emitter, type ExportContext, type Place } from "./context.js";
 import { Source } from "./source.js";
 import { isKey, isUri, utcTimestamp } from "./values.js";
 
@@ -102,9 +102,14 @@ export const phones = entries("phones", (source) => {
 
 export const IMPP = "impp";
 
-/** Whether the import drops a label for saying the service again, as Apple's files do. */
-export function repeatsService(label: string | undefined, service: string | undefined): boolean {
-	return label !== undefined && label.trim().toLowerCase() === service?.toLowerCase();
+/**
+ * Whether the import drops the label of an account for saying its service again, as Apple's
+ * files do. Not one written in Apple's form, which the normaliser compares with no service.
+ */
+export function repeatsService(account: OnlineService, service: string | undefined): boolean {
+	const { label } = account;
+	if (label === undefined || builtinForm(account, label) !== undefined) return false;
+	return label.trim().toLowerCase() === service?.toLowerCase();
 }
 
 export const onlineServices = entries("onlineServices", (source: Source<OnlineService>) => {
@@ -122,7 +127,7 @@ export const onlineServices = entries("onlineServices", (source: Source<OnlineSe
 	if (address !== undefined) source.params.set("USERNAME", user);
 	source.pref();
 	source.contexts(TYPE_OF_CONTEXT);
-	if (isImpp && repeatsService(source.object.label, service)) {
+	if (isImpp && repeatsService(source.object, service)) {
 		const message = `The label ${excerpt(source.take("label") ?? "")} is not written: the import drops a label that says the service of an IMPP again`;
 		source.ctx.report("warning", "export-altered", message, source.at("label"));
 	} else {
