@@ -8,6 +8,7 @@ import {
 	type JCardProp,
 	type JSContactObject,
 	type Title,
+	tokenizer,
 	type VENDOR_LABEL,
 } from "@vcards-io/jscontact";
 import { APPLE_BUILTIN_LABEL, type GroupIndex, type VProperty } from "@vcards-io/vcard";
@@ -34,6 +35,7 @@ export interface GroupMember {
 
 /** What the properties of one group became, for `close` to link once all are read. */
 interface GroupRecord {
+	readonly name: string;
 	/** Its properties that are in the Card, as objects or in `vCardProps`. */
 	readonly sources: Set<VProperty>;
 	/** Those kept in `vCardProps`, each with its entry there. */
@@ -44,6 +46,8 @@ interface GroupRecord {
 
 /** The groups of one card as converted so far, over the index of what the file holds of them. */
 export class GroupLinks {
+	// A group is input, and may be long: its record is filed under its token.
+	private readonly tokenOf = tokenizer();
 	private readonly byGroup = new Map<string, GroupRecord>();
 
 	constructor(private readonly index: GroupIndex) {}
@@ -60,10 +64,11 @@ export class GroupLinks {
 
 	private recordOf(source: VProperty): GroupRecord | undefined {
 		if (source.group === null) return undefined;
-		let record = this.byGroup.get(source.group);
+		const key = this.tokenOf(source.group);
+		let record = this.byGroup.get(key);
 		if (record === undefined) {
-			record = { sources: new Set(), kept: new Map(), members: [] };
-			this.byGroup.set(source.group, record);
+			record = { name: source.group, sources: new Set(), kept: new Map(), members: [] };
+			this.byGroup.set(key, record);
 		}
 		record.sources.add(source);
 		return record;
@@ -84,8 +89,8 @@ export class GroupLinks {
 	 * The X-ABLabel of a group is the label of what its other properties became, when each is
 	 * an object that holds a label and has none: else it stays in `vCardProps`, read by nobody.
 	 */
-	private readLabel(name: string, group: GroupRecord): JCardProp | undefined {
-		const source = this.index.get(name)?.label;
+	private readLabel(group: GroupRecord): JCardProp | undefined {
+		const source = this.index.get(group.name)?.label;
 		const kept = source === undefined ? undefined : group.kept.get(source);
 		const text = source === undefined ? undefined : stringOf(source, "text");
 		if (source === undefined || kept === undefined || text === undefined) return undefined;
@@ -115,8 +120,8 @@ export class GroupLinks {
 	 */
 	close(card: Card): void {
 		const read = new Set<JCardProp>();
-		for (const [name, group] of this.byGroup) {
-			const label = this.readLabel(name, group);
+		for (const group of this.byGroup.values()) {
+			const label = this.readLabel(group);
 			if (label !== undefined) read.add(label);
 			const titles = group.members.filter((member) => member.collection === "titles");
 			const [organization, ...others] = group.members.filter(
@@ -130,7 +135,7 @@ export class GroupLinks {
 			if (isFullyLinked || group.sources.size < 2) continue;
 			for (const { object } of group.members) {
 				object.vCardParams ??= {};
-				object.vCardParams[GROUP] = name;
+				object.vCardParams[GROUP] = group.name;
 			}
 		}
 		linkToOnlyOrganization(card);

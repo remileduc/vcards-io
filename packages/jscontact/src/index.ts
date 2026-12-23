@@ -75,6 +75,7 @@ export {
 } from "./issue-codes.js";
 export type { CardIssue, CardIssueSeverity } from "./issues.js";
 export { jsonEqual } from "./json.js";
+export { tokenizer } from "./keys.js";
 export {
 	type AmbiguousGroup,
 	type CardPair,

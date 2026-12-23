@@ -204,4 +204,58 @@ describe("a card of 10 000 rows is converted in linear time", () => {
 		expect(validateCard(cards[0]).issues).toEqual([]);
 		// Above the budget asserted here, so that it decides and not Vitest's default of 5 s.
 	}, 30_000);
+
+	const inGroup = (p: VProperty, name: string) => {
+		p.group = name;
+	};
+	type LongShape = [
+		name: string,
+		line: (index: number) => string,
+		give: (p: VProperty, name: string) => void,
+		collection: string,
+		made: number,
+	];
+	const NAMES = 3000;
+	const longShapes: LongShape[] = [
+		["groups", (i) => `TEL:${i}`, inGroup, "phones", NAMES],
+		["ALTIDs", (i) => `TEL:${i}`, (p, name) => p.params.set("ALTID", [name]), "phones", NAMES],
+		["groups of ADR", (i) => `ADR:;;${i};;;;`, inGroup, "addresses", NAMES],
+		["groups of GEO", (i) => `GEO:1;0.${i}`, inGroup, "addresses", NAMES],
+		// The LABEL joins an ADR, which the normaliser looks for by group.
+		[
+			"groups of ADR and a LABEL",
+			(i) => (i === 0 ? "LABEL:Home" : `ADR:;;${i};;;;`),
+			inGroup,
+			"addresses",
+			NAMES - 1,
+		],
+		[
+			"accounts",
+			(i) => `IMPP:xmpp:${i}`,
+			(p, name) => {
+				p.value = { kind: "uri", value: `xmpp:${name}` };
+			},
+			"onlineServices",
+			NAMES,
+		],
+	];
+
+	// V8 hashes a string past 16 383 characters by its length: a Map keyed by such texts of
+	// the input is a list. What the import keys by a text of the file is under its token.
+	test.each(longShapes)(
+		"and so is one of long names: %s",
+		(_name, line, give, collection, made) => {
+			const [parsed] = parseVCards(cardOf(NAMES, (index) => [line(index)])).cards;
+			if (parsed === undefined) throw new Error("no card parsed");
+			// Named once read: the parser takes seconds under coverage to read 49 MB of names.
+			const rows = parsed.properties.filter((p) => p.name !== "FN");
+			for (const [index, p] of rows.entries()) give(p, `${index}`.padStart(16_400, "x"));
+			const start = performance.now();
+			const { card, issues } = vcardToJSContact(upgradeTo40(parsed).card);
+			expect(performance.now() - start).toBeLessThan(2000);
+			expect(issues.filter((issue) => issue.severity === "error")).toEqual([]);
+			const entries: object = Reflect.get(card, collection) ?? {};
+			expect(Object.keys(entries)).toHaveLength(made);
+		},
+	);
 });

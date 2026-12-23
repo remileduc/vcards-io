@@ -1,10 +1,11 @@
 // ADR, and the GEO and TZ that say where an address is: RFC 9555 2.6.1 and 2.8.
 
-import type {
-	Address,
-	AddressComponent,
-	AddressComponentKind,
-	AddressContext,
+import {
+	type Address,
+	type AddressComponent,
+	type AddressComponentKind,
+	type AddressContext,
+	tokenizer,
 } from "@vcards-io/jscontact";
 import { excerpt, parseUtcOffset, type UtcOffset, type VProperty } from "@vcards-io/vcard";
 import type { ConvertContext, Handler } from "./context.js";
@@ -209,13 +210,17 @@ function location(
  * ADR of its group, else the first one a GEO or a TZ of its group made, else one of its own.
  */
 export function joinLocations(ctx: ConvertContext): void {
+	// A group is input, and may be long: the Maps are keyed by its token.
+	const tokenOf = tokenizer();
+	const keyOf = (p: VProperty) => (p.group === null ? null : tokenOf(p.group));
 	const made = [...ctx.addressOf];
 	const loose = made.filter(([adr]) => adr.group === null);
 	const byGroup = new Map<string | null, Address>();
 	const [only, ...others] = loose.length > 0 ? loose : made;
 	if (only !== undefined && others.length === 0) byGroup.set(null, only[1]);
 	for (const [adr, address] of made) {
-		if (adr.group !== null && !byGroup.has(adr.group)) byGroup.set(adr.group, address);
+		const key = keyOf(adr);
+		if (key !== null && !byGroup.has(key)) byGroup.set(key, address);
 	}
 	const ownByGroup = new Map<string | null, Address>();
 	for (const { source, member, value } of ctx.locations) {
@@ -231,14 +236,15 @@ export function joinLocations(ctx: ConvertContext): void {
 			params.rest.size === 0 &&
 			(pref === undefined || pref === address.pref) &&
 			Object.keys(contexts ?? {}).every((key) => Object.hasOwn(address.contexts ?? {}, key));
-		const target = [byGroup.get(source.group), ownByGroup.get(source.group)].find(accepts);
+		const key = keyOf(source);
+		const target = [byGroup.get(key), ownByGroup.get(key)].find(accepts);
 		if (target !== undefined) {
 			target[member] = value;
 			continue;
 		}
 		const created: Address = { [member]: value, ...defined({ contexts, pref }) };
 		ctx.file("addresses", created, params);
-		if (!ownByGroup.has(source.group)) ownByGroup.set(source.group, created);
+		if (!ownByGroup.has(key)) ownByGroup.set(key, created);
 	}
 }
 

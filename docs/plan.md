@@ -1256,7 +1256,8 @@ made of. `exports.test.ts` pins both tiers by name.
 `ID_PREFIXES` stays there too (2026-12-04): a prefix is a choice of this
 project and may change. `nameLine`, `componentsName` and `displayLine`
 of `display-name.ts` joined it with M5 (2026-12-16 and 17): a profile
-derives an `FN` from one of them.
+derives an `FN` from one of them. `tokenizer` of `keys.ts` joined it
+on 2026-12-23: the import keys its ALTID sets and its groups by it.
 
 ### Match, diff, merge (milestone 4.5)
 
@@ -2426,7 +2427,9 @@ Rules of every profile:
   word no enum lists are all input (the `no` rows of
   `docs/jscontact-constraints.md`). An emitter leaves out what it
   cannot write and reports it. Nothing is keyed by a long text of the
-  Card, and a card of 10 000 entries exports in linear time.
+  Card, and none is asked of a table (a group, a word of `TYPE`, the
+  name of a kept property): a card of 10 000 entries exports in linear
+  time.
 
 What each profile writes. "No place" is a value left out and said
 (`not-exported`, an `info`). The table is the contract of the three
@@ -3438,7 +3441,13 @@ Apple too, what it makes of a second `FN` or `N` not being known.
   bound; at 20 000 the cap of step 7 cuts most shapes. The bound
   catches a scan that costs, not one lookup per row, which is lost in
   the noise at that size: the shapes were timed by hand as linear up to
-  400 000 lines.
+  400 000 lines. A group, an ALTID and an IMPP account are keys of the
+  import, and each is filed under its token (`groupIndex`,
+  `GroupLinks`, `joinLocations`, the `LABEL` rule, the ALTID sets,
+  `legacyIm`): 3 000 of each, of one length past 16 383 characters,
+  are normalised and converted under a bound too, the names given once
+  the file is read (the parser takes seconds under coverage to read
+  them).
 
 App: `apps/web`
 ---------------

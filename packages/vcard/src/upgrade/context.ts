@@ -99,18 +99,43 @@ export interface Group {
 	adr?: VProperty;
 }
 
+const CHUNK = 8192;
+
+/**
+ * `tokenizer` of `@vcards-io/jscontact`, which this package cannot depend on: a short token for
+ * each distinct text, V8 hashing a string past 16 383 characters by its length alone.
+ */
+export function tokenizer(): (text: string) => string {
+	const tokens = new Map<string, string>();
+	return (text) => {
+		let token = "";
+		for (let at = 0; at === 0 || at < text.length; at += CHUNK) {
+			// `join` copies the chunk: a template keeps the slice, and with it the whole text.
+			const key = [token, text.slice(at, at + CHUNK)].join(":");
+			token = tokens.get(key) ?? String(tokens.size + 1);
+			tokens.set(key, token);
+		}
+		return token;
+	};
+}
+
 /** Groups by name, built once per rule: a rule never scans a group per property it visits. */
-export type GroupIndex = ReadonlyMap<string, Group>;
+export interface GroupIndex {
+	get(group: string): Group | undefined;
+}
 
 export function groupIndex(card: VCard): GroupIndex {
+	// A group is input, and may be long: the Map is keyed by its token.
+	const tokenOf = tokenizer();
 	const index = new Map<string, Group>();
 	const ambiguous = new Set<Group>();
 	for (const p of card.properties) {
 		if (p.group === null) continue;
-		let group = index.get(p.group);
+		const key = tokenOf(p.group);
+		let group = index.get(key);
 		if (group === undefined) {
 			group = { members: [] };
-			index.set(p.group, group);
+			index.set(key, group);
 		}
 		if (p.name === "X-ABLABEL") {
 			// An empty label is dropped by the label rule: it must not hide the real one.
@@ -122,7 +147,7 @@ export function groupIndex(card: VCard): GroupIndex {
 	}
 	// Reading the first of several would let a second pass read the next one differently.
 	for (const group of ambiguous) delete group.label;
-	return index;
+	return { get: (group) => index.get(tokenOf(group)) };
 }
 
 export function groupOf(index: GroupIndex, p: VProperty): Group | undefined {

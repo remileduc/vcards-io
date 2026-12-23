@@ -19,7 +19,7 @@ const STABLE = names(`
 const FOR_SIBLINGS = names(`
 	NICKNAME_KIND NICKNAME_KINDS VENDOR_LABEL BUILTIN_LABEL VENDOR_RELATIONS ANNIVERSARY_OTHER ID_PREFIXES
 	diffCards mergeCards matchCardSets diffCardSets MATCH_EVIDENCE WEAK_EVIDENCE
-	nameLine componentsName displayLine
+	nameLine componentsName displayLine tokenizer
 `);
 
 test("the package exports the pinned names, and nothing else", () => {

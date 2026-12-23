@@ -1,6 +1,6 @@
 import { excerpt } from "../issues.js";
 import { firstParam, textOf } from "../model.js";
-import type { LegacyImProperty } from "../registry.js";
+import { isTableName, type LegacyImProperty } from "../registry.js";
 import type { VCard, VProperty, VValue } from "../types.js";
 import { formatDateAndOrTime, parseDateAndOrTime } from "../values/date.js";
 import { URI_SCHEME } from "../values/uri.js";
@@ -16,6 +16,7 @@ import {
 	type Rule,
 	removeTypes,
 	rewrite,
+	tokenizer,
 	type UpgradeContext,
 } from "./context.js";
 import {
@@ -378,7 +379,9 @@ function accountKey(service: string, uri: string): string {
 }
 
 /** The card's IMPP lines by account: by service, or by scheme when none is named. */
-function imppAccounts(card: VCard): Map<string, VProperty> {
+function imppAccounts(card: VCard): (key: string) => VProperty | undefined {
+	// An account is input, and may be long: the Map is keyed by its token.
+	const tokenOf = tokenizer();
 	const accounts = new Map<string, VProperty>();
 	for (const p of card.properties) {
 		if (p.name !== "IMPP" || p.value.kind !== "uri") continue;
@@ -387,10 +390,10 @@ function imppAccounts(card: VCard): Map<string, VProperty> {
 			firstParam(p, "SERVICE-TYPE") ??
 			firstParam(p, "X-SERVICE-TYPE") ??
 			uri.split(":", 1)[0];
-		const key = accountKey(service ?? "", uri);
+		const key = tokenOf(accountKey(service ?? "", uri));
 		if (!accounts.has(key)) accounts.set(key, p);
 	}
-	return accounts;
+	return (key) => accounts.get(tokenOf(key));
 }
 
 /** What a dropped legacy line says of the account goes to the IMPP that stays. */
@@ -403,7 +406,7 @@ function mergeInto(impp: VProperty, legacy: VProperty): void {
 // X-AIM and friends become IMPP, X-TWITTER a SOCIALPROFILE, X-SKYPE-PSTNNUMBER a TEL. Apple
 // writes an account both ways (with `aim:` for ICQ): the IMPP stays, the legacy line goes.
 const legacyIm: Rule = (card, ctx) => {
-	const accounts = imppAccounts(card);
+	const accountOf = imppAccounts(card);
 	const index = groupIndex(card);
 	const orphaned = new Set<VProperty>();
 	rewrite(card, (p) => {
@@ -419,8 +422,8 @@ const legacyIm: Rule = (card, ctx) => {
 			return undefined;
 		}
 		const kept =
-			accounts.get(accountKey(im.service ?? im.scheme, uri)) ??
-			accounts.get(accountKey(im.scheme, uri));
+			accountOf(accountKey(im.service ?? im.scheme, uri)) ??
+			accountOf(accountKey(im.scheme, uri));
 		if (kept !== undefined) {
 			mergeInto(kept, p);
 			const group = groupOf(index, p);
@@ -581,8 +584,10 @@ const appleSocialProfile: Rule = (card, ctx) => {
  */
 export function socialService(type: string): string | undefined {
 	const lower = type.toLowerCase();
-	if (PLACE_TYPES.has(lower)) return undefined;
-	const known = SOCIAL_SERVICES.get(lower);
+	// A long word is in neither table, and is not asked for: it reads as a name.
+	const isAsked = isTableName(lower);
+	if (isAsked && PLACE_TYPES.has(lower)) return undefined;
+	const known = isAsked ? SOCIAL_SERVICES.get(lower) : undefined;
 	if (known !== undefined) return known;
 	const isTyped = type !== lower && type !== type.toUpperCase();
 	return isTyped ? type : lower.charAt(0).toUpperCase() + lower.slice(1);

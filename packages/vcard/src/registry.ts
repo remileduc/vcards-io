@@ -261,15 +261,27 @@ export function keepsTypeCase(name: string, type: string): boolean {
 	return /^x-/i.test(type) || name === "X-SOCIALPROFILE";
 }
 
+/**
+ * Whether a name is asked of a table: none holds one that long, and V8 pays for a long text
+ * it is asked for as for one it keeps (by its length alone past 16 383 characters).
+ */
+export function isTableName(name: string): boolean {
+	return name.length <= 255;
+}
+
+function specOf(name: string): PropertySpec | undefined {
+	return isTableName(name) ? PROPERTY_REGISTRY.get(name) : undefined;
+}
+
 /** PHOTO, LOGO, SOUND, KEY: inline binary in some version, so a base64 payload is the media itself. */
 export function isMediaProperty(name: string): boolean {
-	const kind = PROPERTY_REGISTRY.get(name)?.kind;
+	const kind = specOf(name)?.kind;
 	return typeof kind === "object" && Object.values(kind).includes("binary");
 }
 
 /** Default value kind of a known property for a version, undefined when unknown or not defined in that version. */
 export function defaultValueKind(name: string, version: VCardVersion): VValueKind | undefined {
-	const spec = PROPERTY_REGISTRY.get(name.toUpperCase());
+	const spec = specOf(name.toUpperCase());
 	if (!spec?.versions.includes(version)) return undefined;
 	return typeof spec.kind === "string" ? spec.kind : spec.kind[version];
 }
@@ -281,7 +293,7 @@ export function defaultValueKind(name: string, version: VCardVersion): VValueKin
 export function nearestValueKind(name: string, version: VCardVersion): VValueKind | undefined {
 	const kind = defaultValueKind(name, version);
 	if (kind !== undefined) return kind;
-	const spec = PROPERTY_REGISTRY.get(name.toUpperCase());
+	const spec = specOf(name.toUpperCase());
 	if (spec === undefined) return undefined;
 	const nearest = spec.versions.at(-1) ?? version;
 	return typeof spec.kind === "string" ? spec.kind : spec.kind[nearest];

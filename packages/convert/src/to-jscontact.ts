@@ -100,14 +100,14 @@ function reportKept(p: VProperty, isAlternative: boolean, ctx: ConvertContext): 
 	ctx.warn("not-converted", `${p.name} could not be converted: ${kept}`, p);
 }
 
-const NAMES: ReadonlySet<string> = new Set(["FN", "N"]);
-
 /**
  * The `FN:` and `N:;;;;` a phone writes for a contact it has no name for, 3.0 wanting both: no
  * name, and nothing to keep. One that says more, by a parameter or a group, is kept as it is.
  */
 export function isNoName(p: VProperty): boolean {
-	return NAMES.has(p.name) && p.group === null && p.params.size === 0 && isEmptyValue(p);
+	// Compared, and asked of no Set: a name is input, and V8 pays for a long text it is asked for.
+	const isName = p.name === "FN" || p.name === "N";
+	return isName && p.group === null && p.params.size === 0 && isEmptyValue(p);
 }
 
 /** A stray `BEGIN:` or `END:` the reader kept as a property: it holds no data of the contact. */

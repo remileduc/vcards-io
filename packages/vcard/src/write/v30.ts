@@ -1,5 +1,5 @@
 import { excerpt } from "../issues.js";
-import { isMediaProperty, keepsTypeCase, VALUE_TOKENS } from "../registry.js";
+import { isMediaProperty, isTableName, keepsTypeCase, VALUE_TOKENS } from "../registry.js";
 import type { DateAndOrTime, VParams, VProperty, VValue } from "../types.js";
 import { declaredMediaType, mediaTypeName } from "../values/media.js";
 import { parseDataUri, parseGeoUri } from "../values/uri.js";
@@ -139,7 +139,7 @@ function legacyValue(p: VProperty): VValue {
 
 /** Exactly 5 N / 7 ADR components: Apple drops a card when a fold lands in an empty 4.0 tail. */
 function fitComponents(name: string, value: VValue, warn: Warn): VValue {
-	const count = COMPONENTS_30.get(name);
+	const count = isTableName(name) ? COMPONENTS_30.get(name) : undefined;
 	if (count === undefined || value.kind !== "structured") return value;
 	const { components } = value;
 	if (components.length === count) return value;

@@ -140,8 +140,10 @@ export class ExportContext {
 			const message = `${excerpt(property.name)} holds ${what}: it reads back otherwise`;
 			this.report("warning", "export-altered", message, path);
 		}
-		// Only the names that have a handler are kept: the name of a kept entry is input.
-		if (HANDLERS.has(property.name) && isRead) this.read.add(property.name);
+		// Only the names that have a handler are kept: the name of a kept entry is input, and
+		// a long one is not asked for either, which V8 pays for as for a key.
+		const isNamed = property.name.length <= MAX_KEY_LENGTH;
+		if (isRead && isNamed && HANDLERS.has(property.name)) this.read.add(property.name);
 		const run = this.filed.get(place);
 		if (run === undefined) this.filed.set(place, [{ path, property, tie }]);
 		else run.push({ path, property, tie });
@@ -206,7 +208,7 @@ export class ExportContext {
 	 */
 	canLabel(group: string, label: string): boolean {
 		this.groupLabels ??= labelsByGroup(this.source);
-		return this.groupLabels.get(group) === label;
+		return group.length <= MAX_KEY_LENGTH && this.groupLabels.get(group) === label;
 	}
 
 	/** Whether a group the Card names holds an X-ABLabel kept as it came: it bars a word of TYPE. */
@@ -217,7 +219,7 @@ export class ExportContext {
 				return group !== undefined && group.length <= MAX_KEY_LENGTH ? [group] : [];
 			}),
 		);
-		return this.keptLabels.has(group);
+		return group.length <= MAX_KEY_LENGTH && this.keptLabels.has(group);
 	}
 
 	/**

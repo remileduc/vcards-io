@@ -24,6 +24,7 @@ import {
 	RELATION_MAPPINGS,
 	URI_SCHEME,
 } from "@vcards-io/vcard";
+import { MAX_KEY_LENGTH } from "../keys.js";
 import { TYPE_OF_ADDRESS_CONTEXT } from "./addresses.js";
 import { isPlaceholderYear } from "./anniversaries.js";
 import { type Emitter, type Place, property } from "./context.js";
@@ -92,6 +93,11 @@ function readOrder(words: readonly string[]): string[] {
 	return placed.sort(([a], [b]) => a - b).map(([, word]) => word);
 }
 
+/** Whether a table holds a word of TYPE: no long one, which V8 pays for as for a key if asked. */
+function holdsWord(table: ReadonlySet<string>, word: string): boolean {
+	return word.length <= MAX_KEY_LENGTH && table.has(word.toLowerCase());
+}
+
 /**
  * The label as `TYPE=X-<label>`. AOSP shows a type it knows for the property, else the first
  * word it reads that it does not know: when that is not the label, the label is not shown,
@@ -107,8 +113,8 @@ function customType(
 	if (label === undefined) return;
 	const types = readOrder(source.params.types);
 	const shown =
-		types.find((word) => known.has(word.toLowerCase())) ??
-		types.find((word) => !NOT_SHOWN[name].has(word.toLowerCase()));
+		types.find((word) => holdsWord(known, word)) ??
+		types.find((word) => !holdsWord(NOT_SHOWN[name], word));
 	// A word the entry kept that says the label again is the label: the writer writes one.
 	if (shown === undefined || shown.toLowerCase() === label.toLowerCase()) return;
 	const message = `Android shows ${excerpt(shown)} and not the label: it holds one type, or one label`;
@@ -123,7 +129,8 @@ function dropTypes(
 ): void {
 	const dropped: string[] = [];
 	source.params.mapKeptTypes((word) => {
-		if (!isLeftOut(word.toLowerCase())) return word;
+		// No word a profile leaves out is long: such a word is not asked for.
+		if (word.length > MAX_KEY_LENGTH || !isLeftOut(word.toLowerCase())) return word;
 		dropped.push(word);
 		return undefined;
 	});
@@ -184,6 +191,8 @@ function hiddenTypes(source: Source<Phone>): void {
 	const said = new Set<string>();
 	let shown: string | undefined;
 	for (const word of readOrder(source.params.types)) {
+		// No type AOSP knows is long: such a word is not asked for, which V8 pays for as for a key.
+		if (word.length > MAX_KEY_LENGTH) continue;
 		const type = word.toLowerCase();
 		if (!PHONE_TYPES.has(type) || PHONE_DEFAULTS.has(type) || said.has(type)) continue;
 		said.add(type);

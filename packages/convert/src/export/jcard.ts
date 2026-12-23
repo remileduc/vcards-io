@@ -12,6 +12,7 @@ import {
 	type VProperty,
 	type VValue,
 } from "@vcards-io/vcard";
+import { MAX_KEY_LENGTH } from "../keys.js";
 import { PHONETIC_LINES } from "../names.js";
 import { isNoName, vcardToJSContact } from "../to-jscontact.js";
 import type { Emitter, ExportContext, Place } from "./context.js";
@@ -121,6 +122,12 @@ const LAST: ReadonlyMap<string, Place> = new Map([
 	["PHOTO", "PHOTO"],
 ]);
 
+/**
+ * Whether the name of a kept entry is asked of a table: none holds one that long, and V8
+ * pays for a long text it is asked for as for one it keeps.
+ */
+const isAsked = (name: string) => name.length <= MAX_KEY_LENGTH;
+
 /** The properties the Card holds one value of: the first of a file is read, a later one kept. */
 const SINGLE: ReadonlySet<string> = new Set([
 	...["UID", "KIND", "PRODID", "CREATED", "REV", "LANGUAGE", "FN", "GRAMGENDER", "N"],
@@ -144,7 +151,8 @@ const SETS: ReadonlySet<string> = new Set(["CATEGORIES", "MEMBER"]);
 /** The ALTID of a kept member of such a set; undefined for any other property. */
 function setOf(kept: VProperty): string | undefined {
 	const [altId, ...others] = kept.params.get("ALTID") ?? [];
-	return SETS.has(kept.name) && others.length === 0 ? altId : undefined;
+	const isSet = isAsked(kept.name) && SETS.has(kept.name);
+	return isSet && others.length === 0 ? altId : undefined;
 }
 
 /**
@@ -152,7 +160,7 @@ function setOf(kept: VProperty): string | undefined {
  * a handler takes, in a file where no property of its name is read before it.
  */
 function isReadAsOwn(kept: VProperty, ctx: ExportContext): boolean {
-	if (!SINGLE.has(kept.name) || ctx.holds(kept.name)) return false;
+	if (!isAsked(kept.name) || !SINGLE.has(kept.name) || ctx.holds(kept.name)) return false;
 	const alone = vcardToJSContact({ version: "4.0", properties: [kept] });
 	return alone.card.vCardProps === undefined;
 }
@@ -179,9 +187,12 @@ export function keptProperties(version: "3.0" | "4.0", photoParams?: ReadonlySet
 					ctx.report("info", "not-exported", message, path);
 					continue;
 				}
-				const misread = version === "3.0" ? MISREAD_BY_A_PHONE.get(kept.name) : undefined;
+				const isNamed = isAsked(kept.name);
+				const misread =
+					version === "3.0" && isNamed ? MISREAD_BY_A_PHONE.get(kept.name) : undefined;
 				// A second line of a pronunciation the name says: the import would read neither.
-				const isSaidTwice = PHONETIC_LINES.has(kept.name) && ctx.holds(kept.name);
+				const isSaidTwice =
+					isNamed && PHONETIC_LINES.has(kept.name) && ctx.holds(kept.name);
 				if (misread !== undefined || (version === "3.0" && isSaidTwice)) {
 					const why = misread ?? "the pronunciation of the name, which the Card says";
 					const message = `The vCardProps entry ${kept.name} is not written: a phone would take it for ${why}`;
@@ -232,7 +243,7 @@ export function keptProperties(version: "3.0" | "4.0", photoParams?: ReadonlySet
 				// A line the writer leaves out ties nothing: asked of the few that are in a group.
 				const tie = kept.group !== null && ctx.isRefused(kept) ? "none" : "member";
 				// After those of the Card, so that the first of an ALTID set is still the first.
-				ctx.add(LAST.get(kept.name) ?? "X", path, kept, tie);
+				ctx.add((isNamed ? LAST.get(kept.name) : undefined) ?? "X", path, kept, tie);
 			}
 		},
 	};

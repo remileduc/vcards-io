@@ -4738,3 +4738,148 @@ word. Nothing changes in the Card, two `info` say what is not so. No
 tool writes such a file (Apple gives each property its group and
 writes no `x-` word, Android writes no group), and saying it right
 means deciding at `close()`, once the labels are filed.
+
+2026-12-23 A long text is not asked of a table either
+-----------------------------------------------------
+
+The CI failed on the Card of long names of `fuzz.test.ts`: `groups`
+and `kept properties` through the three profiles, `words of TYPE`
+through `android`, 7 to 11 s against a bound of 5. Not the runner: the
+other tests of that block ran there at the speed of this machine. The
+CI runs Node `latest`, 26.15.1 that day (V8 14.6), and this machine
+Node 24 (V8 13.6). Run here, Node 26 takes 5.7 s for 3 000 names and
+1.1 s for 1 500, coverage off, where Node 24 takes 0.4 and 0.2.
+
+V8 14.6 pays for a long text it is asked for as for one it keeps:
+`new Set(["FN", "N"]).has(text)` over 3 000 texts of 16 384
+characters, all of one length, takes 4.1 s, and 1 ms on Node 24 (the
+same for `Map.get`; 16 383 characters take 30 ms on both). It is
+meant: V8 commit 2312ab9, "[collections] Internalize string keys"
+(2025-09-19), has `TryLookupOrderedHashTableIndex` intern every string
+key before it looks it up, to compare keys by pointer. The table of
+interned strings goes by the hash, the length alone past 16 383
+characters: what `object[text]` already cost on Node 24, a `Map` and
+a `Set` now cost too. Read in the sources of Node 24.24.0 and
+26.15.1; no report of it was found.
+
+The guards were on what a `Map` keeps
+(`group.length <= MAX_KEY_LENGTH ? [group] : []`), on the ground that
+a table of short names holds no long one: true, and asking is the
+cost now. A text is paid for once, at the first table it is asked of,
+so every table on its way has to be guarded.
+
+Guarded, on the way of the four shapes of the test: `isNoName`
+(compared to `FN` and `N`, no `Set`), the five tables `keptProperties`
+asks the name of a kept entry of, `ExportContext.add` and
+`hasKeptLabel`, `hiddenTypes` of `android`, and in `vcard` the
+registry (`specOf`, behind `isMediaProperty`, `defaultValueKind` and
+`nearestValueKind`) and `fitComponents` of the 3.0 writer, through
+`isTableName`. With `Map` and `Set` instrumented, no call of these
+shapes has a key over 16 383 characters, and on Node 26 the twelve
+tests take 0.2 to 0.5 s, 0.7 to 2.1 s under coverage on four cores.
+The test is unchanged: its bound was right.
+
+**Not done, and open.** The same instrument on other shapes finds
+more, which no test reaches:
+
+- Export: a long name of parameter (the `params` of a property are a
+  `Map` by name, in `fromJCardParams`, `ParamWriter` and `canonical`
+  of the writer), a long label (`canLabel`, the labels of `android`),
+  a long word of `TYPE` of an email through `android`, a long service.
+- Import, 3 000 lines of 16 400 characters, a file of 49 MB: on Node
+  26 the names of properties take 10 s, those of parameters 7 s, the
+  words of `TYPE` 3 to 7 s. Groups take 28 s and ALTIDs 8 s **on Node
+  24 too** (5 s each on Node 26): these two keep the long text
+  (`groupIndex` of the normaliser, `GroupLinks.recordOf`,
+  `setsByName`) and do not come from V8.
+
+A browser ships the V8 of its day, so the app is likely to meet this
+before Node does: not measured in one.
+
+**Groups and ALTIDs of the import, done the same day** at the user's
+word; the rest above stays open. A profile of 2 000 long groups on
+Node 24 put the 13.5 s in `groupIndex` (6 s, the normaliser and the
+context of `convert` each building one) and in `GroupLinks`
+(`recordOf`, `hasLabel`, `readLabel`: 7 s), and the 3.5 s of 2 000
+long ALTIDs in `setsByName`.
+
+A guard was not the fix here. A group and an ALTID are what the
+import ties properties by: a long one left out of the `Map` would tie
+nothing, a change of what the file means and one more thing to say.
+They are filed under their tokens, and nothing is read otherwise:
+
+- `groupIndex` keys its `Map` by the token of the group and gives it
+  back behind `get(group)`: `GroupIndex` is that one method and no
+  longer a `ReadonlyMap`. Nothing iterated it but one test.
+- `vcard` depends on no sibling, so it has its own `tokenizer`, the
+  fifteen lines of `keys.ts` of `jscontact` again, private. A copy is
+  the cost of that rule.
+- `GroupLinks` files its records under the token and each keeps its
+  name; `setsByName` files a set under the token of its ALTID. Both
+  use the `tokenizer` of `jscontact`, exported for the siblings.
+- `setsByName` is still keyed by the name of the property first: a
+  long name is of the part left open.
+
+3 000 lines of 16 400 characters, through `importVCards`, coverage
+off: groups 28 s to 0.9 s on Node 24 and 5.5 s to 0.5 s on Node 26,
+ALTIDs 8 s to 0.5 s and 5 s to 0.4 s; the same with two properties a
+group or a set, and with a label a group (1 900 groups, the cap of
+the parser allowing no more). No call of `Map` or `Set` has a long
+key on these shapes.
+
+Three tests. `groupIndex` over 5 000 groups (`upgrade-vendor.test.ts`,
+5 s), and the normaliser and the conversion of 3 000 groups and of
+3 000 ALTIDs (`import-fuzz.test.ts`, 2 s each): 0.1 to 0.6 s under
+coverage on both versions of Node, and 47, 30 and 9 s with the three
+files as they were. The names are given to the properties once the
+file is read: the parser reads 49 MB of them in 0.4 s, and in 5 to
+12 s under coverage, which is its own cost and linear.
+
+2026-12-23 Long keys: what the review of that change found
+----------------------------------------------------------
+
+A review of the change above found four places it had missed or left
+open, all on files no tool writes (thousands of texts of one length
+past 16 383 characters). Fixed where a line or two does it:
+
+- **Groups of the import, two more `Map`s.** `joinLocations` and the
+  `LABEL` rule of the normaliser kept the group as a key: 3 000 `ADR`
+  in long groups took 6.7 s on Node 24, under 0.6 s now. Both key by
+  a token; the `LABEL` rule also for the `TYPE` set it pairs by. The
+  `tokenizer` of `vcard` is exported from `upgrade/context.ts` for the
+  rules, not from the package.
+- **ALTID sets.** One flat `Map` under the tokens of the name and of
+  the ALTID, each set keeping its name: 3 000 long names of one ALTID
+  took 7.1 s on Node 24, 0.2 s now.
+- **IMPP accounts.** `imppAccounts` keys by the token of the account:
+  3 000 long URIs took 7.1 s in `upgradeTo40` on Node 24, 0.2 s now.
+- **Export, asked of a table.** `canLabel` (a group), `dropTypes` and
+  `customType` of `android` (a word of `TYPE`), `socialService` (the
+  same, through `apple`) are guarded as the others were. The last two
+  were not in the review: `Map` and `Set` instrumented over every
+  collection, with and without a label, a long group or a long word,
+  through the three profiles, they were the calls left. None is now,
+  which is what plan.md says.
+
+Node 26.15.1, coverage off, sources of the commit against these: the
+groups of `ADR` 6.8 s to 0.25 s, of `GEO` 7.0 to 0.2, with a `LABEL`
+7.9 to 0.3, the accounts 6.7 to 0.2; a label in a long group 5.4 s to
+0.2 s (`apple`, `rfc`), a label beside a long word of an email 12.5 s
+to 0.5 s (`android`), a long word of a service 7.9 s to 0.4 s
+(`apple`).
+
+Tests: four shapes more in `import-fuzz.test.ts` (groups of `ADR`, of
+`GEO`, beside a `LABEL`, accounts), two in `export/fuzz.test.ts` (a
+label in a group, a word of a service). Two are not tested:
+
+- Long names of one ALTID: on Node 26 the shape still takes 5.5 s,
+  the name being asked of four tables on its way (`LEGACY_IM`,
+  `appleOmitYear`, `padComponents`, `HANDLERS` of `convert`). That is
+  the long name of a property on Node 26, open above; the test would
+  fail on the CI for it.
+- A label beside a long word of an email: 2.5 to 3.8 s under coverage
+  through each profile, against the bound of 5 s, for a guard of one
+  profile.
+
+Still open, as above: the names of properties and of parameters and
+the words of `TYPE` of the import on Node 26.

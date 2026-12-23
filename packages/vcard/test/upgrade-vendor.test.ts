@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
 	groupAllocator,
+	groupIndex,
 	type Issue,
 	parseVCards,
 	propertyId,
@@ -201,6 +202,22 @@ describe("Android X-ANDROID-CUSTOM", () => {
 		const start = performance.now();
 		expect(groupAllocator(many)()).toBe("item1");
 		expect(performance.now() - start).toBeLessThan(5000);
+	});
+
+	test("the index finds a group by its name, however long the names and however many", () => {
+		const name = (index: number) => `${"g".repeat(20_000)}${index + 5000}`;
+		const lines = Array.from({ length: 5000 }, (_, index) => `TEL:${index}`);
+		const card = source("3.0", ...lines, "X-ABLabel:Boat", "EMAIL:a@b");
+		// Named once read: a file of these names is over the cap of the parser.
+		for (const [at, p] of card.properties.entries()) p.group = name(at < 5000 ? at : 7);
+		// Keyed by the names, 5000 of one length cost as the Set above: by their tokens.
+		const start = performance.now();
+		const index = groupIndex(card);
+		const sizes = lines.map((_, at) => index.get(name(at))?.members.length);
+		expect(performance.now() - start).toBeLessThan(5000);
+		expect(sizes).toEqual(lines.map((_, at) => (at === 7 ? 2 : 1)));
+		expect(index.get(name(7))?.label?.value).toEqual({ kind: "text", value: "Boat" });
+		expect(index.get(name(5000))).toBeUndefined();
 	});
 
 	test("a custom event leaves its group for its label, and only a custom one has a label", () => {

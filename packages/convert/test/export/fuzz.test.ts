@@ -333,14 +333,27 @@ describe("a Card of 10 000 entries is written in linear time", () => {
 	describe.each(EXPORT_PROFILES)("and so is one of long names, through %s", (profile) => {
 		const NAMES = 3000;
 		const long = (index: number) => `${index}`.padStart(16_400, "x");
-		const phones = (params: (index: number) => object) =>
-			entriesOf(NAMES, "tel", (i) => ({ number: `${i}`, vCardParams: params(i) }));
+		const phones = (params: (index: number) => object, more?: object) =>
+			entriesOf(NAMES, "tel", (i) => ({ number: `${i}`, ...more, vCardParams: params(i) }));
 		const kept = Array.from({ length: NAMES }, (_, i) => [long(i), {}, "text", "x"]);
 		test.each<[string, object]>([
 			["groups", { phones: phones((i) => ({ group: long(i) })) }],
 			["ALTIDs", { phones: phones((i) => ({ altid: long(i) })) }],
 			["words of TYPE", { phones: phones((i) => ({ type: long(i) })) }],
 			["kept properties", { vCardProps: kept }],
+			[
+				"groups of a label",
+				{ phones: phones((i) => ({ group: long(i) }), { label: "Boat" }) },
+			],
+			[
+				"words of TYPE of a service",
+				{
+					onlineServices: entriesOf(NAMES, "os", (i) => ({
+						uri: `xmpp:${i}@b.example`,
+						vCardParams: { type: long(i) },
+					})),
+				},
+			],
 		])("%s", (_name, members) => {
 			const card = cardOf(members);
 			const start = performance.now();

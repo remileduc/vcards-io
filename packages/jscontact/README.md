@@ -466,6 +466,8 @@ them; pin an exact version if you depend on it.
 |                      | contact), `componentsName` (the components of a     |
 |                      | Name in reading order), `displayLine` (the line     |
 |                      | of `cardDisplayName` without its placeholder)       |
+| Keys                 | `tokenizer` (a short token for each distinct text:  |
+|                      | what a `Map` is keyed by when the text is input)    |
 
 Ids are never random: `nextId(card, collection)` gives the smallest
 `<prefix><n>` not in use in the Card (`tel1`, `tel2`), so the same
