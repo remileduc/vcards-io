@@ -4883,3 +4883,25 @@ label in a group, a word of a service). Two are not tested:
 
 Still open, as above: the names of properties and of parameters and
 the words of `TYPE` of the import on Node 26.
+
+2026-12-23 fast-check 5: every run is awaited
+---------------------------------------------
+
+`fast-check` went from 4.11 to 5.0.1, and two of its changes reach the
+tests. There is no default export any more: the seventeen files that
+import it say `import * as fc`. And `assert` and `sample` return a
+promise, with no synchronous form left: each call is awaited, in a
+test that is `async`, and `assertHarmless` is `async` too (its
+`IProperty` is `Property` now).
+
+The first change failed loudly, the second does not: an `fc.assert`
+that is not awaited checks nothing and its test passes. Nothing in the
+tools of the project said so: `tsc` accepts the call, and so did
+Biome as it was configured. `nursery/noFloatingPromises` is an error
+in `biome.json` now: it reports such a call, `assertHarmless`
+included, and nothing else in the repo. It is a nursery rule of Biome
+2.6.11, which an upgrade of Biome may rename or move.
+
+Checked on 5.0.1: an awaited `assert` rejects on a property that
+fails, and a run refused by `fc.pre` is still not counted in
+`numRuns`, which the ratio of `validate-fuzz.test.ts` relies on.

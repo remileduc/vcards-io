@@ -1,6 +1,6 @@
 import { parseCards, serializeCards, validateCard } from "@vcards-io/jscontact";
 import { parseVCards, upgradeTo40, type VCard, type VProperty } from "@vcards-io/vcard";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { HANDLERS } from "../src/handlers.js";
 import { type ImportResult, importVCards, vcardToJSContact } from "../src/index.js";
@@ -71,17 +71,17 @@ function silentIn(card: VCard): VProperty[] {
 
 describe("importVCards fuzz", () => {
 	// A shape the generators stop making is a handler the properties below stop testing.
-	test("the generated cards reach every collection of a Card", () => {
+	test("the generated cards reach every collection of a Card", async () => {
 		const names = new Set<string>();
-		for (const lines of fc.sample(CARD, { numRuns: 5000, seed: 1 })) {
+		for (const lines of await fc.sample(CARD, { numRuns: 5000, seed: 1 })) {
 			for (const card of importVCards(lines.join("\r\n")).cards) namesIn(card, names);
 		}
 		expect(REACHED.filter((name) => !names.has(name))).toEqual([]);
 	});
 
-	test("is sound on a card with arbitrary text in it", () => {
+	test("is sound on a card with arbitrary text in it", async () => {
 		const noise = fc.string({ unit: "binary", maxLength: 300 });
-		fc.assert(
+		await fc.assert(
 			fc.property(NOISY(noise), ([lines, text, at]) => {
 				const card = lines.join("\r\n");
 				const cut = at % (card.length + 1);
@@ -91,8 +91,8 @@ describe("importVCards fuzz", () => {
 		);
 	});
 
-	test("is sound on a card with arbitrary bytes in it", () => {
-		fc.assert(
+	test("is sound on a card with arbitrary bytes in it", async () => {
+		await fc.assert(
 			fc.property(NOISY(fc.uint8Array({ maxLength: 300 })), ([lines, bytes, at]) => {
 				const card = new TextEncoder().encode(lines.join("\r\n"));
 				const cut = at % (card.length + 1);
@@ -102,8 +102,8 @@ describe("importVCards fuzz", () => {
 		);
 	});
 
-	test("is sound on cards built from the shapes the handlers read", () => {
-		fc.assert(
+	test("is sound on cards built from the shapes the handlers read", async () => {
+		await fc.assert(
 			fc.property(fc.array(CARD, { minLength: 1, maxLength: 3 }), (cards) => {
 				const { cards: made } = sound(cards.flat().join("\r\n"));
 				expect(made).toHaveLength(cards.length);
@@ -112,8 +112,8 @@ describe("importVCards fuzz", () => {
 		);
 	});
 
-	test("loses no property in silence: each is in the Card or in what is said of it", () => {
-		fc.assert(
+	test("loses no property in silence: each is in the Card or in what is said of it", async () => {
+		await fc.assert(
 			fc.property(CARD, (lines) => {
 				for (const parsed of parseVCards(lines.join("\r\n")).cards) {
 					const { card } = upgradeTo40(parsed);
@@ -134,8 +134,8 @@ describe("importVCards fuzz", () => {
 		);
 	});
 
-	test("leaves the card it is given as it was", () => {
-		fc.assert(
+	test("leaves the card it is given as it was", async () => {
+		await fc.assert(
 			fc.property(CARD, (lines) => {
 				for (const parsed of parseVCards(lines.join("\r\n")).cards) {
 					const { card } = upgradeTo40(parsed);

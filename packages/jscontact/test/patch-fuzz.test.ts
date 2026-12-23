@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import {
 	applyPatchObject,
@@ -11,8 +11,8 @@ import {
 import { assertHarmless, hostileCase, hostileTree, memberPaths } from "./helpers/arbitraries.js";
 
 describe("jsonPointer on arbitrary input", () => {
-	test("a token list written as a pointer is read back", () => {
-		fc.assert(
+	test("a token list written as a pointer is read back", async () => {
+		await fc.assert(
 			fc.property(fc.array(fc.string()), (tokens) => {
 				const pointer = tokens.map((token) => `/${jsonPointer.escape(token)}`).join("");
 				expect(jsonPointer.parse(pointer)).toEqual(tokens);
@@ -20,7 +20,7 @@ describe("jsonPointer on arbitrary input", () => {
 		);
 	});
 
-	test("nothing throws, and a pointer that was set is read back", () => {
+	test("nothing throws, and a pointer that was set is read back", async () => {
 		const anything = fc.tuple(
 			fc.anything(),
 			fc.oneof(
@@ -29,7 +29,7 @@ describe("jsonPointer on arbitrary input", () => {
 			),
 		);
 		const made = hostileCase.map(([root, patch]) => [root, `/${Object.keys(patch)[0] ?? ""}`]);
-		assertHarmless(
+		await assertHarmless(
 			fc.property(fc.oneof(anything, made), ([root, at]) => {
 				const value = { set: true };
 				jsonPointer.get(root, at as string);
@@ -46,8 +46,8 @@ describe("jsonPointer on arbitrary input", () => {
 });
 
 describe("applyPatchObject on arbitrary input", () => {
-	test("nothing throws: a value is patched whole or not at all, and is left as it was", () => {
-		assertHarmless(
+	test("nothing throws: a value is patched whole or not at all, and is left as it was", async () => {
+		await assertHarmless(
 			fc.property(
 				fc.oneof(fc.tuple(fc.anything(), fc.anything()), hostileCase),
 				([target, patch]) => {
@@ -65,10 +65,10 @@ describe("applyPatchObject on arbitrary input", () => {
 		);
 	});
 
-	test("an applied PatchObject shows in the copy patch by patch, the rest being as it was", () => {
+	test("an applied PatchObject shows in the copy patch by patch, the rest being as it was", async () => {
 		const startsWith = (path: string[], prefix: string[]): boolean =>
 			prefix.every((token, i) => path[i] === token);
-		assertHarmless(
+		await assertHarmless(
 			fc.property(hostileCase, ([target, patch]) => {
 				const { patched } = applyPatchObject(target as object, patch);
 				fc.pre(patched !== null);
@@ -92,8 +92,8 @@ describe("applyPatchObject on arbitrary input", () => {
 		);
 	});
 
-	test("localize does not throw either", () => {
-		assertHarmless(
+	test("localize does not throw either", async () => {
+		await assertHarmless(
 			fc.property(
 				hostileTree,
 				fc.anything(),

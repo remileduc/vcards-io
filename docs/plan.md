@@ -3575,7 +3575,8 @@ pnpm test && pnpm build` clean, docs updated.
 - Prerequisite (you): Node 24 via apt on the host, then `npm install -g pnpm`.
 - Root `package.json` (`engines`, `packageManager`), `pnpm-workspace.yaml`,
   `biome.json` (tabs, width 4; recommended rules + `noExplicitAny`,
-  `useImportType`, forbid `unsafeHTML`), `tsconfig.base.json`,
+  `useImportType`, `noFloatingPromises`, forbid `unsafeHTML`),
+  `tsconfig.base.json`,
   `.editorconfig`, `.gitignore`, `LICENSE`, `README.md`.
 - Three empty packages + app with `exports`, `publint` and `attw` passing.
 - CI (`ci.yml`): `setup-node` with `node-version: latest` so new Node releases break CI first, pnpm cache, `lint`,

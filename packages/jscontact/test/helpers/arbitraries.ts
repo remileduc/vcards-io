@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { expect } from "vitest";
 import { jsonPointer } from "../../src/index.js";
 
@@ -7,11 +7,11 @@ const prototypeKeys = (): string[][] => PROTOTYPES.map((p) => Object.getOwnPrope
 const cleanPrototypes = prototypeKeys();
 
 /** Runs the property, then checks that nothing was added to a shared prototype. */
-export function assertHarmless<T extends unknown[]>(
-	property: fc.IProperty<T>,
+export async function assertHarmless<T extends unknown[]>(
+	property: fc.Property<T>,
 	numRuns: number,
-): void {
-	fc.assert(property, { numRuns });
+): Promise<void> {
+	await fc.assert(property, { numRuns });
 	expect(prototypeKeys()).toEqual(cleanPrototypes);
 }
 

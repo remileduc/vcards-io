@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { expect } from "vitest";
 import { renameIds } from "../../src/ids.js";
 import { type Card, type Change, jsonEqual, jsonPointer, validateCard } from "../../src/index.js";

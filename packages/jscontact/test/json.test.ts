@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { jsonEqual, jsonPointer } from "../src/index.js";
 import { cloneJson } from "../src/json.js";
@@ -77,12 +77,12 @@ describe("jsonEqual", () => {
 		);
 	});
 
-	test("one changed member anywhere makes two values differ", () => {
+	test("one changed member anywhere makes two values differ", async () => {
 		const leaves = (value: unknown, path: string[] = []): string[][] =>
 			typeof value === "object" && value !== null && Object.keys(value).length > 0
 				? Object.entries(value).flatMap(([key, item]) => leaves(item, [...path, key]))
 				: [path];
-		fc.assert(
+		await fc.assert(
 			fc.property(fc.jsonValue(), fc.nat(), (value, pick) => {
 				const paths = leaves(value);
 				const path = paths[pick % paths.length] ?? [];
@@ -97,8 +97,8 @@ describe("jsonEqual", () => {
 		);
 	});
 
-	test("agrees with the comparison of the sorted JSON text", () => {
-		fc.assert(
+	test("agrees with the comparison of the sorted JSON text", async () => {
+		await fc.assert(
 			fc.property(fc.jsonValue(), fc.jsonValue(), (a, b) => {
 				expect(jsonEqual(a, b)).toBe(canonical(a) === canonical(b));
 				expect(jsonEqual(a, JSON.parse(canonical(a)))).toBe(true);
@@ -140,8 +140,8 @@ describe("cloneJson", () => {
 		expect({}).not.toHaveProperty("polluted");
 	});
 
-	test("a copy equals its original", () => {
-		fc.assert(
+	test("a copy equals its original", async () => {
+		await fc.assert(
 			fc.property(fc.jsonValue(), (value) => {
 				expect(jsonEqual(cloneJson(value), value)).toBe(true);
 				expect(JSON.stringify(cloneJson(value))).toBe(JSON.stringify(value));

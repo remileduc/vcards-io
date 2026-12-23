@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import {
 	cardDisplayName,
@@ -79,13 +79,13 @@ describe("validateCard on arbitrary input", () => {
 		expect(CARDS.length).toBeGreaterThan(150);
 	});
 
-	test("nothing throws: a value is accepted as it is or refused with an error", () => {
+	test("nothing throws: a value is accepted as it is or refused with an error", async () => {
 		const asCard = hostileTree.map((tree) => ({
 			"@type": "Card",
 			version: "2.0",
 			...Object(tree),
 		}));
-		assertHarmless(
+		await assertHarmless(
 			fc.property(
 				fc.oneof(anyValue, cardOfAnything, hostileTree, asCard, mutatedCard),
 				(value) => {
@@ -101,10 +101,10 @@ describe("validateCard on arbitrary input", () => {
 		);
 	});
 
-	test("a Card that is accepted is read, written and read back without a throw", () => {
+	test("a Card that is accepted is read, written and read back without a throw", async () => {
 		let generated = 0;
 		let accepted = 0;
-		assertHarmless(
+		await assertHarmless(
 			fc.property(mutatedCard, (value) => {
 				generated += 1;
 				const { card } = validateCard(value);
@@ -126,8 +126,8 @@ describe("validateCard on arbitrary input", () => {
 		expect(accepted / generated).toBeGreaterThan(0.1);
 	});
 
-	test("a Card that is refused names a place in it, or one a mandatory property is missing from", () => {
-		assertHarmless(
+	test("a Card that is refused names a place in it, or one a mandatory property is missing from", async () => {
+		await assertHarmless(
 			fc.property(mutatedCard, (value) => {
 				for (const { code, path } of validateCard(value).issues) {
 					const tokens = jsonPointer.parse(path) ?? [];
@@ -149,7 +149,7 @@ describe("validateCard on arbitrary input", () => {
 });
 
 describe("parseCards on arbitrary input", () => {
-	test("nothing throws, and what comes back is a list of valid Cards without a stamp", () => {
+	test("nothing throws, and what comes back is a list of valid Cards without a stamp", async () => {
 		const stamp = fc.oneof(fc.constantFrom(1, 2, 0, "1", null), anyValue);
 		// JSON.stringify throws on a bigint, which a mutated Card may hold.
 		const text = (list: unknown[]): string =>
@@ -167,7 +167,7 @@ describe("parseCards on arbitrary input", () => {
 			fc.array(fc.oneof(candidate, cardOfAnything), { maxLength: 4 }),
 			fc.array(candidate, { maxLength: 4 }).map(text),
 		);
-		assertHarmless(
+		await assertHarmless(
 			fc.property(input, (value) => {
 				const before = fc.stringify(value);
 				const { cards, issues } = parseCards(value);

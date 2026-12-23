@@ -1,5 +1,5 @@
 import { type Card, validateCard } from "@vcards-io/jscontact";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import {
 	EXPORT_PROFILES,
@@ -54,16 +54,16 @@ const IMPORTED = fc
 
 describe("exportVCards fuzz", () => {
 	// A member the generator stops making is one the properties below stop testing.
-	test("the Cards written by hand are valid, and each type is made with each of its members", () => {
+	test("the Cards written by hand are valid, and each type is made with each of its members", async () => {
 		for (const [type, members] of Object.entries(MEMBERS)) {
-			const made = fc.sample(objectOf(type), { numRuns: 300, seed: 1 });
+			const made = await fc.sample(objectOf(type), { numRuns: 300, seed: 1 });
 			const names = new Set(made.flatMap((object) => Object.keys(object)));
 			expect(
 				members.filter((member) => !names.has(member)),
 				type,
 			).toEqual([]);
 		}
-		for (const card of fc.sample(HAND_WRITTEN, { numRuns: 300, seed: 1 })) {
+		for (const card of await fc.sample(HAND_WRITTEN, { numRuns: 300, seed: 1 })) {
 			expect(
 				validateCard(card).issues.filter(({ severity }) => severity === "error"),
 			).toEqual([]);
@@ -71,8 +71,8 @@ describe("exportVCards fuzz", () => {
 	});
 
 	describe.each(EXPORT_PROFILES)("%s", (profile) => {
-		test("is sound on Cards written by hand", () => {
-			fc.assert(
+		test("is sound on Cards written by hand", async () => {
+			await fc.assert(
 				fc.property(fc.array(HAND_WRITTEN, { minLength: 1, maxLength: 2 }), (cards) => {
 					expectSound(cards, profile);
 				}),
@@ -80,8 +80,8 @@ describe("exportVCards fuzz", () => {
 			);
 		});
 
-		test("is sound on the Cards of the import fuzz", () => {
-			fc.assert(
+		test("is sound on the Cards of the import fuzz", async () => {
+			await fc.assert(
 				fc.property(IMPORTED, (cards) => {
 					expectSound(cards, profile);
 				}),
@@ -89,14 +89,14 @@ describe("exportVCards fuzz", () => {
 			);
 		});
 
-		test("leaves nothing out in silence: each part of a Card is in the file or said", () => {
-			fc.assert(
+		test("leaves nothing out in silence: each part of a Card is in the file or said", async () => {
+			await fc.assert(
 				fc.property(HAND_WRITTEN, (card) => {
 					expect(silentParts(card, profile)).toEqual([]);
 				}),
 				{ numRuns: 100 },
 			);
-			fc.assert(
+			await fc.assert(
 				fc.property(IMPORTED, (cards) => {
 					for (const card of cards) expect(silentParts(card, profile)).toEqual([]);
 				}),
@@ -109,8 +109,8 @@ describe("exportVCards fuzz", () => {
 // A fixed seed for the three: without one, a file in some 150 000 reads otherwise the second
 // time, each by a shape of its own no phone writes (docs/decisions.md, 2026-12-22, the freeze).
 describe("the cards of the import fuzz come back", () => {
-	test("through rfc, with no change but where the export said one", () => {
-		fc.assert(
+	test("through rfc, with no change but where the export said one", async () => {
+		await fc.assert(
 			fc.property(FILE, (lines) => {
 				expectRoundTrip(importVCards(lines.join("\r\n")).cards);
 			}),
@@ -122,8 +122,8 @@ describe("the cards of the import fuzz come back", () => {
 	// file (a label whose parameter is gone), and a kept property comes back through rfc, above.
 	test.each(["android", "apple"] as const)(
 		"through %s, when they kept nothing as it came",
-		(phone) => {
-			fc.assert(
+		async (phone) => {
+			await fc.assert(
 				fc.property(CARD.filter(comesBack).map(withoutKept), (lines) => {
 					const { cards } = importVCards(lines.join("\r\n"));
 					// A line may be kept for another one, which is then kept for nothing.

@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { alignCards } from "../src/align.js";
 import {
@@ -126,11 +126,11 @@ describe("two fixture Cards", () => {
 		}
 	});
 
-	test("a Card with itself written another way is that Card, its patches following", () => {
+	test("a Card with itself written another way is that Card, its patches following", async () => {
 		const cases = fixtureCase
 			.filter(({ card }) => !hasTwins(card))
 			.chain(({ card }) => anyRewriting(card).map((copy) => ({ card, copy })));
-		fc.assert(
+		await fc.assert(
 			fc.property(cases, ({ card, copy }) => {
 				for (const prefer of ["a", "b"] as const) {
 					const result = mergeCards(card, copy, { prefer });
@@ -144,8 +144,8 @@ describe("two fixture Cards", () => {
 });
 
 describe("a fixture Card and a copy with one edit", () => {
-	test("the merged Card is valid, holds the side preferred, and tells where the other differs", () => {
-		fc.assert(
+	test("the merged Card is valid, holds the side preferred, and tells where the other differs", async () => {
+		await fc.assert(
 			fc.property(editedCase, ({ card, copy }) => {
 				const { ours, theirs } = expectMerged(card, copy);
 				expect(lost(card, ours)).toEqual([]);
@@ -157,8 +157,8 @@ describe("a fixture Card and a copy with one edit", () => {
 		);
 	});
 
-	test("merged again with either Card, it does not change", () => {
-		fc.assert(
+	test("merged again with either Card, it does not change", async () => {
+		await fc.assert(
 			fc.property(editedCase, fc.constantFrom("a", "b"), ({ card, copy }, prefer) => {
 				const once = mergedCard(mergeCards(card, copy, { prefer }));
 				for (const again of [card, copy]) {
@@ -172,8 +172,8 @@ describe("a fixture Card and a copy with one edit", () => {
 });
 
 describe("valid Cards whose Ids are the names a prototype answers to", () => {
-	test("any two are merged: nothing throws, is lost in silence or reaches a prototype", () => {
-		assertHarmless(
+	test("any two are merged: nothing throws, is lost in silence or reaches a prototype", async () => {
+		await assertHarmless(
 			fc.property(hostileCard, hostileCard, (a, b) => {
 				const { ours, theirs } = expectMerged(a, b);
 				for (const merged of [ours, theirs]) {
@@ -187,8 +187,8 @@ describe("valid Cards whose Ids are the names a prototype answers to", () => {
 		);
 	});
 
-	test("such a Card with itself is that Card", () => {
-		assertHarmless(
+	test("such a Card with itself is that Card", async () => {
+		await assertHarmless(
 			fc.property(hostileCard, (card) => {
 				const result = mergeCards(card, structuredClone(card));
 				expect(result).toEqual({ card, conflicts: [], issues: [] });

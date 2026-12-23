@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { parseVCards, upgradeTo40, type VCard } from "../src/index.js";
 
@@ -93,8 +93,8 @@ const LINE = fc.oneof(
 );
 
 describe("upgradeTo40 fuzz", () => {
-	test("never throws and is idempotent on arbitrary parsed text", () => {
-		fc.assert(
+	test("never throws and is idempotent on arbitrary parsed text", async () => {
+		await fc.assert(
 			fc.property(fc.string({ unit: "binary", maxLength: 1500 }), (text) => {
 				stable(parseVCards(text).cards);
 			}),
@@ -102,8 +102,8 @@ describe("upgradeTo40 fuzz", () => {
 		);
 	});
 
-	test("never throws and is idempotent on cards built from the shapes the rules match", () => {
-		fc.assert(
+	test("never throws and is idempotent on cards built from the shapes the rules match", async () => {
+		await fc.assert(
 			fc.property(
 				fc.constantFrom("2.1", "3.0", "4.0"),
 				fc.array(LINE, { maxLength: 12 }),

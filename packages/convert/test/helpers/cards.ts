@@ -13,7 +13,7 @@ import {
 	VENDOR_RELATIONS,
 	validateCard,
 } from "@vcards-io/jscontact";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { MANDATORY } from "../../../jscontact/test/helpers/mandatory.js";
 import { fixtureRoot } from "./fixtures.js";
 

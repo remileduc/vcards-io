@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { escapeText, type ParseResult, parseVCards, type VValueKind } from "../src/index.js";
 
@@ -46,8 +46,8 @@ const ASCII_VALUE = fc.string({ maxLength: 60 });
 const TYPE = fc.constantFrom("home", "work", "cell", "pref", "X-Foo");
 
 describe("parseVCards fuzz", () => {
-	test("never throws and stays well-formed on arbitrary text", () => {
-		fc.assert(
+	test("never throws and stays well-formed on arbitrary text", async () => {
+		await fc.assert(
 			fc.property(fc.string({ unit: "binary", maxLength: 2000 }), (text) => {
 				wellFormed(parseVCards(text));
 			}),
@@ -55,8 +55,8 @@ describe("parseVCards fuzz", () => {
 		);
 	});
 
-	test("never throws and stays well-formed on arbitrary bytes", () => {
-		fc.assert(
+	test("never throws and stays well-formed on arbitrary bytes", async () => {
+		await fc.assert(
 			fc.property(fc.uint8Array({ maxLength: 4000 }), (bytes) => {
 				wellFormed(parseVCards(bytes));
 			}),
@@ -64,11 +64,11 @@ describe("parseVCards fuzz", () => {
 		);
 	});
 
-	test("any escaped text round-trips through a 4.0 NOTE", () => {
+	test("any escaped text round-trips through a 4.0 NOTE", async () => {
 		const text = fc
 			.string({ unit: "grapheme", maxLength: 200 })
 			.filter((s) => s.isWellFormed() && !s.includes("\r"));
-		fc.assert(
+		await fc.assert(
 			fc.property(text, (s) => {
 				const { cards, issues } = parseVCards(
 					`BEGIN:VCARD\r\nVERSION:4.0\r\nNOTE:${escapeText(s)}\r\nEND:VCARD`,
@@ -79,7 +79,7 @@ describe("parseVCards fuzz", () => {
 		);
 	});
 
-	test("escaped components round-trip through N", () => {
+	test("escaped components round-trip through N", async () => {
 		const components = fc.array(
 			fc
 				.string({ unit: "grapheme", maxLength: 30 })
@@ -89,7 +89,7 @@ describe("parseVCards fuzz", () => {
 				maxLength: 7,
 			},
 		);
-		fc.assert(
+		await fc.assert(
 			fc.property(components, (parts) => {
 				const line = `N:${parts.map(escapeText).join(";")}`;
 				const { cards } = parseVCards(`BEGIN:VCARD\nVERSION:3.0\n${line}\nEND:VCARD`);
@@ -101,7 +101,7 @@ describe("parseVCards fuzz", () => {
 		);
 	});
 
-	test("a generated file keeps every card and property in order, whatever the line ending", () => {
+	test("a generated file keeps every card and property in order, whatever the line ending", async () => {
 		const property = fc.record({
 			name: PROPERTY_NAME,
 			types: fc.array(TYPE, { maxLength: 3 }),
@@ -115,7 +115,7 @@ describe("parseVCards fuzz", () => {
 			cards: fc.array(card, { maxLength: 6 }),
 			ending: fc.constantFrom("\r\n", "\n", "\r"),
 		});
-		fc.assert(
+		await fc.assert(
 			fc.property(file, ({ cards, ending }) => {
 				const text = cards
 					.map((c) =>

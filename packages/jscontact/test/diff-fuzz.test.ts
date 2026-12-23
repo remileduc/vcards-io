@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { alignCards } from "../src/align.js";
 import { type Change, diffCards, jsonEqual, jsonPointer, validateCard } from "../src/index.js";
@@ -48,11 +48,11 @@ describe("a fixture Card against itself written another way", () => {
 		expect(moved.length).toBeGreaterThan(20);
 	});
 
-	test("nor from any such copy, the localization patches following their entries", () => {
+	test("nor from any such copy, the localization patches following their entries", async () => {
 		const cases = fixtureCase
 			.filter(({ card }) => !hasTwins(card))
 			.chain(({ card }) => anyRewriting(card).map((copy) => ({ card, copy })));
-		fc.assert(
+		await fc.assert(
 			fc.property(cases, ({ card, copy }) => {
 				expect(diffCards(card, copy, ALL)).toEqual([]);
 				expect(diffCards(copy, card, ALL)).toEqual([]);
@@ -63,8 +63,8 @@ describe("a fixture Card against itself written another way", () => {
 });
 
 describe("a fixture Card against a copy with one edit", () => {
-	test("the edit is told, each change with the value of the Card it points into", () => {
-		fc.assert(
+	test("the edit is told, each change with the value of the Card it points into", async () => {
+		await fc.assert(
 			fc.property(edits, ({ card, copy }) => {
 				const changes = diffCards(card, copy, ALL);
 				expect(changes.length).toBeGreaterThan(0);
@@ -83,8 +83,8 @@ describe("a fixture Card against a copy with one edit", () => {
 		);
 	});
 
-	test("read the other way, what was added is removed and what was replaced still is", () => {
-		fc.assert(
+	test("read the other way, what was added is removed and what was replaced still is", async () => {
+		await fc.assert(
 			fc.property(edits, ({ card, copy }) => {
 				const there = diffCards(card, copy, ALL);
 				const back = diffCards(copy, card, ALL);
@@ -96,7 +96,7 @@ describe("a fixture Card against a copy with one edit", () => {
 		);
 	});
 
-	test("a string of an entry replaced or taken out is one change, or the entry removed and added", () => {
+	test("a string of an entry replaced or taken out is one change, or the entry removed and added", async () => {
 		// Not an organization: one that is another takes a new Id, which its Titles then say.
 		const maps = COLLECTIONS.filter((collection) => collection !== "organizations").map(
 			(collection) => `${pointer(pathOf(collection))}/`,
@@ -106,7 +106,7 @@ describe("a fixture Card against a copy with one edit", () => {
 			const isMember = map !== undefined && path.slice(map.length).split("/").length === 2;
 			return isMember && typeof jsonPointer.get(card, path) === "string";
 		});
-		fc.assert(
+		await fc.assert(
 			fc.property(scalar, ({ card, copy }) => {
 				const changes = diffCards(card, copy, ALL);
 				expect([1, 2]).toContain(changes.length);
@@ -120,8 +120,8 @@ describe("a fixture Card against a copy with one edit", () => {
 });
 
 describe("valid Cards whose Ids are the names a prototype answers to", () => {
-	test("the Ids of B are always renamed, nothing throws or reaches a prototype", () => {
-		assertHarmless(
+	test("the Ids of B are always renamed, nothing throws or reaches a prototype", async () => {
+		await assertHarmless(
 			fc.property(hostileCard, hostileCard, (a, b) => {
 				expect(validateCard(a).issues).toEqual([]);
 				expect(validateCard(b).issues).toEqual([]);
@@ -143,8 +143,8 @@ describe("valid Cards whose Ids are the names a prototype answers to", () => {
 		);
 	});
 
-	test("such a Card does not differ from itself, whatever its patches and Titles name", () => {
-		assertHarmless(
+	test("such a Card does not differ from itself, whatever its patches and Titles name", async () => {
+		await assertHarmless(
 			fc.property(hostileCard, (card) => {
 				expect(diffCards(card, structuredClone(card), ALL)).toEqual([]);
 			}),

@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { renameIds } from "../src/ids.js";
 import {
@@ -81,8 +81,8 @@ describe("the Ids of the fixture Cards, with localizations made for them", () =>
 		expect(named.some((title) => title.organizationId !== undefined)).toBe(true);
 	});
 
-	test("a rename there and back changes nothing, the order of the keys included", () => {
-		fc.assert(
+	test("a rename there and back changes nothing, the order of the keys included", async () => {
+		await fc.assert(
 			fc.property(fixtureCase, ({ card, collection, id }) => {
 				const before = JSON.stringify(card);
 				expect(renameId(card, collection, id, FRESH)).toBe(true);
@@ -94,8 +94,8 @@ describe("the Ids of the fixture Cards, with localizations made for them", () =>
 		);
 	});
 
-	test("a renamed Card reads in every language as the Card it was, renamed", () => {
-		fc.assert(
+	test("a renamed Card reads in every language as the Card it was, renamed", async () => {
+		await fc.assert(
 			fc.property(fixtureCase, ({ card, collection, id }) => {
 				const ids = new Map([[id, FRESH]]);
 				const expected = views(card).map((view) => renamedPlainly(view, collection, ids));
@@ -107,8 +107,8 @@ describe("the Ids of the fixture Cards, with localizations made for them", () =>
 		);
 	});
 
-	test("so does a Card whose first and last entries swapped their Ids, and twice is never", () => {
-		fc.assert(
+	test("so does a Card whose first and last entries swapped their Ids, and twice is never", async () => {
+		await fc.assert(
 			fc.property(fixtureCase, ({ card, collection, id }) => {
 				const all = Object.keys(mapOf(card, collection) ?? {});
 				const other = all.at(all[0] === id ? -1 : 0) ?? id;
@@ -127,8 +127,8 @@ describe("the Ids of the fixture Cards, with localizations made for them", () =>
 		);
 	});
 
-	test("after removeEntry nothing names the Id, in any language", () => {
-		fc.assert(
+	test("after removeEntry nothing names the Id, in any language", async () => {
+		await fc.assert(
 			fc.property(fixtureCase, ({ card, collection, id }) => {
 				const expected = views(card).map((view) => removedPlainly(view, collection, id));
 				expect(removeEntry(card, collection, id)).toBe(true);
@@ -210,8 +210,8 @@ describe("renameId and removeEntry on arbitrary input", () => {
 	// JSON.parse makes an own `__proto__` key where fast-check would set a prototype.
 	const parsed = hostileCard.map((card) => JSON.parse(JSON.stringify(card)) as Card);
 
-	test("nothing throws or reaches a prototype, and false leaves the value as it was", () => {
-		assertHarmless(
+	test("nothing throws or reaches a prototype, and false leaves the value as it was", async () => {
+		await assertHarmless(
 			fc.property(parsed, collection, name, name, (card, at, from, to) => {
 				const before = JSON.stringify(card);
 				const had = Object.hasOwn(mapOf(card, at) ?? {}, to);
@@ -236,8 +236,8 @@ describe("renameId and removeEntry on arbitrary input", () => {
 		);
 	});
 
-	test("nor does a rename of several Ids, nor a removal", () => {
-		assertHarmless(
+	test("nor does a rename of several Ids, nor a removal", async () => {
+		await assertHarmless(
 			fc.property(
 				parsed,
 				collection,

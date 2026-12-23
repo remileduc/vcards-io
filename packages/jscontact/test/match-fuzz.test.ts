@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { canonical } from "../src/canonical.js";
 import {
@@ -191,8 +191,8 @@ const crowd = fc.array(
 );
 
 describe("two sets of small Cards that share names, numbers and addresses", () => {
-	test("are matched as the passes say, read each card against each", () => {
-		fc.assert(
+	test("are matched as the passes say, read each card against each", async () => {
+		await fc.assert(
 			fc.property(smallSet, smallSet, (a, b) => {
 				const text = JSON.stringify([a, b]);
 				const result = matchCardSets(a, b);
@@ -204,8 +204,8 @@ describe("two sets of small Cards that share names, numbers and addresses", () =
 		);
 	});
 
-	test("more of them, with groups of many cards: the same", () => {
-		fc.assert(
+	test("more of them, with groups of many cards: the same", async () => {
+		await fc.assert(
 			fc.property(crowd, crowd, (a, b) => {
 				const result = matchCardSets(a, b);
 				expect(result).toEqual(expectedMatch(a, b));
@@ -215,8 +215,8 @@ describe("two sets of small Cards that share names, numbers and addresses", () =
 		);
 	});
 
-	test("are matched the same from either side", () => {
-		fc.assert(
+	test("are matched the same from either side", async () => {
+		await fc.assert(
 			fc.property(fc.oneof(smallSet, crowd), fc.oneof(smallSet, crowd), (a, b) => {
 				expect(matchCardSets(b, a)).toEqual(mirrored(matchCardSets(a, b)));
 			}),
@@ -224,8 +224,8 @@ describe("two sets of small Cards that share names, numbers and addresses", () =
 		);
 	});
 
-	test("are diffed pair by pair: the match, each pair with the changes of `diffCards`", () => {
-		fc.assert(
+	test("are diffed pair by pair: the match, each pair with the changes of `diffCards`", async () => {
+		await fc.assert(
 			fc.property(smallSet, smallSet, (a, b) => {
 				const { pairs, ...rest } = diffCardSets(a, b, { ignore: [] });
 				const match = matchCardSets(a, b);
@@ -326,8 +326,8 @@ describe("a fixture backup against itself", () => {
 });
 
 describe("a fixture backup and a copy of it with one edit, listed in another order", () => {
-	test("a card goes with the one it was copied from, with a Card equal to it, or with none", () => {
-		fc.assert(
+	test("a card goes with the one it was copied from, with a Card equal to it, or with none", async () => {
+		await fc.assert(
 			fc.property(editedSet, ({ a, b, from }) => {
 				const result = matchCardSets(a, b);
 				expectPartition(result, a, b);

@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import {
 	parseVCards,
@@ -80,8 +80,8 @@ function stripLines(c: VCard): VCard {
 }
 
 describe("writer round trip", () => {
-	test("text, lists, structured values and X- parameters survive a 4.0 write and read", () => {
-		fc.assert(
+	test("text, lists, structured values and X- parameters survive a 4.0 write and read", async () => {
+		await fc.assert(
 			fc.property(card, (c) => {
 				const text = serializeVCards([c], { version: "4.0" }).text;
 				const back = parseVCards(text);
@@ -101,8 +101,8 @@ describe("writer round trip", () => {
 		);
 	});
 
-	test("any finite float is written in plain digits and read back as the same number", () => {
-		fc.assert(
+	test("any finite float is written in plain digits and read back as the same number", async () => {
+		await fc.assert(
 			fc.property(fc.double({ noNaN: true, noDefaultInfinity: true }), (value) => {
 				const float: VProperty = {
 					group: null,
@@ -123,8 +123,8 @@ describe("writer round trip", () => {
 		);
 	});
 
-	test("the 3.0 writer is a fixed point after one parse and upgrade", () => {
-		fc.assert(
+	test("the 3.0 writer is a fixed point after one parse and upgrade", async () => {
+		await fc.assert(
 			fc.property(card, (c) => {
 				const text = serializeVCards([c], { version: "3.0" }).text;
 				const back = parseVCards(text);
@@ -139,8 +139,8 @@ describe("writer round trip", () => {
 		);
 	});
 
-	test("any fold width re-reads identically: multi-byte text, escapes and spaces", () => {
-		fc.assert(
+	test("any fold width re-reads identically: multi-byte text, escapes and spaces", async () => {
+		await fc.assert(
 			// A fold inside `group.NAME;PARAM` before the first `=` leaves a first line the tolerant
 			// parser joins to an N/ADR/ORG above it (docs/plan.md, unfolding rule 3); 40 octets is
 			// above every such prefix this generator can build, as 75 is for real names.
@@ -162,7 +162,7 @@ describe("writer round trip", () => {
 		);
 	});
 
-	test("dates, URIs, TYPE and PREF survive both versions through parse and upgrade", () => {
+	test("dates, URIs, TYPE and PREF survive both versions through parse and upgrade", async () => {
 		const date = fc
 			.record({
 				year: fc.integer({ min: 1, max: 9999 }),
@@ -209,7 +209,7 @@ describe("writer round trip", () => {
 				{ maxLength: 6 },
 			)
 			.map((properties): VCard => ({ version: "4.0", properties }));
-		fc.assert(
+		await fc.assert(
 			fc.property(typedCard.map(normalised), (c) => {
 				for (const version of ["3.0", "4.0"] as const) {
 					const text = serializeVCards([c], { version }).text;
@@ -227,14 +227,14 @@ describe("writer round trip", () => {
 		);
 	});
 
-	test("a parameter value no version can carry is refused, never written", () => {
+	test("a parameter value no version can carry is refused, never written", async () => {
 		const hostile = fc.oneof(
 			fc.constant("a\nb"),
 			fc.constant("a\rb"),
 			fc.constant("\u0000"),
 			fc.string({ unit: "grapheme", maxLength: 5 }).map((s) => `${s}\u001b`),
 		);
-		fc.assert(
+		await fc.assert(
 			fc.property(hostile, (value) => {
 				const c: VCard = {
 					version: "4.0",
