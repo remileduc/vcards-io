@@ -6,7 +6,7 @@ import type { VProperty, VValue } from "../types.js";
 import { mediaTypeFromName } from "../values/media.js";
 import { FLOAT } from "../values/number.js";
 import { buildDataUri, parseGeoUri, URI_SCHEME } from "../values/uri.js";
-import { derive, drop, hasType, type Rule, removeTypes, rewrite } from "./context.js";
+import { derive, drop, hasType, type Rule, removeTypes, rewrite, tokenizer } from "./context.js";
 
 // A reference to another vCard: a hierarchical URI or one of the schemes a contact can point with.
 const REFERENCE_URI = /^(?:[A-Za-z][A-Za-z0-9+.-]*:\/\/|(?:urn|cid|mailto|tel|data|xmpp|sip):)/i;
@@ -41,6 +41,27 @@ const unescapeLegacyText: Rule = (card, ctx) => {
 		if (text === p.value.value) continue;
 		p.value = { kind: "text", value: text };
 		ctx.info("legacy-text-unescaped", "vCard 2.1 escapes resolved", p);
+	}
+};
+
+const CARRIAGE_RETURN = /\r\n?/g;
+
+// 4.0 has one line break in a text, `\n`: the `=0D=0A` of a quoted-printable value is that one.
+// No issue: the text says the same, and the writer could not write it back otherwise.
+const lineFeedsOnly: Rule = (card) => {
+	const fix = (text: string) => text.replace(CARRIAGE_RETURN, "\n");
+	for (const p of card.properties) {
+		const { value } = p;
+		if (value.kind === "text" && value.value.includes("\r")) {
+			p.value = { kind: "text", value: fix(value.value) };
+		} else if (value.kind === "text-list" && value.values.some((item) => item.includes("\r"))) {
+			p.value = { kind: "text-list", values: value.values.map(fix) };
+		} else if (
+			value.kind === "structured" &&
+			value.components.flat().some((item) => item.includes("\r"))
+		) {
+			p.value = { kind: "structured", components: value.components.map((c) => c.map(fix)) };
+		}
 	}
 };
 
@@ -147,12 +168,14 @@ const labelParamLineBreaks: Rule = (card, ctx) => {
 const labelToAdrParam: Rule = (card, ctx) => {
 	const labels = card.properties.filter((p) => p.name === "LABEL");
 	if (labels.length === 0) return;
+	// A group and a TYPE are input, and may be long: the Maps are keyed by their tokens.
+	const tokenOf = tokenizer();
 	const byGroup = new Map<string, VProperty>();
 	const byTypes = new Map<string, VProperty[]>();
 	for (const adr of card.properties.toReversed()) {
 		if (adr.name !== "ADR" || adr.params.has("LABEL")) continue;
-		if (adr.group !== null) byGroup.set(adr.group, adr);
-		const key = typeKey(adr);
+		if (adr.group !== null) byGroup.set(tokenOf(adr.group), adr);
+		const key = tokenOf(typeKey(adr));
 		const list = byTypes.get(key);
 		if (list === undefined) byTypes.set(key, [adr]);
 		else list.push(adr);
@@ -167,10 +190,10 @@ const labelToAdrParam: Rule = (card, ctx) => {
 			ctx.info("label-dropped", "Empty LABEL dropped", label);
 			continue;
 		}
-		const grouped = label.group === null ? undefined : byGroup.get(label.group);
+		const grouped = label.group === null ? undefined : byGroup.get(tokenOf(label.group));
 		const target =
 			(grouped !== undefined && !taken.has(grouped) ? grouped : undefined) ??
-			lastFree(byTypes.get(typeKey(label)) ?? [], taken);
+			lastFree(byTypes.get(tokenOf(typeKey(label))) ?? [], taken);
 		if (target !== undefined) {
 			taken.add(target);
 			target.params.set("LABEL", [text]);
@@ -354,6 +377,7 @@ const padComponents: Rule = (card) => {
 export const STANDARD_RULES: readonly Rule[] = [
 	dropVersionProperty,
 	unescapeLegacyText,
+	lineFeedsOnly,
 	dropTransportParams,
 	prefToParam,
 	binaryToDataUri,

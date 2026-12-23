@@ -1,25 +1,28 @@
 // The groups of a card as its properties are converted: what each became, linked once all are read.
 
-import type {
-	Card,
-	Id,
-	IdCollection,
-	JCardProp,
-	JSContactObject,
-	Title,
-	VENDOR_LABEL,
+import {
+	BUILTIN_LABEL,
+	type Card,
+	type Id,
+	type IdCollection,
+	type JCardProp,
+	type JSContactObject,
+	type Title,
+	tokenizer,
+	type VENDOR_LABEL,
 } from "@vcards-io/jscontact";
 import { APPLE_BUILTIN_LABEL, type GroupIndex, type VProperty } from "@vcards-io/vcard";
 import { GROUP } from "./jcard.js";
-import { nonEmpty, ParamReader } from "./params.js";
 import { stringOf } from "./values.js";
 
 /** Where an object keeps the label of the phone: RFC 9553's own, or the project's without one. */
 export type LabelKey = "label" | typeof VENDOR_LABEL;
-export type Labelled = JSContactObject & { [K in LabelKey]?: string };
+export type Labelled = JSContactObject & { [K in LabelKey]?: string } & {
+	[BUILTIN_LABEL]?: string;
+};
 
 /** Most characters a label may cost, written on each object of its group: no label is as long. */
-const MAX_LABEL_COPIES = 100_000;
+export const MAX_LABEL_COPIES = 100_000;
 
 /** An object made of a property of a group and, for an entry of an Id map, where it is. */
 export interface GroupMember {
@@ -32,6 +35,7 @@ export interface GroupMember {
 
 /** What the properties of one group became, for `close` to link once all are read. */
 interface GroupRecord {
+	readonly name: string;
 	/** Its properties that are in the Card, as objects or in `vCardProps`. */
 	readonly sources: Set<VProperty>;
 	/** Those kept in `vCardProps`, each with its entry there. */
@@ -42,6 +46,8 @@ interface GroupRecord {
 
 /** The groups of one card as converted so far, over the index of what the file holds of them. */
 export class GroupLinks {
+	// A group is input, and may be long: its record is filed under its token.
+	private readonly tokenOf = tokenizer();
 	private readonly byGroup = new Map<string, GroupRecord>();
 
 	constructor(private readonly index: GroupIndex) {}
@@ -58,10 +64,11 @@ export class GroupLinks {
 
 	private recordOf(source: VProperty): GroupRecord | undefined {
 		if (source.group === null) return undefined;
-		let record = this.byGroup.get(source.group);
+		const key = this.tokenOf(source.group);
+		let record = this.byGroup.get(key);
 		if (record === undefined) {
-			record = { sources: new Set(), kept: new Map(), members: [] };
-			this.byGroup.set(source.group, record);
+			record = { name: source.group, sources: new Set(), kept: new Map(), members: [] };
+			this.byGroup.set(key, record);
 		}
 		record.sources.add(source);
 		return record;
@@ -82,21 +89,26 @@ export class GroupLinks {
 	 * The X-ABLabel of a group is the label of what its other properties became, when each is
 	 * an object that holds a label and has none: else it stays in `vCardProps`, read by nobody.
 	 */
-	private readLabel(name: string, group: GroupRecord): JCardProp | undefined {
-		const source = this.index.get(name)?.label;
+	private readLabel(group: GroupRecord): JCardProp | undefined {
+		const source = this.index.get(group.name)?.label;
 		const kept = source === undefined ? undefined : group.kept.get(source);
 		const text = source === undefined ? undefined : stringOf(source, "text");
 		if (source === undefined || kept === undefined || text === undefined) return undefined;
 		// What it says besides the label, or another property kept as it is, would lose its tie.
-		if (group.kept.size > 1 || new ParamReader(source).rest.size > 0) return undefined;
+		// Said of the parameters that are kept: one that was refused is lost already, and said.
+		const says = Object.keys(kept[1]).some((key) => key !== GROUP);
+		if (group.kept.size > 1 || says) return undefined;
 		const canTake = ({ object, labelKey }: GroupMember) =>
 			labelKey !== undefined && object[labelKey] === undefined;
 		if (group.members.length === 0 || !group.members.every(canTake)) return undefined;
 		if (text.length * group.members.length > MAX_LABEL_COPIES) return undefined;
-		// One of Apple's own list reads as the word it shows.
-		const label = nonEmpty(APPLE_BUILTIN_LABEL.exec(text)?.[1] ?? "") ?? text;
+		// One of Apple's own list reads as the word it shows, and is said to be one: a phone
+		// shows it in its language, and the file that gives it back says it in Apple's form.
+		const word = builtinWord(text);
 		for (const { object, labelKey } of group.members) {
-			if (labelKey !== undefined) object[labelKey] = label;
+			if (labelKey === undefined) continue;
+			object[labelKey] = word ?? text;
+			if (word !== undefined) object[BUILTIN_LABEL] = word;
 		}
 		group.sources.delete(source);
 		return kept;
@@ -108,8 +120,8 @@ export class GroupLinks {
 	 */
 	close(card: Card): void {
 		const read = new Set<JCardProp>();
-		for (const [name, group] of this.byGroup) {
-			const label = this.readLabel(name, group);
+		for (const group of this.byGroup.values()) {
+			const label = this.readLabel(group);
 			if (label !== undefined) read.add(label);
 			const titles = group.members.filter((member) => member.collection === "titles");
 			const [organization, ...others] = group.members.filter(
@@ -123,7 +135,7 @@ export class GroupLinks {
 			if (isFullyLinked || group.sources.size < 2) continue;
 			for (const { object } of group.members) {
 				object.vCardParams ??= {};
-				object.vCardParams[GROUP] = name;
+				object.vCardParams[GROUP] = group.name;
 			}
 		}
 		linkToOnlyOrganization(card);
@@ -132,6 +144,12 @@ export class GroupLinks {
 		if (left.length > 0) card.vCardProps = left;
 		else delete card.vCardProps;
 	}
+}
+
+/** The word a label in Apple's form says; undefined for a text, and for a form of no word. */
+export function builtinWord(label: string): string | undefined {
+	const word = APPLE_BUILTIN_LABEL.exec(label)?.[1] ?? "";
+	return word.trim() === "" ? undefined : word;
 }
 
 /**

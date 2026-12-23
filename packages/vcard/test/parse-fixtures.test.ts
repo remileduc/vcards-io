@@ -21,6 +21,12 @@ const EXPECTED_WARNINGS: Record<string, string[]> = {
 	"rfc/versit21-examples.vcf": ["binary-without-encoding"],
 };
 
+// How many cards of a fixture have no name line. A fixture not listed here has none.
+const NAMELESS: Record<string, number> = {
+	// A contact of a number alone: AOSP writes neither N nor FN for it (device run #2).
+	"android/pixel7a-lineageos24-device-run.vcf": 1,
+};
+
 // A registry property may only end up untyped when the parser said why on that line.
 const UNTYPED_REASONS = new Set([
 	"binary-without-encoding",
@@ -62,15 +68,13 @@ describe("fixtures parse without errors", () => {
 				.map((i) => i.code)
 				.sort(),
 		).toEqual([...(EXPECTED_WARNINGS[file] ?? [])].sort());
+		const nameless: (number | undefined)[] = [];
 		for (const card of cards) {
-			// FN is optional in 2.1 (versit 2.2.1); N is what every 2.1 writer emits.
+			// FN is optional in 2.1 (versit 2.2.1); N is what a 2.1 writer emits for a name.
 			const name = card.properties.find(
 				(p) => p.name === (card.version === "2.1" ? "N" : "FN"),
 			);
-			expect(
-				name,
-				`${file}: card at line ${card.properties[0]?.line} has no name`,
-			).toBeDefined();
+			if (name === undefined) nameless.push(card.properties[0]?.line);
 			if (name?.value.kind === "text") expect(name.value.value).not.toBe("");
 			for (const p of card.properties) {
 				if (p.value.kind !== "unknown" || !PROPERTY_REGISTRY.has(p.name)) continue;
@@ -80,6 +84,9 @@ describe("fixtures parse without errors", () => {
 				expect(reasons, `${file}:${p.line} ${p.name}`).not.toEqual([]);
 			}
 		}
+		expect(nameless, `${file}: cards of no name, by their first line`).toHaveLength(
+			NAMELESS[file] ?? 0,
+		);
 		// Reviewed snapshot beside the fixture; `vitest -u` rewrites it after an intended change.
 		await expect(toModelJson(result)).toMatchFileSnapshot(
 			`${root}${file.replace(/\.vcf$/, ".model.json")}`,

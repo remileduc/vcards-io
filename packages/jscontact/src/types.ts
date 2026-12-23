@@ -120,6 +120,8 @@ export interface Relation extends JSContactObject {
 	relation?: FlagSet<RelationType>;
 	/** Project extension, `VENDOR_LABEL` in vendor.ts: the custom label a phone shows. */
 	"remileduc.github.io:label"?: string;
+	/** Project extension, `BUILTIN_LABEL` in vendor.ts: the word of Apple's own list the label is. */
+	"remileduc.github.io:builtinLabel"?: string;
 }
 
 /** At least one of `components` and `full`. */
@@ -155,6 +157,8 @@ export interface Nickname extends JSContactObject {
 	"remileduc.github.io:kind"?: NicknameKind;
 	/** Project extension, `VENDOR_LABEL` in vendor.ts: the custom label a phone shows. */
 	"remileduc.github.io:label"?: string;
+	/** Project extension, `BUILTIN_LABEL` in vendor.ts: the word of Apple's own list the label is. */
+	"remileduc.github.io:builtinLabel"?: string;
 }
 
 /** At least one of `name` and `units`. */
@@ -203,6 +207,8 @@ export interface EmailAddress extends JSContactObject {
 	contexts?: Contexts;
 	pref?: number;
 	label?: string;
+	/** Project extension, `BUILTIN_LABEL` in vendor.ts: the word of Apple's own list the label is. */
+	"remileduc.github.io:builtinLabel"?: string;
 }
 
 /** At least one of `uri` and `user`. */
@@ -215,6 +221,8 @@ export interface OnlineService extends JSContactObject {
 	contexts?: Contexts;
 	pref?: number;
 	label?: string;
+	/** Project extension, `BUILTIN_LABEL` in vendor.ts: the word of Apple's own list the label is. */
+	"remileduc.github.io:builtinLabel"?: string;
 }
 
 export interface Phone extends JSContactObject {
@@ -225,6 +233,8 @@ export interface Phone extends JSContactObject {
 	contexts?: Contexts;
 	pref?: number;
 	label?: string;
+	/** Project extension, `BUILTIN_LABEL` in vendor.ts: the word of Apple's own list the label is. */
+	"remileduc.github.io:builtinLabel"?: string;
 }
 
 export interface LanguagePref extends JSContactObject {
@@ -244,6 +254,8 @@ export interface Resource extends JSContactObject {
 	contexts?: Contexts;
 	pref?: number;
 	label?: string;
+	/** Project extension, `BUILTIN_LABEL` in vendor.ts: the word of Apple's own list the label is. */
+	"remileduc.github.io:builtinLabel"?: string;
 }
 
 export interface Calendar extends Resource {
@@ -257,6 +269,8 @@ export interface SchedulingAddress extends JSContactObject {
 	contexts?: Contexts;
 	pref?: number;
 	label?: string;
+	/** Project extension, `BUILTIN_LABEL` in vendor.ts: the word of Apple's own list the label is. */
+	"remileduc.github.io:builtinLabel"?: string;
 }
 
 /** At least one of `components`, `coordinates`, `countryCode`, `full` and `timeZone`. */
@@ -281,6 +295,8 @@ export interface Address extends JSContactObject {
 	phoneticSystem?: PhoneticSystem | VendorExtension;
 	/** Project extension, `VENDOR_LABEL` in vendor.ts: the custom label a phone shows. */
 	"remileduc.github.io:label"?: string;
+	/** Project extension, `BUILTIN_LABEL` in vendor.ts: the word of Apple's own list the label is. */
+	"remileduc.github.io:builtinLabel"?: string;
 }
 
 export interface AddressComponent extends JSContactObject {
@@ -322,6 +338,8 @@ export interface Anniversary extends JSContactObject {
 	place?: Address;
 	/** Project extension, `VENDOR_LABEL` in vendor.ts: the custom label a phone shows. */
 	"remileduc.github.io:label"?: string;
+	/** Project extension, `BUILTIN_LABEL` in vendor.ts: the word of Apple's own list the label is. */
+	"remileduc.github.io:builtinLabel"?: string;
 }
 
 /** A date, a year, a year and month, or a month and day, always in the Gregorian calendar. */
@@ -364,4 +382,6 @@ export interface PersonalInfo extends JSContactObject {
 	/** Position among the entries of the same kind, from 1. */
 	listAs?: number;
 	label?: string;
+	/** Project extension, `BUILTIN_LABEL` in vendor.ts: the word of Apple's own list the label is. */
+	"remileduc.github.io:builtinLabel"?: string;
 }

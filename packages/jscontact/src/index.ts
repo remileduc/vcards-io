@@ -13,7 +13,7 @@ export {
 	serializeCards,
 } from "./backup.js";
 export { type Change, type DiffOptions, diffCards } from "./diff.js";
-export { cardDisplayName } from "./display-name.js";
+export { cardDisplayName, componentsName, displayLine, nameLine } from "./display-name.js";
 export {
 	ADDRESS_COMPONENT_KINDS,
 	ADDRESS_CONTEXTS,
@@ -75,6 +75,7 @@ export {
 } from "./issue-codes.js";
 export type { CardIssue, CardIssueSeverity } from "./issues.js";
 export { jsonEqual } from "./json.js";
+export { tokenizer } from "./keys.js";
 export {
 	type AmbiguousGroup,
 	type CardPair,
@@ -95,6 +96,7 @@ export type * from "./types.js";
 export { type ValidationResult, validateCard } from "./validate.js";
 export {
 	ANNIVERSARY_OTHER,
+	BUILTIN_LABEL,
 	FORMAT_STAMP,
 	FORMAT_VERSION,
 	NICKNAME_KIND,

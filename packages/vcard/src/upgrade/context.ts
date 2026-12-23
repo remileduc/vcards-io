@@ -99,18 +99,43 @@ export interface Group {
 	adr?: VProperty;
 }
 
+const CHUNK = 8192;
+
+/**
+ * `tokenizer` of `@vcards-io/jscontact`, which this package cannot depend on: a short token for
+ * each distinct text, V8 hashing a string past 16 383 characters by its length alone.
+ */
+export function tokenizer(): (text: string) => string {
+	const tokens = new Map<string, string>();
+	return (text) => {
+		let token = "";
+		for (let at = 0; at === 0 || at < text.length; at += CHUNK) {
+			// `join` copies the chunk: a template keeps the slice, and with it the whole text.
+			const key = [token, text.slice(at, at + CHUNK)].join(":");
+			token = tokens.get(key) ?? String(tokens.size + 1);
+			tokens.set(key, token);
+		}
+		return token;
+	};
+}
+
 /** Groups by name, built once per rule: a rule never scans a group per property it visits. */
-export type GroupIndex = ReadonlyMap<string, Group>;
+export interface GroupIndex {
+	get(group: string): Group | undefined;
+}
 
 export function groupIndex(card: VCard): GroupIndex {
+	// A group is input, and may be long: the Map is keyed by its token.
+	const tokenOf = tokenizer();
 	const index = new Map<string, Group>();
 	const ambiguous = new Set<Group>();
 	for (const p of card.properties) {
 		if (p.group === null) continue;
-		let group = index.get(p.group);
+		const key = tokenOf(p.group);
+		let group = index.get(key);
 		if (group === undefined) {
 			group = { members: [] };
-			index.set(p.group, group);
+			index.set(key, group);
 		}
 		if (p.name === "X-ABLABEL") {
 			// An empty label is dropped by the label rule: it must not hide the real one.
@@ -122,25 +147,28 @@ export function groupIndex(card: VCard): GroupIndex {
 	}
 	// Reading the first of several would let a second pass read the next one differently.
 	for (const group of ambiguous) delete group.label;
-	return index;
+	return { get: (group) => index.get(tokenOf(group)) };
 }
 
 export function groupOf(index: GroupIndex, p: VProperty): Group | undefined {
 	return p.group === null ? undefined : index.get(p.group);
 }
 
-/** Hands out unused `itemN` groups, for properties that need a label of their own. */
-export function groupAllocator(card: VCard): () => string {
+/** A name the allocator could give: the others are not kept, so no long text is a key. */
+const ITEM_GROUP = /^item(\d{1,15})$/;
+
+/** Hands out `itemN` groups that are none of `groups`, for properties that need a label of their own. */
+export function groupAllocator(groups: Iterable<string | null>): () => string {
 	const taken = new Set<string>();
 	let max = 0;
-	for (const p of card.properties) {
-		if (p.group === null) continue;
-		taken.add(p.group);
-		const m = /^item(\d{1,9})$/.exec(p.group);
-		if (m) max = Math.max(max, Number(m[1]));
+	for (const group of groups) {
+		const digits = group === null ? undefined : ITEM_GROUP.exec(group)?.[1];
+		if (group === null || digits === undefined) continue;
+		taken.add(group);
+		// A longer number is not counted, a double losing its last digits: it is stepped over.
+		if (digits.length <= 9) max = Math.max(max, Number(digits));
 	}
 	return () => {
-		// A longer number is not counted, a double losing its last digits, so it is stepped over.
 		do max++;
 		while (taken.has(`item${max}`));
 		return `item${max}`;

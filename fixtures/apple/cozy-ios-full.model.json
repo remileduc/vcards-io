@@ -1196,7 +1196,7 @@
 					"name": "X-SOCIALPROFILE",
 					"params": {
 						"TYPE": [
-							"customsocial"
+							"Customsocial"
 						],
 						"X-USER": [
 							"custom socialuser"

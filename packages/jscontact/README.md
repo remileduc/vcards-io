@@ -86,6 +86,11 @@ enumerated property (`CARD_KINDS`, `PHONE_FEATURES`, `RELATION_TYPES`,
 - Address, Anniversary, Nickname and Relation have no `label` in the RFC
   and a phone gives each a custom one: they declare
   `"remileduc.github.io:label"` (`VENDOR_LABEL`), a string.
+- An object that has a label, of either name, may hold
+  `"remileduc.github.io:builtinLabel"` (`BUILTIN_LABEL`): the word of
+  Apple's own list the label was read from, which an iPhone shows in its
+  language. It says so of the label it equals: a label typed over it
+  since is a text like another, and the member is then ignored.
 
 At runtime an enumerated property may hold a word its list does not
 have: a later JSContact version may register one, and such a Card must
@@ -210,10 +215,16 @@ changed.
 |                                | many, else as one value                  |
 | `localizations`                | language by language, a PatchObject as   |
 |                                | one value                                |
-| `vCardProps`                   | as a multiset of entries of equal value  |
+| `vCardProps`                   | as a multiset of entries of equal value; |
+|                                | of what is left, an entry of each side   |
+|                                | of one property is that entry replaced   |
 
 No difference: the order of keys, an `@type` that only says what the
-property implies, an empty map, an object with nothing in it. An entry
+property implies, an empty map, an object with nothing in it, a Title
+that leaves its `kind` to the default beside one that says `title`,
+and the order of the components of a Name or of an Address that states
+none (`isOrdered`): such components are a set, and one that differs is
+told where `a` has it. An entry
 whose identity changes (a phone number, the name of an organization) is
 an entry removed and another added; a Title that named the organization
 then names the new Id.
@@ -441,7 +452,7 @@ them; pin an exact version if you depend on it.
 | For sibling packages | Exports                                             |
 | -------------------- | --------------------------------------------------- |
 | Nickname kinds       | `NICKNAME_KIND`, `NICKNAME_KINDS`, `NicknameKind`   |
-| Custom labels        | `VENDOR_LABEL`                                      |
+| Custom labels        | `VENDOR_LABEL`, `BUILTIN_LABEL`                     |
 | Dates                | `ANNIVERSARY_OTHER`                                 |
 | Relations            | `VENDOR_RELATIONS`, `VendorRelation`                |
 | Generated Ids        | `ID_PREFIXES`, `IdCollection`                       |
@@ -451,6 +462,12 @@ them; pin an exact version if you depend on it.
 |                      | `WEAK_EVIDENCE`, `MatchEvidence`, `MatchResult`,    |
 |                      | `CardPair`, `AmbiguousGroup`, `CardSetDiff`,        |
 |                      | `CardPairDiff`                                      |
+| Names                | `nameLine` (the line of a Card when it names the    |
+|                      | contact), `componentsName` (the components of a     |
+|                      | Name in reading order), `displayLine` (the line     |
+|                      | of `cardDisplayName` without its placeholder)       |
+| Keys                 | `tokenizer` (a short token for each distinct text:  |
+|                      | what a `Map` is keyed by when the text is input)    |
 
 Ids are never random: `nextId(card, collection)` gives the smallest
 `<prefix><n>` not in use in the Card (`tel1`, `tel2`), so the same

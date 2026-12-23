@@ -20,6 +20,13 @@ export const ANNIVERSARY_OTHER = `${VENDOR_PREFIX}other` as const;
 /** Custom label of an Address, Anniversary, Nickname or Relation: RFC 9553 gives them none. */
 export const VENDOR_LABEL = `${VENDOR_PREFIX}label` as const;
 
+/**
+ * Property of an object that has a label: the word of Apple's own list the label was read
+ * from (`_$!<Son>!$_` in its files), which an iPhone shows in its language. It says so of the
+ * label it equals, and of no other: one typed over it since is a label like another.
+ */
+export const BUILTIN_LABEL = `${VENDOR_PREFIX}builtinLabel` as const;
+
 /** Relation names of the phones; the key in `Relation.relation` is `VENDOR_PREFIX` + name. */
 export const VENDOR_RELATIONS = [
 	"mother",

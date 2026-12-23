@@ -1,0 +1,926 @@
+{
+	"Name, prefix/suffix, phonetic": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Dr. Check Middle Name-Parts Jr.",
+			"components": [
+				{
+					"kind": "title",
+					"value": "Dr."
+				},
+				{
+					"kind": "given",
+					"value": "Check",
+					"phonetic": "Chek"
+				},
+				{
+					"kind": "given2",
+					"value": "Middle",
+					"phonetic": "Midl"
+				},
+				{
+					"kind": "surname",
+					"value": "Name-Parts",
+					"phonetic": "Neym Parts"
+				},
+				{
+					"kind": "credential",
+					"value": "Jr."
+				}
+			],
+			"phoneticScript": "Latn"
+		},
+		"phones": {
+			"tel1": {
+				"number": "+41225550100",
+				"features": {
+					"mobile": true
+				}
+			}
+		}
+	},
+	"Two values in one name component": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Check Second-Given Two Givens",
+			"components": [
+				{
+					"kind": "given",
+					"value": "Check"
+				},
+				{
+					"kind": "given",
+					"value": "Second-Given"
+				},
+				{
+					"kind": "surname",
+					"value": "Two Givens"
+				}
+			]
+		},
+		"phones": {
+			"tel1": {
+				"number": "+41225551301",
+				"features": {
+					"mobile": true
+				}
+			}
+		}
+	},
+	"A comma typed in a name field": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Check Comma, In Field Jr., M.D.",
+			"components": [
+				{
+					"kind": "given",
+					"value": "Check"
+				},
+				{
+					"kind": "surname",
+					"value": "Comma, In Field"
+				},
+				{
+					"kind": "credential",
+					"value": "Jr., M.D."
+				}
+			]
+		},
+		"phones": {
+			"tel1": {
+				"number": "+41225551302",
+				"features": {
+					"mobile": true
+				}
+			}
+		}
+	},
+	"Every phone with the right type and primary flag": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Check Phone Types",
+			"components": [
+				{
+					"kind": "given",
+					"value": "Check"
+				},
+				{
+					"kind": "surname",
+					"value": "Phone Types"
+				}
+			]
+		},
+		"phones": {
+			"tel1": {
+				"number": "+41225550101",
+				"features": {
+					"mobile": true
+				},
+				"pref": 1
+			},
+			"tel2": {
+				"number": "+41225550102",
+				"contexts": {
+					"private": true
+				}
+			},
+			"tel3": {
+				"number": "+41225550103",
+				"contexts": {
+					"work": true
+				}
+			},
+			"tel4": {
+				"number": "+41225550104",
+				"contexts": {
+					"work": true
+				},
+				"features": {
+					"fax": true
+				}
+			},
+			"tel5": {
+				"number": "+41225550105",
+				"contexts": {
+					"private": true
+				},
+				"features": {
+					"fax": true
+				}
+			},
+			"tel6": {
+				"number": "+41225550106",
+				"features": {
+					"pager": true
+				}
+			},
+			"tel7": {
+				"number": "+41225550107",
+				"features": {
+					"voice": true
+				}
+			},
+			"tel8": {
+				"number": "+41225550108",
+				"vCardParams": {
+					"type": "car"
+				}
+			},
+			"tel9": {
+				"number": "+41225550109",
+				"vCardParams": {
+					"type": "isdn"
+				}
+			},
+			"tel10": {
+				"number": "+41225550110",
+				"features": {
+					"fax": true
+				}
+			},
+			"tel11": {
+				"number": "+41225550111",
+				"contexts": {
+					"work": true
+				},
+				"features": {
+					"mobile": true
+				}
+			},
+			"tel12": {
+				"number": "+41225550112",
+				"contexts": {
+					"work": true
+				},
+				"features": {
+					"pager": true
+				}
+			},
+			"tel13": {
+				"number": "+41225550113"
+			},
+			"tel14": {
+				"number": "+41225550114",
+				"features": {
+					"main-number": true
+				}
+			},
+			"tel15": {
+				"number": "+41225550115",
+				"vCardParams": {
+					"type": "other"
+				}
+			},
+			"tel16": {
+				"number": "+41225550116",
+				"contexts": {
+					"private": true
+				},
+				"features": {
+					"mobile": true
+				}
+			}
+		}
+	},
+	"Custom phone/email labels": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Check Custom Labels",
+			"components": [
+				{
+					"kind": "given",
+					"value": "Check"
+				},
+				{
+					"kind": "surname",
+					"value": "Custom Labels"
+				}
+			]
+		},
+		"phones": {
+			"tel1": {
+				"number": "+41225550201",
+				"label": "Boat"
+			},
+			"tel2": {
+				"number": "+41225550202",
+				"label": "Chalet d'été"
+			}
+		},
+		"emails": {
+			"email1": {
+				"address": "club@example.org",
+				"label": "Club"
+			},
+			"email2": {
+				"address": "two.words@example.org",
+				"label": "Two words"
+			}
+		},
+		"addresses": {
+			"adr1": {
+				"components": [
+					{
+						"kind": "name",
+						"value": "3 chemin du Lac"
+					},
+					{
+						"kind": "locality",
+						"value": "Nyon"
+					}
+				],
+				"remileduc.github.io:label": "Summer house"
+			}
+		}
+	},
+	"Emails, addresses with type and country": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Check Emails Addresses",
+			"components": [
+				{
+					"kind": "given",
+					"value": "Check"
+				},
+				{
+					"kind": "surname",
+					"value": "Emails Addresses"
+				}
+			]
+		},
+		"emails": {
+			"email1": {
+				"address": "home@example.org",
+				"contexts": {
+					"private": true
+				},
+				"pref": 1
+			},
+			"email2": {
+				"address": "work@example.org",
+				"contexts": {
+					"work": true
+				}
+			},
+			"email3": {
+				"address": "none@example.org"
+			},
+			"email4": {
+				"address": "mobile@example.org",
+				"vCardParams": {
+					"type": "cell"
+				}
+			},
+			"email5": {
+				"address": "both@example.org",
+				"contexts": {
+					"private": true,
+					"work": true
+				}
+			}
+		},
+		"addresses": {
+			"adr1": {
+				"components": [
+					{
+						"kind": "name",
+						"value": "1 rue de l'Exemple\nBâtiment B"
+					},
+					{
+						"kind": "locality",
+						"value": "Genève"
+					},
+					{
+						"kind": "region",
+						"value": "GE"
+					},
+					{
+						"kind": "postcode",
+						"value": "1202"
+					},
+					{
+						"kind": "country",
+						"value": "Suisse"
+					}
+				],
+				"countryCode": "CH",
+				"contexts": {
+					"private": true
+				},
+				"pref": 1
+			},
+			"adr2": {
+				"components": [
+					{
+						"kind": "postOfficeBox",
+						"value": "Case postale 12"
+					},
+					{
+						"kind": "name",
+						"value": "2 Example Road"
+					},
+					{
+						"kind": "locality",
+						"value": "London"
+					},
+					{
+						"kind": "postcode",
+						"value": "N1 9GU"
+					},
+					{
+						"kind": "country",
+						"value": "United Kingdom"
+					}
+				],
+				"countryCode": "GB",
+				"contexts": {
+					"work": true
+				}
+			},
+			"adr3": {
+				"components": [
+					{
+						"kind": "name",
+						"value": "3 Other Street"
+					},
+					{
+						"kind": "locality",
+						"value": "Springfield"
+					},
+					{
+						"kind": "country",
+						"value": "USA"
+					}
+				],
+				"vCardParams": {
+					"type": "other"
+				}
+			}
+		}
+	},
+	"Organisation, department, title": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Check Organisation",
+			"components": [
+				{
+					"kind": "given",
+					"value": "Check"
+				},
+				{
+					"kind": "surname",
+					"value": "Organisation"
+				}
+			]
+		},
+		"organizations": {
+			"org1": {
+				"name": "Example, Inc.",
+				"units": [
+					{
+						"name": "Research"
+					}
+				]
+			}
+		},
+		"titles": {
+			"title1": {
+				"name": "Head of Testing",
+				"kind": "title",
+				"organizationId": "org1"
+			}
+		}
+	},
+	"Nicknames (incl. maiden/short/initials)": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Check Nicknames",
+			"components": [
+				{
+					"kind": "given",
+					"value": "Check"
+				},
+				{
+					"kind": "surname",
+					"value": "Nicknames"
+				}
+			]
+		},
+		"nicknames": {
+			"nick1": {
+				"name": "Checky"
+			},
+			"nick2": {
+				"name": "Maiden-Name",
+				"remileduc.github.io:kind": "maiden"
+			},
+			"nick3": {
+				"name": "Chk",
+				"remileduc.github.io:kind": "short"
+			},
+			"nick4": {
+				"name": "C.N.",
+				"remileduc.github.io:kind": "initials"
+			},
+			"nick5": {
+				"name": "Other-Name",
+				"remileduc.github.io:kind": "other"
+			},
+			"nick6": {
+				"name": "Stage-Name",
+				"remileduc.github.io:kind": "custom",
+				"remileduc.github.io:label": "Stage"
+			}
+		}
+	},
+	"Birthday (with and without year), anniversary": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Check Dates",
+			"components": [
+				{
+					"kind": "given",
+					"value": "Check"
+				},
+				{
+					"kind": "surname",
+					"value": "Dates"
+				}
+			]
+		},
+		"anniversaries": {
+			"date1": {
+				"kind": "birth",
+				"date": {
+					"year": 1985,
+					"month": 4,
+					"day": 12
+				}
+			},
+			"date2": {
+				"kind": "wedding",
+				"date": {
+					"year": 2013,
+					"month": 3,
+					"day": 12
+				}
+			},
+			"date3": {
+				"kind": "remileduc.github.io:other",
+				"date": {
+					"year": 2001,
+					"month": 9,
+					"day": 1
+				}
+			},
+			"date4": {
+				"kind": "remileduc.github.io:other",
+				"date": {
+					"year": 2010,
+					"month": 6,
+					"day": 30
+				},
+				"remileduc.github.io:label": "Graduation"
+			},
+			"date5": {
+				"kind": "birth",
+				"date": {
+					"year": 1986,
+					"month": 5,
+					"day": 13
+				}
+			}
+		}
+	},
+	"Birthday without year": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Check Birthday No Year",
+			"components": [
+				{
+					"kind": "given",
+					"value": "Check"
+				},
+				{
+					"kind": "surname",
+					"value": "Birthday No Year"
+				}
+			]
+		},
+		"anniversaries": {
+			"date1": {
+				"kind": "birth",
+				"date": {
+					"month": 4,
+					"day": 15
+				}
+			},
+			"date2": {
+				"kind": "wedding",
+				"date": {
+					"month": 6,
+					"day": 20
+				}
+			}
+		}
+	},
+	"Relations with correct kind": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Check Relations",
+			"components": [
+				{
+					"kind": "given",
+					"value": "Check"
+				},
+				{
+					"kind": "surname",
+					"value": "Relations"
+				}
+			]
+		},
+		"relatedTo": {
+			"Assistant Person": {
+				"relation": {
+					"remileduc.github.io:assistant": true
+				}
+			},
+			"Brother Person": {
+				"relation": {
+					"remileduc.github.io:brother": true
+				}
+			},
+			"Child Person": {
+				"relation": {
+					"child": true
+				}
+			},
+			"Domestic Partner Person": {
+				"relation": {
+					"remileduc.github.io:domestic-partner": true
+				}
+			},
+			"Father Person": {
+				"relation": {
+					"remileduc.github.io:father": true
+				}
+			},
+			"Friend Person": {
+				"relation": {
+					"friend": true
+				}
+			},
+			"Manager Person": {
+				"relation": {
+					"remileduc.github.io:manager": true
+				}
+			},
+			"Mother Person": {
+				"relation": {
+					"remileduc.github.io:mother": true
+				}
+			},
+			"Parent Person": {
+				"relation": {
+					"parent": true
+				}
+			},
+			"Partner Person": {
+				"relation": {
+					"remileduc.github.io:partner": true
+				}
+			},
+			"Referred By Person": {
+				"relation": {
+					"remileduc.github.io:referred-by": true
+				}
+			},
+			"Relative Person": {
+				"relation": {
+					"kin": true
+				}
+			},
+			"Sister Person": {
+				"relation": {
+					"remileduc.github.io:sister": true
+				}
+			},
+			"Spouse Person": {
+				"relation": {
+					"spouse": true
+				}
+			},
+			"Custom Person": {
+				"remileduc.github.io:label": "Godmother"
+			}
+		}
+	},
+	"IM accounts": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Check IM Accounts",
+			"components": [
+				{
+					"kind": "given",
+					"value": "Check"
+				},
+				{
+					"kind": "surname",
+					"value": "IM Accounts"
+				}
+			]
+		},
+		"onlineServices": {
+			"os1": {
+				"service": "AIM",
+				"uri": "aim:check.aim",
+				"vCardName": "impp"
+			},
+			"os2": {
+				"service": "MSN",
+				"uri": "msnim:check.msn@example.org",
+				"vCardName": "impp"
+			},
+			"os3": {
+				"service": "Yahoo",
+				"uri": "ymsgr:check.yahoo",
+				"vCardName": "impp"
+			},
+			"os4": {
+				"service": "Skype",
+				"uri": "skype:check.skype",
+				"vCardName": "impp"
+			},
+			"os5": {
+				"service": "QQ",
+				"uri": "qq:10001",
+				"vCardName": "impp"
+			},
+			"os6": {
+				"service": "GoogleTalk",
+				"uri": "xmpp:check.gtalk@example.org",
+				"vCardName": "impp"
+			},
+			"os7": {
+				"service": "ICQ",
+				"uri": "icq:10002",
+				"vCardName": "impp"
+			},
+			"os8": {
+				"service": "Jabber",
+				"uri": "xmpp:check.jabber@example.org",
+				"vCardName": "impp",
+				"contexts": {
+					"work": true
+				}
+			},
+			"os9": {
+				"uri": "sip:check.sip@example.org",
+				"vCardName": "impp"
+			}
+		}
+	},
+	"Photo": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Check Photo",
+			"components": [
+				{
+					"kind": "given",
+					"value": "Check"
+				},
+				{
+					"kind": "surname",
+					"value": "Photo"
+				}
+			]
+		},
+		"media": {
+			"res1": {
+				"kind": "photo",
+				"uri": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAIAAABt+uBvAAABmklEQVR42u3QgU0AMQwDwN+EEVmNvRgCWACl7aeJ7Vi6Ce75+Xo+Pr/tP89fkI/iIB/FQT6Kg3wUB/koDvJRHOSjOMhHcZCP4iAfxUHDj5aCJh+tBo092giaebQXNPBoO2ja0UnQqKPDoDlH50FDjl4FTTh6GyR/lBCkfZQTJHyUFqR6lBkkeZQcpHeUHyR2dCVI6ehWkMzRxSCNo7tBAkfXg9iPKoKoj4qCeI/qgkiPSoMYj6qD6I4agriOeoKIjtqCWI46gyiOmoPwj/qDwI8ggpCPUIJgj4CCMI+wggCP4ILQjhCDoI5Ag3COcINAjqCDEI7Qg9qPCIJ6jziCGo9ogrqOmIJajsiC6o/4goqPKIMqj1iDyo6Ig2qOuIMKjuiDbh8pBF09Egm6d6QTdOlIKujGkVpQ+pFgUO6RZlDikWxQ1pFyUMqReND7I/2gl0cjgt4cTQk6PhoUdHY0K+jgaFzQ7tHEoK2joUHrR3ODFo9GB60cTQ8KjxwUHHknOHJNcOSX4MgpwZFHgiN3BEe+CI4cERx5IfAL873daXxZUsIAAAAASUVORK5CYII="
+			}
+		}
+	},
+	"Notes, websites": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Check Notes Websites",
+			"components": [
+				{
+					"kind": "given",
+					"value": "Check"
+				},
+				{
+					"kind": "surname",
+					"value": "Notes Websites"
+				}
+			]
+		},
+		"notes": {
+			"note1": {
+				"note": "First line, with a comma; and a semicolon\nSecond line"
+			},
+			"note2": {
+				"note": "A second note"
+			}
+		},
+		"links": {
+			"link1": {
+				"uri": "https://example.org/"
+			},
+			"link2": {
+				"uri": "https://example.org/path?query=1&other=two#fragment"
+			}
+		}
+	},
+	"Non-ASCII text (accents, CJK, emoji)": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Zoë Çheck-Ünïcode 山田 😀",
+			"components": [
+				{
+					"kind": "given",
+					"value": "Zoë"
+				},
+				{
+					"kind": "surname",
+					"value": "Çheck-Ünïcode 山田 😀"
+				}
+			]
+		},
+		"organizations": {
+			"org1": {
+				"name": "Société Générale d'Essais 株式会社"
+			}
+		},
+		"addresses": {
+			"adr1": {
+				"components": [
+					{
+						"kind": "name",
+						"value": "Straße 5"
+					},
+					{
+						"kind": "locality",
+						"value": "Zürich"
+					},
+					{
+						"kind": "country",
+						"value": "日本"
+					}
+				],
+				"contexts": {
+					"private": true
+				}
+			}
+		},
+		"notes": {
+			"note1": {
+				"note": "Ça marche: àéîõü ß Ω Жд 中文 日本語 한국어 👍🏽 👨‍👩‍👧"
+			}
+		},
+		"phones": {
+			"tel1": {
+				"number": "+41225551200",
+				"label": "Büro 📞"
+			}
+		}
+	},
+	"A number of type Main": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Check Main Number",
+			"components": [
+				{
+					"kind": "given",
+					"value": "Check"
+				},
+				{
+					"kind": "surname",
+					"value": "Main Number"
+				}
+			]
+		},
+		"phones": {
+			"tel1": {
+				"number": "+41225551401",
+				"pref": 1
+			}
+		}
+	},
+	"An extended address": {
+		"@type": "Card",
+		"version": "2.0",
+		"name": {
+			"full": "Check Extended Address",
+			"components": [
+				{
+					"kind": "given",
+					"value": "Check"
+				},
+				{
+					"kind": "surname",
+					"value": "Extended Address"
+				}
+			]
+		},
+		"addresses": {
+			"adr1": {
+				"components": [
+					{
+						"kind": "apartment",
+						"value": "Appartement 4"
+					},
+					{
+						"kind": "name",
+						"value": "5 rue du Test"
+					},
+					{
+						"kind": "locality",
+						"value": "Bern"
+					},
+					{
+						"kind": "postcode",
+						"value": "3000"
+					},
+					{
+						"kind": "country",
+						"value": "Suisse"
+					}
+				],
+				"contexts": {
+					"private": true
+				}
+			}
+		}
+	},
+	"A contact of no name": {
+		"@type": "Card",
+		"version": "2.0",
+		"phones": {
+			"tel1": {
+				"number": "+41225551403",
+				"features": {
+					"mobile": true
+				}
+			}
+		}
+	}
+}

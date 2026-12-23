@@ -4,6 +4,7 @@ import fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { HANDLERS } from "../src/handlers.js";
 import { type ImportResult, importVCards, vcardToJSContact } from "../src/index.js";
+import { CARD } from "./helpers/fuzz.js";
 
 type Input = string | Uint8Array;
 
@@ -29,171 +30,6 @@ function sound(input: Input): ImportResult {
 	return result;
 }
 
-const WORD = fc.string({ unit: "grapheme", maxLength: 12 }).filter((s) => !/[\r\n]/.test(s));
-// What a random word never is: a kind, a place, a zone, a language, a resource.
-const VALUE = fc.oneof(
-	{ weight: 2, arbitrary: WORD },
-	{
-		weight: 1,
-		arbitrary: fc.constantFrom(
-			"group",
-			"geo:46.2,6.1",
-			"Europe/Paris",
-			"+0100",
-			"fr-CA",
-			"https://example.com/a",
-			"data:image/png;base64,AAAA",
-		),
-	},
-);
-const GROUP = fc.constantFrom("", "", "item1.", "item1.", "item2.", "a.");
-const DATE = fc.constantFrom(
-	"1990-01-01",
-	"19900101",
-	"--0412",
-	"1990",
-	"19900101T120000Z",
-	"19900101T000000+0100",
-	"T1200",
-	"soon",
-	"",
-);
-const NUMBER = fc.integer({ min: -1, max: 15 }).map(String);
-const LABEL = fc.constantFrom(
-	"Boat",
-	"_$!<Other>!$_",
-	"_$!<Anniversary>!$_",
-	"_$!<Home>!$_",
-	"_$!<School>!$_",
-	"_$!<>!$_",
-	"__proto__",
-	"",
-);
-const PARAM = fc.constantFrom(
-	"",
-	"",
-	";TYPE=home",
-	";TYPE=WORK,x-boat,X-ship",
-	";TYPE=x-skype,x-custom,x-mother,friend",
-	";TYPE=X-",
-	";TYPE=X-OTHER,x-boat",
-	";TYPE=cell,voice,fax",
-	";TYPE=pager,text;PREF=2",
-	";PREF=1",
-	";PREF=0;TYPE=pref",
-	";ALTID=1",
-	";ALTID=1;LANGUAGE=fr",
-	';ALTID=1;PHONETIC=ipa;SCRIPT="Latn"',
-	";X-KIND=maiden",
-	';X-KIND="custom:Pet"',
-	";X-KIND=custom;TYPE=x-a",
-	";DERIVED=true",
-	";GROUP=g;__PROTO__=1",
-	";VALUE=uri",
-	";VALUE=text",
-	";CALSCALE=gregorian",
-	';LABEL=a;GEO="geo:1,2";TZ=Europe/Paris;CC=fr',
-	";MEDIATYPE=image/png",
-	";SORT-AS=a,b",
-	";X-APPLE-OMIT-YEAR=1604",
-	";INDEX=1;LEVEL=expert",
-	";AUTHOR-NAME=a;CREATED=20200101T000000Z",
-);
-const TEXT_PROPERTY = fc.constantFrom(
-	"FN",
-	"NICKNAME",
-	"EMAIL",
-	"TEL",
-	"IMPP",
-	"URL",
-	"PHOTO",
-	"LOGO",
-	"SOUND",
-	"KEY",
-	"SOURCE",
-	"ORG-DIRECTORY",
-	"CALURI",
-	"FBURL",
-	"NOTE",
-	"CATEGORIES",
-	"TITLE",
-	"ROLE",
-	"RELATED",
-	"MEMBER",
-	"KIND",
-	"UID",
-	"PRODID",
-	"LANGUAGE",
-	"LANG",
-	"GEO",
-	"TZ",
-	"BIRTHPLACE",
-	"GRAMGENDER",
-	"PRONOUNS",
-	"EXPERTISE",
-	"SOCIALPROFILE",
-	"CALADRURI",
-	"X-FOO",
-	"X-ABRELATEDNAMES",
-	"X-SKYPE-PSTNNUMBER",
-	"X-AIM",
-	"BEGIN",
-	"END",
-);
-const DATE_PROPERTY = fc.constantFrom(
-	"BDAY",
-	"ANNIVERSARY",
-	"DEATHDATE",
-	"X-ABDATE",
-	"REV",
-	"CREATED",
-);
-const STRUCTURED = fc.constantFrom("N", "ADR", "ORG", "GENDER");
-const ANDROID = fc.constantFrom("nickname", "contact_event", "relation", "website");
-
-// What only lines that agree make, and random ones all but never do.
-const TOGETHER = fc.constantFrom(
-	"N;ALTID=1:Doe;John;;;\r\nN;ALTID=1;PHONETIC=ipa:d\u0259\u028a;d\u0292\u0252n;;;",
-	'ADR;ALTID=1:;;1 street;Town;;;\r\nADR;ALTID=1;PHONETIC=script;SCRIPT="Latn":;;wan;taun;;;',
-	"KIND:group\r\nMEMBER:urn:uuid:03a0e51f-d1aa-4385-8a53-e29025acd8af",
-	"item2.ORG:ACME;Boats\r\nitem2.TITLE:Captain",
-	"BDAY:19900101\r\nBIRTHPLACE:Town",
-);
-
-/** Lines shaped like what the handlers and the group pass read, random where one could trip. */
-const SHAPED = fc
-	.oneof(
-		{ weight: 6, arbitrary: fc.tuple(GROUP, TEXT_PROPERTY, PARAM, VALUE) },
-		{ weight: 3, arbitrary: fc.tuple(GROUP, DATE_PROPERTY, PARAM, DATE) },
-		{ weight: 3, arbitrary: fc.tuple(GROUP, fc.constant("X-ABLabel"), PARAM, LABEL) },
-		{
-			weight: 2,
-			arbitrary: fc.tuple(
-				GROUP,
-				STRUCTURED,
-				PARAM,
-				fc.array(WORD, { maxLength: 9 }).map((parts) => parts.join(";")),
-			),
-		},
-		{
-			weight: 3,
-			arbitrary: fc.tuple(
-				GROUP,
-				fc.constant("X-ANDROID-CUSTOM"),
-				fc.constant(""),
-				fc
-					.tuple(ANDROID, fc.oneof(WORD, DATE), NUMBER, WORD)
-					.map(([mime, ...data]) => `vnd.android.cursor.item/${mime};${data.join(";")}`),
-			),
-		},
-	)
-	.map(([group, name, params, value]) => `${group}${name}${params}:${value}`);
-const LINE = fc.oneof({ weight: 16, arbitrary: SHAPED }, { weight: 1, arbitrary: TOGETHER });
-
-const CARD = fc
-	.tuple(fc.constantFrom("2.1", "3.0", "4.0"), fc.array(LINE, { maxLength: 14 }))
-	.map(([version, lines]) => ["BEGIN:VCARD", `VERSION:${version}`, ...lines, "END:VCARD", ""]);
-
 /** Where in a card the noise goes: noise alone makes no card, and tests the reader again. */
 const NOISY = <Noise>(noise: fc.Arbitrary<Noise>) => fc.tuple(CARD, noise, fc.nat());
 
@@ -217,14 +53,16 @@ const REACHED = [
 ];
 
 // A word, a member or a relation said twice is in its set once, a place or a zone in its
-// Address once: the second line adds nothing.
+// Address once, be it said by a second line or by a parameter of an ADR: it adds nothing.
 const SETS: ReadonlySet<string> = new Set(["CATEGORIES", "MEMBER", "RELATED", "GEO", "TZ"]);
 
 /** The properties without which the converter makes the same Card and says the same of it. */
 function silentIn(card: VCard): VProperty[] {
 	const said = JSON.stringify(vcardToJSContact(card));
+	const saysToo = (other: VProperty, p: VProperty) =>
+		other.name === p.name || (other.name === "ADR" && other.params.has(p.name));
 	const isSaidTwice = (p: VProperty) =>
-		SETS.has(p.name) && card.properties.some((other) => other !== p && other.name === p.name);
+		SETS.has(p.name) && card.properties.some((other) => other !== p && saysToo(other, p));
 	return card.properties.filter((p, index) => {
 		const without = { ...card, properties: card.properties.toSpliced(index, 1) };
 		return !isSaidTwice(p) && JSON.stringify(vcardToJSContact(without)) === said;
@@ -366,4 +204,58 @@ describe("a card of 10 000 rows is converted in linear time", () => {
 		expect(validateCard(cards[0]).issues).toEqual([]);
 		// Above the budget asserted here, so that it decides and not Vitest's default of 5 s.
 	}, 30_000);
+
+	const inGroup = (p: VProperty, name: string) => {
+		p.group = name;
+	};
+	type LongShape = [
+		name: string,
+		line: (index: number) => string,
+		give: (p: VProperty, name: string) => void,
+		collection: string,
+		made: number,
+	];
+	const NAMES = 3000;
+	const longShapes: LongShape[] = [
+		["groups", (i) => `TEL:${i}`, inGroup, "phones", NAMES],
+		["ALTIDs", (i) => `TEL:${i}`, (p, name) => p.params.set("ALTID", [name]), "phones", NAMES],
+		["groups of ADR", (i) => `ADR:;;${i};;;;`, inGroup, "addresses", NAMES],
+		["groups of GEO", (i) => `GEO:1;0.${i}`, inGroup, "addresses", NAMES],
+		// The LABEL joins an ADR, which the normaliser looks for by group.
+		[
+			"groups of ADR and a LABEL",
+			(i) => (i === 0 ? "LABEL:Home" : `ADR:;;${i};;;;`),
+			inGroup,
+			"addresses",
+			NAMES - 1,
+		],
+		[
+			"accounts",
+			(i) => `IMPP:xmpp:${i}`,
+			(p, name) => {
+				p.value = { kind: "uri", value: `xmpp:${name}` };
+			},
+			"onlineServices",
+			NAMES,
+		],
+	];
+
+	// V8 hashes a string past 16 383 characters by its length: a Map keyed by such texts of
+	// the input is a list. What the import keys by a text of the file is under its token.
+	test.each(longShapes)(
+		"and so is one of long names: %s",
+		(_name, line, give, collection, made) => {
+			const [parsed] = parseVCards(cardOf(NAMES, (index) => [line(index)])).cards;
+			if (parsed === undefined) throw new Error("no card parsed");
+			// Named once read: the parser takes seconds under coverage to read 49 MB of names.
+			const rows = parsed.properties.filter((p) => p.name !== "FN");
+			for (const [index, p] of rows.entries()) give(p, `${index}`.padStart(16_400, "x"));
+			const start = performance.now();
+			const { card, issues } = vcardToJSContact(upgradeTo40(parsed).card);
+			expect(performance.now() - start).toBeLessThan(2000);
+			expect(issues.filter((issue) => issue.severity === "error")).toEqual([]);
+			const entries: object = Reflect.get(card, collection) ?? {};
+			expect(Object.keys(entries)).toHaveLength(made);
+		},
+	);
 });

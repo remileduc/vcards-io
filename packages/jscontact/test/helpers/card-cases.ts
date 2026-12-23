@@ -108,8 +108,10 @@ function edit(card: Card, path: string, isRemoval: boolean): Card | undefined {
 	const edited = structuredClone(card);
 	const removed = jsonPointer.get(edited, path);
 	const isDone = isRemoval ? jsonPointer.remove(edited, path) : replace(edited, path);
-	// An empty map or object is the same as none: taking one out is no change.
-	const isNothing = isRemoval && jsonEqual(removed, {});
+	// An empty map or object is the same as none: taking one out is no change. Nor is taking
+	// out the kind of a Title that only says its default.
+	const isDefault = removed === "title" && /^\/titles\/[^/]+\/kind$/.test(path);
+	const isNothing = isRemoval && (jsonEqual(removed, {}) || isDefault);
 	return isDone && !isNothing && validateCard(edited).card !== null ? edited : undefined;
 }
 

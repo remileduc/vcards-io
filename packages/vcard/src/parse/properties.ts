@@ -4,6 +4,7 @@ import { propertyId } from "../model.js";
 import {
 	defaultValueKind,
 	isMediaProperty,
+	keepsTypeCase,
 	nearestValueKind,
 	PROPERTY_REGISTRY,
 	TEXT_FAMILY,
@@ -55,7 +56,8 @@ const VALUE_KINDS: ReadonlyMap<string, VValueKind | "registry"> = new Map([
 const ASCII_PARAMS: ReadonlySet<string> = new Set(["CHARSET", "ENCODING", "VALUE"]);
 
 const INTEGER = /^[+-]?\d+$/;
-const LANGUAGE_TAG = /^[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*$/;
+/** The shape of a language tag, not its registry: what the reader types as one. */
+export const LANGUAGE_TAG = /^[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*$/;
 
 /**
  * Turns lexed lines into typed properties once the card's version is known: decodes
@@ -149,7 +151,7 @@ export class PropertyDecoder {
 				if (param.name === "TYPE") {
 					// RFC 6350 section 8 writes TYPE="work,voice": a quoted TYPE is still a list.
 					for (const piece of value.split(",")) {
-						const type = normaliseType(piece.trim());
+						const type = normaliseType(raw.name, piece.trim());
 						if (type !== "") values.push(type);
 					}
 				} else if (value !== "") {
@@ -247,9 +249,9 @@ class Context {
 	}
 }
 
-/** TYPE values are case-insensitive tokens, except X- custom labels, which Android shows as written. */
-function normaliseType(value: string): string {
-	return /^x-/i.test(value) ? value : value.toLowerCase();
+/** TYPE values are case-insensitive tokens, except where one is a text a phone shows as written. */
+function normaliseType(name: string, value: string): string {
+	return keepsTypeCase(name, value) ? value : value.toLowerCase();
 }
 
 function encodingOf(params: VParams, ctx: Context): "base64" | "quoted-printable" | null {

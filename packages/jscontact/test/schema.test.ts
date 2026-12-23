@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { NICKNAME_KIND, VENDOR_LABEL, VENDOR_PREFIX } from "../src/index.js";
+import { BUILTIN_LABEL, NICKNAME_KIND, VENDOR_LABEL, VENDOR_PREFIX } from "../src/index.js";
 import {
 	heldNames,
 	isImpliedType,
@@ -75,7 +75,7 @@ describe("property table", () => {
 	test("the Nickname kind and the label are the properties of this project in the table", () => {
 		const vendor = Object.entries(PROPERTIES).flatMap(([type, properties]) =>
 			Object.keys(properties)
-				.filter((name) => name.startsWith(VENDOR_PREFIX))
+				.filter((name) => name.startsWith(VENDOR_PREFIX) && name !== BUILTIN_LABEL)
 				.map((name) => [type, name, properties[name]]),
 		);
 		expect(vendor).toEqual([
@@ -85,6 +85,18 @@ describe("property table", () => {
 			["Address", VENDOR_LABEL, "string"],
 			["Anniversary", VENDOR_LABEL, "string"],
 		]);
+	});
+
+	test("every object that has a label, and no other, can hold the word of Apple's list it is", () => {
+		for (const [type, properties] of Object.entries(PROPERTIES)) {
+			const names = Object.keys(properties);
+			const label = names.findLast((name) => name === "label" || name === VENDOR_LABEL);
+			// Right after the label it is about, which is where the backup writes it.
+			const after = label === undefined ? undefined : names[names.indexOf(label) + 1];
+			expect(after === BUILTIN_LABEL, type).toBe(label !== undefined);
+			expect(names.includes(BUILTIN_LABEL), type).toBe(label !== undefined);
+			if (label !== undefined) expect(properties[BUILTIN_LABEL], type).toBe("string");
+		}
 	});
 
 	test("the mandatory properties are the ones the interfaces require", () => {

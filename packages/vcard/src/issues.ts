@@ -35,8 +35,9 @@ export function excerpt(value: string | Uint8Array): string {
 }
 
 /**
- * Caps issues per code: a hostile file can raise one per line and exhaust memory with messages.
- * The first one past the cap becomes an `issues-truncated` warning, at the same place.
+ * Caps issues per code and severity: a hostile file can raise one per line and exhaust memory
+ * with messages. The first one past the cap becomes an `issues-truncated` warning, at the same
+ * place. The severity counts, so the infos of a code never hide its errors.
  */
 export class IssueCollector<Code extends string = IssueCode> {
 	readonly issues: Issue<Code | CommonIssueCode>[] = [];
@@ -49,12 +50,13 @@ export class IssueCollector<Code extends string = IssueCode> {
 	}
 
 	push(pushed: Issue<Code | CommonIssueCode>): void {
-		const count = (this.counts.get(pushed.code) ?? 0) + 1;
-		this.counts.set(pushed.code, count);
+		const key = `${pushed.severity} ${pushed.code}`;
+		const count = (this.counts.get(key) ?? 0) + 1;
+		this.counts.set(key, count);
 		if (count <= this.maxPerCode) {
 			this.issues.push(pushed);
 		} else if (count === this.maxPerCode + 1) {
-			const message = `More than ${this.maxPerCode} "${pushed.code}" issues, further ones not recorded`;
+			const message = `More than ${this.maxPerCode} ${pushed.severity} "${pushed.code}" issues, further ones not recorded`;
 			const notice = issue("warning", "issues-truncated", message, pushed.line);
 			if (pushed.card !== undefined) notice.card = pushed.card;
 			this.issues.push(notice);

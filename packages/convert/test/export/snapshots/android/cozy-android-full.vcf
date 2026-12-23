@@ -1,0 +1,71 @@
+BEGIN:VCARD
+VERSION:3.0
+FN:Dr. Jhon middle 2\, Suffix
+N:Smith;Jhon;Middle;Dr.;Suffix
+X-PHONETIC-FIRST-NAME:Jon
+X-PHONETIC-MIDDLE-NAME:Middle
+X-PHONETIC-LAST-NAME:Smiss
+NICKNAME:Pseudo
+ORG:SuperCorp
+TITLE:Chairman
+TEL;TYPE=CELL:060-000-0001
+TEL;TYPE=HOME:060-000-0002
+TEL;TYPE=WORK:060-000-0003
+TEL;TYPE=WORK;TYPE=FAX:060-000-0004
+TEL;TYPE=HOME;TYPE=FAX:060-000-0005
+TEL;TYPE=PAGER:06 00 00 00 06
+TEL:060-000-0007
+TEL:060-000-0008
+TEL;TYPE=CAR:060-000-0009
+TEL;TYPE=WORK;TYPE=PREF:060-000-0010
+TEL;TYPE=ISDN:060-000-0011
+TEL;TYPE=PREF:060-000-0012
+TEL;TYPE=FAX:060-000-0013
+TEL:060-000-0014
+TEL;TYPE=TLX:060-000-0015
+TEL:060-000-0016
+TEL;TYPE=WORK;TYPE=CELL:060-000-0017
+TEL;TYPE=WORK;TYPE=PAGER:060-000-0018
+TEL:060-000-0019
+TEL;TYPE=MSG:060-000-0020
+EMAIL;TYPE=HOME:mail@supercorp.com
+EMAIL;TYPE=WORK:mail2@supercorp.com
+EMAIL:mail3@supercorp.cpm
+EMAIL:mail4@supercorp.com
+ADR;TYPE=HOME:;;678 Plain Home Address\\nAll one field 354\\nBridgeport CT
+  06;;;;
+URL:http://cozy.io
+X-SKYPE-USERNAME:skypeaccount
+X-AIM:aimaccount
+X-MSN:winaccount
+X-YAHOO:yahooaccount
+X-QQ:qqaccount
+X-GOOGLE-TALK:account
+X-ICQ:account
+X-JABBER:account
+IMPP:sip:appel-internet
+BDAY:2015-03-03
+X-ANDROID-CUSTOM:vnd.android.cursor.item/contact_event;2015-03-04;1;;;;;;;;
+ ;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/contact_event;2015-03-05;2;;;;;;;;
+ ;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/contact_event;2015-03-06;0;Date
+  Personnalisé;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Assistant;1;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Brother;2;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Child;3;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Domestic
+  Partner;4;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Father;5;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Friend;6;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Manager;7;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Mother;8;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Parent;9;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Partner;10;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Referred
+  by;11;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Relative;12;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Sister;13;;;;;;;;;;;;;
+X-ANDROID-CUSTOM:vnd.android.cursor.item/relation;Spouse;14;;;;;;;;;;;;;
+NOTE:Notes
+END:VCARD

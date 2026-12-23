@@ -157,7 +157,8 @@ describe("PHONETIC", () => {
 			components,
 			phoneticSystem: "jyut",
 			phoneticScript: "Latn",
-			vCardParams: { altid: "1", language: "zh-Hant" },
+			// The ALTID tied the two lines and nothing else: the Name says it by itself.
+			vCardParams: { language: "zh-Hant" },
 		};
 		for (const lines of [
 			[WRITTEN, SAID],
@@ -177,6 +178,18 @@ describe("PHONETIC", () => {
 				},
 			]);
 		}
+	});
+
+	test("leaves the ALTID of its base in the Card when the set holds a third property", () => {
+		// A second pronunciation is kept as it is, with the ALTID that says what it is of.
+		const { name, vCardProps } = cardOf(
+			"N;ALTID=1:孫;中山;;;",
+			"N;ALTID=1;PHONETIC=jyut:syun1;;;;",
+			"N;ALTID=1;PHONETIC=piny:sūn;;;;",
+		);
+		expect(name?.phoneticSystem).toBe("jyut");
+		expect(name?.vCardParams).toEqual({ altid: "1" });
+		expect(vCardProps).toHaveLength(1);
 	});
 
 	test("names a system, a script, or both", () => {
@@ -316,7 +329,7 @@ describe("PHONETIC", () => {
 						{ kind: "region", value: "東京都", phonetic: "Tokyo" },
 					],
 					phoneticScript: "Latn",
-					vCardParams: { altid: "1", language: "ja" },
+					vCardParams: { language: "ja" },
 				},
 				adr2: {
 					components: [{ kind: "name", value: "1 Main St" }],
@@ -340,7 +353,6 @@ describe("PHONETIC", () => {
 			adr1: {
 				components: [{ kind: "locality", value: "Town", phonetic: "taʊn" }],
 				phoneticSystem: "ipa",
-				vCardParams: { altid: "1" },
 			},
 		});
 		for (const lines of [[said], ["ADR;PHONETIC=ipa:;;;taʊn;;;"]]) {

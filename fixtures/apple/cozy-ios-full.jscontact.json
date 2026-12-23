@@ -71,15 +71,18 @@
 			"components": [
 				{
 					"value": "Contact",
-					"kind": "surname"
+					"kind": "surname",
+					"phonetic": "Phonetic Last Name"
 				},
 				{
 					"value": "Full",
-					"kind": "given"
+					"kind": "given",
+					"phonetic": "Phonetic First Name"
 				},
 				{
 					"value": "Middle",
-					"kind": "given2"
+					"kind": "given2",
+					"phonetic": "Phonetic Middle Name"
 				},
 				{
 					"value": "Dr.",
@@ -90,7 +93,8 @@
 					"kind": "credential"
 				}
 			],
-			"full": "Dr. Full Middle Contact Suffix"
+			"full": "Dr. Full Middle Contact Suffix",
+			"phoneticScript": "Latn"
 		},
 		"nicknames": {
 			"nick1": {
@@ -521,24 +525,6 @@
 			}
 		},
 		"vCardProps": [
-			[
-				"x-phonetic-first-name",
-				{},
-				"text",
-				"Phonetic First Name"
-			],
-			[
-				"x-phonetic-middle-name",
-				{},
-				"text",
-				"Phonetic Middle Name"
-			],
-			[
-				"x-phonetic-last-name",
-				{},
-				"text",
-				"Phonetic Last Name"
-			],
 			[
 				"x-activity-alert",
 				{},

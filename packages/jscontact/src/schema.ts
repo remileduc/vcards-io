@@ -1,7 +1,7 @@
 // The properties of every JSContact object, in the order RFC 9553 defines them, with what each
 // one holds and which are mandatory: what normalizeCard orders and validateCard checks.
 
-import { NICKNAME_KIND, VENDOR_LABEL } from "./vendor.js";
+import { BUILTIN_LABEL, NICKNAME_KIND, VENDOR_LABEL } from "./vendor.js";
 
 export type ObjectType =
 	| "Card"
@@ -75,6 +75,7 @@ const resource = {
 	contexts: "set",
 	pref: "unsignedInt",
 	label: "string",
+	[BUILTIN_LABEL]: "string",
 } as const satisfies Properties;
 
 export const PROPERTIES: Readonly<Record<ObjectType, Properties>> = {
@@ -111,7 +112,7 @@ export const PROPERTIES: Readonly<Record<ObjectType, Properties>> = {
 		personalInfo: { map: "PersonalInfo" },
 		vCardProps: "jCardProps",
 	}),
-	Relation: object({ relation: "set", [VENDOR_LABEL]: "string" }),
+	Relation: object({ relation: "set", [VENDOR_LABEL]: "string", [BUILTIN_LABEL]: "string" }),
 	Name: object({
 		components: { list: "NameComponent" },
 		isOrdered: "boolean",
@@ -128,6 +129,7 @@ export const PROPERTIES: Readonly<Record<ObjectType, Properties>> = {
 		pref: "unsignedInt",
 		[NICKNAME_KIND]: "string",
 		[VENDOR_LABEL]: "string",
+		[BUILTIN_LABEL]: "string",
 	}),
 	Organization: object({
 		name: "string",
@@ -144,6 +146,7 @@ export const PROPERTIES: Readonly<Record<ObjectType, Properties>> = {
 		contexts: "set",
 		pref: "unsignedInt",
 		label: "string",
+		[BUILTIN_LABEL]: "string",
 	}),
 	OnlineService: object({
 		service: "string",
@@ -152,6 +155,7 @@ export const PROPERTIES: Readonly<Record<ObjectType, Properties>> = {
 		contexts: "set",
 		pref: "unsignedInt",
 		label: "string",
+		[BUILTIN_LABEL]: "string",
 	}),
 	Phone: object({
 		number: "string",
@@ -159,6 +163,7 @@ export const PROPERTIES: Readonly<Record<ObjectType, Properties>> = {
 		contexts: "set",
 		pref: "unsignedInt",
 		label: "string",
+		[BUILTIN_LABEL]: "string",
 	}),
 	LanguagePref: object({ language: "string", contexts: "set", pref: "unsignedInt" }),
 	Calendar: object(resource),
@@ -167,6 +172,7 @@ export const PROPERTIES: Readonly<Record<ObjectType, Properties>> = {
 		contexts: "set",
 		pref: "unsignedInt",
 		label: "string",
+		[BUILTIN_LABEL]: "string",
 	}),
 	Address: object({
 		components: { list: "AddressComponent" },
@@ -181,6 +187,7 @@ export const PROPERTIES: Readonly<Record<ObjectType, Properties>> = {
 		phoneticScript: "string",
 		phoneticSystem: "string",
 		[VENDOR_LABEL]: "string",
+		[BUILTIN_LABEL]: "string",
 	}),
 	AddressComponent: component,
 	CryptoKey: object(resource),
@@ -192,6 +199,7 @@ export const PROPERTIES: Readonly<Record<ObjectType, Properties>> = {
 		date: { object: ["PartialDate", "Timestamp"] },
 		place: { object: ["Address"] },
 		[VENDOR_LABEL]: "string",
+		[BUILTIN_LABEL]: "string",
 	}),
 	PartialDate: object({
 		year: "unsignedInt",
@@ -208,6 +216,7 @@ export const PROPERTIES: Readonly<Record<ObjectType, Properties>> = {
 		level: "string",
 		listAs: "unsignedInt",
 		label: "string",
+		[BUILTIN_LABEL]: "string",
 	}),
 };
 
@@ -219,6 +228,25 @@ export function typeOf(value: Readonly<Record<string, unknown>>, types: ObjectTy
 /** An `@type` that repeats what the schema says: the same as none. */
 export function isImpliedType(name: string, value: unknown, types: ObjectTypes): boolean {
 	return name === "@type" && value === types[0];
+}
+
+/** What RFC 9553 reads a property as when an object has none: stated or not, it says the same. */
+const DEFAULTS: Readonly<Partial<Record<ObjectType, Readonly<Record<string, unknown>>>>> = {
+	Title: { kind: "title" },
+};
+
+/** The properties an object of these types has a default for, with the value of each. */
+export function defaultsOf(types: ObjectTypes): Readonly<Record<string, unknown>> {
+	return DEFAULTS[types[0]] ?? {};
+}
+
+/**
+ * Whether a list an object holds is read as a set: the components of a Name or of an Address
+ * that states no order (RFC 9553 2.2.1.2), which a file gives back in the order of its own.
+ */
+export function isUnordered(holder: Readonly<Record<string, unknown>>, name: string): boolean {
+	const { isOrdered } = holder;
+	return name === "components" && isOrdered !== true;
 }
 
 /** What the table says a property holds; undefined for one it does not list. */

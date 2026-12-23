@@ -51,6 +51,7 @@ export { serializeVCards } from "./write/engine.js";
 // and may change in any release.
 
 export { excerpt, IssueCollector } from "./issues.js";
+export { LANGUAGE_TAG } from "./parse/properties.js";
 export {
 	type Cardinality,
 	COMMON_PARAMS,
@@ -62,7 +63,7 @@ export {
 	TEXT_FAMILY,
 	VALUE_TOKENS,
 } from "./registry.js";
-export { type Group, type GroupIndex, groupIndex } from "./upgrade/context.js";
+export { type Group, type GroupIndex, groupAllocator, groupIndex } from "./upgrade/context.js";
 export {
 	CUSTOM_RELATION_TYPE,
 	RELATION_MAPPINGS,
@@ -71,9 +72,18 @@ export {
 	relationMappingForLabel,
 } from "./upgrade/relations.js";
 export {
+	ANDROID_EVENT_TYPES,
+	ANDROID_MIME,
+	ANDROID_NICKNAME_KINDS,
 	APPLE_BUILTIN_LABEL,
+	appleBuiltinLabel,
+	handleToUri,
+	LEGACY_IM,
+	type LegacyIm,
 	NICKNAME_KIND_PARAM,
 	SKYPE_NUMBER_TYPE,
+	SOCIAL_SERVICES,
+	socialService,
 } from "./upgrade/vendor.js";
 export { assertDateAndOrTimeInRange } from "./values/date.js";
 export {

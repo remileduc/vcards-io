@@ -80,7 +80,7 @@ const nickname: Handler = (p, ctx) => {
 		[NICKNAME_KIND]: readNicknameKind(params),
 	});
 	// Kept as one line instead: a thousand names of a thousand parameter values are a million copies.
-	const kept = params.rest.values().reduce((count, values) => count + values.length, 0);
+	const kept = params.kept.reduce((count, values) => count + values.length, 0);
 	if (names.length * kept > MAX_PARAMETER_COPIES) return false;
 	// One Nickname per value of the list, each with its own copy of what the line says of all.
 	for (const name of names) ctx.file("nicknames", { name, ...structuredClone(shared) }, params);
@@ -120,7 +120,7 @@ const email = stringEntry("emails", ["text"], (address, params) => ({
 }));
 
 /** RFC 9555 table 3, and `main`, the word Apple writes for a main number. */
-const FEATURE_OF_TYPE: ReadonlyMap<string, PhoneFeature> = new Map([
+export const FEATURE_OF_TYPE: ReadonlyMap<string, PhoneFeature> = new Map([
 	["cell", "mobile"],
 	["fax", "fax"],
 	["main-number", "main-number"],
@@ -228,14 +228,14 @@ const related: Handler = (p, ctx) => {
 		return true;
 	}
 	// The value is the key: a second line to it adds its kinds, when that is all it says.
-	if (params.rest.size > 0 || ctx.links.isTied(p)) return false;
+	if (params.kept.length > 0 || ctx.links.isTied(p)) return false;
 	if (relation !== undefined) known.relation = { ...known.relation, ...relation };
 	ctx.attach(known, params);
 	return true;
 };
 
 /** RFC 9555 2.3.13: the words RFC 6715 gives EXPERTISE alone. */
-const EXPERTISE_LEVELS: ReadonlyMap<string, PersonalInfoLevel> = new Map([
+export const EXPERTISE_LEVELS: ReadonlyMap<string, PersonalInfoLevel> = new Map([
 	["beginner", "low"],
 	["average", "medium"],
 	["expert", "high"],

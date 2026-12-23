@@ -5,11 +5,13 @@ import { ConvertContext } from "./context.js";
 import { HANDLERS } from "./handlers.js";
 import type { ConvertIssue } from "./issues.js";
 import { keepInVCardProps } from "./jcard.js";
+import { joinPhoneticNames } from "./names.js";
 import { isDerived } from "./params.js";
 import { isEmptyValue } from "./values.js";
 
-export interface ConvertResult {
-	card: Card;
+/** What a conversion of one card gives: a Card on import, a vCard on export. */
+export interface ConvertResult<T = Card> {
+	card: T;
 	issues: ConvertIssue[];
 }
 
@@ -62,6 +64,10 @@ function convert(source: VCard, count: number): { ctx: ConvertContext; refusal?:
 			);
 			continue;
 		}
+		if (isNoName(p)) {
+			ctx.info("empty-name-dropped", `${p.name} is empty and names nobody: dropped`, p);
+			continue;
+		}
 		const handler = HANDLERS.get(p.name);
 		// What says the base of an ALTID set again in another language is kept, not read twice.
 		const isAlternative = ctx.alternatives.isAlternative(p);
@@ -71,6 +77,7 @@ function convert(source: VCard, count: number): { ctx: ConvertContext; refusal?:
 		if (handler !== undefined && !isEmptyValue(p)) reportKept(p, isAlternative, ctx);
 	}
 	joinLocations(ctx);
+	joinPhoneticNames(ctx);
 	ctx.links.close(ctx.card);
 	// It checks types only; any other refusal is a fault of this converter, said rather than hidden.
 	const refused = validateCard(ctx.card).issues;
@@ -91,6 +98,16 @@ function reportKept(p: VProperty, isAlternative: boolean, ctx: ConvertContext): 
 		return;
 	}
 	ctx.warn("not-converted", `${p.name} could not be converted: ${kept}`, p);
+}
+
+/**
+ * The `FN:` and `N:;;;;` a phone writes for a contact it has no name for, 3.0 wanting both: no
+ * name, and nothing to keep. One that says more, by a parameter or a group, is kept as it is.
+ */
+export function isNoName(p: VProperty): boolean {
+	// Compared, and asked of no Set: a name is input, and V8 pays for a long text it is asked for.
+	const isName = p.name === "FN" || p.name === "N";
+	return isName && p.group === null && p.params.size === 0 && isEmptyValue(p);
 }
 
 /** A stray `BEGIN:` or `END:` the reader kept as a property: it holds no data of the contact. */

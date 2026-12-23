@@ -131,7 +131,9 @@ the `card` index, the `propertyIndex` in that card and the `group.NAME`.
 The `VALUE` parameter is derived from the value kind and written first:
 absent when the kind is the property's default in that version, set
 otherwise (`VALUE=binary` appears only on a text property, where readers
-would otherwise take the base64 as a transfer encoding). The input is a card in 4.0 semantics: run
+would otherwise take the base64 as a transfer encoding). A property the
+registry does not know has no default: a text is written `X-FOO;VALUE=text:`
+there, since the reader types such a property under a stated `VALUE` only. The input is a card in 4.0 semantics: run
 `upgradeTo40` on anything parsed, or a 2.1 card's escapes are doubled.
 Names, groups and parameter keys are normalised before writing. Lines
 always end in CRLF, as both RFCs require.
@@ -198,14 +200,23 @@ change in any release; pin an exact version if you depend on them.
 |                      | `declaredMediaType`                                        |
 | Relations            | `RELATION_MAPPINGS`, `RelationMapping`,                    |
 |                      | `relationMappingForAndroid`, `relationMappingForLabel`     |
-| Grammar              | `URI_SCHEME`                                               |
-| Issues               | `IssueCollector` (the cap per code, generic on the code),  |
+| Grammar              | `URI_SCHEME`, `LANGUAGE_TAG`                               |
+| Issues               | `IssueCollector` (the cap per code and severity, generic   |
+|                      | on the code),                                              |
 |                      | `excerpt` (a value quoted for a message)                   |
-| Groups               | `groupIndex`, `Group`, `GroupIndex`,                       |
-|                      | `APPLE_BUILTIN_LABEL` (the `_$!<Word>!$_` form of a label) |
+| Groups               | `groupIndex`, `Group`, `GroupIndex`, `groupAllocator` (an  |
+|                      | `itemN` group no property has), `APPLE_BUILTIN_LABEL` (the |
+|                      | `_$!<Word>!$_` form of a label)                            |
 | Dates                | `assertDateAndOrTimeInRange` (the formatters' range check) |
 | Normaliser's words   | `NICKNAME_KIND_PARAM` (`X-KIND`), `CUSTOM_RELATION_TYPE`   |
 |                      | (`x-custom`), `SKYPE_NUMBER_TYPE` (`x-skype`)              |
+| Android's tables     | `ANDROID_MIME`, `ANDROID_NICKNAME_KINDS`,                  |
+|                      | `ANDROID_EVENT_TYPES` (the `X-ANDROID-CUSTOM` rows),       |
+|                      | `LEGACY_IM`, `LegacyIm`, `handleToUri` (`X-AIM` and the    |
+|                      | like): what an export reads backwards                      |
+| Apple's tables       | `appleBuiltinLabel` (a word in the `_$!<Word>!$_` form),   |
+|                      | `SOCIAL_SERVICES`, `socialService` (the service a `type=`  |
+|                      | word of `X-SOCIALPROFILE` names)                           |
 
 There is no public unfolder and no quoted-printable encoder: unfolding is
 the parser's job (a plain RFC 6350 unfolder would disagree with it on 2.1

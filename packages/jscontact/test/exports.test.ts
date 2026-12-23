@@ -17,8 +17,9 @@ const STABLE = names(`
 	VENDOR_PREFIX
 `);
 const FOR_SIBLINGS = names(`
-	NICKNAME_KIND NICKNAME_KINDS VENDOR_LABEL VENDOR_RELATIONS ANNIVERSARY_OTHER ID_PREFIXES
+	NICKNAME_KIND NICKNAME_KINDS VENDOR_LABEL BUILTIN_LABEL VENDOR_RELATIONS ANNIVERSARY_OTHER ID_PREFIXES
 	diffCards mergeCards matchCardSets diffCardSets MATCH_EVIDENCE WEAK_EVIDENCE
+	nameLine componentsName displayLine tokenizer
 `);
 
 test("the package exports the pinned names, and nothing else", () => {

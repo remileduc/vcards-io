@@ -48,7 +48,8 @@ describe("groups", () => {
 			"item2.EMAIL:a@b.example",
 			"TEL:2",
 		);
-		expect([...ctx.groups.keys()]).toEqual(["item1", "item2"]);
+		expect(ctx.groups.get("item2")?.members.map((p) => p.name)).toEqual(["EMAIL"]);
+		expect(ctx.groups.get("item3")).toBeUndefined();
 		expect(ctx.groups.get("item1")?.members.map((p) => p.name)).toEqual(["TEL"]);
 		expect(ctx.groups.get("item1")?.label?.value).toEqual({ kind: "text", value: "Boat" });
 	});

@@ -18,10 +18,12 @@ const FOR_SIBLINGS = names(`
 	TEXT_FAMILY VALUE_TOKENS
 	MEDIA_TYPE_NAMES mediaTypeFromName mediaTypeName declaredMediaType
 	RELATION_MAPPINGS relationMappingForAndroid relationMappingForLabel
-	URI_SCHEME
-	IssueCollector excerpt groupIndex APPLE_BUILTIN_LABEL
+	URI_SCHEME LANGUAGE_TAG
+	IssueCollector excerpt groupIndex groupAllocator APPLE_BUILTIN_LABEL
 	assertDateAndOrTimeInRange
 	CUSTOM_RELATION_TYPE NICKNAME_KIND_PARAM SKYPE_NUMBER_TYPE
+	ANDROID_MIME ANDROID_NICKNAME_KINDS ANDROID_EVENT_TYPES LEGACY_IM handleToUri
+	appleBuiltinLabel SOCIAL_SERVICES socialService
 `);
 
 test("the package exports the pinned names, and nothing else", () => {

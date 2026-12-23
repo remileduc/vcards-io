@@ -480,6 +480,31 @@ describe("a Name or an Address whose components differ", () => {
 		expect(told(mergeCards(named, renamed).conflicts)).toEqual(["replace /name/full"]);
 	});
 
+	test("in another order they agree where neither side states one, and differ where one does", () => {
+		const [john, smith] = [given("John"), { kind: "surname", value: "Smith" }] as const;
+		const first = card({ name: { components: [smith, john] } });
+		expect(mergeCards(first, card({ name: { components: [john, smith] } }))).toEqual(
+			outcome(first),
+		);
+		const ordered = card({ name: { components: [john, smith], isOrdered: true } });
+		const conflicts = [
+			{ path: "/name", op: "replace", before: first.name, after: ordered.name },
+		];
+		expect(mergeCards(first, ordered)).toEqual(outcome(first, conflicts));
+		expect(mergeCards(first, ordered, B)).toEqual(outcome(ordered, conflicts));
+	});
+
+	test("the `@type` of a component of an Address is implied, as that of a Name is", () => {
+		const [paris, france] = [
+			{ kind: "locality", value: "Paris" },
+			{ kind: "country", value: "France" },
+		] as const;
+		const typed = [france, paris].map((item) => ({ "@type": "AddressComponent", ...item }));
+		const first = card({ addresses: { a1: { components: [paris, france] } } });
+		const second = card({ addresses: { a1: { components: typed as never } } });
+		expect(mergeCards(first, second)).toEqual(outcome(first));
+	});
+
 	test("the `components` of another object are a value like another", () => {
 		const first = card({
 			phones: { t: { number: "1", components: [1], isOrdered: true } as never },

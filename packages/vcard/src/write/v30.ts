@@ -1,5 +1,5 @@
 import { excerpt } from "../issues.js";
-import { isMediaProperty, VALUE_TOKENS } from "../registry.js";
+import { isMediaProperty, isTableName, keepsTypeCase, VALUE_TOKENS } from "../registry.js";
 import type { DateAndOrTime, VParams, VProperty, VValue } from "../types.js";
 import { declaredMediaType, mediaTypeName } from "../values/media.js";
 import { parseDataUri, parseGeoUri } from "../values/uri.js";
@@ -45,7 +45,7 @@ export const V30: SyntaxTable = {
 			if (name === "TYPE") {
 				for (const type of values) {
 					if (type.toLowerCase() === "pref") preferred = true;
-					else types.push(/^x-/i.test(type) ? type : type.toUpperCase());
+					else types.push(keepsTypeCase(p.name, type) ? type : type.toUpperCase());
 				}
 			} else if (name === "PREF") {
 				if (isMostPreferred(values, warn)) preferred = true;
@@ -139,7 +139,7 @@ function legacyValue(p: VProperty): VValue {
 
 /** Exactly 5 N / 7 ADR components: Apple drops a card when a fold lands in an empty 4.0 tail. */
 function fitComponents(name: string, value: VValue, warn: Warn): VValue {
-	const count = COMPONENTS_30.get(name);
+	const count = isTableName(name) ? COMPONENTS_30.get(name) : undefined;
 	if (count === undefined || value.kind !== "structured") return value;
 	const { components } = value;
 	if (components.length === count) return value;
@@ -162,10 +162,14 @@ function dateToken(d: DateAndOrTime): string {
 	return hasTime ? "time" : "date";
 }
 
+/** No word that repeats is that long, and a long text of the input is no key of a Set. */
+const MAX_DEDUPED_LENGTH = 255;
+
 /** Case-insensitive, first spelling wins: the media word may repeat a TYPE already there. */
 function dedupe(types: readonly string[]): string[] {
 	const seen = new Set<string>();
 	return types.filter((t) => {
+		if (t.length > MAX_DEDUPED_LENGTH) return true;
 		const key = t.toLowerCase();
 		if (seen.has(key)) return false;
 		seen.add(key);

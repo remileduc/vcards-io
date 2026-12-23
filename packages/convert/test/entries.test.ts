@@ -9,13 +9,39 @@ describe("the handlers table", () => {
 		for (const name of HANDLERS.keys()) {
 			expect(PROPERTY_REGISTRY.get(name)?.versions, name).toContain("4.0");
 		}
-		expect(HANDLERS.size).toBe(46);
+		expect(HANDLERS.size).toBe(49);
 	});
 
-	test.each([...HANDLERS.keys()])("%s without a value makes nothing and is kept", (name) => {
-		const card = cardOf(`${name}:`);
-		expect(Object.keys(card)).toEqual(["@type", "version", "vCardProps"]);
-		expect(card.vCardProps).toHaveLength(1);
+	/** The two a phone writes empty for a contact it has no name for: they name nobody. */
+	const NAMES = ["FN", "N"];
+
+	test.each([...HANDLERS.keys()].filter((name) => !NAMES.includes(name)))(
+		"%s without a value makes nothing and is kept",
+		(name) => {
+			const card = cardOf(`${name}:`);
+			expect(Object.keys(card)).toEqual(["@type", "version", "vCardProps"]);
+			expect(card.vCardProps).toHaveLength(1);
+		},
+	);
+
+	test.each(NAMES)("%s without a value is no name, and is not kept", (name) => {
+		const { card, issues } = convert(`${name}:`);
+		expect(card).toEqual(CARD);
+		expect(issues).toEqual([
+			{
+				severity: "info",
+				code: "empty-name-dropped",
+				message: `${name} is empty and names nobody: dropped`,
+				line: 3,
+				property: name,
+			},
+		]);
+	});
+
+	test.each(NAMES)("an empty %s that says more, by a parameter or a group, is kept", (name) => {
+		for (const line of [`${name};LANGUAGE=en:`, `item1.${name}:`]) {
+			expect(cardOf(line).vCardProps, line).toHaveLength(1);
+		}
 	});
 });
 
@@ -419,6 +445,18 @@ describe("RELATED", () => {
 			// It says more than a kind: a Relation holds the parameters of one line only.
 			vCardProps: [["related", { type: "boss" }, "text", "Alex"]],
 		});
+	});
+
+	test("what a second line says more is told by the parameters the Card keeps", () => {
+		// `GROUP` cannot be kept, and is dropped with a warning: the line then says a kind only.
+		const { card, issues } = convert(
+			"RELATED;VALUE=text:Alex",
+			"RELATED;TYPE=friend;GROUP=g;VALUE=text:Alex",
+		);
+		expect(card).toEqual({ ...CARD, relatedTo: { Alex: { relation: { friend: true } } } });
+		expect(issues.map(({ severity, code }) => [severity, code])).toEqual([
+			["warning", "parameter-dropped"],
+		]);
 	});
 
 	test("the two relations Android holds to one name are one Relation", () => {

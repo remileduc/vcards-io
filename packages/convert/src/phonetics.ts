@@ -83,6 +83,21 @@ export function pronunciationOf(
 	return { at, ...defined({ phoneticSystem, phoneticScript }) };
 }
 
+/**
+ * The parameters of a base. Its ALTID is read when its set is the base and the pronunciation
+ * read with it: the Card says the tie itself, as a link says the group of a title.
+ */
+export function paramsOf(
+	base: VProperty,
+	pronunciation: Pronunciation | undefined,
+	ctx: ConvertContext,
+): ParamReader {
+	const params = new ParamReader(base);
+	if (pronunciation !== undefined && ctx.alternatives.isPair(base))
+		params.take("ALTID", nonEmpty);
+	return params;
+}
+
 /** The components the values read make, each with its pronunciation when one is said. */
 export function componentsFrom<Kind extends string>(
 	slots: readonly Slot<Kind>[],

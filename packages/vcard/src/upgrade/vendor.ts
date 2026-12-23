@@ -1,6 +1,6 @@
 import { excerpt } from "../issues.js";
 import { firstParam, textOf } from "../model.js";
-import type { LegacyImProperty } from "../registry.js";
+import { isTableName, type LegacyImProperty } from "../registry.js";
 import type { VCard, VProperty, VValue } from "../types.js";
 import { formatDateAndOrTime, parseDateAndOrTime } from "../values/date.js";
 import { URI_SCHEME } from "../values/uri.js";
@@ -16,6 +16,7 @@ import {
 	type Rule,
 	removeTypes,
 	rewrite,
+	tokenizer,
 	type UpgradeContext,
 } from "./context.js";
 import {
@@ -24,9 +25,12 @@ import {
 	relationMappingForLabel,
 } from "./relations.js";
 
-const ANDROID_MIME = "vnd.android.cursor.item/";
+/** What the MIME type of every `X-ANDROID-CUSTOM` row this package reads starts with. */
+export const ANDROID_MIME = "vnd.android.cursor.item/";
 /** A label of Apple's own list, `_$!<Mother>!$_`: the word is what a custom label would say. */
 export const APPLE_BUILTIN_LABEL = /^_\$!<(.*)>!\$_$/;
+/** A word as a label of Apple's own list: what `APPLE_BUILTIN_LABEL` reads the word of. */
+export const appleBuiltinLabel = (word: string) => `_$!<${word}>!$_`;
 /** The parameter of a NICKNAME that says the type of an Android nickname. */
 export const NICKNAME_KIND_PARAM = "X-KIND";
 /** The TYPE of the TEL an X-SKYPE-PSTNNUMBER becomes: a word of the normaliser, no label. */
@@ -35,8 +39,11 @@ const APPLE_PLACEHOLDER_YEAR = 1604;
 // RFC 3986 pchar plus `/`: what a handle may contain verbatim in the path of its IMPP URI.
 const HANDLE_SAFE = /^[A-Za-z0-9\-._~!$&'()*+,;=:@/]$/;
 
-/** `vnd.android.cursor.item/nickname` type numbers and the vendor Nickname kind each means. */
-const ANDROID_NICKNAME_KINDS: ReadonlyMap<number, string | null> = new Map([
+/**
+ * `vnd.android.cursor.item/nickname` type numbers and the vendor Nickname kind each means;
+ * null for the default, a nickname of no kind.
+ */
+export const ANDROID_NICKNAME_KINDS: ReadonlyMap<number, string | null> = new Map([
 	[0, "custom"],
 	[1, null],
 	[2, "other"],
@@ -45,21 +52,24 @@ const ANDROID_NICKNAME_KINDS: ReadonlyMap<number, string | null> = new Map([
 	[5, "initials"],
 ]);
 
-/** `vnd.android.cursor.item/contact_event` type numbers: "other" and custom take Apple's shape. */
+/** `vnd.android.cursor.item/contact_event` type numbers; a custom event is told by its label. */
+export const ANDROID_EVENT_TYPES = { custom: 0, anniversary: 1, other: 2, birthday: 3 } as const;
+
+/** The property each event type becomes: "other" and custom take Apple's shape. */
 const ANDROID_EVENT_TARGETS: ReadonlyMap<number, string> = new Map([
-	[0, "X-ABDATE"],
-	[1, "ANNIVERSARY"],
-	[2, "X-ABDATE"],
-	[3, "BDAY"],
+	[ANDROID_EVENT_TYPES.custom, "X-ABDATE"],
+	[ANDROID_EVENT_TYPES.anniversary, "ANNIVERSARY"],
+	[ANDROID_EVENT_TYPES.other, "X-ABDATE"],
+	[ANDROID_EVENT_TYPES.birthday, "BDAY"],
 ]);
 
-interface LegacyIm {
-	scheme: string;
-	service?: string;
+export interface LegacyIm {
+	readonly scheme: string;
+	readonly service?: string;
 }
 
 /** Legacy IM properties: the URI scheme and SERVICE-TYPE each becomes; X-SIP's scheme says it all. */
-const LEGACY_IM: ReadonlyMap<string, LegacyIm> = new Map<LegacyImProperty, LegacyIm>([
+export const LEGACY_IM: ReadonlyMap<string, LegacyIm> = new Map<LegacyImProperty, LegacyIm>([
 	["X-SIP", { scheme: "sip" }],
 	["X-AIM", { service: "AIM", scheme: "aim" }],
 	["X-MSN", { service: "MSN", scheme: "msnim" }],
@@ -75,11 +85,17 @@ const LEGACY_IM: ReadonlyMap<string, LegacyIm> = new Map<LegacyImProperty, Legac
 	["X-NETMEETING", { service: "NetMeeting", scheme: "callto" }],
 ]);
 
-/** Apple `X-SOCIALPROFILE;type=` words whose SERVICE-TYPE spelling is not a plain capital. */
-const SOCIAL_SERVICES: ReadonlyMap<string, string> = new Map([
+/**
+ * The `X-SOCIALPROFILE;type=` words Apple writes for the services it knows, in small letters,
+ * and the SERVICE-TYPE of each. Any other service it writes as the user typed it.
+ */
+export const SOCIAL_SERVICES: ReadonlyMap<string, string> = new Map([
+	["twitter", "Twitter"],
+	["facebook", "Facebook"],
+	["flickr", "Flickr"],
 	["linkedin", "LinkedIn"],
-	["sinaweibo", "Sina Weibo"],
 	["myspace", "Myspace"],
+	["sinaweibo", "Sina Weibo"],
 ]);
 
 /** TYPE words that say where, not which service, so they are never a SERVICE-TYPE. */
@@ -161,7 +177,7 @@ function builtinLabel(label: VProperty | undefined): string | undefined {
 // `X-ANDROID-CUSTOM:<mime>;data1;...;data15` rows (docs/interop.md): nickname, contact_event and
 // relation have a 4.0 property or Apple's X- one; other MIME types stay raw.
 const androidCustom: Rule = (card, ctx) => {
-	const nextGroup = groupAllocator(card);
+	const nextGroup = groupAllocator(card.properties.map((p) => p.group));
 	rewrite(card, (p) => {
 		if (p.name !== "X-ANDROID-CUSTOM" || p.value.kind !== "structured") return undefined;
 		const mime = component(p, 0).trim().toLowerCase();
@@ -275,20 +291,42 @@ function androidRelation(
 }
 
 /**
- * `X-OTHER` is how Android writes its Other type, on an ADR above all: no label of the user,
- * and the word Apple's Other label becomes, so both phones say it the same way.
+ * `X-OTHER` on an ADR is how Android writes its Other type, the word Apple's Other label
+ * becomes. On any other property Android writes no such word: there it is a label like another.
  */
 const androidOtherType: Rule = (card, ctx) => {
 	for (const p of card.properties) {
+		if (p.name !== "ADR") continue;
 		if (removeTypes(p, (type) => type.toLowerCase() === "x-other").length === 0) continue;
 		addType(p, "other");
 		ctx.info("android-other-type", "TYPE=X-OTHER rewritten as TYPE=other", p);
 	}
 };
 
-// The handle is literal text: `#`, `?` and `%` are encoded too, so the URI decodes back to it.
-// A lone surrogate has no UTF-8 form and makes encodeURIComponent throw.
-function handleToUri(scheme: string, handle: string): string | undefined {
+/**
+ * AOSP writes the company and the department of a 2.1 ORG as one text, and escapes the `;`
+ * between them like one of a name: the first is read as the separator the phone holds. It
+ * trims both, so a `;` beside a space is one of a name.
+ */
+const androidOrganization: Rule = (card, ctx) => {
+	if (card.version !== "2.1") return;
+	for (const p of card.properties) {
+		if (p.name !== "ORG" || p.value.kind !== "structured") continue;
+		const [[name = ""] = [], ...units] = p.value.components;
+		// AOSP writes the separator between two texts only: a company, then a department.
+		if (units.length > 0 || !/^[^;]*[^;\s];\S/.test(name)) continue;
+		const at = name.indexOf(";");
+		p.value = { kind: "structured", components: [[name.slice(0, at)], [name.slice(at + 1)]] };
+		const message = "ORG with an escaped semicolon read as Android's company and department";
+		ctx.info("android-org-separator", message, p);
+	}
+};
+
+/**
+ * The URI of a handle of a legacy IM property; undefined for a lone surrogate, which has no
+ * UTF-8 form. The handle is literal text: `#`, `?` and `%` are encoded, so the URI decodes back.
+ */
+export function handleToUri(scheme: string, handle: string): string | undefined {
 	const trimmed = handle.trim();
 	if (trimmed.toLowerCase().startsWith(`${scheme}:`)) return trimmed;
 	try {
@@ -341,7 +379,9 @@ function accountKey(service: string, uri: string): string {
 }
 
 /** The card's IMPP lines by account: by service, or by scheme when none is named. */
-function imppAccounts(card: VCard): Map<string, VProperty> {
+function imppAccounts(card: VCard): (key: string) => VProperty | undefined {
+	// An account is input, and may be long: the Map is keyed by its token.
+	const tokenOf = tokenizer();
 	const accounts = new Map<string, VProperty>();
 	for (const p of card.properties) {
 		if (p.name !== "IMPP" || p.value.kind !== "uri") continue;
@@ -350,10 +390,10 @@ function imppAccounts(card: VCard): Map<string, VProperty> {
 			firstParam(p, "SERVICE-TYPE") ??
 			firstParam(p, "X-SERVICE-TYPE") ??
 			uri.split(":", 1)[0];
-		const key = accountKey(service ?? "", uri);
+		const key = tokenOf(accountKey(service ?? "", uri));
 		if (!accounts.has(key)) accounts.set(key, p);
 	}
-	return accounts;
+	return (key) => accounts.get(tokenOf(key));
 }
 
 /** What a dropped legacy line says of the account goes to the IMPP that stays. */
@@ -366,7 +406,7 @@ function mergeInto(impp: VProperty, legacy: VProperty): void {
 // X-AIM and friends become IMPP, X-TWITTER a SOCIALPROFILE, X-SKYPE-PSTNNUMBER a TEL. Apple
 // writes an account both ways (with `aim:` for ICQ): the IMPP stays, the legacy line goes.
 const legacyIm: Rule = (card, ctx) => {
-	const accounts = imppAccounts(card);
+	const accountOf = imppAccounts(card);
 	const index = groupIndex(card);
 	const orphaned = new Set<VProperty>();
 	rewrite(card, (p) => {
@@ -382,8 +422,8 @@ const legacyIm: Rule = (card, ctx) => {
 			return undefined;
 		}
 		const kept =
-			accounts.get(accountKey(im.service ?? im.scheme, uri)) ??
-			accounts.get(accountKey(im.scheme, uri));
+			accountOf(accountKey(im.service ?? im.scheme, uri)) ??
+			accountOf(accountKey(im.scheme, uri));
 		if (kept !== undefined) {
 			mergeInto(kept, p);
 			const group = groupOf(index, p);
@@ -522,10 +562,11 @@ const appleSocialProfile: Rule = (card, ctx) => {
 		p.value = URI_SCHEME.test(text)
 			? { kind: "uri", value: text }
 			: { kind: "text", value: text };
-		const service = (p.params.get("TYPE") ?? []).find((t) => !PLACE_TYPES.has(t.toLowerCase()));
+		const type = (p.params.get("TYPE") ?? []).find((t) => socialService(t) !== undefined);
+		const service = type === undefined ? undefined : socialService(type);
 		if (service !== undefined && !p.params.has("SERVICE-TYPE")) {
-			removeTypes(p, (t) => t === service);
-			p.params.set("SERVICE-TYPE", [serviceName(service)]);
+			removeTypes(p, (t) => t === type);
+			p.params.set("SERVICE-TYPE", [service]);
 		}
 		const user = p.params.get("X-USER");
 		if (user !== undefined) {
@@ -536,9 +577,20 @@ const appleSocialProfile: Rule = (card, ctx) => {
 	}
 };
 
-function serviceName(type: string): string {
+/**
+ * The service an `X-SOCIALPROFILE;type=` word names; undefined for a word that says where. A
+ * word in capitals and small letters is a name as it was typed; one in a single case is a
+ * word some writer put in that case, and reads as a name.
+ */
+export function socialService(type: string): string | undefined {
 	const lower = type.toLowerCase();
-	return SOCIAL_SERVICES.get(lower) ?? lower.charAt(0).toUpperCase() + lower.slice(1);
+	// A long word is in neither table, and is not asked for: it reads as a name.
+	const isAsked = isTableName(lower);
+	if (isAsked && PLACE_TYPES.has(lower)) return undefined;
+	const known = isAsked ? SOCIAL_SERVICES.get(lower) : undefined;
+	if (known !== undefined) return known;
+	const isTyped = type !== lower && type !== type.toUpperCase();
+	return isTyped ? type : lower.charAt(0).toUpperCase() + lower.slice(1);
 }
 
 /** `itemN.X-ABADR:fr` is the country code of the ADR in the group (RFC 8605 CC). */
@@ -693,6 +745,7 @@ const appleLabels: Rule = (card, ctx) => {
 export const VENDOR_RULES: readonly Rule[] = [
 	androidCustom,
 	androidOtherType,
+	androidOrganization,
 	legacyIm,
 	appleServiceType,
 	appleOmitYear,

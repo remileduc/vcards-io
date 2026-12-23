@@ -1,10 +1,11 @@
 // ADR, and the GEO and TZ that say where an address is: RFC 9555 2.6.1 and 2.8.
 
-import type {
-	Address,
-	AddressComponent,
-	AddressComponentKind,
-	AddressContext,
+import {
+	type Address,
+	type AddressComponent,
+	type AddressComponentKind,
+	type AddressContext,
+	tokenizer,
 } from "@vcards-io/jscontact";
 import { excerpt, parseUtcOffset, type UtcOffset, type VProperty } from "@vcards-io/vcard";
 import type { ConvertContext, Handler } from "./context.js";
@@ -15,6 +16,7 @@ import {
 	componentsOf,
 	holdsText,
 	isPronunciationOf,
+	paramsOf,
 	position,
 	pronunciationOf,
 	type Shape,
@@ -23,7 +25,7 @@ import {
 import { geoUri, stringOf } from "./values.js";
 
 /** The kind of each component of ADR, in the order of RFC 9554 2.1. */
-const ADDRESS_KINDS = [
+export const ADDRESS_KINDS = [
 	"postOfficeBox",
 	"apartment",
 	"name",
@@ -48,7 +50,7 @@ const ADDRESS_KINDS = [
  * The components RFC 9554 added, under the one of RFC 6350 they say in detail (RFC 9555
  * table 2): the extended address and the street are not read when theirs say all of them.
  */
-const DETAILS_OF: ReadonlyMap<number, readonly number[]> = new Map([
+export const DETAILS_OF: ReadonlyMap<number, readonly number[]> = new Map([
 	[1, [7, 8, 9, 12]],
 	[2, [10, 11, 13, 14, 15, 16, 17]],
 ]);
@@ -100,7 +102,7 @@ function reportDropped(p: VProperty, values: Components, ctx: ConvertContext): v
 	}
 }
 
-const ADDRESS_CONTEXT_OF_TYPE: ReadonlyMap<string, AddressContext> = new Map<
+export const ADDRESS_CONTEXT_OF_TYPE: ReadonlyMap<string, AddressContext> = new Map<
 	string,
 	AddressContext
 >([...CONTEXT_OF_TYPE, ["billing", "billing"], ["delivery", "delivery"]]);
@@ -112,13 +114,13 @@ function readAddressContexts(params: ParamReader): Address["contexts"] {
 }
 
 /** RFC 8605: two letters, in the capitals ISO 3166-1 writes them in. */
-function countryCode(value: string): string | undefined {
+export function countryCode(value: string): string | undefined {
 	return /^[A-Za-z]{2}$/.test(value) ? value.toUpperCase() : undefined;
 }
 
 // A name of the IANA Time Zone Database by its shape: the database itself is the runtime's,
 // and a file must not convert one way in a browser and another in the next.
-const ZONE_NAME = /^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+)+$/;
+export const ZONE_NAME = /^[A-Za-z][A-Za-z0-9_+-]*(?:\/[A-Za-z0-9_+-]+)+$/;
 
 /**
  * RFC 9555 2.8.2: an offset of whole hours from -12 to +14 is a zone of the `Etc` area, whose
@@ -131,7 +133,7 @@ function zoneOfOffset({ sign, hours, minutes }: UtcOffset): string | undefined {
 }
 
 /** A time zone given as text: its name, or an offset, which RFC 6350 let TZ write untyped. */
-function zoneOfText(text: string): string | undefined {
+export function zoneOfText(text: string): string | undefined {
 	if (ZONE_NAME.test(text)) return text;
 	const offset = parseUtcOffset(text);
 	return offset === null ? undefined : zoneOfOffset(offset);
@@ -139,6 +141,9 @@ function zoneOfText(text: string): string | undefined {
 
 function zoneOf(p: VProperty): string | undefined {
 	if (p.value.kind === "utc-offset") return zoneOfOffset(p.value.value);
+	// A name where 2.1 and 3.0 want an offset, which their reader could not type: no name has
+	// an escape, so the raw text is the name.
+	if (p.value.kind === "unknown" && ZONE_NAME.test(p.value.raw)) return p.value.raw;
 	const text = stringOf(p, "text");
 	return text === undefined ? undefined : zoneOfText(text);
 }
@@ -155,7 +160,7 @@ const address: Handler = (p, ctx) => {
 	}
 	const pronunciation = pronunciationOf(p, ADDRESS, ctx);
 	const components: AddressComponent[] = componentsFrom(readAddress(values), pronunciation);
-	const params = new ParamReader(p);
+	const params = paramsOf(p, pronunciation, ctx);
 	const where = defined({
 		components: components.length > 0 ? components : undefined,
 		countryCode: params.take("CC", countryCode),
@@ -205,13 +210,17 @@ function location(
  * ADR of its group, else the first one a GEO or a TZ of its group made, else one of its own.
  */
 export function joinLocations(ctx: ConvertContext): void {
+	// A group is input, and may be long: the Maps are keyed by its token.
+	const tokenOf = tokenizer();
+	const keyOf = (p: VProperty) => (p.group === null ? null : tokenOf(p.group));
 	const made = [...ctx.addressOf];
 	const loose = made.filter(([adr]) => adr.group === null);
 	const byGroup = new Map<string | null, Address>();
 	const [only, ...others] = loose.length > 0 ? loose : made;
 	if (only !== undefined && others.length === 0) byGroup.set(null, only[1]);
 	for (const [adr, address] of made) {
-		if (adr.group !== null && !byGroup.has(adr.group)) byGroup.set(adr.group, address);
+		const key = keyOf(adr);
+		if (key !== null && !byGroup.has(key)) byGroup.set(key, address);
 	}
 	const ownByGroup = new Map<string | null, Address>();
 	for (const { source, member, value } of ctx.locations) {
@@ -227,14 +236,15 @@ export function joinLocations(ctx: ConvertContext): void {
 			params.rest.size === 0 &&
 			(pref === undefined || pref === address.pref) &&
 			Object.keys(contexts ?? {}).every((key) => Object.hasOwn(address.contexts ?? {}, key));
-		const target = [byGroup.get(source.group), ownByGroup.get(source.group)].find(accepts);
+		const key = keyOf(source);
+		const target = [byGroup.get(key), ownByGroup.get(key)].find(accepts);
 		if (target !== undefined) {
 			target[member] = value;
 			continue;
 		}
 		const created: Address = { [member]: value, ...defined({ contexts, pref }) };
 		ctx.file("addresses", created, params);
-		if (!ownByGroup.has(source.group)) ownByGroup.set(source.group, created);
+		if (!ownByGroup.has(key)) ownByGroup.set(key, created);
 	}
 }
 

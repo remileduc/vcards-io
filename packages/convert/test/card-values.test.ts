@@ -132,13 +132,13 @@ describe("FN", () => {
 			name: { full: "B" },
 			vCardProps: [
 				["fn", { language: "en", pid: "1.1" }, "text", "A"],
-				["fn", {}, "text", ""],
 				["fn", { "x-a": "1" }, "text", "C"],
 			],
 		});
 		expect(issues.map((issue) => issue.message)).toEqual([
 			declined("FN", 3).message,
 			'Parameter "LANGUAGE" dropped with its value "fr": the Card holds the value of FN and no parameter of it',
+			"FN is empty and names nobody: dropped",
 			declined("FN", 6).message,
 		]);
 	});

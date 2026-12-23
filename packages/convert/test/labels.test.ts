@@ -7,7 +7,7 @@ import {
 } from "@vcards-io/jscontact";
 import { describe, expect, test } from "vitest";
 import { importVCards } from "../src/index.js";
-import { CARD, cardOf } from "./helpers/fixtures.js";
+import { CARD, cardOf, vcard } from "./helpers/fixtures.js";
 
 const GROUP = { vCardParams: { group: "item1" } };
 
@@ -104,11 +104,48 @@ describe("X-ABLabel", () => {
 		});
 	});
 
-	test("reads one of Apple's own list the normaliser has no TYPE for as the word it shows", () => {
+	test("reads one of Apple's own list the normaliser has no TYPE for as the word it shows, and keeps that it was one", () => {
+		const school = { label: "School", "remileduc.github.io:builtinLabel": "School" };
 		const card = cardOf("item1.EMAIL:a@b.example", "item1.X-ABLabel:_$!<School>!$_");
-		expect(card.emails).toEqual({ email1: { address: "a@b.example", label: "School" } });
-		const empty = cardOf("item1.EMAIL:a@b.example", "item1.X-ABLabel:_$!<>!$_");
-		expect(empty.emails).toEqual({ email1: { address: "a@b.example", label: "_$!<>!$_" } });
+		expect(card.emails).toEqual({ email1: { address: "a@b.example", ...school } });
+		// The same word as someone typed it is a label like another.
+		const typed = cardOf("item1.EMAIL:a@b.example", "item1.X-ABLabel:School");
+		expect(typed.emails).toEqual({ email1: { address: "a@b.example", label: "School" } });
+	});
+
+	test.each(["_$!<>!$_", "_$!< >!$_"])(
+		"reads %j, a form of no word, as the text it is",
+		(text) => {
+			const card = cardOf("item1.EMAIL:a@b.example", `item1.X-ABLabel:${text}`);
+			expect(card.emails).toEqual({ email1: { address: "a@b.example", label: text } });
+		},
+	);
+
+	test("keeps the word on each object of the group, beside the label each kind of object has", () => {
+		const word = (text: string) => ({ "remileduc.github.io:builtinLabel": text });
+		const card = cardOf(
+			"item1.X-ABRELATEDNAMES:Ann",
+			"item1.X-ABLabel:_$!<Daughter>!$_",
+			"item2.X-ABDATE:2020-01-02",
+			"item2.X-ABLabel:_$!<Graduation>!$_",
+			"item3.TEL:1",
+			"item3.EMAIL:a@b.example",
+			"item3.X-ABLabel:_$!<School>!$_",
+		);
+		expect(card.relatedTo).toEqual({
+			Ann: { "remileduc.github.io:label": "Daughter", ...word("Daughter") },
+		});
+		expect(Object.values(card.anniversaries ?? {})).toEqual([
+			{
+				kind: "remileduc.github.io:other",
+				date: { year: 2020, month: 1, day: 2 },
+				"remileduc.github.io:label": "Graduation",
+				...word("Graduation"),
+			},
+		]);
+		const school = { label: "School", ...word("School"), vCardParams: { group: "item3" } };
+		expect(card.phones).toEqual({ tel1: { number: "1", ...school } });
+		expect(card.emails).toEqual({ email1: { address: "a@b.example", ...school } });
 	});
 
 	test.each([
@@ -152,6 +189,18 @@ describe("X-ABLabel", () => {
 		const two = cardOf("item1.TEL:1", "item1.X-ABLabel:Boat", "item1.X-ABLabel:Ship");
 		expect(two.phones).toEqual({ tel1: { number: "1", ...GROUP } });
 		expect(two.vCardProps).toHaveLength(2);
+	});
+
+	test("is read when the Card keeps none of its parameters: what it said besides is lost, and said", () => {
+		const { cards, issues } = importVCards(
+			vcard("FN:A", "item1.TEL:1", "item1.X-ABLabel;GROUP=g;__PROTO__=1:Boat"),
+		);
+		expect(cards[0]?.phones).toEqual({ tel1: { number: "1", label: "Boat" } });
+		expect(cards[0]?.vCardProps).toBeUndefined();
+		expect(issues.map(({ severity, code }) => [severity, code])).toEqual([
+			["warning", "parameter-dropped"],
+			["warning", "parameter-dropped"],
+		]);
 	});
 
 	test("is not read when its copies would weigh more than any label does", () => {
@@ -217,22 +266,17 @@ describe("a custom label in TYPE", () => {
 		});
 	});
 
-	test("is not Android's Other type, which reads as Apple's Other label does", () => {
-		const android = cardOf(
-			"ADR;TYPE=X-OTHER:;;1 Main St;;;;",
-			"EMAIL;TYPE=x-other:a@b.example",
-		);
-		const apple = cardOf(
-			"item1.ADR:;;1 Main St;;;;",
-			"item1.X-ABLabel:_$!<Other>!$_",
-			"item2.EMAIL:a@b.example",
-			"item2.X-ABLabel:_$!<Other>!$_",
-		);
+	test("is not Android's Other type of an address, which reads as Apple's Other label does", () => {
+		const android = cardOf("ADR;TYPE=X-OTHER:;;1 Main St;;;;");
+		const apple = cardOf("item1.ADR:;;1 Main St;;;;", "item1.X-ABLabel:_$!<Other>!$_");
 		expect(android).toEqual(apple);
 		expect(android.addresses).toMatchObject({ adr1: { vCardParams: { type: "other" } } });
-		expect(android.emails).toEqual({
-			email1: { address: "a@b.example", vCardParams: { type: "other" } },
-		});
+	});
+
+	test("is the label other anywhere else, in its case: Android writes X-OTHER for an ADR alone", () => {
+		const card = cardOf("EMAIL;TYPE=x-other:a@b.example", "TEL;TYPE=X-Other:1");
+		expect(card.emails).toEqual({ email1: { address: "a@b.example", label: "other" } });
+		expect(card.phones).toEqual({ tel1: { number: "1", label: "Other" } });
 	});
 
 	test("is not the word the normaliser writes for a Skype number", () => {

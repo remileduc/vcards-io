@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
+	groupAllocator,
+	groupIndex,
 	type Issue,
 	parseVCards,
 	propertyId,
@@ -189,6 +191,33 @@ describe("Android X-ANDROID-CUSTOM", () => {
 			"item1000000001.X-ABDATE",
 			"item1000000001.X-ABLABEL",
 		]);
+	});
+
+	test("the allocator counts the names it could give and keeps no other, however long", () => {
+		const long = "g".repeat(20_000);
+		const next = groupAllocator(["item2", null, "home", long, "item0003", `item${long}`]);
+		expect([next(), next()]).toEqual(["item4", "item5"]);
+		// Kept in a Set, 5000 names of one length cost 18 s: V8 hashes a long string by its length.
+		const many = Array.from({ length: 5000 }, (_, index) => `${long}${index + 5000}`);
+		const start = performance.now();
+		expect(groupAllocator(many)()).toBe("item1");
+		expect(performance.now() - start).toBeLessThan(5000);
+	});
+
+	test("the index finds a group by its name, however long the names and however many", () => {
+		const name = (index: number) => `${"g".repeat(20_000)}${index + 5000}`;
+		const lines = Array.from({ length: 5000 }, (_, index) => `TEL:${index}`);
+		const card = source("3.0", ...lines, "X-ABLabel:Boat", "EMAIL:a@b");
+		// Named once read: a file of these names is over the cap of the parser.
+		for (const [at, p] of card.properties.entries()) p.group = name(at < 5000 ? at : 7);
+		// Keyed by the names, 5000 of one length cost as the Set above: by their tokens.
+		const start = performance.now();
+		const index = groupIndex(card);
+		const sizes = lines.map((_, at) => index.get(name(at))?.members.length);
+		expect(performance.now() - start).toBeLessThan(5000);
+		expect(sizes).toEqual(lines.map((_, at) => (at === 7 ? 2 : 1)));
+		expect(index.get(name(7))?.label?.value).toEqual({ kind: "text", value: "Boat" });
+		expect(index.get(name(5000))).toBeUndefined();
 	});
 
 	test("a custom event leaves its group for its label, and only a custom one has a label", () => {
@@ -440,13 +469,19 @@ describe("Apple dates", () => {
 });
 
 describe("Android's Other type", () => {
-	test("X-OTHER is TYPE=other on any property, as Apple's Other label is", () => {
+	test("X-OTHER on any other property is a label like another: Android writes it for none", () => {
+		const { props, issues } = upgrade("2.1", "EMAIL;X-other;HOME:a@b.example", "TEL;X-OTHER:1");
+		expect(props.map(params)).toEqual([{ TYPE: ["X-other", "home"] }, { TYPE: ["X-OTHER"] }]);
+		expect(codes(issues)).not.toContain("android-other-type");
+	});
+
+	test("X-OTHER on an ADR is TYPE=other, as Apple's Other label is, in any case", () => {
 		const { props, issues } = upgrade(
 			"2.1",
 			"ADR;X-OTHER;PREF:;;1 Main St;;;;",
-			"EMAIL;X-other;HOME:a@b.example",
-			"TEL;OTHER;X-OTHER:1",
-			"TEL;X-OTHERS:2",
+			"ADR;x-Other;HOME:;;2 Main St;;;;",
+			"ADR;OTHER;X-OTHER:;;3 Main St;;;;",
+			"ADR;X-OTHERS:;;4 Main St;;;;",
 		);
 		expect(props.map(params)).toEqual([
 			{ PREF: ["1"], TYPE: ["other"] },
@@ -457,6 +492,61 @@ describe("Android's Other type", () => {
 		expect(codes(issues).filter((code) => code === "android-other-type")).toHaveLength(3);
 		const apple = upgrade("3.0", "item1.ADR:;;1 Main St;;;;", "item1.X-ABLabel:_$!<Other>!$_");
 		expect(params(apple.props[0])).toMatchObject({ TYPE: ["other"] });
+	});
+});
+
+describe("Android's company and department", () => {
+	const components = (p: VProperty | undefined) =>
+		p?.value.kind === "structured" ? p.value.components : undefined;
+
+	test("an escaped semicolon in a 2.1 ORG is the separator AOSP escapes: read as one", () => {
+		const { props, issues } = upgrade("2.1", "ORG:Example, Inc.\\;Research");
+		expect(props.map(components)).toEqual([[["Example, Inc."], ["Research"]]]);
+		expect(codes(issues)).toEqual(["android-org-separator"]);
+	});
+
+	test("the first one alone: Android holds a company and one department", () => {
+		const { props } = upgrade("2.1", "ORG:A\\;B\\;C");
+		expect(props.map(components)).toEqual([[["A"], ["B;C"]]]);
+	});
+
+	test("a separator that is one, or a semicolon with nothing on a side, is left as read", () => {
+		const { props, issues } = upgrade(
+			"2.1",
+			"ORG:A;B\\;C",
+			"ORG:A\\;B;C",
+			"ORG:\\;B",
+			"ORG:A\\;",
+			"ORG;ENCODING=QUOTED-PRINTABLE:=41=3B=42",
+			// AOSP trims the company and the department: beside a space it is one of a name.
+			"ORG:Foo\\; Bar Ltd",
+			"ORG:Foo \\;Bar",
+		);
+		expect(props.map(components)).toEqual([
+			[["A"], ["B;C"]],
+			[["A;B"], ["C"]],
+			[[";B"]],
+			[["A;"]],
+			[["A"], ["B"]],
+			[["Foo; Bar Ltd"]],
+			[["Foo ;Bar"]],
+		]);
+		expect(codes(issues)).toEqual([]);
+	});
+
+	test("in 3.0 and 4.0 an escaped semicolon is one of the name", () => {
+		for (const version of ["3.0", "4.0"] as const) {
+			const { props, issues } = upgrade(version, "ORG:A\\;B");
+			expect(props.map(components)).toEqual([[["A;B"]]]);
+			expect(codes(issues)).toEqual([]);
+		}
+	});
+
+	test("a card read twice is read the same: the rule is of the 2.1 source", () => {
+		const once = upgradeTo40(source("2.1", "FN:A", "ORG:A\\;B\\;C")).card;
+		const twice = upgradeTo40(once);
+		expect(twice.card).toEqual(once);
+		expect(twice.issues).toEqual([]);
 	});
 });
 
@@ -578,6 +668,18 @@ describe("Apple social profiles, countries, groups and company flag", () => {
 			"SERVICE-TYPE": ["Facebook"],
 			VALUE: ["text"],
 		});
+	});
+
+	test("a service Apple has no word for reads as it was typed, or as a name from one case", () => {
+		const serviceOf = (type: string) =>
+			params(only("3.0", `X-SOCIALPROFILE;type=${type}:x-apple:u`))["SERVICE-TYPE"];
+		expect(serviceOf("GitHub")).toEqual(["GitHub"]);
+		expect(serviceOf("Customsocial")).toEqual(["Customsocial"]);
+		// What a writer put in one case is a word, not a name someone typed.
+		expect(serviceOf("mastodon")).toEqual(["Mastodon"]);
+		expect(serviceOf("MASTODON")).toEqual(["Mastodon"]);
+		expect(serviceOf("TWITTER")).toEqual(["Twitter"]);
+		expect(serviceOf("SinaWeibo")).toEqual(["Sina Weibo"]);
 	});
 
 	test("X-ABADR becomes CC on the grouped ADR", () => {
